@@ -1,6 +1,6 @@
 # CycloTron Coach screens (D4)
 
-Agreed with JP in the thread "Design the app's screens", 10 Dec 2026. Two points still awaiting his yes are marked **Proposed**.
+Agreed with JP in the thread "Design the app's screens", 10 Dec 2026. All of it is agreed.
 Look: v1's palette from `JRyds/cyclotron` `app/static/style.css` (ground #191919, panel #1f1f1f, Tron cyan #5cd6ff accent,
 v1 zone colours, Open Sans), for now (JP). Phone layout first, widening on a laptop.
 
@@ -22,7 +22,7 @@ Home, Activities, Coach, Settings. Plan joins in 2.2. First-login setup is not i
    - "Coach note ready" / "Coach replied" opens that activity's conversation.
    - Open checks that hold back coaching (tag check, "what was this break?").
    - Flags and suggestions (D2 sections 10 and 15), up and down: FTP looks low, test suggested, max HR above set, fitness line green or red, FTP retest signs, recovery, load before past breaks, intensity mix off, sleep, weight, test after a break.
-   - New records: any of the 21 power durations. **Proposed:** also best block EF and best durability.
+   - New records: any of the 21 power durations. Also best block EF and best durability (JP).
    - "Weekly summary ready" (2.1).
    Each flag shows the app's own text and figures. Tapping opens Coach chat; "Ask the coach" spends the tokens.
 2. **This morning:** resting HR, HRV, sleep against the athlete's normal. Missing = "no data from Garmin".
@@ -47,7 +47,7 @@ Open in Garmin Connect; ride label; RPE and feel boxes only when the Edge didn't
 
 Anything not about one ride (illness, goal change, "why is my HRV down"), flags opened from Home, and the weekly summary (2.1): Home notice, then Coach chat, then a button that writes it. The summary covers the finished week, built from the stored per-ride bundles (D2 section 12), never reprocessed; its package is specified in D3.
 
-## Action cards (Proposed)
+## Action cards (agreed, JP)
 
 When the coach proposes a change, a card under its message has Accept and Decline. Nothing changes without Accept; every card and answer is kept. Kinds:
 new FTP, max HR or CP (2.1; saved from its date, rides reprocessed from then, reminder to copy zones into Garmin); a test written out
