@@ -21,7 +21,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 | `data_profile.py` | Records, coverage, typical rides, aerobic trend, capacity, load, 60-day recovery norms, technique, `as_of` | Section 13; annex C.12 |
 | `progress.py` | Estimated FTP, watts at set HR (5 HR minutes, straight-line fallback), suggested set HR, direction arrows, power curve (30/90/365 days), stale fallback | Section 16; annex C.11; estimated FTP: Decided by JP 2 |
 | `trends.py` | Daily load, usual load (49 days), bands, fitness line, recovery, sleep and weight markers, training breaks (kinds, joining, 6-day shift) | Sections 9, 16; annex C.4, C.11 |
-| `intensity.py` | Three bands and target ranges per mix; needs FTP | Section 16; annex C.11 |
+| `intensity.py` | Three bands and target ranges per mix; power zones with power and FTP, otherwise HR zones | Section 16; annex C.11 |
 | `tag_check.py` | Easy and endurance labels against HR; needs FTP; first cycling session; blocks coaching until answered | Section 16; annex C.11 |
 | `suggestions.py` | FTP raise (from FTP start date), max HR raise (any sport), no repeats, applies from acceptance, Garmin copy reminders | Section 10; annex C.9-C.10 |
 | `flags.py` | Nine flag rules, input-level gating, limits and repeat thresholds per rule | Section 15; annex C.13 |
@@ -37,7 +37,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 
 | v1 file | What it does | Where v2 holds it |
 | --- | --- | --- |
-| `prompts/coach_notes_v11.md` | How the coach asks, reads a ride and writes a note | Coach text: Who you are, How a conversation runs, Asking, Reading the activity, How you write, Never (every rule, checked line by line) |
+| `prompts/coach_notes_v11.md` | How the coach asks, reads a ride and writes a note | Coach text: Who you are, How a conversation runs, Asking, Reading the activity, How you write, Never (every rule, checked line by line; wording changed only as annex Part B 17) |
 | `prompts/coach_flags_v2.md` | How the coach words a Home flag | Coach text: Flags on Home |
 | `docs/ref/coaching-methods.md` | Methods reference, never sent to the coach | Re-checked and replaced by this doc; its coaching knowledge is section 18 and coach text "More coaching knowledge" (two errors in it corrected). Its terms "ATL/CTL/TSB" and "Garmin Z2" are replaced by fitness/fatigue/form and Power Z2/HR Z2 |
 | `coach_package.py` | Package: figures, comparable (no length filter), last comparable (90%), same workout, history, conversation, memory, day, conditions; multisport skipped | Section 12; annex C.14 (same workout: C.14.10; W′ used: C.14.9; standing % and L/R balance: C.14.7 and section 13) |
@@ -63,13 +63,13 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 | `web.py` | 2-point CP and W′ from the 5 and 20-min tests (`cp_figures`) | Section 7; annex C.9.4 |
 | `cards.py` | Home cards; 7-day resting HR with no minimum | Annex Part B 14 (one 7-day figure, 3 readings) |
 | `card_training.py` | Load, intensity, aerobic, FTP and VO2 max pages; 15-duration records; W/kg from weigh-ins and typed weight; 1-year intensity sums; load against usual | Sections 13, 16; one 21-duration list (annex Part B 3); screen figures: annex Part E 30 |
-| `card_health.py` | Health pages (overnight HR, SpO2, respiration, sleep need, steps, weight) | Annex C.18 and Part E 30, for JP to decide |
-| `sport_display.py` | Running-dynamics colour bands | Annex C.18, for JP to decide |
-| `activity_page.py`, `activity_data.py` | Gear ratios and times, standing and seated time, W′ used as kJ and % of W′, Rally power phase angles, strength volume and rest, battery-low marks | Annex C.18 and Part E 30, for JP to decide; standing %, L/R balance and W′ used go to the coach (annex C.14.7, C.14.9, section 13) |
-| `routes/pages.py` | W′ used %, RPE 1-10 and device first, coaching held on open tag checks, test label removal, break kinds | Sections 4, 16; annex C.9, C.11 |
+| `card_health.py` | Health pages (overnight HR, SpO2, respiration, sleep need, steps, weight) | Annex C.18 and Part E 30, left out (Decided by JP 3) |
+| `sport_display.py` | Running-dynamics colour bands | Annex C.18, left out (Decided by JP 3) |
+| `activity_page.py`, `activity_data.py` | Gear ratios and times, standing and seated time, W′ used as kJ and % of W′, Rally power phase angles, strength volume and rest, battery-low marks | Annex C.18 and Part E 30, left out (Decided by JP 3); standing %, L/R balance and W′ used go to the coach (annex C.14.7, C.14.9, section 13) |
+| `routes/pages.py` | W′ used %, RPE 1-10 and device first, coaching held on open tag checks, test label removal, break kinds | Sections 4, 7, 16; annex C.9, C.11, C.14.9 (W′ used %) |
 | `routes/settings.py`, `routes/profile.py` | Spin-up 0-60 s forward only; FTP 30-600 W, set HR 60-200 bpm and max HR 120-230 bpm entry limits; ERG setting forward only | Section 14; annex C.8, C.1.9 (ERG forward only), Part D and Part E 28 |
 | `display.py` | Half-up rounding for every stored and shown figure; never "−0.0" | Annex C.2.8 |
-| `migrations/` (22 files) | Tables and views: flag rules with levels, weight view, zone shares, watts per beat, spin-up default 0 | Annex Part D (SQL section), C.13 and Part E; schema for D3 |
+| `migrations/` (22 files) | Tables and views: flag rules with levels, weight view, zone shares, watts per beat, spin-up default 0 | Annex Part D (migrations sections), C.8.3 (spin-up default 0), C.13 and Part E; schema for D3 |
 
 ### Screens or plumbing (no figure or coaching rule)
 
