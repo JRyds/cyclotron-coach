@@ -4,6 +4,10 @@ Agreed with JP in the thread "Design the app's screens", 10 Dec 2026. All of it 
 Look: v1's palette from `JRyds/cyclotron` `app/static/style.css` (ground #191919, panel #1f1f1f, Tron cyan #5cd6ff accent,
 v1 zone colours, Open Sans), for now (JP). Phone layout first, widening on a laptop.
 
+## How the look is settled (JP, 10 Dec)
+
+No separate visual design step. The `web` module is built on v1's `app/static/style.css` and its components (30 px controls, spacing, one style for every action). Home and the activity page are built first and shown to JP before any other screen is built. The mock-up page from 10 Dec was for fields only.
+
 ## Principles (JP)
 
 - Home shows the figures and glances about the athlete that they would otherwise have to ask the coach for. Tap any figure for its history.
