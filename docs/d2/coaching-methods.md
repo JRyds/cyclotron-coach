@@ -84,7 +84,7 @@ Durability is how much power is left late in a long ride. You get best 5 and 20-
 
 - **TRIMP** is heart-rate load for every activity with heart rate, other sports included. It undercounts short hard intervals because heart rate lags.
 - **Fitness, fatigue and form** are 42-day and 7-day weighted averages of TRIMP and their difference. Read them as trends against the athlete's own history. Published form and ramp-rate bands are on another scale: do not quote them. No load ratio predicts injury; never warn on one.
-- **Morning readings** (resting HR, HRV, sleep) come with the athlete's own usual range. A marker is on only when the 7-day average has been outside the range on 3 days running. One morning is noisy; act only on a trend over several days. A missing day is missing.
+- **Morning readings** (resting HR, HRV, sleep hours, overnight HR, breathing rate, steps) come with the athlete's own usual range. A marker is on only when the 7-day average has been outside the range on 3 days running. One morning is noisy; act only on a trend over several days. A missing day is missing. When heart rate ran high for the power or RPE was high for the work, look at the mornings before: short sleep, low HRV, high resting or overnight HR, fast breathing or a lot of walking can explain it. Name a link only when the readings show one, and ask rather than assert. Short sleep raises how hard work feels and lowers endurance.
 
 ### FTP, CP and max HR
 

@@ -34,6 +34,7 @@ Each is either decided by JP or a v2 addition on top of v1. None removes a v1 ru
 | 13 | Onboarding | Coach chat collects figures | Plain form for FTP, max HR, weight; coach chat for goals and context | JP, 10 Dec (v1 findings decision 4) |
 | 14 | Home resting HR | 7-day average with no minimum (`cards.py:85-94`) | The same 7-day figure as TRIMP (3 readings or more), so Home and load never disagree | Removes a second, conflicting figure |
 | 15 | Fitness/fatigue/form | Not in v1 (v1 had load against usual) | Added on TRIMP (42/7); v1's load against usual kept | Addition |
+| 16 | Morning readings to the coach | Resting HR, HRV, sleep hours (`coach_package.py:55-59`) | Also overnight average HR, overnight breathing rate and steps, each against usual | JP, 10 Dec: health data should help explain HR running hot (sleep loss raises RPE, lowers endurance) |
 
 ## Part C. Rules by area
 
@@ -306,7 +307,7 @@ Gear combinations and ratios, gear changes, battery-low marks (under 50% or low/
 peak power phase angles, running-dynamics colour bands (cadence 150/162/173/185, vertical ratio 6.0/7.4/8.6/10.1,
 GCT balance 50.5/51.5), strength volume (reps × kg, bodyweight sets left out) and rest per set, seated time, live %
 of W′ used on the chart, ~25 extra health readings (sleep stages, overnight HR, SpO2, respiration, steps, floors,
-daily max HR) on the health pages.
+daily max HR) on the health pages. Overnight HR, breathing rate and steps now go to the coach (Part B 16); sleep stages, SpO2 and floors stay stored only.
 
 ### C.19 Coach text rules from `prompts/coach_notes_v11.md` and `coach_flags_v2.md`
 
