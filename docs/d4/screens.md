@@ -1,0 +1,73 @@
+# CycloTron Coach screens (D4)
+
+Agreed with JP in the thread "Design the app's screens", 10 Dec 2026. Two points still awaiting his yes are marked **Proposed**.
+Look: v1's palette from `JRyds/cyclotron` `app/static/style.css` (ground #191919, panel #1f1f1f, Tron cyan #5cd6ff accent,
+v1 zone colours, Open Sans), for now (JP). Phone layout first, widening on a laptop.
+
+## Principles (JP)
+
+- Home shows the figures and glances about the athlete that they would otherwise have to ask the coach for. Tap any figure for its history.
+- The app is a coach, not Garmin Connect: nothing redraws what Garmin shows.
+- Nothing spends tokens without the athlete pressing a button.
+- A conversation with the coach ends in something to act on.
+
+## Menu
+
+Home, Activities, Coach, Settings. Plan joins in 2.2. First-login setup is not in the menu.
+
+## Home
+
+1. **For you** (notifications). Each line only routes into the agreed flow; none spends tokens:
+   - "<ride>: ready for coaching" opens the activity page, where the athlete presses Get coaching.
+   - "Coach note ready" / "Coach replied" opens that activity's conversation.
+   - Open checks that hold back coaching (tag check, "what was this break?").
+   - Flags and suggestions (D2 sections 10 and 15), up and down: FTP looks low, test suggested, max HR above set, fitness line green or red, FTP retest signs, recovery, load before past breaks, intensity mix off, sleep, weight, test after a break.
+   - New records: any of the 21 power durations. **Proposed:** also best block EF and best durability.
+   - "Weekly summary ready" (2.1).
+   Each flag shows the app's own text and figures. Tapping opens Coach chat; "Ask the coach" spends the tokens.
+2. **This morning:** resting HR, HRV, sleep against the athlete's normal. Missing = "no data from Garmin".
+3. **Your figures** (tap for history): FTP with estimated FTP from rides beside it, CP and W′, max HR, weight (from Garmin), fitness/fatigue/form, 7-day load against usual, fitness line, durability, cycling VO2 max, EF.
+4. **Intensity mix** (JP): low / middle / high over 7 days, 4 weeks or 6 weeks, against the chosen mix. In 2.0.
+5. **Latest activities**, each with Open in Garmin Connect.
+
+## Figure history
+
+Line over time with a range switch, the value now, one sentence on how it is worked out, dated points. Values set by a test or an accepted suggestion show as steps.
+
+## Activities
+
+Every activity newest first: date, sport, name, duration, NP for rides, coaching status. Show hidden brings hidden ones back with Unhide. Tap opens the activity.
+
+## Activity (coaching page)
+
+Where the athlete presses **Get coaching** and is coached. Not a ride display (JP: needs more thought; current content):
+Open in Garmin Connect; ride label; RPE and feel boxes only when the Edge didn't record them; the coach's questions, then the note, then the conversation; only the figures the coach quotes; What the coach saw under each coach message; menu: hide, label as test (2.1).
+
+## Coach chat
+
+Anything not about one ride (illness, goal change, "why is my HRV down"), flags opened from Home, and the weekly summary (2.1): Home notice, then Coach chat, then a button that writes it. The summary covers the finished week, built from the stored per-ride bundles (D2 section 12), never reprocessed; its package is specified in D3.
+
+## Action cards (Proposed)
+
+When the coach proposes a change, a card under its message has Accept and Decline. Nothing changes without Accept; every card and answer is kept. Kinds:
+new FTP, max HR or CP (2.1; saved from its date, rides reprocessed from then, reminder to copy zones into Garmin); a test written out
+(on the plan in 2.2, on the Edge in 2.3, copied by hand before); next session or plan change (2.2); coach profile update; intensity mix choice; marking days as a break or illness.
+
+## Settings
+
+Your numbers (FTP, max HR, set HR; dated, with method); zones as % with watts and bpm, prompt to copy into Garmin; intensity mix choice;
+coach settings (default: suggestions, standard, measured; JP); **What the coach knows** (editable coach profile from the first-login chat, read-only rider profile: records, coverage, typical rides, aerobic trend, capacity, load, recovery norms, pedalling); Garmin status; hidden activities; account; admin-only Anthropic key and model.
+
+## First-login setup
+
+Form (name, time zone, sex, birth date, FTP, max HR with how each is known, power meter, chest strap), Garmin key (90 days of history including weigh-ins fetched in the background), then the goals chat ending in the coach profile.
+
+## Later
+
+Plan calendar and workout page (2.2); Garmin Connect sign-in for sending workouts (2.3). Designed once their research is done.
+
+## Changes made to D2 and D3 from this
+
+- Weight: Garmin weigh-ins only; removed from the form and Settings (D2 section 1, D3 section 5).
+- Coach settings default: suggestions (D3 section 5).
+- Flags: no longer worded by the coach automatically; worded only on "Ask the coach" (D2 section 15).

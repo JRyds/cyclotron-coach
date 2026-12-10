@@ -299,12 +299,12 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
 
 ## 5. Onboarding and settings
 
-- **Form** (annex Part B 13): name, time zone, sex, birth date, weight, FTP and max HR with how each is known, power
-  meter, chest strap, Garmin key. Entry limits are v1's (annex E.28: FTP 30-600 W, max HR 120-230, set HR 60-200,
-  weight 30-200, comma accepted). One birth-date range is used (annex E.23 left it open): 1900 to before today.
+- **Form** (annex Part B 13): name, time zone, sex, birth date, FTP and max HR with how each is known, power
+  meter, chest strap, Garmin key. No weight: it comes from Garmin weigh-ins only (JP, 10 Dec). Entry limits are v1's (annex E.28: FTP 30-600 W, max HR 120-230, set HR 60-200,
+  comma accepted). One birth-date range is used (annex E.23 left it open): 1900 to before today.
 - **Coach chat** for goals and context, ending with the 12-section coach profile the athlete confirms (annex C.16).
   The close suggests the 5- and 20-minute efforts and, once, copying max HR and FTP into Garmin with zones as %.
-- **Coach settings** per athlete: input level, detail, encouragement; defaults reviews only, standard, measured.
+- **Coach settings** per athlete: input level, detail, encouragement; defaults suggestions (JP, 10 Dec: the coach suggests, the athlete accepts each), standard, measured.
 
 ---
 

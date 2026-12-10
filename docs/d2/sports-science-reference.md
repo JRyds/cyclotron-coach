@@ -15,7 +15,7 @@ Every activity is worked out with the athlete's values **in force on that day**:
 | Input | Where it comes from |
 | --- | --- |
 | FTP, max HR | Onboarding form, then tests and changes the athlete accepts (section 10). No FTP: no efforts, power zones, IF or TSS until one is set, as v1 |
-| Weight | Onboarding form, then Garmin Connect weigh-ins (scale or typed in Connect, imported automatically) and any weight typed in the app; the newer wins, each day's last weigh-in counts |
+| Weight | Garmin Connect weigh-ins only (scale or typed in Connect, imported automatically); each day's last weigh-in counts. No weight is typed in the app (JP, 10 Dec). Before the first weigh-in, W/kg, cycling VO2 max, durability in kJ/kg and the weight flag show "no weight from Garmin" |
 | Sex | Onboarding form. Needed only for the TRIMP constants (section 4). D3 adds the field |
 | CP and W′ | CP test, or fitted from rides (section 7) |
 | Resting HR, HRV, sleep | Garmin's morning readings. A day with none stays blank |
@@ -304,7 +304,7 @@ Input level, as v1: recovery, fitness, sleep and weight show at every level; FTP
 
 Limits, also v1's: at most one new flag a week (recovery and suggestions exempt), no repeat while open, none for 6 weeks after "not relevant", and after "noted" only once the figure has moved a full threshold further. Each rule's exact repeat threshold: annex C.13.
 
-**What the coach gets and does:** a flag package with the figures behind it. It words the flag on Home in two or three lines.
+**What the coach gets and does:** nothing until the athlete asks (JP, 10 Dec). Home shows each flag as the app's own plain text with the figures behind it, at no token cost. Tapping it opens Coach chat; "Ask the coach" sends the flag package, and the coach explains it and proposes an action card (D4). New records (any of the 21 power durations, best block EF, best durability) are notices too.
 
 ## 16. Training trends and checks
 
