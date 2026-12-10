@@ -347,6 +347,7 @@ v1 kept these in `docs/ref/coaching-methods.md`, which was never sent to its coa
 
 1. **Body Battery and Sleep Score** are left out: they are Garmin's own estimates. Sleep hours stay.
 2. **Estimated FTP** (95% of the best 20 minutes in 6 weeks) is shown on Home, labelled "from rides", next to the real FTP, not instead of it. When it is well above the real FTP, the coach suggests a test (section 10).
+3. **Figures v1 only showed on screen** (gear ratios, battery marks, Rally power phase, running-dynamics colour bands, strength volume and the like; annex C.18) are left out. They are in Garmin Connect, v2 is not a copy of it, and they are of no use to a coach.
 
 ## Open points
 
@@ -424,9 +425,9 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 | `web.py` | 2-point CP and W′ from the 5 and 20-min tests (`cp_figures`) | Section 7; annex C.9.4 |
 | `cards.py` | Home cards; 7-day resting HR with no minimum | Annex Part B 14 (one 7-day figure, 3 readings) |
 | `card_training.py` | Load, intensity, aerobic, FTP and VO2 max pages; 15-duration records; W/kg from weigh-ins and typed weight; 1-year intensity sums; load against usual | Sections 13, 16; one 21-duration list (annex Part B 3); screen figures: annex Part E 30 |
-| `card_health.py` | Health pages (overnight HR, SpO2, respiration, sleep need, steps, weight) | Annex C.18 and Part E 30, for JP to decide |
-| `sport_display.py` | Running-dynamics colour bands | Annex C.18, for JP to decide |
-| `activity_page.py`, `activity_data.py` | Gear ratios and times, standing and seated time, W′ used as kJ and % of W′, Rally power phase angles, strength volume and rest, battery-low marks | Annex C.18 and Part E 30, for JP to decide; standing %, L/R balance and W′ used go to the coach (annex C.14.7, C.14.9, section 13) |
+| `card_health.py` | Health pages (overnight HR, SpO2, respiration, sleep need, steps, weight) | Annex C.18 and Part E 30, left out (Decided by JP 3) |
+| `sport_display.py` | Running-dynamics colour bands | Annex C.18, left out (Decided by JP 3) |
+| `activity_page.py`, `activity_data.py` | Gear ratios and times, standing and seated time, W′ used as kJ and % of W′, Rally power phase angles, strength volume and rest, battery-low marks | Annex C.18 and Part E 30, left out (Decided by JP 3); standing %, L/R balance and W′ used go to the coach (annex C.14.7, C.14.9, section 13) |
 | `routes/pages.py` | W′ used %, RPE 1-10 and device first, coaching held on open tag checks, test label removal, break kinds | Sections 4, 16; annex C.9, C.11 |
 | `routes/settings.py`, `routes/profile.py` | Spin-up 0-60 s forward only; FTP 30-600 W, set HR 60-200 bpm and max HR 120-230 bpm entry limits; ERG setting forward only | Section 14; annex C.8, C.1.9 (ERG forward only), Part D and Part E 28 |
 | `display.py` | Half-up rounding for every stored and shown figure; never "−0.0" | Annex C.2.8 |

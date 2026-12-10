@@ -10,8 +10,8 @@ against the code line named, not taken from a review.
   figure means and how the coach uses it; this file holds v1's exact working.
 - Where the methodology tab and this file differ, Part B says which wins and why. If Part B is silent, this file
   wins and the methodology tab is wrong: report it.
-- "Display only" marks a figure v1 showed on a screen but never sent to the coach. Those are listed in Part C.18 for
-  JP to decide, because the brief has no ride display page.
+- "Display only" marks a figure v1 showed on a screen but never sent to the coach. Those are listed in Part C.18. JP decided on 10 Dec to leave them out:
+  v2 is not a copy of Garmin Connect, and they are of no use to a coach.
 - **v1's code is the reference implementation.** Parts C and D say what each rule is; the exact edge cases (rounding,
   which side of a boundary a value falls, what happens with missing data, validation limits) are whatever v1's
   function does at commit 1237691. For every module that carries a v1 rule, D3 ports v1's own tests for that function
@@ -327,7 +327,7 @@ Each is either decided by JP or a v2 addition on top of v1. None removes a v1 ru
 4. Step type "other" is written as active in the FIT file, so it is scored; to Garmin Connect it is sent as its own
    type 7, "other".
 
-### C.18 Display only (never sent to the coach in v1; for JP to decide)
+### C.18 Display only (never sent to the coach in v1; left out of v2, JP 10 Dec)
 
 Gear combinations and ratios, gear changes, battery-low marks (under 50% or low/critical), Rally power phase and
 peak power phase angles, running-dynamics colour bands (cadence 150/162/173/185, vertical ratio 6.0/7.4/8.6/10.1,
@@ -1194,7 +1194,7 @@ These came from Gemini's re-check of 10 December. I checked each one against v1'
 3. **Processing** (`processing.py:98-111, 156-183, 201-259`): local start = UTC start + the file's own offset, falling back to Garmin's local start; this sets the ride's day. "Workout followed" needs both a lap with a workout step and a workout step row. All-zero power skips every power figure. No FTP also skips the energy split and steady blocks, and ride parts fall back to HR. VI and EF are kept to 2 decimals.
 4. **Last hour, drift, durability, best efforts, IF/TSS** (`metrics.py:41-140`): last hour compares minutes 15-74 with the last 60 minutes, using HR within 4 bpm of the rounded median; watts rounded to whole numbers; change % to 1 decimal; none when the early figure is 0. Drift splits the ride in half, the extra second going to the second half; 0 bpm is not skipped (also for max HR over 5 s). Durability needs a weight, treats missing watts as 0 and searches after the threshold second. Best efforts take the earliest window on a tie. TSS uses the unrounded IF; IF is kept to 3 decimals.
 5. **Zones** (`zones.py:53, 69-80, 97`): HR exactly at max stays in Z5; Above max starts at max + 1. HR zone time skips 0 bpm and is none when there is no HR. Power at 0 W or less is coasting.
-6. **Ride zone table** (`activity_zones.py:33, 62, 88-105`): the Above max row shows only with 1 s or more. Its power-curve comparison periods are 28, 91 and 365 days and all time, unlike the trends curves (30, 90, 365). This belongs to v1's ride display, which the brief leaves out; it stays in the open display decision.
+6. **Ride zone table** (`activity_zones.py:33, 62, 88-105`): the Above max row shows only with 1 s or more. Its power-curve comparison periods are 28, 91 and 365 days and all time, unlike the trends curves (30, 90, 365). This belongs to v1's ride display, which v2 leaves out (C.18).
 7. **TRIMP** (`load.py:30-31, 42`): resting HR at or above max HR is an error; no HR gives no load (none, not 0).
 8. **Ride parts and energy split** (`ride_parts.py:68-288`): without FTP or power, the base uses 1 s HR, with Above max counted as Z5 and "below Z1" counted as Z1 after the most common zone is picked. Rolling windows shrink at the ride's end. Efforts of a minute or more are rounded to the nearest half minute. The breakdown lists kinds hardest first, sprints last. W′ drains only above CP (strictly), is not held at 0, kJ to 1 decimal, % whole.
 9. **Steady blocks** (`steady_blocks.py:68-111`, `0014_p1_data_model.sql:25`): Z2 uses whole-watt zone edges; the quality band uses the unrounded 76-105% of FTP. A block needs one reading and an average above 0 (no 50% check). Average power and HR are kept to 1 decimal before watts per beat is worked out.
@@ -1218,4 +1218,4 @@ These came from Gemini's re-check of 10 December. I checked each one against v1'
 27. **Sync** (`sync.py:127-455`): unknown Garmin types containing "cycling" or "biking" become cycling; others keep their type, with no indoor flag. The full 14-entry sport map is in Part D. Sleep counts as arrived only when a sleep figure is non-zero; then the day's other figures are fetched for today and yesterday.
 28. **Entry limits** (`routes/settings.py:179-308`, `routes/pages.py:183-536`, `routes/profile.py:156-160`, migrations 0002, 0005, 0015): set HR 60-200 (blank resets to Z2's middle). Weight accepts a comma; 30-200 typed, 20-300 from weigh-ins. Max HR 120-230 on screen, 100-230 in the database (D3 uses 120-230). Breaks: end on or after start, not in the future, one per start day. Bike fit kept when a bike is renamed by case only. Sleep end after start. Cycling rides have an indoor flag; indoor rides have a trainer mode.
 29. **Coach rules from `coach_notes_v11.md`** (lines 54-156): six rules now in the Coaching methods tab: same-workout comparisons, never mention age, looking ahead, whole-section proposals, answers worked into the note, plain comparisons.
-30. **Screen figures** (`card_training.py`, `card_health.py`, `sport_display.py`, `activity_page.py`, `activity_data.py`): Home and Health card figures (1-year intensity, load against usual, FTP and estimated FTP in W/kg, sleep need, bedtime regularity, Garmin HRV status, steps, weight change) are carried where the 2.0 and 2.1 screens show them. Ride and activity display figures (running-dynamics bands, gear %, strength per exercise, net kcal and so on) belong to v1's activity pages, which the brief replaces with the coaching page; they stay in the open display decision.
+30. **Screen figures** (`card_training.py`, `card_health.py`, `sport_display.py`, `activity_page.py`, `activity_data.py`): Home and Health card figures (1-year intensity, load against usual, FTP and estimated FTP in W/kg, sleep need, bedtime regularity, Garmin HRV status, steps, weight change) are carried where the 2.0 and 2.1 screens show them. Ride and activity display figures (running-dynamics bands, gear %, strength per exercise, net kcal and so on) belong to v1's activity pages, which the brief replaces with the coaching page; they are left out (C.18).
