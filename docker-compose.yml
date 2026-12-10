@@ -1,7 +1,8 @@
 name: cyclotron-coach
 services:
   cyclotron-coach:
-    image: ghcr.io/jryds/cyclotron-coach:latest
+    # preview until 2.0 is merged into main, then latest
+    image: ghcr.io/jryds/cyclotron-coach:preview
     container_name: cyclotron-coach
     restart: unless-stopped
     ports:
