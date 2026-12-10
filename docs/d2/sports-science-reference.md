@@ -313,10 +313,10 @@ Limits, also v1's: at most one new flag a week (recovery and suggestions exempt)
 
 Pauses come only from the device's timer events. Between records the last value carries on, because smart recording writes only on change. A missing field is no data, never zero. A window average counts only when at least half its seconds have data. These are v1's rules, agreed with JP, and every figure above is worked out from that series.
 
-## For JP to decide: v1 parts that clash with earlier decisions
+## Decided by JP (10 Dec 2026)
 
-1. **Body Battery and Sleep Score** were in v1's recovery norms. They are Garmin's own estimates, which the brief excludes. Proposed: leave them out and keep sleep hours.
-2. **Estimated FTP tile** (95% of the best 20 minutes in 6 weeks) was on v1's Home. D2 treats that figure as a reason to suggest a test, never as an FTP (Pallarés 2022). Proposed: show it labelled "from rides" next to the real FTP, not instead of it.
+1. **Body Battery and Sleep Score** are left out: they are Garmin's own estimates. Sleep hours stay.
+2. **Estimated FTP** (95% of the best 20 minutes in 6 weeks) is shown on Home, labelled "from rides", next to the real FTP, not instead of it. When it is well above the real FTP, the coach suggests a test (section 10).
 
 ## Open points
 
@@ -349,7 +349,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1) checked against this methodology on
 | `coach_timeline.py` | Words the timeline as figures for the coach | Section 5; coach text "Reading the activity" |
 | `execution.py` | Workout execution score and ERG completion | Section 14 |
 | `data_profile.py` | Records, coverage, typical rides, aerobic trend, capacity, load, recovery norms, technique | Section 13 |
-| `progress.py` | Estimated FTP, watts at set HR, EF and durability series, power curve (30/90/365 days) | Sections 13 and 16; estimated FTP is a decision for JP |
+| `progress.py` | Estimated FTP, watts at set HR, EF and durability series, power curve (30/90/365 days) | Sections 13 and 16; estimated FTP decided by JP |
 | `trends.py` | Daily load, bands, fitness line, recovery, sleep and weight markers, training breaks | Sections 9 and 16 |
 | `intensity.py` | Three intensity bands and target ranges per chosen mix | Section 16 |
 | `tag_check.py` | Checks easy and endurance labels against HR; off days | Section 16 |
