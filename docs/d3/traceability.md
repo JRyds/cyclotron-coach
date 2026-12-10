@@ -16,6 +16,7 @@ Releases: 2.0 unless the row says otherwise. Annex C.18 display-only figures are
 | --- | --- | --- | --- |
 | 1 Inputs: values in force on the day; a change applies from its date | athletes (values), analysis (uses them) | 2.0 | `athletes/tests/test_values.py::test_value_in_force_on_day`, `analysis/tests/test_reprocess.py::test_backdated_value_reprocesses_from_date` |
 | 1 Inputs: sex field for TRIMP constants | athletes | 2.0 | `athletes/tests/test_values.py::test_sex_required_for_trimp` |
+| 1 Weight from Garmin weigh-ins only, each day's last counts; none typed; "no weight from Garmin" on W/kg, cycling VO2 max, durability in kJ/kg and the weight flag until the first | garmin, athletes, web | 2.0 | `athletes/tests/test_values.py::test_weight_from_weigh_ins_only`, `web/tests/test_home.py::test_no_weight_from_garmin` |
 | 2 NP from 30 s rolling, 4th power; pauses the intervals.icu way; coasting zeros count | science | 2.0 | `science/tests/test_metrics.py::test_np_*` (hand-worked series) |
 | 2 IF, TSS (timer time), VI, kJ; per ride, lap and effort | science, analysis | 2.0 | `science/tests/test_metrics.py::test_if_tss_vi_kj`, `analysis/tests/test_process.py::test_figures_per_lap_and_effort` |
 | 3 Power zones Z1-Z7 (55/75/90/105/120/150%), HR Z1-Z5, coasting, Below Z1, Above max | science | 2.0 | `science/tests/test_zones.py` (ports v1 `test_zones.py`) |
@@ -30,17 +31,20 @@ Releases: 2.0 unless the row says otherwise. Annex C.18 display-only figures are
 | 5 Laps and workout steps as recorded | fit, analysis | 2.0 | `fit/tests/test_read.py::test_laps_and_steps` |
 | 5 Repeats grouped (same kind and zone, max(30 s, 25%)) | science | 2.0 | `science/tests/test_ride_parts.py::test_repeats` |
 | 5 Terrain on each effort (gradient, metres climbed, on a climb) | analysis | 2.0 | `analysis/tests/test_efforts_terrain.py` |
-| 5 Climbs: ClimbPro first, own climbs by v1's sections rules | science, analysis | 2.0 | `science/tests/test_sections.py` (port v1), `analysis/tests/test_timeline_sections.py::test_climbpro_pairing` |
+| 5 Climbs: ClimbPro when present, else own climbs by Garmin's rule (500 m, 3%, score over 1,500, Cat 4 to HC) on 3 m-smoothed altitude | science, analysis | 2.0 | `science/tests/test_climbs.py::test_garmin_climb_rule`, `test_climb_categories`, `analysis/tests/test_timeline_sections.py::test_climbpro_pairing` |
+| 5 Ride timeline: v1's sections (20 m climbs, 10 m rises, descents, flat, stops) with ClimbPro first | science, analysis | 2.0 | `science/tests/test_sections.py` (port v1) |
 | 5 Each effort carries time and distance into the ride, power, NP, % FTP and CP, HR, cadence, gradient, W′ spent, kJ before | analysis | 2.0 | `analysis/tests/test_bundle.py::test_effort_fields` |
 | 6 EF and decoupling per Power Z2 block of 20 min or more; whole ride kept | science, analysis | 2.0 | `science/tests/test_aerobic.py`, `analysis/tests/test_aerobic_blocks.py` |
 | 6 HR at fixed power and EF trends over 12 weeks | trends | 2.0 | `trends/tests/test_aerobic_trend.py` |
 | 7 CP and W′: 3/7/12 test, 2-point from 5 and 20 min, from rides (90 days); never replaces a tested CP | science, athletes, analysis | 2.0 | `science/tests/test_cp.py`, `athletes/tests/test_values.py::test_cp_two_point`, `analysis/tests/test_cp_from_rides.py` |
-| 7 W′ balance (Skiba 2012, tau formula); low point; W′ used per effort | science | 2.0 | `science/tests/test_cp.py::test_w_prime_balance` |
+| 7 W′ balance (Skiba 2012, tau formula, D3 §6 choice); low point; W′ used per effort and per ride; energy split | science | 2.0 | `science/tests/test_cp.py::test_w_prime_balance`, `test_energy_split` |
 | 7 CP never entered as FTP | athletes | 2.0 | `athletes/tests/test_values.py::test_cp_not_ftp` |
 | 8 Durability: best 5 and 20 min after 10/20/30/40 kJ/kg, % of 90-day fresh best, kJ/kg above CP | science, analysis | 2.0 | `science/tests/test_durability.py`, `analysis/tests/test_bundle.py::test_durability_rows` |
 | 9 Morning readings and 7-day averages; markers (28-day percentiles, 3 days running); weight marker | health, trends | 2.0 | `trends/tests/test_markers.py` (ports v1 `test_trends.py`) |
 | 9 Overnight HR, breathing rate, steps against usual; sleep stages, SpO2, floors stored only | garmin, health, trends, coach | 2.0 | `health/tests/test_days.py::test_extra_readings`, `coach/tests/test_package.py::test_mornings_14_with_extras` |
-| 10 FTP and max HR signals (IF > 1.05 about 60 min, 5 s HR above max, chest strap) computed and sent | analysis | 2.0 | `analysis/tests/test_signals.py` |
+| 10 Ride signals: IF > 1.05 about 60 min; 5 s HR above max (chest strap); maximal efforts or CP from rides well above what FTP predicts (test only, never a new FTP) | analysis | 2.0 | `analysis/tests/test_signals.py` |
+| 10 Test after a long break or illness | trends (breaks), suggestions | 2.1 | `suggestions/tests/test_suggestions.py::test_test_after_break` |
+| 10 Test protocols: 20-minute (default), 5-minute, 8-minute (90% of the higher), Ramp (75% of best 1 min), CP 3/7/12, Progression; one FTP method kept | science, suggestions | 2.0 (formulas), 2.1 (labels) | `science/tests/test_ftp_tests.py` (one case per protocol), `suggestions/tests/test_test_labels.py` |
 | 10 Suggestions accepted or declined; tests offered; never lowered from rides | suggestions, coach | 2.1 | `suggestions/tests/test_suggestions.py` (ports v1 `test_ftp_and_hr.py`) |
 | 11 Planning methods (phases, taper, easier weeks, intensity mix) | plan, coach (methods text) | 2.2 | `plan/tests/test_phases.py`, `coach/tests/test_prompt.py::test_methods_text_sent` |
 | 12 Package order: methods, coach settings, package; parts 1-11 | coach | 2.0 (part 11 in 2.2) | `coach/tests/test_package.py::test_part_order`, one test per part |
@@ -95,9 +99,9 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.1.5 | Garmin's separate hr messages (HR strap memory) are merged into the records.... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
 | C.1.6 | A truncated file with no session gets a synthetic session from its records.... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
 | C.1.7 | Edge/Epix session timestamp bug: whenever a session has a start time and elapsed time, its... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
-| C.1.8 | When no FIT file is available, sport comes from Garmin's typeKey, mapped to (sport, sub_sp... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
+| C.1.8 | When no FIT file is available, sport comes from Garmin's typeKey, mapped to (sport, sub_sp... | activities | 2.0 | cyclotron/activities/tests/test_sport_map.py | test_sync.py |
 | C.1.9 | Indoor = sub_sport indoor_cycling or virtual_activity. Chest strap = an ANT/BLE HR device ... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
-| C.1.10 | Multisport files are processed per session. The coach note, timeline and package skip mult... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
+| C.1.10 | Multisport files are processed per session. The coach note, timeline and package skip mult... | fit / analysis / coach | 2.0 | cyclotron/analysis/tests/test_process.py; cyclotron/coach/tests/test_package.py::test_multisport_no_note | test_processing.py, test_coach_notes.py |
 | C.1.11 | Cycling sessions without power (or all 0 W) still get base and suggested_tag from HR.... | fit / analysis | 2.0 | cyclotron/fit/tests/test_read.py; cyclotron/science/tests/test_timeline.py; cyclotron/analysis/tests/test_process.py | test_timeline.py, test_fit_tables.py, test_processing.py |
 | C.2.1 | NP needs 30 s or more of timer time and at least one 30 s window with 15 s or more of powe... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
 | C.2.2 | Max HR over 5 s: a 5 s window counts when at least 3 of its 5 seconds have HR (50% rule).... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
@@ -105,7 +109,7 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.2.4 | Percentiles (recovery norms) use linear interpolation: position = (n − 1) × share.... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
 | C.2.5 | Steady ride: VI 1.1 or less (STEADY_VI). Whole-ride drift is shown with "not a steady ride... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
 | C.2.6 | Stored per ride: manual laps (lap trigger "manual"), gear changes, position changes, stand... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
-| C.2.7 | Garmin activity figures that are not estimates: moving time (movingDuration, sent to the c... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
+| C.2.7 | Garmin activity figures that are not estimates: moving time (movingDuration, sent to the c... | activities | 2.0 | cyclotron/activities/tests/test_garmin_figures.py | test_activity_store.py |
 | C.2.8 | Rounding: every stored or shown figure is rounded half-up (2.5 to 3, −2.5 to −3) through d... | science / analysis | 2.0 | cyclotron/science/tests/test_metrics.py; cyclotron/analysis/tests/test_stored_fields.py | test_metrics.py, test_activity_store.py |
 | C.3.1 | Power: Z2 to Z7 start at 55, 75, 90, 105, 120 and 150% of FTP (Garmin's default 7-zone mod... | science | 2.0 | cyclotron/science/tests/test_zones.py | test_zones.py |
 | C.3.2 | HR: Z1 to Z5 start at 50, 60, 70, 80, 90% of max HR. Below 50% is "Below Z1" (0); above ma... | science | 2.0 | cyclotron/science/tests/test_zones.py | test_zones.py |
@@ -121,9 +125,9 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.5.5 | Base (rest of the ride, outside efforts, not coasting): 30 s power zone of each second (HR... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
 | C.5.6 | Suggested label: check anaerobic, VO2 max, threshold, sweet spot, tempo in that order; a k... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
 | C.5.7 | Breakdown line: e.g. "Steady Z2 2 h 05 with 5 × 4 min VO2 max". Repeats are written "n × m... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
-| C.5.8 | Energy split: time and kJ below and at/above FTP, share of work above FTP, kJ above CP, mo... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
+| C.5.8 | Energy split: time and kJ below and at/above FTP, share of work above FTP, kJ above CP, mo... | science | 2.0 (W′ refill: Skiba 2012, D3 §6) | cyclotron/science/tests/test_cp.py::test_energy_split; test_w_prime_balance | test_ride_parts.py (energy split; v1's differential-refill W′ values not ported, D3 §6) |
 | C.5.9 | Test lap: the manual lap within ±10% of the test length with the highest average power.... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
-| C.5.10 | A planned workout's label is copied onto an untagged ride matched to it (plan._take_tag).... | science / analysis | 2.0 | cyclotron/science/tests/test_ride_parts.py | test_ride_parts.py |
+| C.5.10 | A planned workout's label is copied onto an untagged ride matched to it (plan._take_tag).... | plan | 2.2 | cyclotron/plan/tests/test_matching.py | test_plan.py |
 | C.6.1 | 30 s centred power (15 s before, 14 after), counting with 50% data.... | science | 2.0 | cyclotron/science/tests/test_steady_blocks.py | test_steady_blocks.py |
 | C.6.2 | Two detectors: Power Z2, and one quality band 76-105% of FTP. A stretch ends after more th... | science | 2.0 | cyclotron/science/tests/test_steady_blocks.py | test_steady_blocks.py |
 | C.6.3 | Average power and HR measured from 120 s into the block to its end. HR must cover 90% of t... | science | 2.0 | cyclotron/science/tests/test_steady_blocks.py | test_steady_blocks.py |
@@ -139,7 +143,7 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.7.7 | Runs, hikes and walks get a timeline too: pace in mm:ss /km, cadence = (cadence + fraction... | science / analysis | 2.0 | cyclotron/science/tests/test_sections.py; cyclotron/analysis/tests/test_timeline_sections.py | test_sections.py |
 | C.8.1 | Counted steps: intensity active (0) or interval (5) only.... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
 | C.8.2 | Every power target type (power, 3 s, 10 s, 30 s, lap) is scored on 3 s trailing power; HR ... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
-| C.8.3 | Spin-up: the athlete's setting, 0-60 s, default 0, applies forward only.... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
+| C.8.3 | Spin-up: the athlete's setting, 0-60 s, default 0, applies forward only.... | athletes / science | 2.0 | cyclotron/athletes/tests/test_values.py::test_spin_up_limits; cyclotron/science/tests/test_execution.py | test_processing.py |
 | C.8.4 | Seconds with no sensor value stay in the denominator. Zone targets: in that zone; custom r... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
 | C.8.5 | Score band uses the rounded %.... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
 | C.8.6 | ERG completion: none if any step is untimed or a repeat type; planned = all steps (warm-up... | science / analysis | 2.0 | cyclotron/science/tests/test_execution.py | test_processing.py |
@@ -169,7 +173,7 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.12.2 | Coverage: a duration of 2 h or more counts as real when the ride is at least that long; sp... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
 | C.12.3 | Typical rides: medians; label = athlete's tag, else suggested, else "untagged".... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
 | C.12.4 | Aerobic trend: medians with counts, indoor and outdoor together. EF is the last 6 weeks ag... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
-| C.12.5 | Capacity: last 6 tests. Load: 6 Monday-Sunday weeks with activity counts, 7-day load and u... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
+| C.12.5 | Capacity: last 6 tests. Load: 6 Monday-Sunday weeks with activity counts, 7-day load and u... | dataprofile (tests read from athletes values, method test) | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
 | C.12.6 | Technique: all time, off days included; a ride qualifies with L/R balance or a left platfo... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
 | C.12.7 | as_of(day): records, the aerobic summary and recovery norms as they stood on a day, so lat... | dataprofile | 2.0 | cyclotron/dataprofile/tests/test_profile.py | test_coach_notes.py (profile parts) |
 | C.13.1 | Rules and levels: recovery, fitness, sleep and weight show at every input level; FTP retes... | flags | 2.1 | cyclotron/flags/tests/test_flags.py | test_flags.py |
@@ -178,7 +182,7 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.13.4 | Load level: highest 7-day load in the 21 days before each break marked training break (inc... | flags | 2.1 | cyclotron/flags/tests/test_flags.py | test_flags.py |
 | C.13.5 | Fitness: green line = up (once per green spell); red on every one of 21 days = down.... | flags | 2.1 | cyclotron/flags/tests/test_flags.py | test_flags.py |
 | C.13.6 | Repeats per rule and direction. After "noted": fitness ±3.0 points (up: once per green spe... | flags | 2.1 | cyclotron/flags/tests/test_flags.py | test_flags.py |
-| C.13.7 | Flag wording: headline 120 characters at most; every figure key must exist in the package.... | flags | 2.1 | cyclotron/flags/tests/test_flags.py | test_flags.py |
+| C.13.7 | Flag wording: headline 120 characters at most; every figure key must exist in the package.... | flags (finds) / coach (words, on Ask the coach) | 2.1 | cyclotron/flags/tests/test_flags.py; cyclotron/coach/tests/test_flag_chat.py | test_flags.py |
 | C.14.1 | Comparable activities: the 5 most recent of the same sport (rides also the same indoor/out... | coach | 2.0 | cyclotron/coach/tests/test_package.py | test_coach_notes.py |
 | C.14.2 | History: the 3 longest activities of the sport, the 3 biggest Monday-Sunday TRIMP weeks of... | coach | 2.0 | cyclotron/coach/tests/test_package.py | test_coach_notes.py |
 | C.14.3 | Conversation: this activity's questions and answers plus the last 5 activities' threads (a... | coach | 2.0 | cyclotron/coach/tests/test_package.py | test_coach_notes.py |
@@ -191,10 +195,10 @@ Each area's rules are tested in the files named; ported v1 tests run unchanged i
 | C.14.10 | Same workout: the last 3 earlier activities of any sport with the same Garmin workout name... | coach | 2.0 | cyclotron/coach/tests/test_package.py | test_coach_notes.py |
 | C.15.1 | Reply checked before saving; any failure refuses the whole reply: at most 8 questions; sec... | coach | 2.0 | cyclotron/coach/tests/test_reply_checks.py | test_coach_notes.py |
 | C.15.2 | A note goes stale when the label, notes, RPE, feel, off day, processing version or prompt ... | coach | 2.0 | cyclotron/coach/tests/test_reply_checks.py | test_coach_notes.py |
-| C.16.1 | Input level: reviews only (default): reviews and flags key changes, never suggests what to... | athletes / coach | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py | test_profile.py, test_onboarding.py |
+| C.16.1 | Input level: reviews only (v1's default; v2's is suggestions, JP 10 Dec): reviews and flag... | athletes | 2.0 (default changed to suggestions, JP 10 Dec) | cyclotron/athletes/tests/test_coach_profile.py::test_settings_defaults | test_profile.py |
 | C.16.2 | Detail: brief (headline and main finding; 1 section); standard (default; headline, one lin... | athletes / coach | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py | test_profile.py, test_onboarding.py |
 | C.16.3 | Encouragement (praise only, not tone): measured (default; only records and clear improveme... | athletes / coach | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py | test_profile.py, test_onboarding.py |
-| C.16.4 | Profile sections (12): sport background (past sport only), current riding and typical week... | athletes / coach | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py | test_profile.py, test_onboarding.py |
+| C.16.4 | Profile sections (12): sport background (past sport only), current riding and typical week... | athletes / coach (live figures filled in by coach) | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_package.py::test_profile_live_figures | test_profile.py |
 | C.16.5 | Note style for text sections; personal information that isn't about training goes to notes... | athletes / coach | 2.0 | cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py | test_profile.py, test_onboarding.py |
 | C.16.6 | Onboarding close: suggest a solid (not all-out) 5-minute effort and, another day, a solid ... | coach | 2.0 | cyclotron/coach/tests/test_onboarding.py | test_onboarding.py |
 | C.17.1 | Targets stored as % only: 30-300% of FTP, 50-100% of max HR; converted half-up to watts or... | plan | 2.2 | cyclotron/plan/tests/test_workouts.py | test_workouts.py |
@@ -213,35 +217,35 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | activity_data.py | 44 | `BATTERY_LOW` | web | not built (JP, 10 Dec: C.18 left out) | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
 | activity_data.py | 45 | `BATTERY_LOW_PCT` | web | not built (JP, 10 Dec: C.18 left out) | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
 | activity_format.py | 13 | `FEEL_NAMES` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_format.py | 35 | `BENEFITS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_format.py | 46 | `TRAINING_EFFECT_WORDS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
+| activity_format.py | 35 | `BENEFITS` | web | not carried: Garmin Training Effect (D2 rule 0) | none |
+| activity_format.py | 46 | `TRAINING_EFFECT_WORDS` | web | not carried: Garmin Training Effect (D2 rule 0) | none |
 | activity_format.py | 177 | `KIND_UNITS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
 | activity_log.py | 21 | `TAG_GROUPS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
 | activity_log.py | 51 | `TAGS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
 | activity_log.py | 52 | `TAG_NAMES` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
 | activity_log.py | 53 | `TAG_LINES` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| activity_log.py | 54 | `TEST_TAGS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| activity_log.py | 55 | `TEST_SECONDS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
+| activity_log.py | 54 | `TEST_TAGS` | suggestions | 2.1 | `cyclotron/suggestions/tests/test_test_labels.py`, ports v1 `tests/test_activity_log.py` |
+| activity_log.py | 55 | `TEST_SECONDS` | suggestions | 2.1 | `cyclotron/suggestions/tests/test_test_labels.py`, ports v1 `tests/test_activity_log.py` |
 | activity_log.py | 56 | `FEEL_CHOICES` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
 | activity_log.py | 88 | `CHECK_ANSWERS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| activity_log.py | 122 | `TEST_COLUMNS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| activity_page.py | 42 | `SEMICIRCLE_DEG` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
+| activity_log.py | 122 | `TEST_COLUMNS` | suggestions | 2.1 | `cyclotron/suggestions/tests/test_test_labels.py`, ports v1 `tests/test_activity_log.py` |
+| activity_page.py | 42 | `SEMICIRCLE_DEG` | web | not carried: maps stay in Garmin | none |
 | activity_page.py | 48 | `STOP_MIN_S` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
 | activity_page.py | 49 | `STILL_KPH` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
 | activity_page.py | 50 | `JOIN_GAP_S` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_page.py | 618 | `_NO_TOTAL` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
+| activity_page.py | 618 | `_NO_TOTAL` | web | not carried: C.18 left out (JP, 10 Dec) | none |
 | activity_store.py | 19 | `SESSION_MESG` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
 | activity_store.py | 20 | `GEAR_EVENTS` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
 | activity_store.py | 21 | `STEADY_VI` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
 | activity_store.py | 254 | `GARMIN_PRODUCT_NAMES` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
 | activity_store.py | 263 | `MAKER_NAMES` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
-| activity_store.py | 462 | `ACTIVITY_SELECT` | analysis | 2.0 | `cyclotron/analysis/tests/test_stored_fields.py`, ports v1 `tests/test_activity_store.py` |
-| activity_zones.py | 14 | `HR_BANDS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_zones.py | 15 | `POWER_BANDS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_zones.py | 16 | `MIN_BAR_PCT` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_zones.py | 60 | `CURVE_LABELS` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_zones.py | 61 | `CURVE_CROWDED` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
-| activity_zones.py | 62 | `COMPARE` | web | 2.0 | `cyclotron/web/tests/test_activity_page.py`, ports v1 `tests/test_activity_page.py` |
+| activity_store.py | 462 | `ACTIVITY_SELECT` | analysis | not carried: schema rebuilt (D3 §2) | none |
+| activity_zones.py | 14 | `HR_BANDS` | web | not built (JP, 10 Dec: C.18 left out) | none |
+| activity_zones.py | 15 | `POWER_BANDS` | web | not built (JP, 10 Dec: C.18 left out) | none |
+| activity_zones.py | 16 | `MIN_BAR_PCT` | web | not built (JP, 10 Dec: C.18 left out) | none |
+| activity_zones.py | 60 | `CURVE_LABELS` | web | not built (JP, 10 Dec: C.18 left out) | none |
+| activity_zones.py | 61 | `CURVE_CROWDED` | web | not built (JP, 10 Dec: C.18 left out) | none |
+| activity_zones.py | 62 | `COMPARE` | web | not built (JP, 10 Dec: C.18 left out) | none |
 | athlete_profile.py | 23 | `KINDS` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_ftp_and_hr.py` |
 | athlete_profile.py | 24 | `SEXES` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_ftp_and_hr.py` |
 | athlete_profile.py | 25 | `SOURCES` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_ftp_and_hr.py` |
@@ -258,26 +262,26 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | card_health.py | 46 | `BAND_WORDS` | web | not built (JP, 10 Dec: C.18 left out) | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | card_health.py | 171 | `STATUS_POINT` | web | not built (JP, 10 Dec: C.18 left out) | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | card_health.py | 353 | `WEIGHT_OVERLAYS` | web | not built (JP, 10 Dec: C.18 left out) | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
-| card_pages.py | 29 | `PAGES` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
-| card_pages.py | 45 | `HEALTH_MENU` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
+| card_pages.py | 29 | `PAGES` | web | not built (v1 card pages; v2 Home is D4) | none |
+| card_pages.py | 45 | `HEALTH_MENU` | web | not built (v1 card pages; v2 Home is D4) | none |
 | card_parts.py | 13 | `PERIODS` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | card_parts.py | 14 | `DEFAULT_PERIOD` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
-| card_training.py | 30 | `POWER_RECORDS` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
+| card_training.py | 30 | `POWER_RECORDS` | web | changed: Part B 3 (21 durations) | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | cards.py | 17 | `FOCUS_DAYS` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | cards.py | 18 | `SPORT_DAYS` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | cards.py | 20 | `RECENT` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | cards.py | 23 | `SPORT_NOUNS` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
 | cards.py | 31 | `SPORT_NAMES` | web | 2.0 | `cyclotron/web/tests/test_home.py`, ports v1 `tests/test_card_pages.py` |
-| coach_api.py | 22 | `API_URL` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 23 | `API_VERSION` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 24 | `MODEL` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 27 | `EFFORTS` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 28 | `THINKING_TOKENS` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 31 | `TIMEOUT` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
+| coach_api.py | 22 | `API_URL` | coach | not carried: anthropic SDK (D3 §7.3) | none |
+| coach_api.py | 23 | `API_VERSION` | coach | not carried: anthropic SDK (D3 §7.3) | none |
+| coach_api.py | 24 | `MODEL` | coach | changed: Opus 5.5 default (JP, 10 Dec) | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
+| coach_api.py | 27 | `EFFORTS` | coach | changed: reply, chat, weekly added (D3 §7.3) | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
+| coach_api.py | 28 | `THINKING_TOKENS` | coach | not carried: adaptive thinking (D3 §7.3) | none |
+| coach_api.py | 31 | `TIMEOUT` | coach | not carried: anthropic SDK (D3 §7.3) | none |
 | coach_api.py | 33 | `MAX_RETRIES` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 34 | `BACKOFF_S` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 35 | `MAX_RETRY_AFTER_S` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
-| coach_api.py | 36 | `RETRY_STATUSES` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
+| coach_api.py | 34 | `BACKOFF_S` | coach | not carried: anthropic SDK (D3 §7.3) | none |
+| coach_api.py | 35 | `MAX_RETRY_AFTER_S` | coach | not carried: anthropic SDK (D3 §7.3) | none |
+| coach_api.py | 36 | `RETRY_STATUSES` | coach | not carried: anthropic SDK (D3 §7.3) | none |
 | coach_api.py | 37 | `SPEND_LIMIT_PREFIX` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
 | coach_api.py | 38 | `SPEND_CAP_CODE` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
 | coach_api.py | 282 | `SCHEMA_KEYWORDS` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py`, ports v1 `tests/test_coach_api.py` |
@@ -318,13 +322,13 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | coach_timeline.py | 17 | `CLIMBPRO_START` | analysis | 2.0 | `cyclotron/analysis/tests/test_timeline_sections.py`, ports v1 `tests/test_sections.py` |
 | coach_timeline.py | 17 | `CLIMBPRO_COMPLETE` | analysis | 2.0 | `cyclotron/analysis/tests/test_timeline_sections.py`, ports v1 `tests/test_sections.py` |
 | coach_timeline.py | 18 | `KIND_NAMES` | analysis | 2.0 | `cyclotron/analysis/tests/test_timeline_sections.py`, ports v1 `tests/test_sections.py` |
-| coach_timeline.py | 31 | `LEVEL_NAMES` | analysis | 2.0 | `cyclotron/analysis/tests/test_timeline_sections.py`, ports v1 `tests/test_sections.py` |
+| coach_timeline.py | 31 | `LEVEL_NAMES` | analysis | changed: Part B 17 (no 'Garmin Z2') | `cyclotron/analysis/tests/test_timeline_sections.py`, ports v1 `tests/test_sections.py` |
 | config.py | 9 | `HISTORY_DAYS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
 | config.py | 13 | `HEALTH_WINDOW_START_HOUR` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
 | config.py | 14 | `HEALTH_WINDOW_END_HOUR` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
 | config.py | 15 | `HEALTH_INTERVAL_MIN` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
 | config.py | 18 | `OPEN_SYNC_MIN_GAP_MIN` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| config.py | 21 | `KEY_EXPIRY_WARNING_DAYS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
+| config.py | 21 | `KEY_EXPIRY_WARNING_DAYS` | garmin | 2.0 | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
 | connect_delivery.py | 34 | `PENDING_MAX` | connect | 2.3 | `cyclotron/connect/tests/test_delivery.py`, ports v1 `tests/test_connect_delivery.py` |
 | connect_delivery.py | 35 | `CALENDAR_DAYS` | connect | 2.3 | `cyclotron/connect/tests/test_delivery.py`, ports v1 `tests/test_connect_delivery.py` |
 | connect_delivery.py | 36 | `CYCLING` | connect | 2.3 | `cyclotron/connect/tests/test_delivery.py`, ports v1 `tests/test_connect_delivery.py` |
@@ -338,7 +342,7 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | data_profile.py | 37 | `NORM_DAYS` | dataprofile | 2.0 | `cyclotron/dataprofile/tests/test_profile.py`, ports v1 `tests/test_coach_notes.py` |
 | data_profile.py | 38 | `LOAD_WEEKS` | dataprofile | 2.0 | `cyclotron/dataprofile/tests/test_profile.py`, ports v1 `tests/test_coach_notes.py` |
 | data_profile.py | 39 | `TECHNIQUE_READY_RIDES` | dataprofile | 2.0 | `cyclotron/dataprofile/tests/test_profile.py`, ports v1 `tests/test_coach_notes.py` |
-| db.py | 30 | `ATHLETE` | platform | 2.0 | `cyclotron/platform/tests/test_db.py` |
+| db.py | 30 | `ATHLETE` | platform | not carried: schema rebuilt (D3 §2) | none |
 | display.py | 81 | `STEP_TYPES` | science | 2.0 | `cyclotron/science/tests/test_rounding.py`, ports v1 `tests/test_display.py` |
 | execution.py | 24 | `COUNTED_INTENSITY` | science | 2.0 | `cyclotron/science/tests/test_execution.py`, ports v1 `tests/test_processing.py` |
 | execution.py | 25 | `POWER_TARGETS` | science | 2.0 | `cyclotron/science/tests/test_execution.py`, ports v1 `tests/test_processing.py` |
@@ -351,7 +355,7 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | execution.py | 59 | `SCORE_BANDS` | science | 2.0 | `cyclotron/science/tests/test_execution.py`, ports v1 `tests/test_processing.py` |
 | fit_reader.py | 21 | `ACTIVITY_FILE` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_reader.py | 24 | `_KEY_TO_NAME` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
-| fit_schema.py | 27 | `STORED_MESSAGES` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
+| fit_schema.py | 27 | `STORED_MESSAGES` | fit | not carried: FIT parts only (D3 §2) | none |
 | fit_schema.py | 59 | `HANDLED_ELSEWHERE` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_schema.py | 62 | `FILE_LEVEL` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_schema.py | 67 | `BIT_FIELD_TYPES` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
@@ -360,11 +364,11 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | fit_schema.py | 89 | `TIME_LOCAL` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_schema.py | 90 | `FIT_EPOCH_S` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_schema.py | 91 | `RELATIVE_TIME_BELOW` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
-| fit_schema.py | 94 | `UNIT_SUFFIX` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
+| fit_schema.py | 94 | `UNIT_SUFFIX` | fit | not carried: no FIT tables (D3 §2) | none |
 | fit_schema.py | 151 | `SEMICIRCLE_TO_DEG` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
-| fit_schema.py | 196 | `SQL_TYPE` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
-| fit_schema.py | 377 | `UTC_CHECK` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
-| fit_schema.py | 378 | `LOCAL_CHECK` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
+| fit_schema.py | 196 | `SQL_TYPE` | fit | not carried: no FIT tables (D3 §2) | none |
+| fit_schema.py | 377 | `UTC_CHECK` | fit | not carried: no FIT tables (D3 §2) | none |
+| fit_schema.py | 378 | `LOCAL_CHECK` | fit | not carried: no FIT tables (D3 §2) | none |
 | fit_schema.py | 381 | `NOTE_KINDS` | fit | 2.0 | `cyclotron/fit/tests/test_read.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_store.py | 14 | `FIT_READER_VERSION` | activities | 2.0 | `cyclotron/activities/tests/test_store.py`, ports v1 `tests/test_fit_tables.py` |
 | fit_store.py | 16 | `_FIT_EPOCH` | activities | 2.0 | `cyclotron/activities/tests/test_store.py`, ports v1 `tests/test_fit_tables.py` |
@@ -397,12 +401,12 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | flags.py | 81 | `FITNESS_STEP_PCT` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
 | flags.py | 83 | `WEEK_DAYS` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
 | flags.py | 84 | `QUIET_DAYS` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
-| flags.py | 86 | `PROMPT_VERSION` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
-| flags.py | 87 | `PROMPT_PATH` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
-| flags.py | 88 | `REPLY_TOKENS` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
-| flags.py | 89 | `DEFAULT_LEVEL` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
+| flags.py | 86 | `PROMPT_VERSION` | coach | 2.1 | `cyclotron/coach/tests/test_flag_chat.py`, ports v1 `tests/test_flags.py` |
+| flags.py | 87 | `PROMPT_PATH` | coach | 2.1 | `cyclotron/coach/tests/test_flag_chat.py`, ports v1 `tests/test_flags.py` |
+| flags.py | 88 | `REPLY_TOKENS` | coach | 2.1 | `cyclotron/coach/tests/test_flag_chat.py`, ports v1 `tests/test_flags.py` |
+| flags.py | 89 | `DEFAULT_LEVEL` | athletes | changed: suggestions (JP, 10 Dec) | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_flags.py` |
 | flags.py | 90 | `SUGGESTION_RULES` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
-| flags.py | 577 | `SCHEMA` | flags | 2.1 | `cyclotron/flags/tests/test_flags.py`, ports v1 `tests/test_flags.py` |
+| flags.py | 577 | `SCHEMA` | coach | 2.1 | `cyclotron/coach/tests/test_flag_chat.py`, ports v1 `tests/test_flags.py` |
 | ftp.py | 18 | `TEST_FACTOR` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_ftp_and_hr.py` |
 | garmin_figures.py | 13 | `SUMMARY_KEYS` | activities | 2.0 | `cyclotron/activities/tests/test_garmin_figures.py`, ports v1 `tests/test_activity_store.py` |
 | garmin_figures.py | 25 | `WHOLE` | activities | 2.0 | `cyclotron/activities/tests/test_garmin_figures.py`, ports v1 `tests/test_activity_store.py` |
@@ -416,7 +420,7 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | icons.py | 83 | `SPORT_ICON` | web | 2.0 | `cyclotron/web/tests/test_pages.py` |
 | icons.py | 92 | `CARD_ICON` | web | 2.0 | `cyclotron/web/tests/test_pages.py` |
 | intensity.py | 14 | `BANDS` | trends | 2.0 | `cyclotron/trends/tests/test_intensity.py`, ports v1 `tests/test_intensity.py` |
-| intensity.py | 20 | `MIXES` | trends | 2.0 | `cyclotron/trends/tests/test_intensity.py`, ports v1 `tests/test_intensity.py` |
+| intensity.py | 20 | `MIXES` | science | 2.0 | `cyclotron/science/tests/test_intensity_mix.py`, ports v1 `tests/test_intensity.py` |
 | intensity.py | 23 | `RANGES` | trends | 2.0 | `cyclotron/trends/tests/test_intensity.py`, ports v1 `tests/test_intensity.py` |
 | intensity.py | 31 | `SHIFT_POINTS` | trends | 2.0 | `cyclotron/trends/tests/test_intensity.py`, ports v1 `tests/test_intensity.py` |
 | load.py | 23 | `WEIGHTING` | science | 2.0 | `cyclotron/science/tests/test_load.py`, ports v1 `tests/test_load.py` |
@@ -440,10 +444,10 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | onboarding.py | 171 | `SECTION_LIST` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
 | onboarding.py | 187 | `SYSTEM` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
 | onboarding.py | 303 | `FIELDS` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
-| onboarding.py | 316 | `WEIGHT_KG` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
-| onboarding.py | 317 | `MAX_HR_BPM` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
-| onboarding.py | 318 | `FTP_W` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
-| onboarding.py | 320 | `NUMBER_INPUTS` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
+| onboarding.py | 316 | `WEIGHT_KG` | athletes | not carried: weight from Garmin only (JP, 10 Dec) | none |
+| onboarding.py | 317 | `MAX_HR_BPM` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_onboarding.py` |
+| onboarding.py | 318 | `FTP_W` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_onboarding.py` |
+| onboarding.py | 320 | `NUMBER_INPUTS` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_onboarding.py` |
 | onboarding.py | 391 | `SCHEMA` | coach | 2.0 | `cyclotron/coach/tests/test_onboarding.py`, ports v1 `tests/test_onboarding.py` |
 | plan.py | 336 | `SESSION_SELECT` | plan | 2.2 | `cyclotron/plan/tests/test_matching.py`, ports v1 `tests/test_plan.py` |
 | processing.py | 47 | `PROCESSING_VERSION` | analysis | 2.0 | `cyclotron/analysis/tests/test_process.py`, ports v1 `tests/test_processing.py` |
@@ -457,7 +461,7 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | profile.py | 48 | `TEXT_SECTIONS` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
 | profile.py | 51 | `COMPANY` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
 | profile.py | 52 | `STYLES` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
-| profile.py | 53 | `MIXES` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
+| profile.py | 53 | `MIXES` | athletes | 2.0 (reads science.MIXES) | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
 | profile.py | 54 | `INJURY_STATUS` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
 | profile.py | 55 | `SOURCES` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
 | profile.py | 58 | `NOTE_STYLE` | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py`, ports v1 `tests/test_profile.py` |
@@ -554,18 +558,18 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | steady_blocks.py | 27 | `THRESHOLD_FROM_PCT` | science | 2.0 | `cyclotron/science/tests/test_steady_blocks.py`, ports v1 `tests/test_steady_blocks.py` |
 | steady_blocks.py | 28 | `MIN_S` | science | 2.0 | `cyclotron/science/tests/test_steady_blocks.py`, ports v1 `tests/test_steady_blocks.py` |
 | suggestions.py | 16 | `FTP_MARGIN` | suggestions | 2.1 | `cyclotron/suggestions/tests/test_suggestions.py`, ports v1 `tests/test_ftp_and_hr.py` |
-| sync.py | 31 | `PAGE_SIZE` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
+| sync.py | 31 | `PAGE_SIZE` | garmin | 2.0 | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
 | sync.py | 32 | `HISTORY_CHUNK_DAYS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| sync.py | 35 | `DAY_KINDS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| sync.py | 43 | `RANGE_KINDS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| sync.py | 127 | `SLEEP_KEYS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| sync.py | 152 | `TYPE_SPORTS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| sync.py | 275 | `WEIGH_IN_RANGE_DAYS` | sync | 2.0 | `cyclotron/sync/tests/test_sync.py`, ports v1 `tests/test_sync.py` |
-| tag_check.py | 21 | `CHECK_FROM` | analysis | 2.0 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
+| sync.py | 35 | `DAY_KINDS` | garmin | changed: Part B 11 (no Body Battery, stress) | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
+| sync.py | 43 | `RANGE_KINDS` | garmin | changed: Part B 11 (no Body Battery, stress) | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
+| sync.py | 127 | `SLEEP_KEYS` | garmin | 2.0 | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
+| sync.py | 152 | `TYPE_SPORTS` | activities | 2.0 | `cyclotron/activities/tests/test_sport_map.py`, ports v1 `tests/test_sync.py` |
+| sync.py | 275 | `WEIGH_IN_RANGE_DAYS` | garmin | 2.0 | `cyclotron/garmin/tests/test_fetch.py`, ports v1 `tests/test_sync.py` |
+| tag_check.py | 21 | `CHECK_FROM` | analysis | changed: Part B 18 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
 | tag_check.py | 22 | `CHECKED_TAGS` | analysis | 2.0 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
 | tag_check.py | 23 | `MIN_SECONDS` | analysis | 2.0 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
 | tag_check.py | 24 | `GAP` | analysis | 2.0 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
-| tag_check.py | 38 | `SELECT` | analysis | 2.0 | `cyclotron/analysis/tests/test_tag_check.py`, ports v1 `tests/test_tag_check.py` |
+| tag_check.py | 38 | `SELECT` | analysis | not carried: schema rebuilt (D3 §2) | none |
 | timeline.py | 18 | `TIMER_EVENT` | science | 2.0 | `cyclotron/science/tests/test_timeline.py`, ports v1 `tests/test_timeline.py` |
 | timeline.py | 19 | `TIMER_ON` | science | 2.0 | `cyclotron/science/tests/test_timeline.py`, ports v1 `tests/test_timeline.py` |
 | timeline.py | 20 | `TIMER_OFF` | science | 2.0 | `cyclotron/science/tests/test_timeline.py`, ports v1 `tests/test_timeline.py` |
@@ -646,45 +650,45 @@ Every constant below is checked by `tests/test_annex_constants.py`: it reads thi
 | zones.py | 26 | `COASTING` | science | 2.0 | `cyclotron/science/tests/test_zones.py`, ports v1 `tests/test_zones.py` |
 | routes/accounts.py | 72 | `MAX_FAILED_LOGINS` | accounts | 2.0 | `cyclotron/accounts/tests/test_accounts.py`, ports v1 `tests/test_main.py` |
 | routes/accounts.py | 73 | `LOCK_MINUTES` | accounts | 2.0 | `cyclotron/accounts/tests/test_accounts.py`, ports v1 `tests/test_main.py` |
-| routes/calendar.py | 24 | `SHOW_KEY` | plan | 2.2 | `cyclotron/plan/tests/test_matching.py`, ports v1 `tests/test_calendar.py` |
-| routes/calendar.py | 25 | `WEEKLY_KEY` | plan | 2.2 | `cyclotron/plan/tests/test_matching.py`, ports v1 `tests/test_calendar.py` |
-| routes/pages.py | 121 | `MESSAGE_STATUS` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| routes/pages.py | 167 | `BREAK_NAMES` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| routes/pages.py | 420 | `COACH_LANDING` | activities | 2.0 | `cyclotron/activities/tests/test_input.py`, ports v1 `tests/test_activity_log.py` |
-| routes/profile.py | 17 | `SECTIONS` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_profile.py` |
-| routes/profile.py | 34 | `SECTION_SLUGS` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_profile.py` |
-| routes/settings.py | 39 | `SECTIONS` | athletes | 2.0 | `cyclotron/athletes/tests/test_values.py`, ports v1 `tests/test_ftp_and_hr.py` |
-| routes/workouts.py | 23 | `DURATIONS` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 31 | `SLOTS` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 32 | `TARGET_FIELDS` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 33 | `STEP_FIELDS` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 46 | `BLANK_STEP` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 47 | `NEW_STEP` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 55 | `NEW_RECOVER` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 56 | `ACTION` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 57 | `CLOCK` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
-| routes/workouts.py | 58 | `DECIMAL` | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/calendar.py | 24 | `SHOW_KEY` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_calendar.py` |
+| routes/calendar.py | 25 | `WEEKLY_KEY` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_calendar.py` |
+| routes/pages.py | 121 | `MESSAGE_STATUS` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_activity_log.py` |
+| routes/pages.py | 167 | `BREAK_NAMES` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_activity_log.py` |
+| routes/pages.py | 420 | `COACH_LANDING` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_activity_log.py` |
+| routes/profile.py | 17 | `SECTIONS` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_profile.py` |
+| routes/profile.py | 34 | `SECTION_SLUGS` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_profile.py` |
+| routes/settings.py | 39 | `SECTIONS` | web | 2.0 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_ftp_and_hr.py` |
+| routes/workouts.py | 23 | `DURATIONS` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 31 | `SLOTS` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 32 | `TARGET_FIELDS` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 33 | `STEP_FIELDS` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 46 | `BLANK_STEP` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 47 | `NEW_STEP` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 55 | `NEW_RECOVER` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 56 | `ACTION` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 57 | `CLOCK` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
+| routes/workouts.py | 58 | `DECIMAL` | web | 2.2 | `cyclotron/web/tests/test_pages.py`, ports v1 `tests/test_workout_pages.py` |
 | tools/effort_sweep.py | 20 | `EFFORT_LEVELS` | coach | 2.0 | `cyclotron/coach/tests/test_calls.py` |
 | tools/fit_profile.py | 12 | `OUT` | fit | 2.0 | `cyclotron/fit/tests/test_read.py` |
 | tools/fit_schema.py | 20 | `ROOT` | fit | replaced: FIT parts only (JP, 10 Dec) | none |
 | tools/fit_schema.py | 27 | `STEP_NAME` | fit | replaced: FIT parts only (JP, 10 Dec) | none |
-| migrations/0002_new_data_model.py | 42 | `HISTORY` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 48 | `REPLACED` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 60 | `TABLES` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 411 | `AFTER` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 465 | `TRIGGERS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 474 | `TAGS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 489 | `EFFORT_KINDS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 497 | `GOAL_MEASURES` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 505 | `SECTION_KINDS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 517 | `SOURCES` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 518 | `OLD_SOURCES` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 519 | `EVENT_KINDS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 520 | `TEXT_SECTIONS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 521 | `RETIRED_SECTIONS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 522 | `ROLES` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 523 | `INDOOR_SUB_SPORTS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
-| migrations/0002_new_data_model.py | 524 | `WEEKDAYS` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migration_0002.py` |
+| migrations/0002_new_data_model.py | 42 | `HISTORY` | platform | not carried: schema rebuilt (D3 §2) | none |
+| migrations/0002_new_data_model.py | 48 | `REPLACED` | platform | not carried: schema rebuilt (D3 §2) | none |
+| migrations/0002_new_data_model.py | 60 | `TABLES` | platform | not carried: schema rebuilt (D3 §2) | none |
+| migrations/0002_new_data_model.py | 411 | `AFTER` | platform | not carried: schema rebuilt (D3 §2) | none |
+| migrations/0002_new_data_model.py | 465 | `TRIGGERS` | platform | not carried: schema rebuilt (D3 §2) | none |
+| migrations/0002_new_data_model.py | 474 | `TAGS` | activities | 2.0 (seed data in the owner's migration) | `cyclotron/activities/tests/test_sport_map.py` |
+| migrations/0002_new_data_model.py | 489 | `EFFORT_KINDS` | science | 2.0 (seed data in the owner's migration) | `cyclotron/science/tests/test_intensity_mix.py` |
+| migrations/0002_new_data_model.py | 497 | `GOAL_MEASURES` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 505 | `SECTION_KINDS` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 517 | `SOURCES` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 518 | `OLD_SOURCES` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 519 | `EVENT_KINDS` | platform | 2.0 (seed data in the owner's migration) | `cyclotron/platform/tests/test_events.py` |
+| migrations/0002_new_data_model.py | 520 | `TEXT_SECTIONS` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 521 | `RETIRED_SECTIONS` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
+| migrations/0002_new_data_model.py | 522 | `ROLES` | coach | 2.0 (seed data in the owner's migration) | `cyclotron/coach/tests/test_flag_chat.py` |
+| migrations/0002_new_data_model.py | 523 | `INDOOR_SUB_SPORTS` | fit | 2.0 (seed data in the owner's migration) | `cyclotron/fit/tests/test_read.py` |
+| migrations/0002_new_data_model.py | 524 | `WEEKDAYS` | athletes | 2.0 (seed data in the owner's migration) | `cyclotron/athletes/tests/test_values.py` |
 | migrations/__init__.py | 29 | `MIN_SQLITE` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migrations.py` |
 | migrations/__init__.py | 30 | `FOLDER` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migrations.py` |
 | migrations/__init__.py | 31 | `FILE_NAME` | platform | 2.0 | `cyclotron/platform/tests/test_migrations.py`, ports v1 `tests/test_migrations.py` |
@@ -710,7 +714,7 @@ Each edge case gets its own named test in the file given, as Part A asks.
 | E.3 | Processing | analysis | 2.0 | `cyclotron/analysis/tests/test_process.py` |
 | E.4 | Last hour, drift, durability, best efforts, IF/TSS | science | 2.0 | `cyclotron/science/tests/test_metrics.py` |
 | E.5 | Zones | science | 2.0 | `cyclotron/science/tests/test_zones.py` |
-| E.6 | Ride zone table | web | 2.0 | `cyclotron/web/tests/test_activity_page.py` |
+| E.6 | Ride zone table | web | not built | not built (ride display, C.18 left out, JP 10 Dec) |
 | E.7 | TRIMP | science | 2.0 | `cyclotron/science/tests/test_load.py` |
 | E.8 | Ride parts and energy split | science | 2.0 | `cyclotron/science/tests/test_ride_parts.py` |
 | E.9 | Steady blocks | science | 2.0 | `cyclotron/science/tests/test_steady_blocks.py` |
@@ -727,9 +731,9 @@ Each edge case gets its own named test in the file given, as Part A asks.
 | E.20 | Coach package | coach | 2.0 | `cyclotron/coach/tests/test_package.py` |
 | E.21 | Note checks | coach | 2.0 | `cyclotron/coach/tests/test_reply_checks.py` |
 | E.22 | Athlete profile | athletes | 2.0 | `cyclotron/athletes/tests/test_coach_profile.py` |
-| E.23 | Onboarding | coach / athletes | 2.0 | `cyclotron/coach/tests/test_onboarding.py; athletes/tests/test_values.py` |
+| E.23 | Onboarding | coach / athletes / web | 2.0 | `cyclotron/coach/tests/test_onboarding.py; athletes/tests/test_values.py` |
 | E.24 | Workouts | plan | 2.2 | `cyclotron/plan/tests/test_workouts.py` |
-| E.25 | Plan matching | plan | 2.2 | `cyclotron/plan/tests/test_matching.py` |
+| E.25 | Plan matching | plan / connect | 2.0 | `cyclotron/plan/tests/test_matching.py; connect/tests/test_delivery.py` |
 | E.26 | Connect delivery | connect | 2.3 | `cyclotron/connect/tests/test_delivery.py` |
 | E.27 | Sync | garmin / sync / activities | 2.0 | `cyclotron/garmin/tests/test_fetch.py; activities/tests/test_sport_map.py` |
 | E.28 | Entry limits | athletes / activities | 2.0 | `cyclotron/athletes/tests/test_values.py; activities/tests/test_input.py` |

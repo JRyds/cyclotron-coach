@@ -302,7 +302,7 @@ Each is either decided by JP or a v2 addition on top of v1. None removes a v1 ru
 
 ### C.16 Coach settings and profile (`profile.py`, `profile_models.py`, `onboarding.py`)
 
-1. Input level: reviews only (default): reviews and flags key changes, never suggests what to ride; questions: also
+1. Input level: reviews only (v1's default; v2's is suggestions, JP 10 Dec): reviews and flags key changes, never suggests what to ride; questions: also
    asks questions that help the athlete decide; suggestions: also suggests sessions and targets.
 2. Detail: brief (headline and main finding; 1 section); standard (default; headline, one line per group, what it
    adds up to; 2); full (also each metric against similar rides and records; 3).
