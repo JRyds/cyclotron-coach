@@ -17,7 +17,7 @@ narrows a feature of the brief, D2 or the annex.
 Part C rules, 488 Part D rows, 30 Part E cases) to the module that owns it and the test that proves it. The annex
 part is generated from the annex by `tools/traceability.py`, so no row can be missed.
 
-**Decision for JP (section 12):** the coach model. v1's screen-only figures (annex C.18) are left out (JP, 10 Dec).
+**Decided by JP (section 12):** the coach defaults to Opus 5.5; v1's screen-only figures (annex C.18) are left out.
 
 ---
 
@@ -411,7 +411,7 @@ and that call's token counts.
 
 | Setting | Value | Source |
 | --- | --- | --- |
-| Model | Admin setting. v1 used `claude-sonnet-5-5`; recommended default `claude-opus-5-5` (decision 1, section 12) | v1 `coach_api.MODEL` |
+| Model | `claude-opus-5-5` by default (JP, 10 Dec); admin can switch. v1 used `claude-sonnet-5-5` | v1 `coach_api.MODEL` |
 | Thinking | Adaptive | Opus 5.5 and Sonnet 5.5 reject turning it off |
 | Effort | Check `medium`, note `high`, flag `medium`, onboarding `medium`, key test `low` | v1 `coach_api.EFFORTS`; set explicitly because Opus 5.5 defaults to `medium` |
 | Output | Structured outputs (`output_config.format`) with Pydantic models | v1 used structured JSON replies |
@@ -480,9 +480,9 @@ Each adds one module in its own layer; no 2.0 interface changes.
 | Durability steps and own climbs against ClimbPro | On JP's and Sofia's rides, when `analysis` is built |
 | Real token use and cost per call | From `coach_calls` after the first coached rides |
 
-## 12. Decisions for JP
+## 12. Decided by JP (10 Dec)
 
-1. **Coach model.** v1 used Sonnet 5.5. Recommended: Opus 5.5 as the default, switchable in admin settings, because
+1. **Coach model: Opus 5.5 by default (JP, 10 Dec).** v1 used Sonnet 5.5. Opus 5.5 is the default, switchable in admin settings, because
    coaching judgement is the product and the cost gap is small for two people. Prices (Anthropic, Dec 2026): Opus
    5.5 $4 in and $20 out per million tokens, Sonnet 5.5 $2 and $10. **Estimate, not measured:** about 12,000 tokens
    in and 3,000 out per call, three calls a ride, 32 rides a month for two athletes is roughly $10 a month on Opus
