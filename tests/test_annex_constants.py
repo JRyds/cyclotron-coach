@@ -10,13 +10,14 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILT = {"platform", "accounts", "settings", "athletes", "science"}
+BUILT = {"platform", "accounts", "settings", "athletes", "science", "fit"}
 
 # Deliberate differences, each with its reason. Nothing else may differ.
 DIFFERENT = {
     ("migrations/__init__.py", "FOLDER"): "v2 keeps one migrations folder per module, so this is the folder's name",
     ("migrations/__init__.py", "FILE_NAME"): "v2 steps are SQL only; v1's Python steps rebuilt v1's schema",
     ("profile.py", "MIXES"): "the list moved from v1 intensity.py to science (D3 section 1.1); same value",
+    ("tools/fit_profile.py", "OUT"): "v1's developer tool that wrote a FIT reference page; no screen or figure uses it",
     ("metrics.py", "BEST_EFFORT_SECONDS"): "v1's 18 durations plus 3, 7 and 12 minutes (annex Part B 3)",
     ("onboarding.py", "NUMBER_INPUTS"): "no weight on the form: weight comes from Garmin weigh-ins (JP, 10 Dec)",
 }
@@ -80,7 +81,7 @@ def _squash(text: str) -> str:
 def without_comments(text: str) -> str:
     """The annex flattens v1's values onto one line, so a v1 comment runs up to the closing bracket."""
     text = re.sub(r"#[^\n\"]*?(?=\s*\")", "", text)  # a comment before the next string
-    return re.sub(r"#[^\n]*?(?=\s*[\]\)}]\s*$)", "", text)
+    return re.sub(r"#[^\n]*?(?=(\s*[\]\)}])+\s*$)", "", text)
 
 
 def same(v2: ast.expr, v1_text: str) -> bool:

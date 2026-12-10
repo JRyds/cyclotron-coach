@@ -34,11 +34,11 @@ packages_with_private_modules = cyclotron
 # protected_modules = garmin_personal_api
 # allowed_importers = cyclotron.garmin
 
-# [importlinter:contract:fit-lib]
-# name = Only fit reads FIT files
-# type = protected
-# protected_modules = garmin_fit_sdk
-# allowed_importers = cyclotron.fit
+[importlinter:contract:fit-lib]
+name = Only fit reads FIT files
+type = protected
+protected_modules = garmin_fit_sdk
+allowed_importers = cyclotron.fit
 
 # [importlinter:contract:anthropic-lib]
 # name = Only coach calls Anthropic
