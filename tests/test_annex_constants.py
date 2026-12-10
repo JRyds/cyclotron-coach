@@ -10,7 +10,19 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILT = {"platform", "accounts", "settings", "athletes", "science", "fit", "garmin", "health", "activities", "analysis"}
+BUILT = {
+    "platform",
+    "accounts",
+    "settings",
+    "athletes",
+    "science",
+    "fit",
+    "garmin",
+    "health",
+    "activities",
+    "analysis",
+    "trends",
+}
 
 # Deliberate differences, each with its reason. Nothing else may differ.
 DIFFERENT = {
@@ -28,6 +40,10 @@ DIFFERENT = {
     ("garmin_figures.py", "KILOJOULES"): "food is the one figure shown in kJ: activities food_kj()",
     ("activity_store.py", "STEADY_VI"): "the same value lives in science (_aerobic.py), which works out EF",
     ("coach_timeline.py", "FIELDS"): "the same dict; v1's timeline module is v2's science module",
+    ("intensity.py", "BANDS"): "v1's intensity.py is copied whole into science (_intensity.py); same value",
+    ("intensity.py", "RANGES"): "v1's intensity.py is copied whole into science (_intensity.py); same value",
+    ("intensity.py", "SHIFT_POINTS"): "v1's intensity.py is copied whole into science (_intensity.py); same value",
+    ("trends.py", "BREAK_KINDS"): "v1's three kinds plus illness: D4's action card marks days as break or illness",
     ("processing.py", "PROCESSING_VERSION"): "v2's first processing version is 4, after v1's 1-3",
 }
 
