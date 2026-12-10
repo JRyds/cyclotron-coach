@@ -17,7 +17,7 @@ narrows a feature of the brief, D2 or the annex.
 Part C rules, 488 Part D rows, 30 Part E cases) to the module that owns it and the test that proves it. The annex
 part is generated from the annex by `tools/traceability.py`, so no row can be missed.
 
-**Decisions for JP (section 12):** the coach model, and whether to keep v1's screen-only figures (annex C.18).
+**Decision for JP (section 12):** the coach model. v1's screen-only figures (annex C.18) are left out (JP, 10 Dec).
 
 ---
 
@@ -487,9 +487,8 @@ Each adds one module in its own layer; no 2.0 interface changes.
    5.5 $4 in and $20 out per million tokens, Sonnet 5.5 $2 and $10. **Estimate, not measured:** about 12,000 tokens
    in and 3,000 out per call, three calls a ride, 32 rides a month for two athletes is roughly $10 a month on Opus
    and $5 on Sonnet before caching. 2.0 logs real use.
-2. **Screen-only v1 figures** (annex C.18: gear ratios, battery warnings, power phase, running-dynamics colours,
-   strength volume). Recommended: leave out, since the brief keeps ride display in Garmin. Designed without them;
-   their constants are mapped to `web` as "open" in `traceability.md`, ready if JP wants them.
+2. **Screen-only v1 figures** (annex C.18): **decided by JP, 10 Dec: left out.** The coach doesn't need them and
+   Garmin Connect shows them. Their rows in `traceability.md` say "not built".
 
 ## Sources
 

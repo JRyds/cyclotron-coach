@@ -57,14 +57,14 @@ F = {
  "views.py": ("web", "2.0", "test_pages.py", "test_main.py"),
  "cards.py": ("web", "2.0", "test_home.py", "test_card_pages.py"),
  "card_training.py": ("web", "2.0", "test_home.py", "test_card_pages.py"),
- "card_health.py": ("web", "open (C.18)", "test_home.py", "test_card_pages.py"),
+ "card_health.py": ("web", "not built (JP, 10 Dec: C.18 left out)", "test_home.py", "test_card_pages.py"),
  "card_pages.py": ("web", "2.0", "test_home.py", "test_card_pages.py"),
  "card_parts.py": ("web", "2.0", "test_home.py", "test_card_pages.py"),
  "activity_page.py": ("web", "2.0", "test_activity_page.py", "test_activity_page.py"),
- "activity_data.py": ("web", "open (C.18)", "test_activity_page.py", "test_activity_page.py"),
+ "activity_data.py": ("web", "not built (JP, 10 Dec: C.18 left out)", "test_activity_page.py", "test_activity_page.py"),
  "activity_format.py": ("web", "2.0", "test_activity_page.py", "test_activity_page.py"),
  "activity_zones.py": ("web", "2.0", "test_activity_page.py", "test_activity_page.py"),
- "sport_display.py": ("web", "open (C.18)", "test_activity_page.py", "test_activity_page.py"),
+ "sport_display.py": ("web", "not built (JP, 10 Dec: C.18 left out)", "test_activity_page.py", "test_activity_page.py"),
  "icons.py": ("web", "2.0", "test_pages.py", ""),
  "maps.py": ("web", "not built (brief: maps stay in Garmin)", "", "test_maps.py"),
  "report_chart.py": ("web", "2.0", "test_home.py", ""),
@@ -106,7 +106,7 @@ C_AREA = {
  "C.15": ("coach", "2.0", "cyclotron/coach/tests/test_reply_checks.py", "test_coach_notes.py"),
  "C.16": ("athletes / coach", "2.0", "cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py", "test_profile.py, test_onboarding.py"),
  "C.17": ("plan / connect", "2.2 / 2.3", "cyclotron/plan/tests/test_workouts.py; cyclotron/connect/tests/test_delivery.py", "test_workouts.py, test_connect_delivery.py"),
- "C.18": ("web", "open: JP decides (display only)", "cyclotron/web/tests/test_activity_page.py if kept", "test_activity_page.py"),
+ "C.18": ("web", "not built (JP, 10 Dec)", "cyclotron/web/tests/test_activity_page.py if kept", "test_activity_page.py"),
  "C.19": ("coach (Coaching methods text)", "2.0", "cyclotron/coach/tests/test_prompt.py (text carried; forbidden wording absent)", ""),
 }
 
@@ -193,7 +193,7 @@ E = {1:("science","science/tests/test_timeline.py"),2:("fit","fit/tests/test_rea
 17:("flags","flags/tests/test_flags.py"),18:("athletes","athletes/tests/test_values.py"),19:("analysis","analysis/tests/test_stored_fields.py"),20:("coach","coach/tests/test_package.py"),
 21:("coach","coach/tests/test_reply_checks.py"),22:("athletes","athletes/tests/test_coach_profile.py"),23:("coach / athletes","coach/tests/test_onboarding.py; athletes/tests/test_values.py"),24:("plan","plan/tests/test_workouts.py"),
 25:("plan","plan/tests/test_matching.py"),26:("connect","connect/tests/test_delivery.py"),27:("garmin / sync / activities","garmin/tests/test_fetch.py; activities/tests/test_sport_map.py"),28:("athletes / activities","athletes/tests/test_values.py; activities/tests/test_input.py"),
-29:("coach","coach/tests/test_prompt.py"),30:("web","web/tests/test_home.py (open items: C.18)")}
+29:("coach","coach/tests/test_prompt.py"),30:("web","web/tests/test_home.py (C.18 items not built, JP 10 Dec)")}
 REL = {"suggestions":"2.1","flags":"2.1","plan":"2.2","connect":"2.3"}
 for n, title in re.findall(r"^(\d+)\. \*\*([^*]+)\*\*", partE, re.M):
     mod, t = E[int(n)]
