@@ -139,7 +139,8 @@ B = {1:("science","test_metrics.py: NP from 30 s, pauses"),2:("science / analysi
 9:("coach","test_conversation.py: label asked first, pre-filled"),10:("coach","test_calls.py: credit refusal pauses, no cap"),11:("garmin / health","garmin test_fetch.py: estimates never requested or stored typed"),
 12:("trends / web","test_progress.py: estimated FTP labelled from rides"),13:("web / athletes / coach","athletes test_values.py: form limits; coach test_onboarding.py: chat has no figures"),
 14:("trends","test_trends.py: Home and TRIMP share one 7-day resting HR"),15:("science / trends","test_load.py: 42/7 model"),16:("health / trends / coach","coach test_package.py: 14 mornings incl. overnight HR, breathing, steps against usual"),
-17:("coach","test_prompt.py: no 'Garmin Z2'; fitness/fatigue/form wording"),18:("analysis","test_tag_check.py: rides before 3 Dec 2026 checked")}
+17:("coach","test_prompt.py: no 'Garmin Z2'; fitness/fatigue/form wording"),18:("analysis","test_tag_check.py: rides before 3 Dec 2026 checked"),
+19:("coach / dataprofile","coach test_package.py: whole data profile sent every call")}
 for line in annex.split("\n## Part C")[0].split("\n"):
     m = re.match(r"\| (\d+) \| ([^|]+) \|", line)
     if m and "## Part B" in annex.split(line)[0]:

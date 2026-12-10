@@ -13,7 +13,7 @@ A number with no source is marked **Choice** with its reason; a fact that can on
 detection on any terrain beyond ClimbPro (low-grade hill repeats, flat efforts). Nothing in this design cuts or
 narrows a feature of the brief, D2 or the annex.
 
-**Traceability:** [`traceability.md`](traceability.md) maps every D2 rule and every annex row (18 Part B rows, 115
+**Traceability:** [`traceability.md`](traceability.md) maps every D2 rule and every annex row (19 Part B rows, 115
 Part C rules, 488 Part D rows, 30 Part E cases) to the module that owns it and the test that proves it. The annex
 part is generated from the annex by `tools/traceability.py`, so no row can be missed.
 
@@ -392,7 +392,7 @@ Prompt caching matches the start of the request byte for byte, so the parts that
 | --- | --- | --- | --- |
 | 1 | House rules and the Coaching methods text (D2) | A new app version | Yes |
 | 2 | The athlete: coach settings, coach profile, values in force with dates and methods (D2 12 part 1) | A value, setting or the profile changes | Yes |
-| 3 | The package: D2 12 parts 2-11 (this activity, efforts, aerobic and durability, load for 6 weeks, the last 14 mornings with overnight HR, breathing rate and steps against usual, comparables, same workout, history, the data profile as of the activity's day, execution, signals and flags, memory and recent threads) | New data | Yes |
+| 3 | The package: D2 12 parts 2-11 (this activity, efforts, aerobic and durability, load for 6 weeks, the last 14 mornings with overnight HR, breathing rate and steps against usual, comparables, same workout, history, the whole data profile as of the activity's day (annex Part B 19), execution, signals and flags, memory and recent threads) | New data | Yes |
 | 4 | The thread so far and the new message | Every call | Automatic caching on the tail |
 
 The package is built fresh for every call and stored with the message it produced (brief). It is rendered
