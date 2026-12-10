@@ -40,11 +40,11 @@ type = protected
 protected_modules = garmin_fit_sdk
 allowed_importers = cyclotron.fit
 
-# [importlinter:contract:anthropic-lib]
-# name = Only coach calls Anthropic
-# type = protected
-# protected_modules = anthropic
-# allowed_importers = cyclotron.coach
+[importlinter:contract:anthropic-lib]
+name = Only coach calls Anthropic
+type = protected
+protected_modules = anthropic
+allowed_importers = cyclotron.coach
 
 # [importlinter:contract:web-lib]
 # name = Only web serves pages

@@ -1,0 +1,102 @@
+"""Reply checks in Python before anything is saved (annex C.15.1, E.21; D3 section 7.1 step 4).
+
+A failing reply saves nothing and the call is retried once (D3 Choice; v1 refused it and stopped).
+"""
+
+from datetime import date
+
+from cyclotron.athletes import api as athletes
+from cyclotron.coach._schema import ACTION_KINDS, GROUPS, MAX_QUESTIONS, TABLES, Action, Check, Note, Reply
+from cyclotron.science import api as science
+from cyclotron.trends import api as trends
+
+LOOKING_AHEAD_LEVELS = ("questions", "suggestions")  # v1 coach_notes.LOOKING_AHEAD_LEVELS
+
+
+def paths(value, prefix: str = "") -> set[str]:
+    """Every dotted path a figure can be cited by: each key and list position, down to the values."""
+    out = {prefix} if prefix else set()
+    if isinstance(value, dict):
+        for k, v in value.items():
+            out |= paths(v, f"{prefix}.{k}" if prefix else str(k))
+    elif isinstance(value, list | tuple):
+        for n, v in enumerate(value):
+            out |= paths(v, f"{prefix}.{n}" if prefix else str(n))
+    return out
+
+
+def _choice(value: str | None, options: tuple[str, ...]) -> str | None:
+    """The option in its own spelling, matched without regard to case; None when it isn't one."""
+    return next((o for o in options if value is not None and o.lower() == value.strip().lower()), None)
+
+
+def _figures(where: str, cited: list[str], known: set[str]) -> list[str]:
+    unknown = [k for k in cited if k not in known]
+    return [f"{where} cites figures that weren't sent: {', '.join(unknown)}"] if unknown else []
+
+
+def action(a: Action | None) -> list[str]:
+    if a is None:
+        return []
+    kind = _choice(a.kind, ACTION_KINDS)
+    if kind is None:
+        return [f"unknown action {a.kind!r}"]
+    a.kind, c = kind, a.content
+    try:
+        if kind == "coach_profile":
+            if not c or set(c) - set(athletes.SECTIONS):
+                return [f"profile sections must be among {', '.join(athletes.SECTIONS)}"]
+            for section, value in c.items():
+                athletes.check_section(section, value)
+        elif kind == "test" and not (c.get("test") and c.get("how")):
+            return ["a test action needs test and how"]
+        elif kind == "intensity_mix" and c.get("mix") not in science.MIXES:
+            return [f"intensity mix {c.get('mix')!r} isn't one of {', '.join(science.MIXES)}"]
+        elif kind == "break":
+            if c.get("kind") not in trends.BREAK_KINDS or date.fromisoformat(c["end"]) < date.fromisoformat(c["start"]):
+                return ["a break needs a known kind and start on or before end"]
+    except (ValueError, KeyError, TypeError) as exc:
+        return [f"{kind} action doesn't fit: {exc}"]
+    return []
+
+
+def note(n: Note, package: dict, known: set[str]) -> list[str]:
+    """What's wrong with a note against the package it was written from (v1 coach_notes.problems)."""
+    out, rules = [], package["rules"]
+    if package["activity"]["form"] == "short":
+        if n.summary or n.sections or n.conditions or n.looking_ahead:
+            out.append("a short note has only a headline and opening")
+    else:
+        if not n.summary or not n.conditions:
+            out.append("a full note needs a summary and conditions")
+        if not 1 <= len(n.sections) <= rules["max_sections"]:
+            out.append(f"a full note has 1 to {rules['max_sections']} sections, not {len(n.sections)}")
+    if n.looking_ahead and rules["input_level"] not in LOOKING_AHEAD_LEVELS:
+        out.append("looking ahead only at the questions or suggestions level")
+    for s in n.sections:
+        group = _choice(s.group, GROUPS)
+        if group is None:
+            out.append(f"section '{s.title}' has an unknown group {s.group!r}")
+        s.group = group or s.group
+        if s.table is not None:
+            table = _choice(s.table, TABLES)
+            if table not in rules["tables"]:
+                out.append(f"section '{s.title}' places a table that isn't there: {s.table}")
+            s.table = table
+        out += _figures(f"section '{s.title}'", s.figures, known)
+    return out + action(n.action)
+
+
+def check(c: Check, package: dict, known: set[str]) -> list[str]:
+    if (c.questions is None) == (c.note is None):
+        return ["a check holds either questions or the note"]
+    if c.questions is not None and not 1 <= len(c.questions) <= MAX_QUESTIONS:
+        return [f"1 to {MAX_QUESTIONS} questions, not {len(c.questions)}"]
+    return note(c.note, package, known) if c.note else []
+
+
+def reply(r: Reply, package: dict, known: set[str], stage: str) -> list[str]:
+    out = _figures("the reply", r.figures, known)
+    if r.note is not None:
+        out += note(r.note, package, known) if stage == "reply" else ["a note only comes with a reply on an activity"]
+    return out + action(r.action)

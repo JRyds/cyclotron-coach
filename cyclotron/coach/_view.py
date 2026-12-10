@@ -1,0 +1,75 @@
+"""Reading threads for the pages, out-of-date notes, and what Home lists under "For you" (D3 7.1 step 7, D4)."""
+
+from datetime import timedelta
+
+from cyclotron.activities import api as activities
+from cyclotron.analysis import api as analysis
+from cyclotron.coach import _conditions, _flow, _package, _store
+from cyclotron.trends import api as trends
+
+READY_DAYS = 7  # the activity look-back D3 chose for sync (section 3): newer rides are offered for coaching
+
+
+def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | None = None) -> dict | None:
+    """A thread with its messages, each note marked stale when what it rests on has changed, and its cards."""
+    if activity_id is not None:
+        thread_id = _store.thread_for(athlete_id, "activity", activity_id, create=False)
+    row = _store.thread_row(athlete_id, thread_id) if thread_id else None
+    if row is None:
+        return None
+    msgs = _store.messages(athlete_id, row["id"])
+    cards: dict[int, list] = {}
+    for a in _store.actions(athlete_id):
+        cards.setdefault(a["message_id"], []).append(a)
+    current = _package.sources(athlete_id, row["activity_id"]) if row["kind"] == "activity" else None
+    notes = [m for m in msgs if m["kind"] == "note"]
+    for m in msgs:
+        m["actions"] = cards.get(m["id"], [])
+        if m["kind"] == "note" and m["package_id"]:
+            sent = (_store.package(athlete_id, m["package_id"]) or {}).get("sections", {}).get("package") or {}
+            m["conditions"] = _conditions.table(sent)
+        m["stale"] = bool(m["stale"]) or (m["kind"] == "note" and m is not notes[-1])
+    if notes and current is not None and notes[-1]["sources"] != current:
+        notes[-1]["stale"] = True
+    return {**row, "messages": msgs, "questions": _flow.open_questions(msgs), "has_note": bool(notes),
+            "note_stale": bool(notes) and notes[-1]["stale"]}  # fmt: skip
+
+
+def seen(athlete_id: int, thread_id: int) -> None:
+    _store.mark_seen(athlete_id, thread_id)
+
+
+def what_the_coach_saw(athlete_id: int, package_id: int) -> dict | None:
+    return _store.package(athlete_id, package_id)
+
+
+def needs_you(athlete_id: int) -> list[dict]:
+    """Home's "For you" lines that come from coaching; none of them spends tokens (D4 Home 1)."""
+    out = []
+    since = (_package.today(athlete_id) - timedelta(days=READY_DAYS - 1)).isoformat()
+    for item in activities.list(athlete_id, start=since):
+        t = thread(athlete_id, activity_id=item["id"])
+        name = item.get("name") or item["sport"].capitalize()
+        base = {"activity_id": item["id"], "name": name, "date": item["local_date"]}
+        check = analysis.tag_check(athlete_id, item["id"])["check"]
+        if check is not None and check.open:
+            out.append({**base, "kind": "tag_check", "text": f"{name}: does the label fit?"})
+        elif t is None or not (t["has_note"] or t["questions"]):
+            if _flow.processed(athlete_id, item):
+                out.append({**base, "kind": "ready", "text": f"{name}: ready for coaching"})
+    for row in _store.threads(athlete_id, ("activity", "general", "onboarding")):
+        msgs = _store.messages(athlete_id, row["id"])
+        last = next((m for m in reversed(msgs) if m["role"] == "coach"), None)
+        if last is None or (row["seen_utc"] and row["seen_utc"] >= last["created_utc"]):
+            continue
+        item = activities.get(athlete_id, row["activity_id"]) if row["activity_id"] else None
+        name = (item.get("name") or item["sport"].capitalize()) if item else "Coach chat"
+        kind = {"question": "questions", "note": "note"}.get(last["kind"], "reply")
+        words = {"questions": "the coach has questions", "note": "coach note ready", "reply": "the coach replied"}
+        out.append({"kind": kind, "thread_id": row["id"], "activity_id": row["activity_id"], "name": name,
+                    "text": f"{name}: {words[kind]}"})  # fmt: skip
+    for b in trends.breaks(athlete_id):
+        if b["found_by"] == "cyclotron" and not b["answered_utc"]:
+            out.append({"kind": "break", "break_id": b["id"], "text": f"What was the break from {b['start_date']} "
+                        f"to {b['end_date']}?"})  # fmt: skip
+    return out

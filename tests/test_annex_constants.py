@@ -22,6 +22,9 @@ BUILT = {
     "activities",
     "analysis",
     "trends",
+    "dataprofile",
+    "sync",
+    "coach",
 }
 
 # Deliberate differences, each with its reason. Nothing else may differ.
@@ -45,6 +48,41 @@ DIFFERENT = {
     ("intensity.py", "SHIFT_POINTS"): "v1's intensity.py is copied whole into science (_intensity.py); same value",
     ("trends.py", "BREAK_KINDS"): "v1's three kinds plus illness: D4's action card marks days as break or illness",
     ("processing.py", "PROCESSING_VERSION"): "v2's first processing version is 4, after v1's 1-3",
+    ("coach_api.py", "SCHEMA_KEYWORDS"): "v2 sends Pydantic models through the anthropic SDK, which trims the schema",
+    ("coach_api.py", "NAMED_MAPS"): "part of v1's own schema trimming; the anthropic SDK does it in v2",
+    ("coach_api.py", "LIMIT_WORDS"): "part of v1's own schema trimming; the anthropic SDK does it in v2",
+    (
+        "coach_notes.py",
+        "PROMPT_VERSION",
+    ): "v2's instructions are D2's coaching methods plus coach/house.md, versioned in git",
+    ("coach_notes.py", "PROMPT_PATH"): "v2's instructions are coach/house.md and coach/methods.md (D3 section 7.2)",
+    ("coach_notes.py", "SCHEMA"): "v2 passes the Pydantic model itself (coach _schema.Note) as output_format",
+    ("coach_notes.py", "CHECK_SCHEMA"): "v2 passes the Pydantic model itself (coach _schema.Check) as output_format",
+    ("coach_notes.py", "LATE_KEYS"): "v2 caches in D3 7.2's order: athlete, package, then the conversation",
+    ("coach_package.py", "DEFAULT_DETAIL"): "the default lives in athletes DEFAULT_SETTINGS (standard, same value)",
+    ("coach_package.py", "HR_BANDS"): "v2 sends figures by key in JSON, not as labelled text; the names were labels",
+    ("coach_package.py", "POWER_BANDS"): "v2 sends figures by key in JSON, not as labelled text; the names were labels",
+    ("coach_package.py", "PACE_SPORTS"): "pace labels for text figures; v2 sends speeds by key",
+    (
+        "coach_package.py",
+        "CONDITION_READINGS",
+    ): "same three rows; v2's health columns are named resting_hr, hrv_overnight_ms",
+    ("data_profile.py", "RECORD_SECONDS"): "v1's 18 durations plus 3, 7 and 12 minutes (annex Part B 3), as metrics.py",
+    (
+        "onboarding.py",
+        "REPLY_TOKENS",
+    ): "one reply room for every coach call; the closing reply carries the whole profile",
+    ("onboarding.py", "HISTORY_DAYS"): "the 90-day history is fetched by sync (HISTORY_DAYS = 90 there)",
+    ("onboarding.py", "API_ROLES"): "v2 sends the thread inside one request in D3 7.2's cache order, not as turns",
+    ("onboarding.py", "STORED_ROLES"): "v2 sends the thread inside one request in D3 7.2's cache order, not as turns",
+    ("onboarding.py", "SECTION_LIST"): "the sections go in the package (athletes SECTIONS) for the coach to read",
+    ("onboarding.py", "SYSTEM"): "carried as coach/onboarding.md, without the form's figures (D4 first-login form)",
+    (
+        "onboarding.py",
+        "FIELDS",
+    ): "birth date, max HR are on the first-login form, weight from Garmin; the rest go in the profile",
+    ("onboarding.py", "SCHEMA"): "v2 passes the Pydantic model itself (coach _schema.Reply) as output_format",
+    ("tools/effort_sweep.py", "EFFORT_LEVELS"): "v1's developer tool for choosing efforts; no screen or figure uses it",
 }
 
 ROW = re.compile(r"^\| (\d+) \| `([A-Z0-9_]+)` \| `(.*)` \| .*\|$")

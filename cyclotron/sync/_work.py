@@ -15,6 +15,7 @@ from cyclotron.trends import api as trends
 HISTORY_DAYS = 90  # v1 config.py: how far back the first sync goes
 REASK_DAYS = 7  # D3 section 3 Choice: the window of the 7-day averages
 WEIGH_IN_DAYS = 30  # v1: weigh-ins from the last 30 days each morning
+HISTORY_CHUNK_DAYS = 30  # v1 sync.py: history is asked for in 30-day ranges
 
 
 def today_for(athlete_id: int) -> date:
@@ -50,20 +51,29 @@ def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
     return stored if note["ok"] else None
 
 
-def health_pass(athlete_id: int, start: date, end: date) -> bool | None:
-    """Fetch each health kind on its own for the days still missing, store the days and the weigh-ins.
-    Returns True when the last day has every kind, None if it failed."""
+def _chunks(start: date, end: date):
+    while start <= end:
+        yield start, min(start + timedelta(days=HISTORY_CHUNK_DAYS - 1), end)
+        start += timedelta(days=HISTORY_CHUNK_DAYS)
+
+
+def health_pass(athlete_id: int, start: date, end: date, weigh_ins_from: date | None = None) -> bool | None:
+    """Fetch each health kind on its own for the days still missing, in 30-day ranges, store the days and the
+    weigh-ins (the last 30 days unless told). Returns True when the last day has every kind, None if it failed."""
     with _runs.run(athlete_id, "health") as note:
         found_days = set()
         for kind in garmin.HEALTH_KINDS:
             missing = garmin.missing_days(athlete_id, kind, start, end)
             if not missing:
                 continue
-            for day, kinds in garmin.fetch_health(athlete_id, (kind,), min(missing), end).items():
-                health.save_day(athlete_id, date.fromisoformat(day), kinds)
-                found_days.add(day)
-        for response in garmin.fetch_weigh_ins(athlete_id, max(start, end - timedelta(days=WEIGH_IN_DAYS)), end):
-            athletes.store_weigh_ins(athlete_id, response)
+            for first, last in _chunks(min(missing), end):
+                for day, kinds in garmin.fetch_health(athlete_id, (kind,), first, last).items():
+                    health.save_day(athlete_id, date.fromisoformat(day), kinds)
+                    found_days.add(day)
+        weigh_from = weigh_ins_from or max(start, end - timedelta(days=WEIGH_IN_DAYS))
+        for first, last in _chunks(weigh_from, end):
+            for response in garmin.fetch_weigh_ins(athlete_id, first, last):
+                athletes.store_weigh_ins(athlete_id, response)
         note["text"] = f"{len(found_days)} days with readings"
     if found_days:
         _refresh(athlete_id, min(date.fromisoformat(d) for d in found_days))
@@ -76,6 +86,7 @@ def history(athlete_id: int) -> None:
     """Once, when the key is saved: 90 days of activities and health. Runs again until both parts are in."""
     today = today_for(athlete_id)
     done_activities = activities_pass(athlete_id, HISTORY_DAYS)
-    done_health = health_pass(athlete_id, today - timedelta(days=HISTORY_DAYS), today)
+    since = today - timedelta(days=HISTORY_DAYS)
+    done_health = health_pass(athlete_id, since, today, weigh_ins_from=since)
     if done_activities is not None and done_health is not None:
         _runs.set_state(athlete_id, history_done=1)

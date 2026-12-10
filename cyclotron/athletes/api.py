@@ -4,7 +4,7 @@ the coach profile and coach settings, and entry limits. Every function takes ath
 from datetime import date
 
 from cyclotron.athletes import _coach_profile, _profile, _values
-from cyclotron.athletes._coach_profile import COACH_SETTINGS, SECTIONS
+from cyclotron.athletes._coach_profile import COACH_SETTINGS, SECTIONS, check_section
 from cyclotron.athletes._profile import (
     FTP_W,
     MAX_HR_BPM,
@@ -30,6 +30,7 @@ __all__ = [
     "add_value",
     "athlete_ids",
     "birth_date",
+    "check_section",
     "coach_profile",
     "coach_settings",
     "critical_power",

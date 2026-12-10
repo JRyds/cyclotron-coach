@@ -1,0 +1,128 @@
+"""Coach threads, messages, packages and action cards (D3 section 2)."""
+
+import hashlib
+import json
+
+from cyclotron.platform import api as platform
+
+
+def thread_for(athlete_id: int, kind: str, activity_id: int | None = None, create: bool = True) -> int | None:
+    """The athlete's thread of a kind (one per activity; the newest general or onboarding one)."""
+    with platform.connect() as conn:
+        if activity_id is not None:
+            row = conn.execute("SELECT id FROM coach_threads WHERE athlete_id = ? AND kind = 'activity' AND "
+                               "activity_id = ?", (athlete_id, activity_id)).fetchone()  # fmt: skip
+        else:
+            row = conn.execute("SELECT id FROM coach_threads WHERE athlete_id = ? AND kind = ? ORDER BY id DESC "
+                               "LIMIT 1", (athlete_id, kind)).fetchone()  # fmt: skip
+        if row or not create:
+            return row["id"] if row else None
+        cur = conn.execute(
+            "INSERT INTO coach_threads (athlete_id, kind, activity_id, created_utc) VALUES (?, ?, ?, ?)",
+            (athlete_id, kind, activity_id, platform.utc_now()),
+        )
+        return cur.lastrowid
+
+
+def new_thread(athlete_id: int, kind: str) -> int:
+    with platform.connect() as conn:
+        cur = conn.execute("INSERT INTO coach_threads (athlete_id, kind, created_utc) VALUES (?, ?, ?)",
+                           (athlete_id, kind, platform.utc_now()))  # fmt: skip
+        return cur.lastrowid
+
+
+def thread_row(athlete_id: int, thread_id: int) -> dict | None:
+    with platform.connect() as conn:
+        row = conn.execute("SELECT * FROM coach_threads WHERE id = ? AND athlete_id = ?",
+                           (thread_id, athlete_id)).fetchone()  # fmt: skip
+    return dict(row) if row else None
+
+
+def threads(athlete_id: int, kinds: tuple[str, ...] = ("activity",)) -> list[dict]:
+    marks = ", ".join("?" * len(kinds))
+    with platform.connect() as conn:
+        rows = conn.execute(f"SELECT * FROM coach_threads WHERE athlete_id = ? AND kind IN ({marks}) ORDER BY id DESC",
+                            (athlete_id, *kinds)).fetchall()  # fmt: skip
+    return [dict(r) for r in rows]
+
+
+def mark_seen(athlete_id: int, thread_id: int) -> None:
+    with platform.connect() as conn:
+        conn.execute("UPDATE coach_threads SET seen_utc = ? WHERE id = ? AND athlete_id = ?",
+                     (platform.utc_now(), thread_id, athlete_id))  # fmt: skip
+
+
+def save_package(athlete_id: int, sections: dict, rendered: str) -> int:
+    """Store the package a call was sent; an identical one is reused."""
+    digest = hashlib.sha256(rendered.encode()).hexdigest()
+    with platform.connect() as conn:
+        row = conn.execute("SELECT id FROM coach_packages WHERE athlete_id = ? AND sha256 = ?",
+                           (athlete_id, digest)).fetchone()  # fmt: skip
+        if row:
+            return row["id"]
+        cur = conn.execute(
+            "INSERT INTO coach_packages (athlete_id, sections_json, rendered_text, sha256, built_utc) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (athlete_id, json.dumps(sections, sort_keys=True), rendered, digest, platform.utc_now()),
+        )
+        return cur.lastrowid
+
+
+def package(athlete_id: int, package_id: int) -> dict | None:
+    with platform.connect() as conn:
+        row = conn.execute("SELECT * FROM coach_packages WHERE id = ? AND athlete_id = ?",
+                           (package_id, athlete_id)).fetchone()  # fmt: skip
+    if row is None:
+        return None
+    return {"sections": json.loads(row["sections_json"]), "text": row["rendered_text"], "built_utc": row["built_utc"]}
+
+
+def add_message(athlete_id: int, thread_id: int, role: str, kind: str, text: str, body: dict | None = None,
+                package_id: int | None = None, call_id: int | None = None, sources: dict | None = None) -> int:  # fmt: skip
+    with platform.connect() as conn:
+        version = None
+        if kind == "note":
+            last = conn.execute("SELECT MAX(note_version) FROM coach_messages WHERE thread_id = ?",
+                                (thread_id,)).fetchone()[0]  # fmt: skip
+            version = (last or 0) + 1
+        cur = conn.execute(
+            "INSERT INTO coach_messages (thread_id, athlete_id, role, kind, note_version, sources_json, text, "
+            "body_json, package_id, call_id, created_utc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (thread_id, athlete_id, role, kind, version, json.dumps(sources) if sources is not None else None, text,
+             json.dumps(body) if body is not None else None, package_id, call_id, platform.utc_now()),
+        )  # fmt: skip
+        return cur.lastrowid
+
+
+def messages(athlete_id: int, thread_id: int) -> list[dict]:
+    with platform.connect() as conn:
+        rows = conn.execute("SELECT * FROM coach_messages WHERE thread_id = ? AND athlete_id = ? ORDER BY id",
+                            (thread_id, athlete_id)).fetchall()  # fmt: skip
+    out = []
+    for r in rows:
+        item = dict(r)
+        item["body"] = json.loads(item.pop("body_json")) if item["body_json"] else None
+        item["sources"] = json.loads(item.pop("sources_json")) if item["sources_json"] else None
+        out.append(item)
+    return out
+
+
+def add_action(athlete_id: int, message_id: int, kind: str, proposal: dict) -> int:
+    with platform.connect() as conn:
+        cur = conn.execute("INSERT INTO coach_actions (athlete_id, message_id, kind, proposal_json) VALUES (?, ?, ?, ?)",
+                           (athlete_id, message_id, kind, json.dumps(proposal)))  # fmt: skip
+        return cur.lastrowid
+
+
+def actions(athlete_id: int, status: str | None = None) -> list[dict]:
+    query = "SELECT * FROM coach_actions WHERE athlete_id = ?" + (" AND status = ?" if status else "") + " ORDER BY id"
+    with platform.connect() as conn:
+        rows = conn.execute(query, (athlete_id, status) if status else (athlete_id,)).fetchall()
+    return [{**dict(r), "proposal": json.loads(r["proposal_json"])} for r in rows]
+
+
+def decide(athlete_id: int, action_id: int, status: str) -> bool:
+    with platform.connect() as conn:
+        cur = conn.execute("UPDATE coach_actions SET status = ?, decided_utc = ? WHERE id = ? AND athlete_id = ? "
+                           "AND status = 'open'", (status, platform.utc_now(), action_id, athlete_id))  # fmt: skip
+        return cur.rowcount == 1

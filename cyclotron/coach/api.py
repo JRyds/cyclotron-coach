@@ -1,1 +1,39 @@
-"""The coach module's interface. Other modules import only this file."""
+"""coach: coach threads, messages, note versions, the package each call was sent, reply checks, calls and token
+use, and the coaching-methods text. The only module that imports anthropic (D3 section 1.1).
+
+Get coaching on an activity: start() asks the coach's questions or writes the note; answer() sends the answers
+(blank ones skipped) and writes the note; reply() continues the thread. chat() and onboarding() use the same
+machinery without an activity. Nothing spends tokens without the athlete pressing a button (D4).
+"""
+
+from cyclotron.coach._chat import chat, decide, onboarding
+from cyclotron.coach._client import (
+    DEFAULT_MODEL,
+    EFFORTS,
+    CoachPaused,
+    paused_reason,
+    test_key,
+)
+from cyclotron.coach._flow import CoachError, answer, reply, start, why_not, write_again
+from cyclotron.coach._view import needs_you, seen, thread, what_the_coach_saw
+
+__all__ = [
+    "DEFAULT_MODEL",
+    "EFFORTS",
+    "CoachError",
+    "CoachPaused",
+    "answer",
+    "chat",
+    "decide",
+    "needs_you",
+    "onboarding",
+    "paused_reason",
+    "reply",
+    "seen",
+    "start",
+    "test_key",
+    "thread",
+    "what_the_coach_saw",
+    "why_not",
+    "write_again",
+]
