@@ -27,9 +27,10 @@ def ask(athlete_id: int, kind: str, stage: str, day: date, package: dict, msgs: 
     """One coach call with its reply checked; retried once. Returns (reply, package id, call id)."""
     content, rendered = _package.request(athlete_id, day, package, msgs, stage)
     known = _checks.paths(_package.athlete_part(athlete_id, day)) | _checks.paths(package)
+    sent = content
     for attempt in range(TRIES):
         try:
-            reply, call_id = _client.call(athlete_id, kind, _package.system(kind), content, shape)
+            reply, call_id = _client.call(athlete_id, kind, _package.system(kind), sent, shape)
             found = problems(reply, package, known)
         except BadReply as exc:
             found = [str(exc)]
@@ -37,8 +38,11 @@ def ask(athlete_id: int, kind: str, stage: str, day: date, package: dict, msgs: 
             return reply, _store.save_package(athlete_id, {"stage": stage, "package": package}, rendered), call_id
         platform.log(athlete_id, "coach", "warning", f"Coach {stage} reply refused (try {attempt + 1}): "
                      + "; ".join(found), "coach")  # fmt: skip
-    raise CoachError("The coach's reply didn't come back in the right shape, so nothing was saved. Press the button "
-                     "again.")  # fmt: skip
+        # the retry says what was wrong, so the coach fixes that rather than guessing again
+        sent = [*content, {"type": "text", "text": "The app refused your last reply: " + "; ".join(found)
+                           + ". Send the whole reply again with that fixed."}]  # fmt: skip
+    raise CoachError("The coach's reply failed the app's checks twice, so nothing was saved. Press the button again. "
+                     f"What was wrong: {'; '.join(found)[:300]}")  # fmt: skip
 
 
 def processed(athlete_id: int, item: dict) -> bool:
@@ -47,14 +51,15 @@ def processed(athlete_id: int, item: dict) -> bool:
     return bool(found) and not found[0].get("error") and item.get("sessions") == 1
 
 
-def why_not(athlete_id: int, item: dict | None) -> str | None:
-    """Why the activity can't be coached yet, or None when it can."""
+def why_not(athlete_id: int, item: dict | None, label_coming: bool = False) -> str | None:
+    """Why the activity can't be coached yet, or None when it can. label_coming: the page's form sets the label in
+    the same step as coaching, so a missing label doesn't count."""
     if item is None:
         return "Activity not found."
     if not processed(athlete_id, item):
         return "CycloTron can't coach this activity: its figures couldn't be worked out."
     given = activities.get_input(athlete_id, item["id"])
-    if item["sport"] == "cycling" and not given.get("label"):
+    if item["sport"] == "cycling" and not given.get("label") and not label_coming:
         return "Label the ride first: the coach reads the ride against what it was meant to be."
     check = analysis.tag_check(athlete_id, item["id"])["check"]
     if check is not None and check.open:
@@ -93,12 +98,22 @@ def open_questions(msgs: list[dict]) -> list[dict]:
     return waiting
 
 
+def answered_without_note(msgs: list[dict]) -> bool:
+    """Answers are in but no note came after them (the note call failed): the next step is the note, not a new
+    check."""
+    kinds = [m["kind"] for m in msgs if m["kind"] in ("answer", "note")]
+    return bool(kinds) and kinds[-1] == "answer"
+
+
 def start(athlete_id: int, activity_id: int) -> str:
     """Get coaching: the check call. Returns "questions" or "note"."""
     item, thread_id, package, day = _context(athlete_id, activity_id)
     msgs = _store.messages(athlete_id, thread_id)
     if open_questions(msgs):
         raise CoachError("The coach's questions are waiting: answer them, or write the note without answers.")
+    if answered_without_note(msgs):
+        answer(athlete_id, activity_id, {})
+        return "note"
 
     def problems(reply: Check, pkg: dict, known: set[str]) -> list[str]:
         return _checks.check(reply, pkg, known)
@@ -137,10 +152,11 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
     if not text:
         raise CoachError("Write something for the coach first.")
     item, thread_id, package, day = _context(athlete_id, activity_id)
-    _store.add_message(athlete_id, thread_id, "athlete", "reply", text)
-    msgs = _store.messages(athlete_id, thread_id)
+    said = {"role": "athlete", "kind": "reply", "text": text, "body": None, "created_utc": platform.utc_now()}
+    msgs = [*_store.messages(athlete_id, thread_id), said]
     answer_, package_id, call_id = ask(athlete_id, "reply", "reply", day, package, msgs, Reply,
                                        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply"))  # fmt: skip
+    _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered
     message_id = _store.add_message(athlete_id, thread_id, "coach", "reply", answer_.text,
                                     {"figures": answer_.figures}, package_id, call_id)  # fmt: skip
     if answer_.action:

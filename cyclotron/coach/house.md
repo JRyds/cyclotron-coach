@@ -27,7 +27,7 @@ Stages:
 Citing figures:
 - A figure is any number or value in `athlete` or `package`, named by its dotted path from the part's top, with
   list positions counted from 0: `ride.cycling.np_w`, `ride.cycling.efforts.2.np_w`, `day.load_7d`,
-  `morning.3.resting_hr`. List every figure a section or answer rests on in its `figures`. A figure that is not
+  `morning.days.3.resting_hr`. List every figure a section or answer rests on in its `figures`. A figure that is not
   in the request can't be cited, and a claim without a figure is not made.
 - `null` means missing. Say it is missing; never work it out.
 

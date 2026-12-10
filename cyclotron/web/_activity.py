@@ -45,8 +45,10 @@ def activity_page(request: Request, activity_id: int):
     if t:
         coach.seen(me["id"], t["id"])
     tag = analysis.tag_check(me["id"], activity_id)["check"]
-    return render(request, "activity.html", me=me, item=item, given=activities.get_input(me["id"], activity_id),
-                  thread=t, why_not=coach.why_not(me["id"], item), tag_check=tag, tag_groups=activities.TAG_GROUPS,
+    given = activities.get_input(me["id"], activity_id)
+    why_not = coach.why_not(me["id"], item, label_coming=True)  # the label is chosen in the same form
+    return render(request, "activity.html", me=me, item=item, given=given,
+                  thread=t, why_not=why_not, tag_check=tag, tag_groups=activities.TAG_GROUPS,
                   feel_choices=activities.FEEL_CHOICES, connect=CONNECT)  # fmt: skip
 
 
@@ -63,6 +65,9 @@ async def save_input(request: Request, activity_id: int):
         activities.set_input(me["id"], activity_id, **fields)
     except (ValueError, LookupError) as exc:
         flash(request, str(exc))
+        return go(f"/activities/{activity_id}")
+    if form.get("then") == "coach":  # one step: save, then coach (JP, 10 Dec)
+        return get_coaching(request, activity_id)
     return go(f"/activities/{activity_id}")
 
 

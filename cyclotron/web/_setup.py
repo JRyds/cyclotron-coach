@@ -1,12 +1,11 @@
 """First-login setup (D4): the form, the Garmin key (90 days of history then load in the background), then the
-goals chat that ends in the coach profile. Not in the menu; it runs once."""
+plain profile form (_profile). Not in the menu; it runs once."""
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Request
 
 from cyclotron.athletes import api as athletes
-from cyclotron.coach import api as coach
 from cyclotron.garmin import api as garmin
 from cyclotron.sync import api as sync
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
@@ -55,21 +54,4 @@ async def setup(request: Request):
     athletes.mark_onboarded(me["id"])
     sync.on_key_saved(me["id"])
     flash(request, "Saved. Garmin is sending your last 90 days in the background.")
-    return go("/setup/chat")
-
-
-@router.get("/setup/chat")
-def chat_page(request: Request):
-    me = need_user(request)
-    found = coach.thread(me["id"], thread_id=coach.thread_id(me["id"], "onboarding"))
-    return render(request, "setup_chat.html", me=me, thread=found, done=athletes.coach_profile(me["id"]) is not None)
-
-
-@router.post("/setup/chat")
-def chat(request: Request, text: str = Form("")):
-    me = need_user(request)
-    try:
-        coach.onboarding(me["id"], text)
-    except (coach.CoachError, coach.CoachPaused) as exc:
-        flash(request, str(exc))
-    return go("/setup/chat#end")
+    return go("/setup/profile")

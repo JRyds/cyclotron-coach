@@ -1,4 +1,5 @@
-"""Coach chat and Settings, in plain working form until JP has checked Home and the activity page (D4)."""
+"""Coach chat and Settings (D4): coach settings, What the coach knows, the Garmin key with its state, the event log
+(so a failed coach call or sync can be read), and the admin's Anthropic key, model and sign-up switch."""
 
 from datetime import date
 
@@ -8,11 +9,13 @@ from cyclotron.accounts import api as accounts
 from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
 from cyclotron.garmin import api as garmin
+from cyclotron.platform import api as platform
 from cyclotron.settings import api as settings
 from cyclotron.sync import api as sync
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
+EVENTS = 30  # newest log entries shown in Settings
 MODELS = ("claude-opus-5-5", "claude-sonnet-5-5")  # D3 7.3: Opus 5.5 by default (JP), v1's Sonnet 5.5 as the switch
 
 
@@ -41,7 +44,9 @@ def settings_page(request: Request):
     return render(request, "settings.html", me=me, admin=accounts.is_admin(me["id"]), status=sync.status(me["id"]),
                   coach_settings=athletes.coach_settings(me["id"]), options=athletes.COACH_SETTINGS,
                   model=settings.get("coach_model") or coach.DEFAULT_MODEL, models=MODELS,
-                  has_anthropic_key=bool(settings.anthropic_key()), signup_open=settings.get("signup_open", "1"))  # fmt: skip
+                  has_anthropic_key=bool(settings.anthropic_key()), signup_open=settings.get("signup_open", "1"),
+                  events=platform.recent(me["id"], EVENTS), shared_events=platform.recent(None, EVENTS)
+                  if accounts.is_admin(me["id"]) else [])  # fmt: skip
 
 
 @router.post("/settings/coach")

@@ -3,6 +3,7 @@
 A failing reply saves nothing and the call is retried once (D3 Choice; v1 refused it and stopped).
 """
 
+import re
 from datetime import date
 
 from cyclotron.athletes import api as athletes
@@ -30,8 +31,17 @@ def _choice(value: str | None, options: tuple[str, ...]) -> str | None:
     return next((o for o in options if value is not None and o.lower() == value.strip().lower()), None)
 
 
+def cited_path(key: str) -> str:
+    """A cited figure as a plain dotted path: the part's own name in front and [n] list positions allowed."""
+    key = re.sub(r"\[(\d+)\]", r".\1", key.strip().strip("`"))
+    for part in ("athlete.", "package."):
+        if key.startswith(part):
+            key = key[len(part) :]
+    return key
+
+
 def _figures(where: str, cited: list[str], known: set[str]) -> list[str]:
-    unknown = [k for k in cited if k not in known]
+    unknown = [k for k in cited if cited_path(k) not in known]
     return [f"{where} cites figures that weren't sent: {', '.join(unknown)}"] if unknown else []
 
 

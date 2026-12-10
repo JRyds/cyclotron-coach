@@ -104,10 +104,28 @@ def test_a_bad_reply_is_retried_once_then_nothing_saved(fake, ride):
     fake.replies = [_schema.Check(note=bad), _schema.Check(note=note())]
     assert api.start(1, ride) == "note"
     assert len(fake.sent) == 2
+    assert "refused your last reply" in fake.sent[1]["messages"][-1]["content"][-1]["text"]  # told what was wrong
     fake.replies = [bad, bad]
-    with pytest.raises(api.CoachError):
+    with pytest.raises(api.CoachError, match="made_up"):  # the page says which check failed
         api.write_again(1, ride)
     assert [m["kind"] for m in api.thread(1, activity_id=ride)["messages"]] == ["note"]
+
+
+def test_prefixed_paths_count_and_a_failed_note_after_answers_is_written_next(fake, ride):
+    activities.set_input(1, ride, label="group")
+    fake.replies = [_schema.Check(questions=[_schema.Question(question="Why the stop?", changes="pacing")]),
+                    Exception("network down")]  # fmt: skip
+    api.start(1, ride)
+    (q,) = api.thread(1, activity_id=ride)["questions"]
+    with pytest.raises(Exception, match="network"):
+        api.answer(1, ride, {q["id"]: "A puncture"})
+    t = api.thread(1, activity_id=ride)
+    assert t["note_due"] and not t["questions"]  # answers kept; the page offers Write the note
+    fixed = note()
+    fixed.sections[0].figures = ["package.ride.cycling.np_w"]
+    fake.replies = [fixed]
+    assert api.start(1, ride) == "note"  # writes the note from the saved answers, no second check
+    assert not api.thread(1, activity_id=ride)["note_due"]
 
 
 def test_reply_can_rewrite_the_note_and_offer_a_card(fake, ride):

@@ -40,7 +40,7 @@ def signed_in(client):
     page = post(client, "/setup", {"name": "JP", "time_zone": "Europe/Berlin", "sex": "male",
                                    "birth_date": "1980-05-01", "ftp": "250", "max_hr": "185",
                                    "garmin_key": "garmin-key", "power_meter": "1"}, "/setup")  # fmt: skip
-    assert "Getting to know you" in page.text
+    assert "About your riding" in page.text
     return client
 
 
@@ -57,7 +57,7 @@ def test_home_shows_its_parts_with_no_data_yet(signed_in):
     page = signed_in.get("/")
     assert page.status_code == 200
     for words in ("For you", "This morning", "Your figures", "Intensity mix", "Latest activities",
-                  "No data from Garmin", "No weight from Garmin", "Finish getting to know the coach"):  # fmt: skip
+                  "No data from Garmin", "No weight from Garmin", "Finish setup"):  # fmt: skip
         assert words in page.text
 
 
@@ -73,26 +73,47 @@ def ride() -> int:
 def test_activity_page_asks_for_a_label_then_coaches(signed_in, monkeypatch):
     aid = ride()
     page = signed_in.get(f"/activities/{aid}")
-    assert "Label the ride first" in page.text and "Open in Garmin Connect" in page.text
+    assert "Save and get coaching" in page.text and "Open in Garmin Connect" in page.text
     post(signed_in, f"/activities/{aid}/input", {"label": "group", "rpe": "6"}, f"/activities/{aid}")
     page = signed_in.get(f"/activities/{aid}")
-    assert "Get coaching" in page.text
+    assert "Save and get coaching" in page.text
     called = []
     monkeypatch.setattr(coach, "start", lambda athlete_id, activity_id: called.append(activity_id) or "note")
-    post(signed_in, f"/activities/{aid}/coach", {}, f"/activities/{aid}")
-    assert called == [aid]
+    post(signed_in, f"/activities/{aid}/input", {"label": "group", "rpe": "7"}, f"/activities/{aid}")
+    assert called == []  # plain Save doesn't coach
+    post(signed_in, f"/activities/{aid}/input", {"label": "group", "then": "coach"}, f"/activities/{aid}")
+    assert called == [aid]  # one step: saved and coached
     listing = signed_in.get("/activities")
     assert listing.status_code == 200 and f"/activities/{aid}" in listing.text
 
 
 def test_coach_paused_shows_its_reason(signed_in, monkeypatch):
     aid = ride()
-    post(signed_in, f"/activities/{aid}/input", {"label": "group"}, f"/activities/{aid}")
-    page = post(signed_in, f"/activities/{aid}/coach", {}, f"/activities/{aid}")
+    page = post(signed_in, f"/activities/{aid}/input", {"label": "group", "then": "coach"}, f"/activities/{aid}")
     assert "Anthropic key" in page.text  # no key saved: the coach says so and nothing breaks
 
 
 def test_settings_and_coach_pages_open(signed_in):
-    assert "Coach model and Anthropic key" in signed_in.get("/settings").text  # the first account is admin
+    page = signed_in.get("/settings").text
+    assert "Coach model and Anthropic key" in page  # the first account is admin
+    assert "Garmin key saved" in page and "Event log" in page
     assert signed_in.get("/coach").status_code == 200
     assert signed_in.get("/healthz").json() == {"ok": True, "data_dir_writable": True}
+
+
+def test_profile_form_saves_the_mix_and_shows_it_again(signed_in):
+    data = {"first": "1", "intensity_mix": "pyramidal", "company": "solo", "day_Monday": "1", "day_Saturday": "1",
+            "long_day": "Saturday", "bike0": "Roubaix", "no_injuries": "1", "goal_type": "general",
+            "goal_text": "Ride stronger", "input_level": "suggestions", "other": "Strength work\nWalking"}  # fmt: skip
+    page = post(signed_in, "/settings/profile", data, "/setup/profile")
+    assert "Finish setup" not in page.text and "No mix chosen" not in page.text  # back on Home with the mix set
+    again = signed_in.get("/settings/profile").text
+    assert 'value="pyramidal" selected' in again and "Roubaix" in again and "Strength work" in again
+
+
+def test_sign_up_closes_itself_at_the_second_account(signed_in):
+    signed_in.post("/logout", data={"csrf_token": token(signed_in.get("/"))})
+    post(signed_in, "/signup", {"username": "sofia", "password": "another long pass 2", "again": "another long pass 2"},
+         "/signup")  # fmt: skip
+    signed_in.post("/logout", data={"csrf_token": token(signed_in.get("/setup"))})
+    assert signed_in.get("/signup", follow_redirects=False).status_code in (302, 303, 307)

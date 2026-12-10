@@ -5,7 +5,7 @@
 
 <section aria-labelledby="for-you">
   <h2 id="for-you">For you</h2>
-  {% if needs_profile %}<a class="card coach-card" href="/setup/chat"><p>Finish getting to know the coach: your goals and your week.</p></a>{% endif %}
+  {% if needs_profile %}<a class="card coach-card" href="/setup/profile"><p>Finish setup: tell the coach about your riding, goals and intensity mix.</p></a>{% endif %}
   {% if not sync.history_done %}<div class="panel"><p class="muted">Garmin is still sending your last 90 days. Figures fill in as it arrives.</p></div>{% endif %}
   {% for n in for_you %}
     {% if n.kind == 'break' %}<div class="card coach-card"><p>{{ n.text }}</p></div>

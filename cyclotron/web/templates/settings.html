@@ -10,10 +10,15 @@
     {% endfor %}
     <button type="submit" class="secondary">Save</button></form>
 </section>
+<section class="panel"><h2>What the coach knows</h2>
+  <p>Your riding, training days, bikes, injuries, goal and intensity mix. <a href="/settings/profile">View or change</a></p>
+</section>
 <section class="panel"><h2>Garmin</h2>
+  <p class="{{ 'error' if status.garmin.level == 'error' else '' }}">{{ status.garmin.text }}{% if status.garmin.last_ok_utc %} Last good contact {{ status.garmin.last_ok_utc[:16] | replace('T', ' ') }} UTC.{% endif %}</p>
+  {% if status.garmin.last_error %}<p class="muted">Last problem: {{ status.garmin.last_error }}</p>{% endif %}
   <p>{{ 'History is in.' if status.history_done else 'Garmin is still sending your last 90 days.' }}{% if status.syncing %} A sync is running.{% endif %}</p>
   <form method="post" action="/settings/garmin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <div class="form-field"><label for="gkey">New Garmin Personal API key</label><input id="gkey" name="key" autocomplete="off" required></div>
+    <div class="form-field"><label for="gkey">Replace the Garmin Personal API key</label><input id="gkey" name="key" autocomplete="off" required></div>
     <div class="form-field"><label for="gexp">Expiry date (optional)</label><input id="gexp" name="expires" type="date"></div>
     <button type="submit" class="secondary">Save key</button></form>
 </section>
@@ -24,8 +29,14 @@
     <div class="form-field"><label for="akey">New Anthropic key (tested before it is saved)</label><input id="akey" name="key" autocomplete="off"></div>
     <div class="form-field"><label for="model">Coach model</label><select id="model" name="model">
       {% for m in models %}<option{% if m == model %} selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
-    <div class="form-field"><label><input type="checkbox" name="signup" value="1"{% if signup_open == '1' %} checked{% endif %}> Sign-up open</label></div>
+    <div class="form-field"><label><input type="checkbox" name="signup" value="1"{% if signup_open == '1' %} checked{% endif %}> Sign-up open</label>
+      <p class="field-help">Closes by itself once a second account is made. Tick it to let another person sign up.</p></div>
     <button type="submit" class="secondary">Save</button><p class="working muted" hidden>Testing the key…</p></form>
 </section>
 {% endif %}
+<section class="panel"><h2>Event log</h2>
+  <p class="muted">What the app did for you lately, newest first: syncs, coach calls and anything that failed.</p>
+  {% for e in events + shared_events %}<p class="text-label{{ ' error' if e.level == 'error' else '' }}">{{ e.utc[:16] | replace('T', ' ') }} · {{ e.kind }} · {{ e.level }}: {{ e.text }}</p>
+  {% else %}<p class="muted">Nothing logged yet.</p>{% endfor %}
+</section>
 {% endblock %}

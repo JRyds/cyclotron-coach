@@ -1,5 +1,5 @@
-"""Log in, log out and sign up (v1 routes/accounts.py). The first account is the admin; sign-up stays open until
-the admin closes it in Settings (v1 signup_open)."""
+"""Log in, log out and sign up (v1 routes/accounts.py). The first account is the admin; sign-up closes itself
+once the second account is made, and the admin can reopen it in Settings (v1 signup_open)."""
 
 from datetime import datetime
 
@@ -10,6 +10,9 @@ from cyclotron.settings import api as settings
 from cyclotron.web._common import flash, go, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
+
+
+CLOSE_AT = 2  # JP and Sofia
 
 
 def signup_open() -> bool:
@@ -65,6 +68,8 @@ def signup(request: Request, username: str = Form(...), password: str = Form(...
             error = str(exc)
     if error:
         return render(request, "signup.html", error=error, username=username, first=accounts.count() == 0)
+    if accounts.count() >= CLOSE_AT:
+        settings.set("signup_open", "0")  # closes itself at the second account; the admin can reopen it in Settings
     request.session.clear()
     request.session["user_id"] = user_id
     flash(request, "Account made. Now the first-login setup.")

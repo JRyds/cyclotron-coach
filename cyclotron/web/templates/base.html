@@ -46,9 +46,10 @@
     const mb = document.getElementById('menu-btn'), dr = document.getElementById('drawer');
     mb.addEventListener('click', () => { const open = dr.hidden; dr.hidden = !open; mb.setAttribute('aria-expanded', String(open)); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dr.hidden) { dr.hidden = true; mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
-    document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', () => {
-      f.querySelectorAll('button').forEach(b => b.disabled = true);
-      const s = f.querySelector('.working'); if (s) s.hidden = false; }));
+    document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', e => {
+      setTimeout(() => f.querySelectorAll('button').forEach(b => b.disabled = true));  // after the form has read the pressed button
+      const s = f.querySelector('.working'), plain = e.submitter && f.querySelector('button[name=then]') && e.submitter.name !== 'then';
+      if (s && !plain) s.hidden = false; }));
   }
   </script>
   {% endif %}

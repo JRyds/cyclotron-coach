@@ -14,11 +14,12 @@ KICKOFF = "Start onboarding."  # v1 onboarding: the athlete's first turn that op
 
 def _talk(athlete_id: int, kind: str, thread_id: int, text: str) -> int:
     day = _package.today(athlete_id)
-    _store.add_message(athlete_id, thread_id, "athlete", "chat", text)
-    msgs = _store.messages(athlete_id, thread_id)
+    said = {"role": "athlete", "kind": "chat", "text": text, "body": None, "created_utc": platform.utc_now()}
+    msgs = [*_store.messages(athlete_id, thread_id), said]
     package = _package.general_package(athlete_id, day)
     reply, package_id, call_id = ask(athlete_id, kind, kind, day, package, msgs, Reply,
                                      lambda r, pkg, known: _checks.reply(r, pkg, known, kind))  # fmt: skip
+    _store.add_message(athlete_id, thread_id, "athlete", "chat", text)  # kept only once the coach has answered
     message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, {"figures": reply.figures, "choices": reply.choices},
                                     package_id, call_id)  # fmt: skip
     if reply.action:

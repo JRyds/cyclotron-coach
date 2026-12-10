@@ -34,7 +34,7 @@ def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | Non
     if notes and current is not None and notes[-1]["sources"] != current:
         notes[-1]["stale"] = True
     return {**row, "messages": msgs, "questions": _flow.open_questions(msgs), "has_note": bool(notes),
-            "note_stale": bool(notes) and notes[-1]["stale"]}  # fmt: skip
+            "note_stale": bool(notes) and notes[-1]["stale"], "note_due": _flow.answered_without_note(msgs)}  # fmt: skip
 
 
 def thread_id(athlete_id: int, kind: str) -> int | None:
