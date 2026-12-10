@@ -34,9 +34,9 @@ Every activity is worked out with the athlete's values **in force on that day**:
 | TSS | seconds × NP × IF ÷ (FTP × 3600) × 100, which is hours × IF² × 100. One hour at FTP = 100 |
 | Variability Index (VI) | NP ÷ average power |
 | Work | Sum of power, in kJ |
-| Pauses | The 30-second average runs over the whole 1-second stream; only moving seconds go into the final mean (the only published method that handles auto-pause). Zeros while moving (coasting) count. TSS uses timer time |
+| Pauses | The 30-second average runs over the whole 1-second stream; only moving seconds go into the final mean (intervals.icu's method, the only published one that handles auto-pause). Zeros while moving (coasting) count, as TrainingPeaks does. TSS uses timer time |
 
-**What the coach gets and does:** NP, IF, TSS, VI and kJ for the ride and for each effort and lap. It reads a single ride's TSS with Coggan's guide: under 150 usually recovered next day; 150-300 gone by the second day; 300-450 some fatigue after two days; over 450 several days. VI tells it whether the ride was steady (1.00-1.02 for steady endurance, 1.20-1.35 for a hilly race). It knows IF and TSS are only as right as the FTP, which is why FTP suggestions exist.
+**What the coach gets and does:** NP, IF, TSS, VI and kJ for the ride and for each effort and lap. It reads a single ride's TSS with Coggan's guide: under 150 usually recovered next day; 150-300 gone by the second day; 300-450 some fatigue after two days; over 450 several days. VI tells it whether the ride was steady (TrainingPeaks: 1.00-1.02 for steady endurance, 1.20-1.35 for a hilly race). It knows IF and TSS are only as right as the FTP, which is why FTP suggestions exist.
 
 ## 3. Zones and time in zones
 
@@ -69,7 +69,7 @@ Men A = 0.64, B = 1.92; women A = 0.86, B = 1.67 (Cejuela Anta and Esteve-Lanao 
 
 Resting HR = the mean of Garmin's resting HR over the 7 days ending on the activity's day, needing at least 3 readings. One morning is too noisy (typical error about 10%; Buchheit 2014 says average at least 3-4 days). The 7-day window is a **Choice** in line with that. With fewer than 3 readings, TRIMP waits and shows as missing, never as zero.
 
-**Fitness, fatigue, form.** The standard model, run on daily TRIMP:
+**Fitness, fatigue, form.** TrainingPeaks' model, run on daily TRIMP:
 
 - Fitness today = fitness yesterday + (load today − fitness yesterday) ÷ 42
 - Fatigue: the same with 7
@@ -92,9 +92,9 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 | Detector | What it finds | Method |
 | --- | --- | --- |
 | Best efforts | Best 5 s, 1, 3, 5, 7, 12, 20 and 60 min | Highest average power over each duration. 5 s, 1 and 5 min are Coggan's power-profile points; 3, 7 and 12 min feed CP; 20 and 60 min feed FTP |
-| Sustained and maximal efforts | Any hard effort of 1 minute or more, at any steady power | For each duration t the CP model gives the most the athlete could hold, W′/t + CP. A stretch whose average reaches 100% of that is **maximal**; 85% or more is **sustained**. Search runs from the longest duration down, taking the longest qualifying stretch first so efforts don't overlap. The 1-minute floor is a **Choice** (v1's), matching Allen's match below |
+| Sustained and maximal efforts | Any hard effort of 1 minute or more, at any steady power | GoldenCheetah's method: for each duration t the CP model gives the most the athlete could hold, W′/t + CP. A stretch whose average reaches 100% of that is **maximal**; 85% or more is **sustained**. Search runs from the longest duration down, taking the longest qualifying stretch first so efforts don't overlap. The 1-minute floor is a **Choice** (v1's), matching Allen's match below |
 | Matches | Short surges above threshold | Hunter Allen's definition: at least 20% over FTP for at least 1 minute. Each match also shows how much W′ it spent (section 7) |
-| Steady blocks | Long steady riding at one intensity | 30-second centred power held in one band: Power Z2 (55-75%), tempo (76-87%), sweet spot (88-94%), threshold (95-105%). The block ends when power leaves the band for more than 30 s. Minimum lengths: Z2 10 min, tempo and sweet spot 3 min, threshold 5 min. Band edges below sweet spot and the lengths are v1's **Choices** |
+| Steady blocks | Long steady riding at one intensity | 30-second centred power held in one band: Power Z2 (55-75%), tempo (76-87%), sweet spot (88-94%, TrainerRoad's definition), threshold (95-105%). The block ends when power leaves the band for more than 30 s. Minimum lengths: Z2 10 min, tempo and sweet spot 3 min, threshold 5 min. Band edges below sweet spot and the lengths are v1's **Choices** |
 | Sprints | Short all-out bursts | 5-30 s at 200% of FTP or more, 5 s gap allowed. v1's **Choice**: Coggan gives level 7 no % range |
 | Laps and workout steps | The athlete's or workout's own intervals | From the FIT file as recorded |
 
@@ -109,8 +109,8 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 **Climbs.** Kept alongside efforts, because a named climb is useful to the athlete:
 
 - From the Edge's ClimbPro record when the file has one. ClimbPro runs on every ride only with Mode set to Always on both Edges.
-- Otherwise the app finds them itself with Garmin's published rule: at least 500 m, average at least 3%, climb score (grade × length) over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000, HC 80,000).
-- Altitude is smoothed with a 3 m hysteresis before detection. **Choice:** 3 m is the standard setting for elevation gain; no published climb-smoothing method was found. D3 checks own climbs against ClimbPro on rides that have both.
+- Otherwise the app finds them itself with Garmin's published rule: at least 500 m, average at least 3%, climb score (grade × length) over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000, HC 80,000; Strava uses the same).
+- Altitude is smoothed with a 3 m hysteresis before detection. **Choice:** GoldenCheetah uses 3 m for elevation gain; no published climb-smoothing method was found. D3 checks own climbs against ClimbPro on rides that have both.
 
 **What the coach gets and does:** the list of efforts, sets, climbs and best efforts above. It names each by time and distance into the ride, says what kind of work it was (for example "four sustained 6-minute efforts at 98% of FTP on a 2% drag"), compares sets with the last comparable ones, and uses maximal efforts as evidence for FTP and CP (section 10). It knows that best efforts from training rides often fall short of what the athlete could do (Pallarés 2022: only with races included did efforts of 5 minutes or more match a test), so a best effort shows what was ridden, not a limit, unless the athlete says it was all-out.
 
@@ -122,12 +122,12 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 
 | Figure | Method |
 | --- | --- |
-| Efficiency Factor (EF) | NP ÷ average HR, on aerobic steady-state work only. The app works it out on each Power Z2 steady block of 20 minutes or more, not on the whole ride |
-| Decoupling (Pw:HR) | EF of the block's first half against its second half: (first − second) ÷ first × 100. Under 5% shows good aerobic endurance; 5-10% moderate; over 10% the work was likely above the aerobic threshold. Needs at least 20 minutes |
+| Efficiency Factor (EF) | NP ÷ average HR, on aerobic steady-state work only (TrainingPeaks). The app works it out on each Power Z2 steady block of 20 minutes or more, not on the whole ride |
+| Decoupling (Pw:HR) | EF of the block's first half against its second half: (first − second) ÷ first × 100. TrainingPeaks: under 5% shows good aerobic endurance; 5-10% moderate; over 10% the work was likely above the aerobic threshold. Needs at least 20 minutes |
 | Heart rate at fixed power | Average HR in Power Z2 steady blocks at a similar power, plotted over weeks |
 | EF trend | EF of qualifying blocks over the last 12 weeks, each dated, with temperature where recorded |
 
-Only blocks that pass the steady-block rule in section 5 qualify, which keeps intervals, stops and climbs out. The 20-minute minimum is the standard one.
+Only blocks that pass the steady-block rule in section 5 qualify, which keeps intervals, stops and climbs out. The 20-minute minimum is TrainingPeaks'.
 
 **What the coach gets and does:** EF and decoupling for this ride's qualifying blocks, and the EF and fixed-power HR trend. It treats a change as real only when it persists over several rides: HR at a fixed submaximal load has a typical error of about 3% and a smallest worthwhile change of about 1% (Buchheit 2014, from a standard test; outdoor rides are noisier). It allows for heat and fatigue, which raise HR. Decoupling under 5% on a long ride is a success it names; repeated high decoupling on easy rides suggests the easy pace is too hard or base fitness is short. Friel uses decoupling under 5% on long steady rides as the sign that base work is done and build work can start; the coach uses it the same way in planning.
 
@@ -176,10 +176,10 @@ Only blocks that pass the steady-block rule in section 5 qualify, which keeps in
 | Test | Protocol | Result |
 | --- | --- | --- |
 | 20-minute (default) | Warm-up, then one 20-minute steady all-out effort | FTP = 95% of average power (Coggan and Allen) |
-| 8-minute | Two 8-minute all-out efforts, 10 min easy between | FTP = 90% of the higher |
-| Ramp | Steps rising each minute to exhaustion; a smart trainer helps but is not needed | FTP = 75% of best 1-minute power. Also gives a max HR |
+| 8-minute | Two 8-minute all-out efforts, 10 min easy between | FTP = 90% of the higher (CTS) |
+| Ramp | Steps rising each minute to exhaustion; a smart trainer helps but is not needed | FTP = 75% of best 1-minute power (TrainerRoad). Also gives a max HR |
 | Critical power | 3, 7 and 12 minutes all-out, 30 min between | CP and W′ (section 7), not FTP |
-| Progression | 5-10 min at 92-97% of a target FTP, then hold 100% as long as possible | Average of the whole test |
+| Progression | 5-10 min at 92-97% of a target FTP, then hold 100% as long as possible | Empirical Cycling's method; average of the whole test |
 
 The 20-minute test is the default: one effort, no trainer needed, and the best studied (bias 1.4% ± 9.2% against lactate steady state, Borszcz 2019). The athlete keeps one FTP method, because each gives a slightly different number.
 
@@ -200,7 +200,7 @@ The 20-minute test is the default: one effort, no trainer needed, and the best s
 
 | Part of the plan | Method the coach follows | From |
 | --- | --- | --- |
-| Season phases | Transition 1-6 weeks, preparation 3-4, base 8-12, build 6-8, peak 1-2, race 1-3, counted back from the goal | Friel's annual plan method |
+| Season phases | Transition 1-6 weeks, preparation 3-4, base 8-12, build 6-8, peak 1-2, race 1-3, counted back from the goal | Friel's method (TrainingPeaks annual plan guide) |
 | Moving from base to build | Decoupling under 5% on long steady rides | Friel (section 6) |
 | Intensity mix | Mostly low intensity (over 70% in most studies), some threshold, some high; pyramidal for recreational riders, polarised also valid | Stöggl and Sperlich 2015; Rosenblat 2025; Oliveira 2024 |
 | Block or traditional periodisation | Either: equal results when load is matched | Almquist 2022 |
