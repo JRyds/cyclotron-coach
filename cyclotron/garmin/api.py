@@ -13,7 +13,10 @@ from cyclotron.garmin._fetch import (
     status,
 )
 
+HEALTH_KINDS = tuple(_fetch.RANGE_KINDS)  # the morning kinds, each fetched on its own
+
 __all__ = [
+    "HEALTH_KINDS",
     "KEY_EXPIRY_WARNING_DAYS",
     "check_key",
     "download_pending",

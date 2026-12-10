@@ -9,7 +9,7 @@ from cyclotron.analysis._process import PROCESSING_VERSION
 from cyclotron.analysis._store import best_efforts, cp_from_rides, hr_minutes
 from cyclotron.platform import api as platform
 
-__all__ = ["PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "hr_minutes", "process",
+__all__ = ["PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "fill_waiting", "hr_minutes", "process",
            "reprocess_from", "tag_check"]  # fmt: skip
 
 
@@ -49,3 +49,16 @@ def tag_check(athlete_id: int, activity_id: int) -> dict:
     off_day = bool(given.get("off_day"))
     check = _tag_check.result(found[0], given.get("label"), off_day, given.get("kept_label")) if found else None
     return {"check": check, "counts": _tag_check.counts(check, off_day)}
+
+
+def fill_waiting(athlete_id: int) -> date | None:
+    """Work out again the activities with a figure waiting (TRIMP for its resting HR) once readings arrive.
+    Returns the earliest day whose figures changed, or None."""
+    filled = None
+    for activity_id, local_date in _store.waiting_ids(athlete_id):
+        before = _store.bundles(athlete_id, activity_id)
+        process(athlete_id, activity_id)
+        if _store.bundles(athlete_id, activity_id) != before:
+            day = date.fromisoformat(local_date)
+            filled = min(filled, day) if filled else day
+    return filled

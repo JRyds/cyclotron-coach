@@ -133,3 +133,14 @@ def activity_ids_from(athlete_id: int, day: date | None, version: int) -> list[i
             (athlete_id, day.isoformat() if day else "9999", version),
         ).fetchall()
     return [r[0] for r in rows]
+
+
+def waiting_ids(athlete_id: int) -> list[tuple[int, str]]:
+    """(activity_id, local_date) of activities with a figure still waiting for its readings."""
+    with platform.connect() as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT activity_id, local_date FROM analysis_bundles WHERE athlete_id = ? AND waiting_json != '{}' "
+            "AND error IS NULL ORDER BY local_date",
+            (athlete_id,),
+        ).fetchall()
+    return [(r[0], r[1]) for r in rows]
