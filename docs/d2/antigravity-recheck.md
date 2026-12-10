@@ -18,3 +18,9 @@ Part D every named constant with its line).
 Report only problems, as a numbered list: v1 file and line, what v1 does, what the v2 files say or miss.
 Do not suggest dropping or narrowing anything, and do not comment on citations or wording. If you find nothing,
 say so plainly.
+
+## When you finish
+
+Write your whole report to `docs/d2/reviews/recheck-report.md` (create the folder if needed), then commit only that
+file to `claude/project-thread-s9esd3` with the message "Gemini re-check report" and push it. Change no other file.
+Then tell JP in one line that the report is pushed.
