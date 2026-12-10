@@ -216,7 +216,7 @@ are dated too and frozen into each bundle the first time it is processed (annex 
 | `analysis` | `analysis_bundles` (activity_id, athlete_id, session_no, local_date, processing_version, values_used_json, settings_used_json, bundle_json, waiting_json, computed_utc) · `analysis_best_efforts` (activity_id, athlete_id, local_date, duration_s, watts, after_kj_per_kg, kj_per_kg_above_cp, in_effort) · `analysis_steady_blocks` (activity_id, athlete_id, local_date, band, start_s, duration_s, avg_power, avg_hr, watts_per_beat, ef, decoupling_pct, temperature_c) · `analysis_hr_minutes` (activity_id, athlete_id, local_date, minute, hr, watts) · `analysis_tag_checks` (activity_id, athlete_id, result, hr_share, power_share, answer, answered_utc) · `analysis_cp_from_rides` (athlete_id, as_of_date, cp, w_prime, points_json) |
 | `trends` | `trends_daily` (athlete_id, date, trimp, session_rpe, load_7d, usual_load, fitness, fatigue, form, settling, resting_hr_7d, hrv_7d, sleep_7d, overnight_hr_7d, breathing_7d, steps_7d, readings_json, markers_json, set_hr, watts_at_set_hr, fitness_line, estimated_ftp, intensity_json) · `trends_breaks` (athlete_id, start_date, end_date, found_by, kind, answered_utc) |
 | `dataprofile` | `dataprofile_days` (athlete_id, date, profile_json, computed_utc) |
-| `coach` | `coach_threads` (id, athlete_id, kind activity/general/onboarding/weekly, activity_id) · `coach_messages` (id, thread_id, athlete_id, role, kind question/answer/note/reply/chat, note_version, stale, text, body_json, package_id, call_id, created_utc) · `coach_packages` (id, athlete_id, sections_json, rendered_text, sha256, built_utc) · `coach_calls` (id, athlete_id, kind, model, effort, input_tokens, cache_read_tokens, cache_write_tokens, output_tokens, stop_reason, error, started_utc, duration_ms) |
+| `coach` | `coach_actions` (id, athlete_id, message_id, kind, proposal_json, status open/accepted/declined, decided_utc) · `coach_threads` (id, athlete_id, kind activity/general/onboarding/weekly, activity_id) · `coach_messages` (id, thread_id, athlete_id, role, kind question/answer/note/reply/chat, note_version, stale, text, body_json, package_id, call_id, created_utc) · `coach_packages` (id, athlete_id, sections_json, rendered_text, sha256, built_utc) · `coach_calls` (id, athlete_id, kind, model, effort, input_tokens, cache_read_tokens, cache_write_tokens, output_tokens, stop_reason, error, started_utc, duration_ms) |
 | `sync` | `sync_state` (athlete_id, health_done_date, last_open_sync_utc, history_done) · `sync_runs` (athlete_id, kind, started_utc, finished_utc, result, text) |
 | `suggestions` (2.1) | `suggestions_items` (athlete_id, kind, value, evidence_json, status open/accepted/dismissed, created_utc, decided_utc) · `suggestions_tests` (activity_id, athlete_id, label, result_value, lap_json, confirmed_utc) |
 | `flags` (2.1) | `flags_rules` (rule, priority, kind, every_level, weekly_exempt: v1's nine rows) · `flags_items` (athlete_id, rule, figures_json, status, answer, created_utc, answered_utc) |
@@ -468,6 +468,28 @@ Kept from v1, which runs on JP's ZimaOS server today:
   breaks, 2.2 still works and workouts are copied by hand (brief).
 
 Each adds one module in its own layer; no 2.0 interface changes.
+
+---
+
+## 10a. Screens (D4) in the design
+
+`docs/d4/screens.md` (agreed with JP, 10 Dec) sets what `web` shows; every figure comes from a module's interface.
+
+| Screen part | Comes from |
+| --- | --- |
+| Home, For you: ready for coaching, note ready, replies, open tag checks and break questions | `coach.needs_you()`, `analysis` (tag checks), `trends.breaks()` |
+| Home, For you: flags and suggestions (app text, no tokens; "Ask the coach" opens Coach chat with the flag package) | `flags.due()`, `suggestions.open()` (2.1) |
+| Home, For you: new records (21 power durations, best block EF, best durability) | `dataprofile` (records part, extended with EF and durability records) |
+| Home, This morning; Your figures; Intensity mix (2.0) | `trends.day()`, `athletes.values_on()` |
+| Figure history (steps where a test or accepted suggestion set the value) | `trends.series()`, `athletes` dated values |
+| Activities list, activity page, Open in Garmin Connect | `activities`, `analysis.bundle()`, `coach.thread()` |
+| Action cards (Accept / Decline under a coach message) | `coach_actions`; an accepted card calls the owning module: `athletes` (coach profile, intensity mix, and from 2.1 FTP, max HR, CP), `trends` (days as break or illness), `plan` (2.2) |
+| Settings, What the coach knows | `athletes.coach_profile()`, `dataprofile.as_of(today)` |
+| Settings, zones as % with watts and bpm | `science` zones on `athletes.values_on(today)` |
+
+**Weekly summary package (2.1):** the finished Monday-Sunday week's stored bundles (never reprocessed), that week's
+`trends` rows (load, fitness/fatigue/form, mornings, intensity mix), the data profile as of the week's last day, open
+flags and suggestions, and the week's coach notes as date, headline and section titles.
 
 ---
 
