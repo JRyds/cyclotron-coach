@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Getting to know you · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Getting to know you</h1>
+<p class="muted">A short chat with the coach about your goals, your week and how you like to train. It ends with your coach profile for you to check and accept.</p>
+{% set back = '/setup/chat' %}
+{% if thread %}{% include "_thread.html" %}{% endif %}
+{% if done %}<div class="panel ok">Your coach profile is saved. <a href="/">Go to Home</a></div>{% endif %}
+<form method="post" action="/setup/chat" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% set last = thread.messages[-1] if thread and thread.messages else none %}
+  {% if last and last.role == 'coach' and last.body and last.body.choices %}
+  <div class="button-row">{% for c in last.body.choices %}<button type="submit" name="text" value="{{ c }}" class="secondary compact">{{ c }}</button>{% endfor %}</div>
+  {% endif %}
+  {% if thread %}
+  <label for="text">Your answer</label><textarea id="text" name="text" rows="3"></textarea>
+  <button type="submit">Send</button>
+  {% else %}<button type="submit" class="wide-button">Start</button>{% endif %}
+  <p class="working muted" hidden>The coach is writing…</p>
+</form>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Home · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Home</h1>
+
+<section aria-labelledby="for-you">
+  <h2 id="for-you">For you</h2>
+  {% if needs_profile %}<a class="card coach-card" href="/setup/chat"><p>Finish getting to know the coach: your goals and your week.</p></a>{% endif %}
+  {% if not sync.history_done %}<div class="panel"><p class="muted">Garmin is still sending your last 90 days. Figures fill in as it arrives.</p></div>{% endif %}
+  {% for n in for_you %}
+    {% if n.kind == 'break' %}<div class="card coach-card"><p>{{ n.text }}</p></div>
+    {% elif n.activity_id %}<a class="card coach-card" href="/activities/{{ n.activity_id }}#coach"><p>{{ n.text }}</p></a>
+    {% else %}<a class="card coach-card" href="/coach?thread={{ n.thread_id }}"><p>{{ n.text }}</p></a>{% endif %}
+  {% else %}{% if not needs_profile %}<p class="muted">Nothing waiting.</p>{% endif %}{% endfor %}
+</section>
+
+<section aria-labelledby="morning">
+  <h2 id="morning">This morning</h2>
+  <div class="panel figure-row">
+    {% for r in morning %}<div><div class="figure-sub">{{ r.name }}</div>
+      {% if r.value is none %}<div class="muted">No data from Garmin</div>
+      {% else %}<div class="figure">{{ r.value }} <span class="text-label">{{ r.unit }}</span></div>{% endif %}
+      {% if r.usual %}<div class="figure-sub">usual {{ r.usual }}</div>{% endif %}</div>{% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="figures">
+  <h2 id="figures">Your figures</h2>
+  <div class="card-grid">
+    <div class="card gcard"><div class="figure-sub">FTP</div><div class="figure">{{ figures.ftp | figure }} <span class="text-label">W</span></div>
+      {% if day and day.estimated_ftp %}<div class="figure-sub">estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">CP and W′</div>
+      {% if figures.cp %}<div class="figure">{{ figures.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.w_prime | figure(1) }} kJ, tested</div>
+      {% elif figures.cp_from_rides %}<div class="figure">{{ figures.cp_from_rides.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ, from rides</div>
+      {% else %}<div class="muted">Not enough rides yet</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Max HR</div><div class="figure">{{ figures.max_hr | figure }} <span class="text-label">bpm</span></div></div>
+    <div class="card gcard"><div class="figure-sub">Weight</div>
+      {% if figures.weight %}<div class="figure">{{ figures.weight.value | figure(1) }} <span class="text-label">kg</span></div><div class="figure-sub">{{ figures.weight.valid_from | day }}</div>
+      {% else %}<div class="muted">No weight from Garmin</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Fitness, fatigue, form</div>
+      {% if day and day.fitness is not none %}<div class="figure">{{ day.fitness | figure }} / {{ day.fatigue | figure }} / {{ day.form | figure }}</div>
+      {% if day.settling %}<div class="figure-sub">Still settling: under 6 weeks of history</div>{% endif %}
+      {% else %}<div class="muted">No load yet</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">7-day load</div>
+      {% if day and day.load_7d is not none %}<div class="figure">{{ day.load_7d | figure }}</div>
+      <div class="figure-sub">{% if day.usual_load %}usual {{ day.usual_load | figure }}{% else %}no usual load yet{% endif %}</div>
+      {% else %}<div class="muted">No load yet</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Fitness line</div>
+      {% if day and day.fitness_line is not none %}<div class="figure">{{ '%+.1f' % day.fitness_line }} <span class="text-label">%</span></div>
+      <div class="figure-sub">watts at set HR {{ day.watts_at_set_hr | figure }} W, set HR {{ day.set_hr | figure }} bpm</div>
+      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Durability</div>
+      {% if figures.durability %}<div class="figure">{{ figures.durability.min20 | figure }} <span class="text-label">W</span></div>
+      <div class="figure-sub">best 20 min after 10 kJ/kg, {{ figures.durability.date | day }}</div>
+      {% else %}<div class="muted">Needs a long ride with power</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Cycling VO2 max</div>
+      {% if figures.vo2max %}<div class="figure">{{ figures.vo2max.ml_kg_min | figure(1) }}</div><div class="figure-sub">ml/kg/min, from the best 5 minutes in 6 weeks</div>
+      {% else %}<div class="muted">Needs power and weight</div>{% endif %}</div>
+    <div class="card gcard"><div class="figure-sub">Efficiency factor</div>
+      {% if figures.ef %}<div class="figure">{{ figures.ef | figure(2) }}</div><div class="figure-sub">median of {{ figures.ef_n }} endurance rides, 6 weeks</div>
+      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</div>
+  </div>
+</section>
+
+<section aria-labelledby="mix">
+  <h2 id="mix">Intensity mix</h2>
+  <div class="panel">
+    <div class="button-row">{% for key, name in mix_windows.items() %}<a class="chip no-dot" aria-pressed="{{ 'true' if key == mix_window else 'false' }}" href="/?mix={{ key }}#mix">{{ name }}</a>{% endfor %}</div>
+    {% if not chosen_mix %}<p class="text-label">No mix chosen yet: the coach can help you pick one.</p>{% endif %}
+    <ul class="mix">{% for b in mix %}
+      <li class="mix-row {{ b.zone }}"><span class="mix-name">{{ b.name }}{% if b.target %} · aim {{ b.target[0] }}-{{ b.target[1] }}%{% endif %}</span>
+        <span class="mix-value">{{ (b.share | figure) ~ '%' if b.share is not none else 'No rides' }}</span>
+        <span class="mix-bar"><span class="mix-fill" style="width: {{ b.share or 0 }}%"></span>
+          {% if b.target %}<span class="mix-target" style="left: {{ b.target[0] }}%; width: {{ b.target[1] - b.target[0] }}%"></span>{% endif %}</span></li>
+    {% endfor %}</ul>
+  </div>
+</section>
+
+<section aria-labelledby="latest">
+  <h2 id="latest">Latest activities</h2>
+  <ul class="act-list">{% for a in latest %}
+    <li class="panel"><a href="/activities/{{ a.id }}"><strong>{{ a.name or a.sport | capitalize }}</strong></a>
+      <span class="text-label">{{ a.local_date | day }} · {{ a.timer_s | duration }}{% if a.distance_m %} · {{ a.distance_m | km }}{% endif %}</span><br>
+      <a class="text-label" href="https://connect.garmin.com/modern/activity/{{ a.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></li>
+  {% else %}<li class="muted">No activities yet.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

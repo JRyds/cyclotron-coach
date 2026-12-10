@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Coach · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Coach</h1>
+<p class="muted">Anything not about one ride: illness, a goal change, a question about your figures.</p>
+{% if thread %}
+  {% set back = '/coach?thread=' ~ thread.id %}
+  {% include "_thread.html" %}
+{% else %}
+  {% for c in chats %}<a class="card coach-card" href="/coach?thread={{ c.id }}"><p>{{ c.first[:120] }}</p><p class="text-label">{{ c.created_utc | day }} · {{ c.count }} messages</p></a>{% endfor %}
+{% endif %}
+<form method="post" action="/coach" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if thread %}<input type="hidden" name="thread" value="{{ thread.id }}">{% endif %}
+  <label for="text">{{ 'Reply' if thread else 'Start a new conversation' }}</label><textarea id="text" name="text" rows="3"></textarea>
+  <button type="submit">Send</button><p class="working muted" hidden>The coach is answering…</p>
+</form>
+{% if thread %}<p><a href="/coach">All conversations</a></p>{% endif %}
+{% endblock %}

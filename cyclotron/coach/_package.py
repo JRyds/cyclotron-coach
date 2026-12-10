@@ -110,6 +110,7 @@ def activity_package(athlete_id: int, item: dict) -> dict:
             "ascent_m": item.get("ascent_m"),
         },  # fmt: skip
         "ride": _parts.ride(bundle, full),
+        "laps": _parts.laps(item) if full else [],
         "log": {
             "label": given.get("label"),
             "label_name": activities.TAG_NAMES.get(given.get("label")),

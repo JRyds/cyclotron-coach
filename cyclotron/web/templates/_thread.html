@@ -1,0 +1,35 @@
+{# One conversation: questions, answers, notes and replies, each coach message with its cards and What the coach saw.
+   Needs: thread, back (the page to come back to). #}
+<div class="chat">
+{% for m in thread.messages %}
+  {% if m.kind == 'note' %}
+  <article class="panel coach-card{% if m.stale %} warning{% endif %}" id="note-{{ m.id }}">
+    {% if m.superseded %}<p class="text-label">An earlier version of the note.</p>
+    {% elif m.stale %}<p class="text-label">Out of date: the label, notes, RPE, feel or the figures have changed since. Get coaching writes a new note and keeps this one.</p>{% endif %}
+    <h2>{{ m.body.headline }}</h2>
+    <p>{{ m.body.opening }}</p>
+    {% if m.body.summary %}<p class="muted">{{ m.body.summary }}</p>{% endif %}
+    {% for s in m.body.sections %}
+      <h3>{{ s.title }}</h3>
+      <p class="text-body">{{ s.body }}</p>
+      {% set t = (m.tables or {}).get(s.table) %}
+      {% if t and t.rows %}<div class="table-scroll wide"><table>
+        <tr>{% for h in t.heads %}<th>{{ h }}</th>{% endfor %}</tr>
+        {% for r in t.rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '-' }}</td>{% endfor %}</tr>{% endfor %}
+      </table></div>{% endif %}
+    {% endfor %}
+    {% if m.body.conditions %}<h3>How you came in</h3><p>{{ m.body.conditions }}</p>
+      {% if m.conditions %}<table class="kv">{% for r in m.conditions %}<tr><td>{{ r.name }}</td><td>{{ r.value }}</td><td class="muted">{{ ('usual ' ~ r.usual) if r.usual else '' }}</td><td>{{ r.against or '' }}</td></tr>{% endfor %}</table>{% endif %}
+    {% endif %}
+    {% if m.body.looking_ahead %}<h3>Looking ahead</h3><p>{{ m.body.looking_ahead }}</p>{% endif %}
+    {% include "_cards.html" %}
+  </article>
+  {% elif m.kind == 'question' %}
+  <div class="bubble coach">{{ m.text }}{% if m.body and m.body.changes %}<br><span class="text-label">Would change: {{ m.body.changes }}</span>{% endif %}</div>
+  {% else %}
+  <div class="bubble {{ m.role }}">{{ m.text }}
+    {% if m.role == 'coach' %}{% include "_cards.html" %}{% endif %}</div>
+  {% endif %}
+{% endfor %}
+<span id="end"></span>
+</div>

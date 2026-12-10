@@ -28,11 +28,27 @@ def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | Non
         if m["kind"] == "note" and m["package_id"]:
             sent = (_store.package(athlete_id, m["package_id"]) or {}).get("sections", {}).get("package") or {}
             m["conditions"] = _conditions.table(sent)
-        m["stale"] = bool(m["stale"]) or (m["kind"] == "note" and m is not notes[-1])
+            m["tables"] = _conditions.placed(sent, m["body"] or {})
+        m["superseded"] = m["kind"] == "note" and m is not notes[-1]
+        m["stale"] = bool(m["stale"]) or m["superseded"]
     if notes and current is not None and notes[-1]["sources"] != current:
         notes[-1]["stale"] = True
     return {**row, "messages": msgs, "questions": _flow.open_questions(msgs), "has_note": bool(notes),
             "note_stale": bool(notes) and notes[-1]["stale"]}  # fmt: skip
+
+
+def thread_id(athlete_id: int, kind: str) -> int | None:
+    """The athlete's newest thread of a kind (onboarding, general), or None."""
+    return _store.thread_for(athlete_id, kind, create=False)
+
+
+def chats(athlete_id: int) -> list[dict]:
+    """Coach chat conversations, newest first, each with its opening words."""
+    out = []
+    for row in _store.threads(athlete_id, ("general",)):
+        msgs = _store.messages(athlete_id, row["id"])
+        out.append({**row, "first": msgs[0]["text"] if msgs else "", "count": len(msgs)})
+    return out
 
 
 def seen(athlete_id: int, thread_id: int) -> None:

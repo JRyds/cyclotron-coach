@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create an account · CycloTron Coach{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Create an account</h1>
+  {% if first %}<p class="muted">The first account is the admin: it holds the Anthropic key for both of you.</p>{% endif %}
+  {% if error %}<div class="panel error">{{ error }}</div>{% endif %}
+  <form method="post" action="/signup" class="panel auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" value="{{ username or '' }}" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+    <label for="again">Password again</label>
+    <input id="again" name="again" type="password" autocomplete="new-password" required>
+    <button type="submit" class="wide-button">Create account</button>
+  </form>
+  <p class="auth-link"><a href="/login">Already have an account? Log in</a></p>
+</div>
+{% endblock %}

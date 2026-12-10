@@ -46,8 +46,8 @@ type = protected
 protected_modules = anthropic
 allowed_importers = cyclotron.coach
 
-# [importlinter:contract:web-lib]
-# name = Only web serves pages
-# type = protected
-# protected_modules = fastapi
-# allowed_importers = cyclotron.web
+[importlinter:contract:web-lib]
+name = Only web serves pages
+type = protected
+protected_modules = fastapi
+allowed_importers = cyclotron.web

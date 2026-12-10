@@ -15,7 +15,7 @@ from cyclotron.coach._client import (
     test_key,
 )
 from cyclotron.coach._flow import CoachError, answer, reply, start, why_not, write_again
-from cyclotron.coach._view import needs_you, seen, thread, what_the_coach_saw
+from cyclotron.coach._view import chats, needs_you, seen, thread, thread_id, what_the_coach_saw
 
 __all__ = [
     "DEFAULT_MODEL",
@@ -24,6 +24,7 @@ __all__ = [
     "CoachPaused",
     "answer",
     "chat",
+    "chats",
     "decide",
     "needs_you",
     "onboarding",
@@ -33,6 +34,7 @@ __all__ = [
     "start",
     "test_key",
     "thread",
+    "thread_id",
     "what_the_coach_saw",
     "why_not",
     "write_again",

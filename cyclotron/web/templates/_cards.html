@@ -1,0 +1,16 @@
+{% for a in m.actions %}
+<div class="panel card-note">
+  <p><strong>{{ a.proposal.summary }}</strong><br><span class="muted">{{ a.proposal.reason }}</span></p>
+  {% if a.kind == 'test' %}<p class="text-body">{{ a.proposal.content.how }}</p>{% endif %}
+  {% if a.status == 'open' %}
+  <div class="button-row">
+    {% for accept, label in ((1, 'Accept'), (0, 'Decline')) %}
+    <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="accept" value="{{ accept }}"><input type="hidden" name="back" value="{{ back }}">
+      <button type="submit" class="{{ '' if accept else 'secondary' }} compact">{{ label }}</button></form>
+    {% endfor %}
+  </div>
+  {% else %}<p class="text-label">{{ a.status | capitalize }}.</p>{% endif %}
+</div>
+{% endfor %}
+{% if m.package_id %}<p class="text-label"><a href="/saw/{{ m.package_id }}">What the coach saw</a></p>{% endif %}

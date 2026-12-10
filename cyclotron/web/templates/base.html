@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>{% block title %}CycloTron Coach{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg?v={{ version }}" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    {% if me %}
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    {% endif %}
+    <a class="brand" href="/">CycloTron</a>
+    <span class="spacer"></span>
+    {% if me %}
+    <form class="inline" method="post" action="/sync"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="icon-button" type="submit" aria-label="Sync now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8M12 12v7M9 15l3-3 3 3"/></svg></button>
+    </form>
+    {% endif %}
+  </header>
+  {% if me %}
+  {% set path = request.url.path %}
+  {% macro navlink(href, name, here) %}<a href="{{ href }}"{% if here %} class="here" aria-current="page"{% endif %}>{{ name }}</a>{% endmacro %}
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    {{ navlink('/', 'Home', path == '/') }}
+    {{ navlink('/activities', 'Activities', path.startswith('/activities')) }}
+    {{ navlink('/coach', 'Coach', path.startswith('/coach')) }}
+    {{ navlink('/settings', 'Settings', path.startswith('/settings')) }}
+    <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="drawer-link" type="submit">Log out <span class="muted">{{ me.username }}</span></button></form>
+  </nav>
+  {% endif %}
+  <main id="main">
+    {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+    {% if coach_paused %}<div class="panel error">{{ coach_paused }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if me %}
+  <script>
+  {
+    const mb = document.getElementById('menu-btn'), dr = document.getElementById('drawer');
+    mb.addEventListener('click', () => { const open = dr.hidden; dr.hidden = !open; mb.setAttribute('aria-expanded', String(open)); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dr.hidden) { dr.hidden = true; mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
+    document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', () => {
+      f.querySelectorAll('button').forEach(b => b.disabled = true);
+      const s = f.querySelector('.working'); if (s) s.hidden = false; }));
+  }
+  </script>
+  {% endif %}
+</body>
+</html>

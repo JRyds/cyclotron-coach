@@ -1,0 +1,1106 @@
+/* CycloTron's one stylesheet. Every design value is a variable in :root below; rules use only those variables.
+   tests/test_style.py enforces it. Text has six roles (page title, headline, section heading, title, body, label),
+   one rule each and the same at every width. Every size is in rem and every breakpoint in em, so the whole layout
+   follows the browser's text size (WCAG 1.4.4). The only fixed widths are the hairline border (--line-width) and the
+   focus outline (--focus-width), both variables. A title never sits below the content it heads: titles are the body
+   size, semibold and in the full text colour. */
+:root {
+  color-scheme: dark; /* native scrollbars and controls drawn for a dark page */
+  /* Palette (D0118, 1 Dec): neutral greys in layers (D0073); Tron: Ares colours. Every text colour is at least 4.5 to 1
+     and every zone fill or line at least 3 to 1 on all three greys. */
+  --bg: #191919; --panel: #1f1f1f; --raised: #303030; --line: #333; --text: #f2f2f2; --muted: #c8c8c8;
+  --muted-small: #cccccc; /* muted text under 15 px: APCA Lc 73+ on every grey (b5b5b5 is Lc 60-64) */
+  --tron-cyan: #5cd6ff; --red-orange: #ff7a4d; --gold: #f2b134;
+  --accent: var(--tron-cyan); --ok: var(--z3); --warn: var(--gold); --err: var(--red-orange);
+  /* Surfaces and lines for controls and small parts */
+  --field-bg: #141414; --field-line: #555; --control-line: #4a4a4a; --on-accent: #10181b;
+  --card-hover: #262626; --bubble-athlete: #24333a; --popout-bg: rgba(25, 25, 25, 0.94);
+  /* Heart rate zones 1 to 5 in Garmin's order and meanings (D0118). Zone 2 shares Tron cyan with the accent. */
+  --z0: #4a4f53; --z1: #afaba5; --z2: #5cd6ff; --z3: #33dfa5; --z4: #ff9c45; --z5: #fc6050;
+  --z7: #a167f4;
+  /* Power zones 1 to 7 (D0118): Z4 yellow, Z5 orange, Z6 red, Z7 violet. */
+  --pz1: var(--z1); --pz2: var(--z2); --pz3: var(--z3); --pz4: #f6c860; --pz5: var(--z4); --pz6: var(--z5); --pz7: var(--z7);
+  /* Sports (activity icons, calendar): one agreed zone colour each, all different (JP 1 Dec, P6): cycling Tron cyan,
+     running orange, walking green, hiking yellow, strength violet, other sports and multisport grey. */
+  --sport-cycling: var(--tron-cyan); --sport-running: var(--z4); --sport-strength: var(--pz7);
+  --sport-walking: var(--z3); --sport-hiking: var(--pz4); --sport-other: var(--z1); --cal-goal: var(--tron-cyan);
+  /* Workout step types, as Connect's builder (warm-up red, active blue, cool-down green); Claude's picks, JP to confirm. */
+  --step-warmup: var(--red-orange); --step-active: var(--z2); --step-recover: var(--z1); --step-rest: var(--z1);
+  --step-cooldown: var(--z3); --step-other: var(--step-active); /* as Connect's: Rest grey like Recover, Other like Bike (WKT-003) */
+  --step-tint: 16%; /* the step chart's tint at the foot of each block, fading to none at the top (JP 9 Dec) */
+  /* Calendar (feature 1): a planned workout is Tron magenta, the same saturation and lightness as --tron-cyan;
+     5.9 to 1 on --panel, 4.7 to 1 on --raised. */
+  --cal-workout: #ff5cbb;
+  /* Activity page charts: Connect's chart colours in the palette. */
+  --chart-power: var(--pz7); --chart-hr: var(--z5); --chart-speed: var(--tron-cyan); --chart-elevation: var(--z3);
+  --chart-cadence: var(--gold);
+  --chart-elevation-behind: rgba(181, 181, 181, 0.18); --chart-target: rgba(92, 214, 255, 0.2);
+  --chart-curve-fill: rgba(161, 103, 244, 0.35); /* power (--pz7) at 35% under the power curve */
+  /* Light-cycle look (D0118): zone bars get a blurred light strip and a glow; card chart lines from 30 s smoothing up
+     a 2px line, a 1px near-white core and a glow. Activity charts draw plain lines, 2px from 30 s smoothing, 1px below
+     (D0142). The glow and blur sizes are effects, not layout. */
+  --bar-core-height: 38%; --bar-core-mix: 55%; --bar-core-blur: 0.3rem; --bar-glow: 0.35rem; --icon-glow: 0.15rem; --zone-gap: 0.125rem;
+  --trail-width: 2px; --trail-core-width: 1px; --trail-core-mix: 60%; --trail-glow: 3px; --line-thin: 1px;
+  --title-mix: 25%; --title-glow: 0.175rem;
+  --pt-size: 0.625rem; --key-swatch: 0.75rem; /* card page status points and chart key swatches (P6 mock-up 2) */
+
+  /* Type (28 Nov, round four): page title 1.625rem, headline 1.5rem, section heading 1.25rem, body and title 0.9375rem,
+     label 0.8125rem. Order of rank: page title, section heading, title, body, label. */
+  --font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-page-title: 1.625rem; --fs-headline: 1.5rem; --fs-section: 1.25rem; --fs-body: 0.9375rem; --fs-label: 0.8125rem;
+  --fw-light: 300; --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-tight: 1.2; --lh-body: 1.5; --lh-flush: 0; /* flush: chart axis labels centred on their gridlines */
+
+  /* Spacing: only these five steps */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.5rem;
+
+  /* Controls: chips, segment buttons, selects, tabs, fields and buttons are all this high, border included
+     (WCAG 2.2 target size) */
+  --control-height: 1.875rem; /* P6: Connect's switches, buttons and dropdowns are 30 px high (read 1 Dec); above WCAG 2.2's 24 px minimum */
+  --tap-height: 2.75rem; /* menu rows, top bar icons and links that stand alone keep a full tap height */
+  --field-height: 2.25rem; /* text fields */
+  --tab-height: 2.5rem; /* Connect's tabs, 40 px */
+  --fs-control: var(--fs-label); --fs-tab: 0.875rem; /* Connect uses 12 px on controls; 13 px is CycloTron's smallest text */
+  --control-on: #5c5c5c; /* chosen switch or toggle: filled mid grey with light text, Connect's style in dark */
+  /* Lines and corners. Hairlines and the focus outline stay one device line thick at any text size. */
+  --line-width: 1px; --focus-width: 2px; --rule-width: 0.125rem; --bar-width: 0.25rem;
+  --radius-bar: 0.125rem; --radius-control: 0.25rem; --radius-card: 0.5rem;
+  /* Small fixed parts */
+  --bar-height: 0.625rem; --marker-size: 0.75rem; --spark-height: 2.25rem;
+  --segment-width: 5.5rem; /* each button of a two-way choice in a control row; the dropdown is two of these wide */
+  --zone-time-width: 4.5rem; --zone-pct-width: 3rem; --zone-bar-height: 1.25rem; /* Time in Zones columns and bar */
+  --icon-size: 1.25rem; --target-min: 1.5rem; /* calendar icons; the smallest tap target inside text (WCAG 2.5.8) */
+  /* Calendar (P6), Connect's cells read 1 Dec: Month 170 px on a laptop and 107 px on a phone; Week about 400 px at
+     both widths, so a day with several activities has room. Its filter trigger is 208 px wide. */
+  --cal-day-height: 10.625rem; --cal-day-height-phone: 6.75rem; --cal-filter-width: 13rem;
+  --table-scroll-height: 20rem; --step-chart-height: 7.5rem; --field-min-width: 11rem;
+  --text-measure: 70ch; /* coach notes text: about 70 characters a line (JP 8 Dec) */
+  --pop-width: 26rem; --chooser-width: 20rem; /* the session pop-up and the Add Workout side panel on a laptop */
+  --map-height: 17.5rem; --map-height-phone: 13.125rem; --curve-height: 13.75rem;
+  /* Chart boxes */
+  --chart-height: 12.5rem; --chart-height-tall: 13.75rem; --ride-chart-height: 16.25rem; --ride-chart-height-phone: 13.75rem;
+  /* Page widths: forms and cards; activity pages with a side column */
+  --page-width: 47.5rem;
+  /* P6 (Connect look, proposed 1 Dec): sizes read from Connect's Home on 1 Dec, in rem */
+  --fs-section-connect: 1.375rem; --fs-figure-lg: 2rem; --fs-figure: 1.125rem;
+  --fs-figure-md: 1.375rem; /* card pages: Connect's report figures, 22 px (read 1 Dec) */
+  --card-chart-height: 16.25rem; --card-chart-height-phone: 13.75rem; --chart-axis-width: 2.25rem; --range-width: 10rem;
+  --topbar-height: 3.75rem; --act-icon-size: 2.75rem; --drawer-width: 17rem; --glance-min-height: 9rem; --icon-lg: 1.5rem; --page-width-wide: 77.5rem;
+  /* Settings, Coach profile and log in (P6 last screens) */
+  --settings-nav-width: 14rem; --form-label-width: 11rem; --field-short: 6.5rem; --field-date: 11rem; --select-min: 12rem; --auth-width: 24rem; --text-measure: 40rem;
+  --list-date-width: 4rem; --list-name-width: 12rem; --list-figure-width: 7.5rem; --list-icon-size: 2.25rem; --list-row-height: 3.875rem; /* Activities list: Connect's row is 62 px, its icon circle 36 px */
+}
+*, *::before, *::after { box-sizing: border-box; }
+/* The hidden attribute always hides, whatever display a class gives (chart controls before the script runs). */
+[hidden] { display: none !important; }
+
+/* Muted text (its own size until the UI pass moves it onto a role); before the roles so .small wins. */
+.muted { color: var(--muted); }
+
+/* ---------- Text roles ---------- */
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-family);
+       font-size: var(--fs-body); font-weight: var(--fw-regular); line-height: var(--lh-body); }
+h1 { font-size: var(--fs-page-title); font-weight: var(--fw-semibold); line-height: var(--lh-tight);
+                        color: var(--text); margin: var(--space-1) 0 var(--space-4); }
+.text-headline { font-size: var(--fs-headline); font-weight: var(--fw-medium); line-height: var(--lh-tight); color: var(--text); }
+.text-unit { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--muted); }
+h2, .text-section { font-size: var(--fs-section); font-weight: var(--fw-semibold); line-height: var(--lh-tight);
+                                      color: var(--text); margin: var(--space-5) 0 var(--space-2); }
+/* Title: control titles, Stats group headings, table column headings, zone headings, the coach's summary line.
+   Body size, semibold, full text colour: never smaller or dimmer than what it heads. */
+h3, h4, .text-title, label, legend, th { font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: var(--lh-body);
+                                         color: var(--text); }
+h3, h4 { margin: var(--space-4) 0 var(--space-2); }
+.text-body { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text); }
+/* Label: headline labels, stat labels, axis, notes, meta lines. Medium weight so they read on Windows (P4). */
+.text-label, .small { font-size: var(--fs-label); font-weight: var(--fw-medium); }
+.text-label { color: var(--muted-small); }
+strong, b { font-weight: var(--fw-semibold); }
+
+/* ---------- Base ---------- */
+/* Links in text: the accent, underlined by the browser (contrast checked against page and card greys).
+   Also applies to visited links. Menu and cards keep their own styles. */
+a { color: var(--accent); }
+:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-width); }
+.visually-hidden, .js-tabs .tab-heading { position: absolute !important; width: var(--line-width); height: var(--line-width); padding: 0;
+                                          margin: calc(-1 * var(--line-width));
+                                          overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--space-2); top: 0; transform: translateY(-200%); padding: var(--space-2) var(--space-3); background: var(--panel);
+        border: var(--line-width) solid var(--accent); border-radius: var(--radius-control); z-index: 10; }
+.skip:focus { top: var(--space-2); transform: none; }
+header { display: flex; align-items: center; justify-content: space-between;
+         padding: var(--space-3) var(--space-4); border-bottom: var(--line-width) solid var(--line); }
+header .brand { font-weight: var(--fw-bold); font-size: var(--fs-section); color: var(--accent); text-decoration: none; letter-spacing: 0.04em; }
+nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: var(--space-3) var(--space-4); border-bottom: var(--line-width) solid var(--line); }
+nav a { color: var(--muted); text-decoration: none; }
+nav a.here { color: var(--text); font-weight: var(--fw-semibold); border-bottom: var(--rule-width) solid var(--accent); }
+main { max-width: var(--page-width); margin: 0 auto; padding: var(--space-4); }
+main.wide { max-width: var(--page-width-wide); }
+.panel { background: var(--panel); border: 0; border-radius: var(--radius-card); padding: var(--space-4); margin-bottom: var(--space-4); }
+.flash { background: var(--raised); border-left: var(--bar-width) solid var(--accent); border-radius: var(--radius-card); padding: var(--space-3) var(--space-4);
+         margin-bottom: var(--space-4); }
+/* Status words keep the text colour (small coloured text is hard to read on dark); a coloured mark says which. */
+.ok::before, .warning::before, .error::before, .missing::before {
+  content: ""; display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; margin-right: var(--space-1);
+  vertical-align: 0.05em; background: var(--mark); }
+.ok { --mark: var(--ok); } .warning, .missing { --mark: var(--warn); } .error { --mark: var(--err); }
+.panel.error::before, .panel.warning::before, .panel.ok::before { display: none; }
+.panel.error, .error-panel { border-left: var(--bar-width) solid var(--err); }
+.panel.warning { border-left: var(--bar-width) solid var(--warn); }
+
+/* ---------- Controls ---------- */
+label { display: block; margin: var(--space-3) 0 var(--space-1); }
+input[type=text], input[type=password], input[type=date], select, textarea {
+  width: 100%; padding: 0 var(--space-3); font-size: var(--fs-body); font-family: inherit; border-radius: var(--radius-control);
+  border: var(--line-width) solid var(--field-line); background: var(--field-bg); color: var(--text); }
+input[type=text], input[type=password], input[type=date] { height: var(--field-height); }
+select { height: var(--control-height); width: auto; padding: 0 var(--space-3); font-size: var(--fs-control); border-color: var(--field-line); }
+textarea { padding: var(--space-3); line-height: var(--lh-body); }
+button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+         min-height: var(--control-height); margin-top: var(--space-4); padding: 0 var(--space-4); font-family: inherit;
+         font-size: var(--fs-control); line-height: var(--lh-tight); border: 0; border-radius: var(--radius-control);
+         background: var(--accent); color: var(--on-accent); font-weight: var(--fw-semibold); cursor: pointer; }
+button.secondary { background: var(--raised); color: var(--text); border: var(--line-width) solid var(--control-line); }
+/* A button that reads as a link inside a line of text (Log out); WCAG 2.5.8's inline exception. */
+button.link { display: inline; min-height: 0; background: none; color: var(--muted); padding: 0; margin: 0;
+              font-weight: var(--fw-regular); box-shadow: none; border: 0; }
+button:disabled { opacity: 0.6; cursor: progress; box-shadow: none; }
+label.check { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-height);
+              margin: 0 var(--space-3) 0 0; font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--text); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; }
+
+/* Control grid: a title above each control, aligned at the top. Two-way choices are segment buttons and come first;
+   a dropdown (more than two choices) comes last. On a laptop the toggles in one row with titles above and the dropdown on the row below; on a phone one control per
+   line, titles in one column on the left, controls at their own size lined up in a column on the right. */
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.control { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+.control > label, .control > legend, .control > .text-title { margin: 0; }
+.control select { width: auto; min-width: 100%; }
+/* Control row: every segment button the same width, the dropdown as wide as a two-way choice. */
+
+.controls select { min-width: 0; }
+@media (max-width: 40em) {
+  .controls { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-4); }
+  .control { display: contents; }
+  .control > :last-child { justify-self: start; }
+  .control.wide > .segmented { grid-column: 1 / -1; } /* five smoothing buttons: their own row under the title */
+  .chart-figures th, .chart-figures td { padding-left: var(--space-1); padding-right: var(--space-1); }
+}
+/* Chips: one row; on a phone the row scrolls sideways rather than wrapping. */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* On a phone, rows of three, never a sideways scroll. */
+@media (max-width: 40em) { .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Toggles: Connect's switch size and shape, one per line on the chart, a coloured dot when on. */
+.chip { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0;
+        min-height: var(--control-height); margin: 0; padding: 0 var(--space-3); border: var(--line-width) solid var(--field-line);
+        border-radius: var(--radius-control); background: none; color: var(--text); font-size: var(--fs-control);
+        font-weight: var(--fw-regular); white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--control-on); border-color: var(--control-on); }
+.chip::before { content: ""; flex: none; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--chip, var(--muted)); }
+/* On a phone the toggle text can be cut, never the dot. */
+.chip { overflow: hidden; text-overflow: ellipsis; }
+.chip[aria-pressed="false"] { color: var(--text); }
+.chip[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 var(--line-width) var(--muted); }
+/* Segment buttons: one choice from a few, aria-pressed on the chosen one. */
+.segmented { display: inline-flex; border: var(--line-width) solid var(--field-line); border-radius: var(--radius-control); overflow: hidden; max-width: 100%; }
+.segmented button { margin: 0; min-height: calc(var(--control-height) - 2 * var(--line-width)); padding: 0 var(--space-3); border-radius: 0;
+                    background: none; color: var(--text); font-size: var(--fs-control); font-weight: var(--fw-regular); white-space: nowrap; }
+.segmented button + button { border-left: var(--line-width) solid var(--field-line); }
+.segmented button[aria-pressed="true"] { background: var(--control-on); color: var(--text); }
+
+/* ---------- Tables, figures and lists ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: var(--space-2); border-bottom: var(--line-width) solid var(--line); vertical-align: top; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-label); color: var(--muted); }
+form.inline { display: inline; }
+.muted.small, .card .unit, .card-note, dl.figures dt, .mix-name { color: var(--muted-small); }
+.cards { display: flex; flex-direction: column; gap: var(--space-3); }
+.card { display: block; background: var(--panel); border-radius: var(--radius-card); padding: var(--space-3) var(--space-4); color: var(--text);
+        text-decoration: none; }
+a.card:hover { background: var(--card-hover); }
+.chart-panel { padding: var(--space-2); }
+/* Time in Zones, Garmin's layout (JP 28 Nov): zone name, range and band on one line; the bar under it, full width,
+   with time and percentage at its end in a fixed column so every row and both lists line up. */
+.zone-list { display: flex; flex-direction: column; gap: var(--space-4); margin: 0 0 var(--space-5); }
+.zone { display: grid; grid-template-columns: minmax(0, 1fr) var(--zone-time-width) var(--zone-pct-width);
+        grid-template-areas: "head head head" "bar time pct";
+        align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--fs-body); }
+.zone-head { grid-area: head; margin: 0; }
+.zone-name { font-weight: var(--fw-semibold); margin-right: var(--space-2); }
+.zone-range { color: var(--text); }
+.zone .zone-bar { grid-area: bar; height: var(--zone-bar-height); }
+.zone-time { grid-area: time; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.zone-pct { grid-area: pct; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.zone-bar { background: var(--raised); border-radius: var(--radius-bar); height: var(--bar-height); overflow: visible; }
+.zone-bar span { display: block; height: 100%; border-radius: var(--radius-bar); background: var(--zc, var(--accent)); }
+.zone.z0 { --zc: var(--z0); } .zone.z1 { --zc: var(--z1); } .zone.z2 { --zc: var(--z2); } .zone.z3 { --zc: var(--z3); }
+.zone.z4 { --zc: var(--z4); } .zone.z5 { --zc: var(--z5); } .zone.z7 { --zc: var(--z7); }
+.tag-chip { display: inline-block; margin-top: var(--space-1); padding: 0 var(--space-2); border: var(--line-width) solid var(--accent);
+            border-radius: var(--radius-control); color: var(--text); } /* square corners, no pills (P6) */
+/* Figures in columns line up digit for digit. */
+td, .stat-row dd, .text-headline { font-variant-numeric: tabular-nums; }
+details.more summary { cursor: pointer; font-weight: var(--fw-semibold); }
+table.kv td { padding: var(--space-1) var(--space-2); }
+table.kv td:first-child { color: var(--muted); }
+
+/* ---------- Home cards (0.9.23): Garmin Connect's home layout in CycloTron's palette ---------- */
+.card b { font-size: var(--fs-headline); line-height: var(--lh-tight); font-weight: var(--fw-semibold); }
+.card b.stale { color: var(--muted); }
+.card .unit { font-size: var(--fs-label); }
+.card-note { display: block; font-size: var(--fs-label); margin-top: var(--space-1); }
+.card-empty { color: var(--muted); margin: 0; }
+.card.big { padding: var(--space-4); }
+dl.figures { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
+dl.figures dt { font-size: var(--fs-label); }
+dl.figures dd { margin: 0; font-size: var(--fs-headline); font-weight: var(--fw-semibold); }
+dl.figures dd.words { font-size: var(--fs-section); }
+.fit-green { color: var(--z3); } .fit-red { color: var(--red-orange); } /* Home's fitness line against baseline */
+.spark { display: block; width: 100%; height: var(--spark-height); margin-top: var(--space-2); }
+.spark path { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.mix-headline { margin: 0 0 var(--space-2); font-weight: var(--fw-semibold); }
+ul.mix { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.mix-row { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name shift" "value shift" "bar bar";
+           column-gap: var(--space-2); --zc: var(--accent); }
+.mix-row.z2 { --zc: var(--z2); } .mix-row.z4 { --zc: var(--z4); } .mix-row.z5 { --zc: var(--z5); }
+.mix-name { grid-area: name; font-size: var(--fs-label); }
+.mix-value { grid-area: value; font-size: var(--fs-body); }
+.mix-shift { grid-area: shift; align-self: center; font-size: var(--fs-headline); font-weight: var(--fw-semibold); min-width: 1ch; text-align: right; }
+.mix-bar { grid-area: bar; position: relative; height: var(--bar-height); margin-top: var(--space-1); background: var(--raised); border-radius: var(--radius-bar); }
+.mix-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-bar); background: var(--zc); }
+.mix-target { position: absolute; top: calc(-1 * var(--rule-width)); bottom: calc(-1 * var(--rule-width)); border: var(--rule-width) dotted var(--text); border-radius: var(--radius-bar); z-index: 1; }
+.back { margin: 0 0 var(--space-1); }
+.arrow { font-size: var(--fs-body); color: var(--muted); }
+section.panel h2 { margin-top: 0; }
+section { scroll-margin-top: var(--space-3); }
+
+/* ---------- Charts ---------- */
+.chart-box { position: relative; width: 100%; min-width: 0; }
+.chart-box.standard { height: var(--chart-height); }
+.chart-box.tall { height: var(--chart-height-tall); }
+section.panel, .chart-panel { overflow: hidden; }
+.pre { white-space: pre-wrap; }
+.chart-text { margin: var(--space-2) 0 0; }
+details.numbers { margin-top: var(--space-1); }
+.table-scroll { max-height: var(--table-scroll-height); overflow: auto; }
+
+/* ---------- Coach chat, settings and profile ---------- */
+.chat { display: flex; flex-direction: column; gap: var(--space-3); margin: var(--space-4) 0; }
+.bubble { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); white-space: pre-wrap; max-width: 92%; }
+.bubble.coach { background: var(--raised); align-self: flex-start; }
+.bubble.athlete { background: var(--bubble-athlete); align-self: flex-end; }
+.choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choices button { margin-top: 0; }
+.warning-panel { border-left: var(--bar-width) solid var(--warn); }
+/* Tag check on the log card (FIG-016): the warn bar, then the three answers. */
+.tag-check { border-left: var(--bar-width) solid var(--warn); padding-left: var(--space-3); margin: var(--space-3) 0; }
+.tag-check h3 { margin-top: 0; }
+.tag-check form { margin: 0; }
+/* ---------- Activity page (0.9.4) ---------- */
+.route-map { height: var(--map-height); border-radius: var(--radius-control); background: var(--field-bg); }
+@media (max-width: 40em) { .route-map { height: var(--map-height-phone); } }
+.map-panel { padding: var(--space-2); }
+.map-panel > p { margin: var(--space-2) var(--space-2) var(--space-1); }
+/* Route colour key under the map: words either side of a bar of the zone colours. */
+.map-legend { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) var(--space-2) 0; }
+.legend-bar { display: inline-flex; width: calc(4 * var(--segment-width) / 3); height: var(--bar-height); border-radius: var(--radius-bar); overflow: hidden; }
+.legend-bar span { flex: 1; background: var(--zc); }
+.legend-bar .z1 { --zc: var(--z1); } .legend-bar .z2 { --zc: var(--z2); } .legend-bar .z3 { --zc: var(--z3); }
+.legend-bar .z4 { --zc: var(--z4); } .legend-bar .z5 { --zc: var(--z5); }
+.legend-bar .pz1 { --zc: var(--pz1); } .legend-bar .pz2 { --zc: var(--pz2); } .legend-bar .pz3 { --zc: var(--pz3); }
+.legend-bar .pz4 { --zc: var(--pz4); } .legend-bar .pz5 { --zc: var(--pz5); } .legend-bar .pz6 { --zc: var(--pz6); }
+.legend-bar .pz7 { --zc: var(--pz7); }
+.ride-chart-box { height: var(--ride-chart-height); margin-top: var(--space-3); touch-action: pan-y; cursor: crosshair; }
+@media (max-width: 40em) { .ride-chart-box { height: var(--ride-chart-height-phone); } }
+.curve-box { height: var(--curve-height); margin-top: var(--space-3); }
+.chart-words { margin-top: var(--space-3); }
+.chart-figures { margin-top: var(--space-2); font-variant-numeric: tabular-nums; }
+.chart-figures th[scope="col"] { font-size: var(--fs-label); color: var(--muted-small); font-weight: var(--fw-regular); }
+.chart-figures td { white-space: nowrap; }
+.chart-figures th, .chart-figures td { font-size: var(--fs-label); } /* a small table at every width */
+.chart-popout { position: absolute; top: var(--space-1); z-index: 2; display: flex; flex-direction: column; gap: 0; padding: var(--space-2);
+                background: var(--popout-bg); border: var(--line-width) solid var(--raised); border-radius: var(--radius-control); font-size: var(--fs-label);
+                white-space: nowrap; pointer-events: none; }
+.chart-popout b { color: var(--text); font-weight: var(--fw-semibold); }
+.chart-popout .stop { color: var(--text); font-style: italic; }
+.tabs { margin-top: var(--space-4); }
+.tablist { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); border-bottom: var(--line-width) solid var(--line); margin-bottom: var(--space-3); }
+.tablist [role="tab"] { margin: 0; min-height: var(--tab-height); padding: 0 var(--space-4); font-size: var(--fs-tab); background: none; color: var(--muted); border: 0;
+                        border-bottom: var(--rule-width) solid transparent; border-radius: 0; box-shadow: none; font-weight: var(--fw-regular); }
+.tablist [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+/* On a phone the tabs sit in rows of three, never a sideways scroll. */
+/* Each tab carries its own line, so the selected tab's underline sits under its own row, not across the middle. */
+@media (max-width: 40em) { .tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-bottom: 0; }
+                           .tablist [role="tab"] { padding: 0 var(--space-1); box-shadow: inset 0 calc(-1 * var(--line-width)) 0 var(--line); } }
+.tabpanel { margin-bottom: var(--space-4); }
+.table-scroll.wide { max-height: none; }
+.table-scroll.wide table { white-space: nowrap; }
+.leaflet-container { font: inherit; background: var(--field-bg); }
+/* MapTiler's logo, bottom left, required on its free plan (D0141); MapTiler's own image at its own size. */
+.map-logo { display: block; }
+.map-logo img { display: block; }
+
+/* Garmin's running dynamics band beside a figure (0.9.11): words now, colours in the UI pass. */
+.band { color: var(--muted); }
+
+/* ---------- Coach notes (piece B) and Home's rides waiting for a tag ---------- */
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: var(--space-2) 0; border-top: var(--line-width) solid var(--line); }
+ul.plain li:first-child { border-top: 0; }
+.coach-notes h3 { margin-top: 0; }
+.coach-notes h4 { margin: var(--space-4) 0 var(--space-1); }
+.coach-notes fieldset { margin: var(--space-2) 0 0; }
+.coach-notes .thread { list-style: none; padding: 0; margin: 0; }
+.coach-notes .thread-item { border-left: var(--rule-width) solid var(--line); padding-left: var(--space-3); margin-bottom: var(--space-3); }
+.coach-notes .thread-item.open { border-left-color: var(--accent); }
+.coach-notes .thread-item .reply { margin-left: var(--space-4); }
+.coach-notes .who { font-weight: var(--fw-semibold); }
+.coach-summary { margin: 0 0 var(--space-2); }
+.coach-notes .thread textarea { width: 100%; }
+.coach-notes .proposal-text { white-space: pre-line; border-left: var(--rule-width) solid var(--line); padding-left: var(--space-3); }
+
+/* Coach notes busy indicator (0.9.19) */
+.coach-busy { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: var(--space-2); }
+.busy-marker { width: var(--marker-size); height: var(--marker-size); border: var(--rule-width) solid var(--line); border-top-color: var(--accent);
+               border-radius: 50%; animation: busy-spin 0.9s linear infinite; }
+@keyframes busy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .busy-marker { animation: busy-pulse 1.6s ease-in-out infinite; border-color: var(--accent); }
+  @keyframes busy-pulse { 50% { opacity: 0.3; } }
+}
+
+
+/* ---------- Activity page layout (UI pass, 28 Nov): drawn first on the mock-up canvas, which loads this file;
+   the UI pass build moves activity_page.html onto these classes. ---------- */
+.page-cols { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: flex-start; }
+.page-main { flex: 999 1 35rem; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.page-side { flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.page-main > *, .page-side > * { margin-top: 0; margin-bottom: 0; }
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-4); }
+.title-row h1 { margin: 0; }
+.meta { margin: var(--space-3) 0 var(--space-1); }
+/* Headline figures: plain numbers with small labels, one row on a laptop, three across on a phone. */
+.headlines { display: flex; flex-wrap: nowrap; gap: var(--space-5); overflow-x: auto; margin: 0 0 var(--space-5); }
+.headline { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; margin: 0; }
+.headline dd { margin: 0; white-space: nowrap; order: -1; }
+@media (max-width: 40em) { .headlines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); overflow: visible; } }
+/* Stats: label-and-value rows. */
+.stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3);
+            margin: 0; padding: var(--space-2) 0; border-bottom: var(--line-width) solid var(--line); }
+.stat-row dd { margin: 0; text-align: right; }
+/* Ride chart */
+.axis-labels { position: relative; height: 1.25rem; margin: var(--space-1) 0 0; }
+.axis-labels span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.axis-labels span:first-child { transform: none; }
+.axis-labels span:last-child { transform: translateX(-100%); }
+.chip.power { --chip: var(--chart-power); } .chip.hr { --chip: var(--chart-hr); } .chip.cadence { --chip: var(--chart-cadence); }
+.chip.speed { --chip: var(--chart-speed); }
+.chip.no-dot::before { display: none; } /* Elevation: its fill doesn't match a dot (waiting list, 3 Dec) */
+.ride-view .controls { margin-top: var(--space-4); }
+/* Laps: units under the headings, a Total row, the first column kept in view while the rest scroll. */
+th .th-unit { display: block; font-weight: var(--fw-regular); }
+/* Sortable headers (G52, sortable.js): the button reads as the header text, unit and all, with the sort arrow after
+   the name; at least the control height so it meets WCAG 2.2's target size. */
+th button.sort { display: inline-block; min-height: var(--control-height); min-width: var(--control-height); margin: 0;
+                 padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; }
+th .sort-arrow { margin-left: var(--space-1); }
+th .sort-arrow::after { content: "\2195"; color: var(--muted); }
+th[aria-sort="ascending"] .sort-arrow::after { content: "\25B2"; color: var(--text); }
+th[aria-sort="descending"] .sort-arrow::after { content: "\25BC"; color: var(--text); }
+.table-scroll.wide th, .table-scroll.wide td { text-align: right; }
+.table-scroll.wide th:first-child, .table-scroll.wide td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); }
+tr.total th, tr.total td { font-weight: var(--fw-semibold); border-top: var(--line-width) solid var(--field-line); }
+.zone.pz1 { --zc: var(--pz1); } .zone.pz2 { --zc: var(--pz2); } .zone.pz3 { --zc: var(--pz3); } .zone.pz4 { --zc: var(--pz4); }
+.zone.pz5 { --zc: var(--pz5); } .zone.pz6 { --zc: var(--pz6); } .zone.pz7 { --zc: var(--pz7); }
+/* The tag chip beside the title: a link to the log card. */
+a.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); text-decoration: none; }
+/* Read the full notes and Edit log open their card's detail; the summary looks like a secondary button. */
+.coach-more > summary, .log-edit > summary { display: inline-flex; align-items: center; min-height: var(--control-height);
+  padding: 0 var(--space-4); font-size: var(--fs-control); border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--text); font-weight: var(--fw-semibold); cursor: pointer; list-style: none; }
+.coach-more > summary::-webkit-details-marker, .log-edit > summary::-webkit-details-marker { display: none; }
+.coach-more[open] > summary, .log-edit[open] > summary { margin-bottom: var(--space-3); }
+.coach-notes > p:last-of-type { margin-bottom: 0; }
+.coach-request { margin-top: var(--space-3); align-items: center; }
+.coach-request button { margin-top: 0; }
+/* Where the page lands after a coach form (G55): a little room above it; focus moves there for screen readers, but
+   it is a heading, not a control, so it takes no focus ring. */
+[data-land] { scroll-margin-top: var(--space-5); }
+[data-land]:focus { outline: none; }
+.coach-question { margin-top: var(--space-4); }
+
+/* ---------- Training calendar (P6: Connect's calendar, read 1 Dec at 390 and 1440 px) ---------- */
+.icon { width: var(--icon-size); height: var(--icon-size); flex: none; }
+a.button-link { display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 var(--space-4);
+  border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control); background: var(--raised);
+  color: var(--text); font-size: var(--fs-control); font-weight: var(--fw-semibold); text-decoration: none; }
+a.button-link.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.segmented a { display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--control-height) - 2 * var(--line-width));
+  min-width: var(--segment-width); padding: 0 var(--space-3); color: var(--text); font-size: var(--fs-control); text-decoration: none; }
+.segmented a + a { border-left: var(--line-width) solid var(--field-line); }
+.segmented a[aria-current="page"] { background: var(--control-on); color: var(--text); } /* same as a chosen button (P6) */
+/* Count of ticked boxes, as Connect's: a filled grey marker, square corners as every P6 control. */
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: var(--icon-size); height: var(--icon-size);
+  padding: 0 var(--space-1); border-radius: var(--radius-control); background: var(--control-on); color: var(--text); font-size: var(--fs-label); }
+/* Top line, as Connect: Today, previous and next, then the period as the page title; Week and Month on the right, on
+   their own line on a phone. */
+.cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
+.cal-bar h1 { margin: 0; flex: 1 1 auto; }
+nav.cal-steps { display: flex; gap: 0; padding: 0; border: 0; }
+.cal-step { display: inline-flex; align-items: center; justify-content: center; width: var(--control-height); height: var(--control-height);
+  border-radius: var(--radius-control); color: var(--text); }
+.cal-step svg { width: var(--icon-lg); height: var(--icon-lg); }
+nav.cal-views { padding: 0; gap: 0; border: var(--line-width) solid var(--field-line); }
+/* Filter by Category: Connect's dropdown, a trigger with a caret and the count, a panel of tick boxes over the grid. */
+.cal-filter { position: relative; display: inline-block; margin: 0 0 var(--space-3); }
+.cal-filter > summary { display: flex; align-items: center; gap: var(--space-2); width: var(--cal-filter-width); min-height: var(--field-height);
+  padding: 0 var(--space-3); border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control);
+  background: var(--panel); color: var(--text); cursor: pointer; list-style: none; }
+.cal-filter > summary::-webkit-details-marker { display: none; }
+.cal-filter > summary svg { width: var(--icon-size); height: var(--icon-size); flex: none; }
+.cal-filter[open] > summary svg { transform: rotate(180deg); }
+.cal-filter > summary .badge { margin-left: auto; }
+.cal-filter form { position: absolute; z-index: 4; top: 100%; left: 0; min-width: var(--cal-filter-width); margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3); background: var(--raised); border: var(--line-width) solid var(--control-line);
+  border-radius: var(--radius-control); }
+/* The legend floats so the rule between groups runs above it, not through it. */
+.cal-filter legend { float: left; width: 100%; margin: 0 0 var(--space-1); }
+.cal-filter fieldset + fieldset { margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--line-width) solid var(--field-line); }
+.cal-filter label.check { display: flex; margin: 0; clear: both; }
+.cal-filter button { margin-top: var(--space-2); }
+/* The grid: hairlines between cells, a header band of weekday names, a Weekly Totals column in a stronger grey. The
+   week row is eight equal columns; the seven days span seven of them with the same gap, so they line up with the
+   header. */
+.cal { border: var(--line-width) solid var(--line); background: var(--line); }
+.cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--line-width); }
+.cal-weekdays { border-bottom: var(--line-width) solid var(--line); }
+.cal-weekdays span { padding: 0 var(--space-1); background: var(--raised); text-align: center; font-weight: var(--fw-semibold); }
+.cal-weekdays .wd-short { display: none; }
+.cal-weekdays .wd-total { background: var(--control-on); }
+.cal-weekly .cal-weekdays, .cal-weekly .cal-week-row { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.cal-weeks { display: grid; gap: var(--line-width); list-style: none; margin: 0; padding: 0; }
+.cal-week-row { display: grid; gap: var(--line-width); }
+.cal-weekly .cal-days { grid-column: 1 / 8; }
+.cal-days, .cal-items { list-style: none; margin: 0; padding: 0; }
+.cal-day { position: relative; min-width: 0; min-height: var(--cal-day-height); padding: var(--space-1); background: var(--panel); }
+/* Days outside the month: a darker cell, as Connect's grey ones stand apart from its white days. */
+.cal-out { background: var(--field-bg); }
+.cal-today { box-shadow: inset 0 0 0 var(--rule-width) var(--text); }
+.cal-date { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); margin: 0 0 var(--space-1);
+  padding-left: var(--space-1); font-weight: var(--fw-regular); }
+.cal-date a { display: inline-flex; align-items: center; min-width: var(--target-min); min-height: var(--target-min); color: var(--text); text-decoration: none; }
+.cal-date a:hover { text-decoration: underline; }
+.cal-items { display: flex; flex-direction: column; gap: var(--space-1); }
+/* Day items: a card with the sport's colour as its left bar, the glowing sport icon, the name and distance and time. */
+.cal-item { --bar: var(--sport-other); border-left: var(--bar-width) solid var(--bar); border-radius: var(--radius-control); background: var(--raised); }
+.cal-item.sport-cycling { --bar: var(--sport-cycling); } .cal-item.sport-running { --bar: var(--sport-running); }
+.cal-item.sport-strength_training { --bar: var(--sport-strength); } .cal-item.sport-walking { --bar: var(--sport-walking); }
+.cal-item.sport-hiking { --bar: var(--sport-hiking); } .cal-item.cal-goal { --bar: var(--cal-goal); }
+.cal-entry { display: flex; align-items: flex-start; gap: var(--space-1); min-width: 0; padding: var(--space-1) var(--space-2);
+  color: var(--text); text-decoration: none; font-size: var(--fs-label); line-height: var(--lh-tight); }
+a.cal-entry:hover .cal-name { text-decoration: underline; }
+.cal-entry .card-icon { width: var(--icon-size); height: var(--icon-size); flex: none; }
+.cal-goal .card-icon { color: var(--cal-goal); }
+/* A weigh-in is a card like the rest but isn't an activity, so it has no coloured bar (the bar means a sport) and a
+   grey scale icon (JP 1 Dec). The bar stays as a clear edge so its text lines up with the activity cards. */
+.cal-item.cal-weigh { --bar: transparent; }
+.cal-weigh .card-icon { color: var(--muted); }
+.cal-text { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.cal-name { font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+.cal-detail { color: var(--muted-small); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+.cal-week-totals { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); background: var(--control-on); }
+.cal-week-totals dt { font-weight: var(--fw-semibold); }
+.cal-week-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* Month or Week Totals under the grid, inside its frame: the title, the sport picker, the figures in one line. */
+.cal-totals { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-4);
+  padding: var(--space-3); background: var(--panel); border: var(--line-width) solid var(--line); border-top: 0; }
+.cal-totals h2 { margin: 0; }
+.cal-pick { display: flex; align-items: center; gap: var(--space-2); }
+.cal-pick button { margin: 0; }
+.cal-figures { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; }
+.cal-figures div { display: flex; gap: var(--space-1); }
+.cal-figures dt { font-weight: var(--fw-semibold); }
+.cal-figures dd { margin: 0; font-variant-numeric: tabular-nums; }
+.cal-totals .check { margin: 0 0 0 auto; }
+@media (max-width: 40em) {
+  /* Phone, as Connect: two-letter day names, icon-only cards, no Weekly Totals column (Month Totals stay). */
+  .cal-bar nav.cal-views { order: 1; }
+  .cal-weekdays .wd-long { display: none; } .cal-weekdays .wd-short { display: inline; }
+  .cal-weekly .cal-weekdays, .cal-weekly .cal-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cal-weekdays .wd-total, .cal-week-totals, .cal-totals .check { display: none; }
+  .cal-day { min-height: var(--cal-day-height-phone); padding: var(--space-1) 0; }
+  .cal-date { padding-left: var(--space-1); }
+  .cal-text { display: none; }
+  .cal-entry { justify-content: center; padding: var(--space-1) 0; }
+}
+/* ---------- Workouts (4c-2) ---------- */
+.error-panel { border-left: var(--bar-width) solid var(--err); }
+.error-panel ul { margin: var(--space-2) 0 0; }
+.field-errors { border-left: var(--bar-width) solid var(--err); padding-left: var(--space-3); margin: 0 0 var(--space-3); }
+.field-errors p { margin: 0; }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.row-actions button, .row-actions form button { margin-top: 0; }
+.page-actions { margin: 0 0 var(--space-3); }
+.builder > .row-actions, .step-list + .row-actions { margin-top: var(--space-4); }
+button.compact, a.button-link.compact { padding: 0 var(--space-3); }
+button.compact:disabled { cursor: default; }
+td.row-actions { white-space: nowrap; }
+.step-chart-panel { margin-top: var(--space-4); }
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.step-card { --bar: var(--step-active); background: var(--panel); border-left: var(--bar-width) solid var(--bar);
+  border-radius: var(--radius-card); padding: var(--space-3) var(--space-4); }
+.step-card.step-warmup { --bar: var(--step-warmup); } .step-card.step-recover { --bar: var(--step-recover); }
+.step-card.step-rest { --bar: var(--step-rest); } .step-card.step-cooldown { --bar: var(--step-cooldown); }
+.step-card p { margin: 0; }
+.step-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; }
+.step-target { margin-top: var(--space-1); }
+.step-note { margin-top: var(--space-1); }
+.repeat-block { border: var(--line-width) solid var(--control-line); border-radius: var(--radius-card); padding: var(--space-3); }
+.repeat-block > .step-head { margin: 0 0 var(--space-3); }
+.repeat-block .step-list { margin-top: var(--space-3); }
+.repeat-block .step-card { background: var(--raised); }
+.step-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--field-min-width), 1fr)); gap: 0 var(--space-3); align-items: end; }
+.step-fields .row-actions { margin-top: var(--space-3); }
+.step-legend { margin: 0 0 var(--space-2); }
+
+/* ---------- P6: Connect look (decision 0115) ---------- */
+@font-face { font-family: "Open Sans"; font-weight: 300; font-display: swap; src: url(fonts/open-sans-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url(fonts/open-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url(fonts/open-sans-latin-600-normal.woff2) format("woff2"); }
+.topbar { display: flex; align-items: center; gap: var(--space-3); height: var(--topbar-height); padding: 0 var(--space-4);
+          border-bottom: var(--line-width) solid var(--line); background: var(--panel); }
+.topbar .brand { font-size: var(--fs-section); font-weight: var(--fw-bold); text-decoration: none; letter-spacing: 0.04em;
+                 color: color-mix(in oklab, var(--tron-cyan), white var(--title-mix)); text-shadow: 0 0 var(--title-glow) var(--tron-cyan); }
+.topbar .spacer { flex: 1; }
+.icon-button { display: inline-flex; align-items: center; justify-content: center; width: var(--tap-height); height: var(--tap-height);
+               margin: 0; padding: 0; background: none; border: 0; color: var(--text); border-radius: var(--radius-control); }
+.icon-button svg, .card-icon { width: var(--icon-lg); height: var(--icon-lg); }
+/* nav.drawer also matches the app's plain nav rule, so every property that rule sets is set again here. */
+.drawer { position: absolute; inset: var(--topbar-height) auto 0 0; width: var(--drawer-width); display: flex; flex-direction: column; flex-wrap: nowrap;
+          gap: 0; background: var(--raised); padding: var(--space-2) 0; border: 0; border-right: var(--line-width) solid var(--line); z-index: 5; }
+.drawer[hidden] { display: none; }
+.drawer a { display: flex; align-items: center; min-height: var(--tap-height); padding: 0 var(--space-4); color: var(--text); text-decoration: none; }
+.drawer a.here { background: var(--card-hover); border-bottom: 0; border-left: var(--bar-width) solid var(--accent); font-weight: var(--fw-semibold); }
+.sync-line { text-align: right; font-size: var(--fs-label); color: var(--muted-small); margin: 0 0 var(--space-3); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: var(--space-5) 0 var(--space-3); }
+.section-head h2 { font-size: var(--fs-section-connect); font-weight: var(--fw-light); margin: 0; }
+.section-head a { text-decoration: none; }
+/* Hide and Show on a section heading, as Connect's Events section: a text button, full tap height (WCAG 2.5.8). */
+.section-toggle { margin: 0; padding: 0 var(--space-2); background: none; border: 0; color: var(--accent); font-weight: var(--fw-regular); }
+.gcard { display: flex; flex-direction: column; gap: var(--space-2); background: var(--panel); border: var(--line-width) solid var(--line);
+         border-radius: var(--radius-card); padding: var(--space-4); color: var(--text); text-decoration: none; min-width: 0; }
+.gcard:hover { background: var(--card-hover); }
+.gcard + .gcard { margin-top: var(--space-2); }
+.card-grid .gcard + .gcard { margin-top: 0; }
+.gcard-title { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
+.figure-lg { font-size: var(--fs-figure-lg); font-weight: var(--fw-light); line-height: var(--lh-tight); }
+.figure { font-size: var(--fs-figure); font-weight: var(--fw-light); line-height: var(--lh-tight); }
+.figure-sub, .card-foot { font-size: var(--fs-label); color: var(--muted-small); }
+.card-foot { margin-top: auto; padding-top: var(--space-2); }
+.card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.card-grid .gcard { min-height: var(--glance-min-height); }
+/* Figures side by side, wrapping to the next line when the card is narrow (never overlapping). */
+.figure-row { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
+.figure-row > div { flex: 0 1 auto; min-width: 0; }
+.ic-hr { color: var(--z5); } .ic-sleep { color: var(--z2); } .ic-bb { color: var(--z2); } .ic-hrv { color: var(--z5); }
+.ic-power { color: var(--z7); } .ic-vo2 { color: var(--red-orange); } .ic-stress { color: var(--z4); } .ic-steps { color: var(--z3); }
+.ic-load { color: var(--accent); } .ic-mix { color: var(--gold); } .ic-aero { color: var(--z3); } .ic-coach { color: var(--accent); }
+.ic-ride { color: var(--sport-cycling); } .ic-walk { color: var(--sport-walking); } .ic-hike { color: var(--sport-hiking); }
+.ic-other { color: var(--sport-other); }
+.ic-run { color: var(--sport-running); } .ic-strength { color: var(--sport-strength); }
+.activity-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; color: var(--text); text-decoration: none; }
+.activity-row + .activity-row { border-top: var(--line-width) solid var(--line); }
+.activity-row .grow { flex: 1; min-width: 0; }
+@media (min-width: 48em) { .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* In Focus: one column on a phone, three side by side from laptop width (Home mock-up, D0116). */
+.focus-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.focus-cols .gcard + .gcard { margin-top: 0; }
+@media (min-width: 48em) { .focus-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The coach card: a flag worded by the coach, its answers in a row (D0116). */
+.coach-card { border-left: var(--bar-width) solid var(--accent); margin-bottom: var(--space-2); }
+.coach-card:hover { background: var(--panel); }
+.coach-card h2 { margin: 0; }
+.coach-card p { margin: 0; }
+.button-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.button-row form { margin: 0; }
+
+/* ---------- P6: activity page in Connect's layout (D0117) ---------- */
+/* Panels take the Home card's line and radius, so cards look the same on every page. */
+.panel { border: var(--line-width) solid var(--line); }
+/* Type line above the name, as Connect: small capitals, letter-spaced. */
+.act-type { margin: 0 0 var(--space-2); font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-small); }
+/* Name row: the sport icon in a circle, the name, the tag. */
+.act-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-5); }
+.act-title h1 { margin: 0; }
+.act-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--act-icon-size); height: var(--act-icon-size);
+            border-radius: 50%; background: var(--raised); }
+/* Headline figures: Connect's large light figures over a small label; five across on a laptop, two across on a phone. */
+.act-figures { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0 0 var(--space-5); }
+.act-figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; margin: 0; min-width: 0; }
+.act-figures dd { margin: 0; white-space: nowrap; }
+.act-figures dt { font-size: var(--fs-label); color: var(--muted-small); }
+@media (max-width: 40em) { .act-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Chart head: the line chips on the left, Time or Distance on the right, as Connect's Customize Charts row. */
+.chart-svg { display: block; width: 100%; height: var(--ride-chart-height); }
+.chart-svg .avg { stroke-dasharray: 4 3; }
+.chart-settings { margin-top: var(--space-3); }
+/* Panel titles use the card title (titles B, D0116). */
+.panel > .gcard-title, .tabpanel > .gcard-title { margin: 0 0 var(--space-3); }
+/* Stats in Connect's layout: each group a heading over a rule, then figures as value over label. Main groups in two
+   columns on a laptop; the lesser groups behind More stats (D0066: detail collapsed). */
+.stat-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-5); }
+@media (max-width: 40em) { .stat-cols { grid-template-columns: minmax(0, 1fr); } }
+.stat-block { margin: 0 0 var(--space-5); min-width: 0; }
+.stat-block > h3 { margin: 0 0 var(--space-3); padding-bottom: var(--space-1); border-bottom: var(--line-width) solid var(--line); }
+.stat-block .segmented { margin-bottom: var(--space-3); }
+.stat-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+.stat-figs div { display: flex; flex-direction: column-reverse; justify-content: flex-end; margin: 0; min-width: 0; }
+.stat-figs dd { margin: 0; font-size: var(--fs-figure); font-weight: var(--fw-light); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
+.stat-figs dt { font-size: var(--fs-label); color: var(--muted-small); }
+.stat-more { display: flex; justify-content: flex-start; margin: 0 0 var(--space-4); }
+/* Laps: Connect's plain table with a bold Summary row. */
+tr.total-row th, tr.total-row td { font-weight: var(--fw-semibold); border-top: var(--rule-width) solid var(--line); }
+/* Devices: name, then software and battery under it. */
+.device-list { list-style: none; margin: 0; padding: 0; }
+.device-list li { padding: var(--space-2) 0; }
+.device-list li + li { border-top: var(--line-width) solid var(--line); }
+.back-link { display: inline-flex; align-items: center; min-height: var(--tap-height); margin: 0 0 var(--space-2); text-decoration: none; }
+/* Power zones in Time in Zones take Garmin's power colours (Z4 yellow, Z5 amber, Z6 red, Z7 purple). */
+.zone.pz1 { --zc: var(--pz1); } .zone.pz2 { --zc: var(--pz2); } .zone.pz3 { --zc: var(--pz3); } .zone.pz4 { --zc: var(--pz4); }
+.zone.pz5 { --zc: var(--pz5); } .zone.pz6 { --zc: var(--pz6); } .zone.pz7 { --zc: var(--pz7); }
+/* The axis toggle sits with the line toggles (all toggles one style): on, the chart runs against distance; off, time. */
+.chip.axis { --chip: var(--text); }
+
+/* ---------- P6: colour scheme (D0118, 1 Dec) ---------- */
+/* Zone bars: the zone colour, a blurred light strip through the middle and a glow (Time in Zones, intensity mix,
+   route key, swatches). */
+.zone-bar span, .mix-fill, .legend-bar span { overflow: hidden; background: var(--zc);
+                                                   box-shadow: 0 0 var(--bar-glow) var(--zc); }
+/* The strip needs a positioned bar: the intensity mix fill is already absolute (its own rule above), so only the
+   others are made relative here (G49). */
+.zone-bar span, .legend-bar span { position: relative; }
+.zone-bar span::after, .mix-fill::after, .legend-bar span::after {
+  content: ""; position: absolute; left: calc(-1 * var(--space-2)); right: calc(-1 * var(--space-2)); top: 50%;
+  height: var(--bar-core-height); transform: translateY(-50%);
+  background: color-mix(in oklab, var(--zc), white var(--bar-core-mix)); filter: blur(var(--bar-core-blur)); }
+.zone-bar { overflow: visible; }
+.legend-bar { gap: var(--zone-gap); overflow: visible; }
+/* Chart lines: plain and thin below 30 s smoothing; light-cycle trails from 30 s up. The script sets
+   data-smoothing on the chart; each line is drawn twice, the line and its core. */
+.chart-svg .ln { fill: none; stroke-width: var(--line-thin); stroke-linejoin: round; }
+.chart-svg .ln-core { display: none; }
+.chart-svg.trail .ln { stroke-width: var(--trail-width); filter: drop-shadow(0 0 var(--trail-glow) var(--lc)); }
+.chart-svg.trail .ln-core { display: inline; fill: none; stroke-width: var(--trail-core-width);
+                            stroke: color-mix(in oklab, var(--lc), white var(--trail-core-mix)); }
+/* ---------- P6: Activities list in Connect's layout (D0119) ---------- */
+/* Sport filter: one segmented row across the page, as Connect's; each segment a link to the filtered list. */
+/* nav.segmented also matches the plain nav rule, so its padding, gap and border are set again here. */
+.segmented.full { display: flex; flex-wrap: nowrap; width: 100%; gap: 0; padding: 0; border: var(--line-width) solid var(--field-line); }
+.segmented.full a { flex: 1 1 0; min-width: 0; }
+.segmented a .card-icon { width: var(--icon-size); height: var(--icon-size); }
+.list-filter { margin: 0 0 var(--space-4); }
+/* One slim card per activity, the whole card a link, as Connect's (62 px rows, body-size text): icon, date, name over
+   its type line (type, tag), then the sport's headline figures (its Display's header, D0117), value over label. */
+.act-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.act-row { display: grid; grid-template-columns: var(--list-icon-size) var(--list-date-width) minmax(var(--list-name-width), 1fr) repeat(5, var(--list-figure-width));
+           align-items: center; gap: 0 var(--space-4); padding: var(--space-2) var(--space-4); min-height: var(--list-row-height);
+           background: var(--panel); border: var(--line-width) solid var(--line); border-radius: var(--radius-card); color: var(--text); text-decoration: none; }
+.act-row:hover { background: var(--card-hover); }
+.act-row .act-icon { width: var(--list-icon-size); height: var(--list-icon-size); }
+.act-row .act-icon svg { width: var(--icon-size); height: var(--icon-size); }
+/* Sport icons glow in their colour, as zone bars and chart lines do (D0118; JP 1 Dec), on the list and the filter. */
+.ic-ride, .ic-run, .ic-walk, .ic-hike, .ic-strength, .ic-other { filter: drop-shadow(0 0 var(--icon-glow) currentColor); }
+.act-name, .act-fig { display: flex; flex-direction: column; min-width: 0; line-height: var(--lh-tight); gap: var(--space-1); }
+.act-date, .act-fig .val, .act-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.act-name .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-name .val, .act-fig .val, .act-date, .act-time { font-size: var(--fs-body); }
+.act-sub, .act-fig .lbl { font-size: var(--fs-label); color: var(--muted-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.act-figs { display: contents; }
+.act-time { display: none; }
+@media (min-width: 48.01em) and (max-width: 64em) {
+  /* Narrow laptop or tablet: the first three figures, so nothing is cut. */
+  .act-row { grid-template-columns: var(--list-icon-size) var(--list-date-width) minmax(var(--list-name-width), 1fr) repeat(3, var(--list-figure-width)); }
+  .act-figs .act-fig:nth-child(n+4) { display: none; }
+}
+@media (max-width: 48em) {
+  /* Phone, as Home's Recent Activities: icon, name over type and date, the time on the right; the figures are on the
+     activity page. */
+  .act-row { grid-template-columns: var(--list-icon-size) minmax(0, 1fr) auto; gap: 0 var(--space-3); padding: var(--space-2) var(--space-3); }
+  .act-date, .act-figs { display: none; }
+  .act-time { display: block; }
+}
+@media (min-width: 48.01em) { .act-sub .act-when { display: none; } }
+
+/* ---------- P6: card pages in Connect's report layout (Sleep and HRV Status read 1 Dec at 390 and 1440 px) ---------- */
+/* Period line, as Connect: previous, the dates, next on the left; 7 Days, 4 Weeks, 1 Year on the right; a rule under it.
+   On a phone the periods take the full width on their own line, the arrows at either edge of the dates under it. */
+.period-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+              padding-bottom: var(--space-4); margin: 0 0 var(--space-4); border-bottom: var(--line-width) solid var(--line); }
+nav.period-steps { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1); padding: 0; border: 0; }
+.period-range { min-width: var(--range-width); text-align: center; font-weight: var(--fw-semibold); }
+nav.periods { padding: 0; gap: 0; border: var(--line-width) solid var(--field-line); }
+@media (max-width: 40em) {
+  .period-bar { flex-direction: column; align-items: stretch; }
+  nav.periods { order: -1; display: flex; width: 100%; }
+  nav.periods a { flex: 1 1 0; min-width: 0; }
+  nav.period-steps { justify-content: space-between; }
+}
+/* Report chart: y labels at the gridlines on the left, dates under the plot, as Connect's. Lines take the card's
+   colour as light-cycle trails (D0118); bars are plain fills in the card's colour. */
+.rchart { display: grid; grid-template-columns: var(--chart-axis-width) minmax(0, 1fr); gap: 0 var(--space-2); margin: var(--space-4) 0 0; }
+.rchart-y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: var(--fs-label);
+            color: var(--muted-small); line-height: var(--lh-flush); height: var(--card-chart-height); }
+.rchart .chart-svg { height: var(--card-chart-height); overflow: visible; }
+.rchart-x { grid-column: 2; display: flex; justify-content: space-between; font-size: var(--fs-label); color: var(--muted-small);
+            margin-top: var(--space-2); }
+.chart-svg .grid { stroke: var(--line); stroke-width: var(--line-width); } /* lines keep their width: vector-effect on each path */
+.chart-svg .ln-usual { stroke: var(--muted); stroke-dasharray: 4 3; }
+.chart-svg .ln-sleep { --lc: var(--z2); stroke: var(--lc); }
+.chart-svg .ln-load { --lc: var(--tron-cyan); stroke: var(--lc); }
+.chart-svg .bar-load { fill: var(--gold); } .chart-svg .bar-sleep { fill: var(--z2); }
+@media (max-width: 40em) { .rchart .chart-svg, .rchart-y { height: var(--card-chart-height-phone); } }
+.chip.c-load { --chip: var(--tron-cyan); } .chip.c-usual { --chip: var(--muted); } .chip.c-day { --chip: var(--gold); }
+.rchart + .chips, .rchart + .chart-text { margin-top: var(--space-3); }
+/* Report figures, as Connect's: a rule over each, the figure light over its label; six across on a laptop, three on a
+   phone, wrapping to more rows. */
+.report-figures { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4) var(--space-4); margin: var(--space-5) 0 0; }
+.report-figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; margin: 0; min-width: 0;
+                      padding-top: var(--space-2); border-top: var(--line-width) solid var(--line); }
+.report-figures dd { margin: 0; font-size: var(--fs-figure-md); font-weight: var(--fw-light); line-height: var(--lh-tight);
+                     font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report-figures dt { font-size: var(--fs-label); color: var(--muted-small); }
+@media (max-width: 40em) { .report-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Numbers: the chart's text version, closed under its panel (D0066), opened by the panel's Show. */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.panel-head .gcard-title { margin: 0; }
+.panel .chart-text { margin: var(--space-3) 0 0; }
+/* ---------- P6: card pages (D0121, CARD-001 to CARD-007) ---------- */
+/* The plot holds the SVG and any HTML points over it, so status points stay round at every width. */
+.rchart-plot { position: relative; min-width: 0; }
+.rchart-plot .chart-svg { display: block; width: 100%; }
+.chart-svg .ov.off { display: none; }
+/* Overlay lines on Sleep (Connect's overlays, in the palette): overnight HR red, resting HR orange, Pulse Ox violet,
+   respiration green, HRV gold. */
+.chart-svg .ln-ohr { --lc: var(--z5); stroke: var(--lc); } .chart-svg .ln-rhr { --lc: var(--z4); stroke: var(--lc); }
+.chart-svg .ln-spo2 { --lc: var(--z7); stroke: var(--lc); } .chart-svg .ln-resp { --lc: var(--z3); stroke: var(--lc); }
+.chart-svg .ln-hrv { --lc: var(--gold); stroke: var(--lc); }
+.chip.c-ohr { --chip: var(--z5); } .chip.c-rhr { --chip: var(--z4); } .chip.c-spo2 { --chip: var(--z7); }
+.chip.c-resp { --chip: var(--z3); } .chip.c-hrv { --chip: var(--gold); }
+/* Sleep duration vs. need, as Connect: a night that met its need green, a short night blue with the shortfall grey. */
+.chart-svg .bar-met { fill: var(--z3); } .chart-svg .bar-short { fill: var(--z2); } .chart-svg .bar-shortfall { fill: var(--z1); } .chart-svg .bar-noneed { fill: var(--z0); }
+.chart-svg .ln-avg { stroke: var(--text); stroke-dasharray: 4 3; }
+/* HRV status: the usual range as a grey band; points by status, shaped as Connect's (circle, square, triangle). */
+.chart-svg .hrv-band { fill: var(--z0); }
+.pt { position: absolute; width: var(--pt-size); height: var(--pt-size); transform: translate(-50%, -50%); background: var(--z1); }
+.pt-balanced { background: var(--z3); border-radius: 50%; } .pt-unbalanced { background: var(--z4); }
+.pt-low { background: var(--z5); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* Chart key: a swatch before each name, in the label role. */
+.key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none;
+       font-size: var(--fs-label); color: var(--muted-small); }
+.key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.key li::before { content: ""; flex: none; width: var(--key-swatch); height: var(--key-swatch); background: var(--kc); }
+.key .k-met { --kc: var(--z3); } .key .k-short { --kc: var(--z2); } .key .k-shortfall { --kc: var(--z1); } .key .k-noneed { --kc: var(--z0); } .key .k-band { --kc: var(--z0); }
+.key .k-balanced { --kc: var(--z3); } .key .k-balanced::before { border-radius: 50%; } .key .k-unbalanced { --kc: var(--z4); }
+.key .k-low { --kc: var(--z5); } .key .k-low::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* On a phone a long toggle name wraps to two lines beside its dot, never cut (seen on Sleep's overlays). */
+@media (max-width: 40em) {
+  .chips .chip { justify-content: flex-start; white-space: normal; text-align: left; line-height: var(--lh-tight);
+                 padding: var(--space-1) var(--space-2); }
+}
+
+/* ---------- P6 health: Health menu group and the Weight report (Connect's Health Stats and Weight) ---------- */
+/* Health opens in the side menu as Connect's Health Stats: a group row with a caret, its report pages indented under it. */
+.drawer-group { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap-height); width: 100%;
+                margin: 0; padding: 0 var(--space-4); background: none; border: 0; border-radius: 0; color: var(--text);
+                font: inherit; text-align: left; cursor: pointer; }
+.drawer-group .caret { width: var(--icon-lg); height: var(--icon-lg); color: var(--muted); }
+.drawer-group[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.drawer-sub { display: flex; flex-direction: column; background: var(--panel); }
+.drawer-sub[hidden] { display: none; }
+.drawer a.sub { padding-left: calc(var(--space-4) + var(--space-5)); }
+.ic-weight { color: var(--z1); }
+/* Weight line in Tron cyan (Connect's is its blue); the day's high to low as a grey tick; overlays in the palette. */
+.chart-svg .ln-weight { --lc: var(--tron-cyan); stroke: var(--lc); }
+.chart-svg .hl { stroke: var(--z1); stroke-width: 0.375rem; stroke-linecap: round; opacity: 0.5; }
+.pt-weight { background: var(--tron-cyan); border-radius: 50%; box-shadow: 0 0 0.35rem var(--tron-cyan); }
+.chart-svg .ln-fat { --lc: var(--z4); stroke: var(--lc); } .chart-svg .ln-water { --lc: var(--gold); stroke: var(--lc); }
+.chart-svg .ln-muscle { --lc: var(--z3); stroke: var(--lc); } .chart-svg .ln-bone { --lc: var(--z1); stroke: var(--lc); }
+.chart-svg .ln-visceral { --lc: var(--z5); stroke: var(--lc); } .chart-svg .ln-physique { --lc: var(--z7); stroke: var(--lc); }
+.chip.c-fat { --chip: var(--z4); } .chip.c-water { --chip: var(--gold); } .chip.c-muscle { --chip: var(--z3); }
+.chip.c-bone { --chip: var(--z1); } .chip.c-visceral { --chip: var(--z5); } .chip.c-physique { --chip: var(--z7); }
+.key .k-weight { --kc: var(--tron-cyan); } .key .k-weight::before { border-radius: 50%; } .key .k-hl { --kc: var(--z1); }
+/* A note under a table cell's value (a typed weight). */
+.cell-note { display: block; font-size: var(--fs-label); color: var(--muted-small); }
+.chart-svg .ln-bmi { --lc: var(--text); stroke: var(--lc); } .chip.c-bmi { --chip: var(--text); }
+
+/* ---------- P6 last screens: Settings and Coach profile on Connect's Settings layout, Sync log, onboarding,
+   log in, sign-up ---------- */
+.settings-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.settings-nav { display: block; margin: 0; padding: 0; border: 0; } /* nav also matches the app's plain nav rule */
+.settings-nav ul { display: block; list-style: none; margin: 0; padding: 0; }
+.settings-nav a { display: flex; align-items: center; min-height: var(--tap-height); padding: 0 var(--space-3);
+                  color: var(--muted); text-decoration: none; border-left: var(--bar-width) solid transparent; }
+.settings-nav a:hover { color: var(--text); background: var(--card-hover); }
+.settings-nav a[aria-current] { color: var(--text); font-weight: var(--fw-semibold); border-left-color: var(--accent); }
+.settings-group { margin: var(--space-5) 0 var(--space-1); padding: 0 var(--space-3); font-size: var(--fs-label);
+                  font-weight: var(--fw-semibold); color: var(--muted-small); }
+.settings-heading { font-size: var(--fs-section-connect); font-weight: var(--fw-light); margin: 0 0 var(--space-3); }
+.settings-help, .page-help { color: var(--muted); max-width: var(--text-measure); margin: 0 0 var(--space-4); }
+.settings-sub { margin: var(--space-5) 0 var(--space-2); }
+.settings-back { display: none; }
+/* Form rows: label above the field on a phone; beside it, right-aligned, on a laptop (Connect). */
+.form-row { margin: 0 0 var(--space-4); }
+.form-row > label { margin: 0 0 var(--space-1); }
+.form-field input.field-short { width: var(--field-short); }
+.form-field input.field-date { width: var(--field-date); }
+.form-field select { min-width: var(--select-min); }
+.form-field input:not(.field-short):not(.field-date), .form-field textarea { max-width: var(--text-measure); } /* long fields stop at a readable width */
+.field-help { margin: var(--space-1) 0 0; font-size: var(--fs-label); color: var(--muted-small); max-width: var(--text-measure); }
+.with-unit { display: inline-flex; align-items: stretch; }
+.with-unit input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.with-unit .unit { display: inline-flex; align-items: center; padding: 0 var(--space-3); background: var(--raised);
+                   border: var(--line-width) solid var(--field-line); border-left: 0; color: var(--muted);
+                   border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.form-actions { margin: var(--space-5) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.form-actions button { margin-top: 0; }
+/* Repeated items (goals, bikes, injuries, activities): a titled group of form rows, a line above each. */
+.item-group { border-top: var(--line-width) solid var(--line); padding: var(--space-3) 0 0; margin: 0 0 var(--space-4); }
+.item-group > legend { float: left; width: 100%; margin: 0 0 var(--space-3); font-weight: var(--fw-semibold); }
+.item-group > legend + * { clear: both; }
+.item-group summary { cursor: pointer; color: var(--accent); min-height: var(--tap-height); display: flex; align-items: center; }
+.zone-table { width: auto; min-width: min(100%, 22rem); }
+.zone-table td:not(:first-child), .zone-table th:not(:first-child) { text-align: right; padding-left: var(--space-5); }
+.zone-dot { display: inline-block; width: var(--key-swatch); height: var(--key-swatch); margin-right: var(--space-2);
+            border-radius: var(--radius-bar); background: var(--zc); box-shadow: 0 0 0.35rem var(--zc); vertical-align: -0.05em; }
+.zone-dot.z1 { --zc: var(--z1); } .zone-dot.z2 { --zc: var(--z2); } .zone-dot.z3 { --zc: var(--z3); }
+.zone-dot.z4 { --zc: var(--z4); } .zone-dot.z5 { --zc: var(--z5); }
+@media (max-width: 47.99em) {
+  /* Phone: the list is its own page; a section hides the list and the page title and opens with a back link. */
+  .section-open .settings-nav { display: none; }
+  /* The page title stays for screen readers; the back link and section heading lead on screen, as Connect. */
+  .section-open .settings-title { position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .section-open .settings-back { display: inline-flex; }
+  .list-only .settings-section { display: none; }
+  /* The list page has no open section, so nothing in the list is marked. */
+  .list-only .settings-nav a[aria-current] { color: var(--muted); font-weight: var(--fw-regular); border-left-color: transparent; }
+}
+@media (min-width: 48em) {
+  .settings-layout { grid-template-columns: var(--settings-nav-width) minmax(0, 1fr); gap: var(--space-5); }
+  .form-row { display: grid; grid-template-columns: var(--form-label-width) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .form-row > label { margin: 0; display: flex; align-items: center; justify-content: flex-end; text-align: right;
+                      min-height: var(--field-height); }
+  .form-actions { padding-left: calc(var(--form-label-width) + var(--space-4)); }
+  .form-actions.form-actions-plain { padding-left: 0; }
+}
+/* Sync log: a table on a laptop; each entry two lines on a phone (when and what, then result and detail). */
+.log-table { width: 100%; }
+.log-table td:nth-child(1), .log-table td:nth-child(3) { white-space: nowrap; }
+@media (max-width: 47.99em) {
+  .log-table thead { display: none; }
+  .log-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-3);
+                  padding: var(--space-2) 0; border-bottom: var(--line-width) solid var(--line); }
+  .log-table td { border: 0; padding: 0; }
+  .log-table td:nth-child(2) { color: var(--muted); }
+  .log-table td:nth-child(3) { grid-column: 1; }
+  .log-table td:nth-child(4) { grid-column: 2; }
+}
+/* Onboarding answers: tap choices in rows of three, as the chart toggles (D0117); no pills, no sideways scroll. */
+.choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0 0 var(--space-3); }
+.choice-grid legend { margin: 0 0 var(--space-2); padding: 0; }
+.choice { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); margin: 0;
+          padding: 0 var(--space-2); background: var(--raised); border: var(--line-width) solid var(--control-line);
+          border-radius: var(--radius-control); font-size: var(--fs-control); font-weight: var(--fw-regular); cursor: pointer; }
+.choice abbr { text-decoration: none; }
+.choice:has(input:checked) { background: var(--control-on); border-color: var(--control-on); }
+.answer-form textarea { margin-bottom: 0; }
+/* Log in and sign-up: one narrow centred form, the button across it (Garmin's sign-in pattern). */
+.auth { max-width: var(--auth-width); margin: var(--space-5) auto 0; }
+.auth h1 { text-align: center; margin-bottom: var(--space-4); }
+.auth-form label:first-child { margin-top: 0; }
+.wide-button { width: 100%; margin-top: var(--space-5); }
+.auth-link { text-align: center; }
+
+/* ---------- P6 build: card pages drawn on the mock-up 2 template without a mock of their own (CARD-008 to
+   CARD-014). Lines and bars take the card's icon colour (D0118); a second line takes the next zone colour. ---------- */
+.chart-svg .ln-bb-high { --lc: var(--z2); stroke: var(--lc); } .chart-svg .ln-bb-low { --lc: var(--z1); stroke: var(--lc); }
+.chart-svg .ln-hr-high { --lc: var(--z5); stroke: var(--lc); }
+.chart-svg .bar-stress { fill: var(--z4); } .chart-svg .bar-steps { fill: var(--z3); }
+.chart-svg .ln-goal { stroke: var(--text); stroke-dasharray: 4 3; }
+.chart-svg .ln-aero { --lc: var(--z3); stroke: var(--lc); } .pt-aero { background: var(--z3); border-radius: 50%; }
+.chart-svg .ln-vo2 { --lc: var(--red-orange); stroke: var(--lc); } .pt-vo2 { background: var(--red-orange); border-radius: 50%; }
+.chart-svg .ln-dur5 { --lc: var(--z4); stroke: var(--lc); } .chart-svg .ln-dur20 { --lc: var(--z3); stroke: var(--lc); }
+.chart-svg .ln-eftp { --lc: var(--z7); stroke: var(--lc); } .chart-svg .ln-ftp-set { stroke: var(--text); stroke-dasharray: 4 3; }
+.chart-svg .ln-curve { --lc: var(--z7); stroke: var(--lc); } .chart-svg .ln-record { stroke: var(--muted); stroke-dasharray: 4 3; }
+.chart-svg .bar-low { fill: var(--z2); } .chart-svg .bar-high { fill: var(--z4); } .chart-svg .bar-above { fill: var(--z5); }
+.key .k-bb-high { --kc: var(--z2); } .key .k-bb-low { --kc: var(--z1); } .key .k-rhr { --kc: var(--z4); }
+.key .k-hr-high { --kc: var(--z5); } .key .k-steps { --kc: var(--z3); } .key .k-goal { --kc: var(--text); }
+.key .k-dur5 { --kc: var(--z4); } .key .k-dur20 { --kc: var(--z3); } .key .k-eftp { --kc: var(--z7); }
+.key .k-ftp-set { --kc: var(--text); } .key .k-curve { --kc: var(--z7); } .key .k-record { --kc: var(--muted); }
+.key .k-mix-low { --kc: var(--z2); } .key .k-mix-high { --kc: var(--z4); } .key .k-mix-above { --kc: var(--z5); }
+/* The app shell (P6 build): the drawer opens over the page from under the top bar; Log out is a form button that
+   reads as a menu row. */
+body { position: relative; min-height: 100vh; }
+.drawer form { margin: 0; }
+.drawer-link { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap-height); margin: 0;
+               padding: 0 var(--space-4); background: none; border: 0; border-radius: 0; color: var(--text); font: inherit;
+               justify-content: flex-start; cursor: pointer; }
+.drawer-link:hover, .drawer a:hover, .drawer-group:hover { background: var(--card-hover); }
+
+/* ---- Coach messages (P6b, COA-FLAG-003, COA-FLAG-004; signed off as mock-up 1, 2 Dec) ---- */
+.messages-link { margin: 0 0 var(--space-3); font-size: var(--fs-label); }
+.drawer .badge { margin-left: var(--space-2); }
+.msg-list { gap: 0; }
+.msg-list:hover { background: var(--panel); }
+.msg { border-top: var(--line-width) solid var(--line); }
+.msg-list .gcard-title + .msg { margin-top: var(--space-2); }
+.msg > summary { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; cursor: pointer; list-style: none; }
+.msg > summary::-webkit-details-marker { display: none; }
+.msg-head { font-weight: var(--fw-semibold); }
+.msg-body { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 0 var(--space-3); }
+.msg-body p { margin: 0; }
+.msg-text { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 0; }
+.msg .caret { flex: none; width: var(--icon-lg); height: var(--icon-lg); color: var(--muted); }
+.msg[open] .caret { transform: rotate(180deg); }
+.msg-list > .gcard-title { margin: 0; }
+
+/* ---- Card chart cursor (CARD-017, G50): the activity chart's pop-out, a marker line, touch drags sideways ---- */
+.rchart-plot[data-cursor] { touch-action: pan-y; cursor: crosshair; }
+.rchart-cursor { position: absolute; top: 0; bottom: 0; width: var(--line-width); background: var(--text); opacity: 0.7;
+                 pointer-events: none; }
+
+/* ---------- Feature 1 part B (mock-ups locked 9 Dec, docs/design/f1-mock) ---------- */
+
+/* Settings: version line under the title; the Garmin Connect section's state. */
+.settings-version { margin: 0 0 var(--space-4); color: var(--muted); font-size: var(--fs-label); }
+.link-state { display: flex; flex-direction: column; gap: var(--space-1); margin: 0 0 var(--space-4); }
+.link-state p { margin: 0; }
+.link-state .state-name { font-weight: var(--fw-semibold); }
+.working { display: inline-flex; align-items: center; gap: var(--space-2); }
+.working::before { content: ""; width: var(--icon-size); height: var(--icon-size); border-radius: 50%;
+  border: var(--rule-width) solid var(--raised); border-top-color: var(--accent); animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .working::before { animation: none; } }
+
+/* Calendar: the day's Add menu, sessions, Connect items and notes (CAL-005 to 011). */
+.cal-add { position: relative; }
+.cal-add > summary { display: inline-flex; align-items: center; justify-content: center; width: var(--target-min); height: var(--target-min);
+  border-radius: var(--radius-control); color: var(--muted); cursor: pointer; list-style: none; }
+.cal-add > summary::-webkit-details-marker { display: none; }
+.cal-add > summary:hover, .cal-add[open] > summary { background: var(--raised); color: var(--text); }
+.cal-add > summary svg { width: var(--icon-size); height: var(--icon-size); }
+.cal-add-menu { position: absolute; z-index: 5; top: 100%; right: 0; min-width: var(--field-min-width); margin-top: var(--space-1);
+  padding: var(--space-2) 0; background: var(--raised); border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control);
+  font-size: var(--fs-body); font-weight: var(--fw-regular); }
+.cal-add-menu p { margin: 0 var(--space-3) var(--space-1); font-weight: var(--fw-semibold); }
+.cal-add-menu a { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-3);
+  color: var(--text); text-decoration: none; }
+.cal-add-menu a:hover { background: var(--card-hover); }
+.cal-add-menu svg { width: var(--icon-size); height: var(--icon-size); }
+.cal-item.cal-session { --bar: var(--cal-workout); }
+.cal-session .card-icon { color: var(--cal-workout); }
+.cal-item.cal-connect { --bar: var(--z1); }
+.cal-connect .card-icon { color: var(--z1); }
+.cal-item.cal-note { --bar: transparent; }
+.cal-note .card-icon { color: var(--muted); }
+.cal-state { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--fw-semibold); }
+.cal-state::before { content: ""; width: var(--key-swatch); height: var(--key-swatch); border-radius: 50%; background: var(--mark); flex: none; }
+.cal-state.waiting { --mark: var(--warn); color: var(--text); } .cal-state.failed { --mark: var(--err); color: var(--text); }
+.cal-state.missed { --mark: var(--z0); color: var(--muted-small); }
+.cal-score { display: inline-block; padding: 0 var(--space-1); border-radius: var(--radius-control); background: var(--control-on);
+  color: var(--text); font-weight: var(--fw-semibold); }
+.cal-item[draggable="true"] { cursor: grab; }
+.cal-drop, .cal-picked { box-shadow: inset 0 0 0 var(--rule-width) var(--accent); }
+/* Phone: cards are icon only, so a session's state shows as a dot in the card's corner (its words stay for screen readers). */
+@media (max-width: 40em) {
+  .cal-item[data-state] { position: relative; }
+  .cal-item[data-state]::after { content: ""; position: absolute; top: var(--space-1); right: var(--space-1); width: var(--space-2); height: var(--space-2);
+    border-radius: 50%; background: var(--mark); }
+  .cal-item[data-state="waiting"] { --mark: var(--warn); } .cal-item[data-state="failed"] { --mark: var(--err); }
+  .cal-item[data-state="missed"] { --mark: var(--z0); }
+}
+
+/* Session pop-up: a dialog over the calendar on a laptop, the whole screen on a phone; without JavaScript its own page. */
+.cal-pop { width: var(--pop-width); max-width: 100%; padding: 0; background: var(--panel); color: var(--text);
+  border: var(--line-width) solid var(--control-line); border-left: var(--bar-width) solid var(--bar, var(--cal-workout));
+  border-radius: var(--radius-card); }
+.cal-pop.pop-connect { --bar: var(--z1); } .cal-pop.pop-note { --bar: var(--control-line); } .cal-pop.pop-done { --bar: var(--sport-cycling); }
+.pop-head { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-3) 0 var(--space-4); }
+.pop-head .card-icon { width: var(--icon-lg); height: var(--icon-lg); color: var(--bar, var(--cal-workout)); flex: none; margin-top: var(--space-1); }
+.pop-head h2 { flex: 1; margin: 0; font-size: var(--fs-section); }
+.pop-close { flex: none; }
+.pop-body { padding: var(--space-2) var(--space-4) var(--space-4); }
+.pop-body > * + * { margin-top: var(--space-3); }
+.pop-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+.pop-facts dt { color: var(--muted); }
+.pop-facts dd { margin: 0; }
+.pop-notes { margin: 0; white-space: pre-line; }
+.pop-send { margin: 0; padding: var(--space-2) var(--space-3); border-left: var(--bar-width) solid var(--mark, var(--ok)); background: var(--raised);
+  border-radius: var(--radius-control); }
+.pop-send p { margin: 0; } .pop-send p + p, .pop-send p + form { margin-top: var(--space-2); }
+.pop-send.waiting, .pop-send.changed { --mark: var(--warn); } .pop-send.failed { --mark: var(--err); }
+.pop-send.read-only { --mark: var(--z1); } .pop-send.sending { --mark: var(--accent); }
+.pop-move, .pop-match { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.pop-move .field, .pop-match .field { margin: 0; }
+.pop-move label, .pop-match label { display: block; margin-top: 0; }
+.pop-match select { min-width: var(--select-min); }
+.pop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-top: var(--space-3);
+  border-top: var(--line-width) solid var(--line); }
+.pop-actions form { margin: 0; }
+.pop-actions button, .pop-move button, .pop-match button, .pop-send button, .chooser-list button { margin: 0; }
+.pop-page { display: flex; justify-content: center; }
+.cal-backdrop { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: var(--space-4); background: var(--popout-bg); }
+@media (max-width: 40em) {
+  .cal-backdrop { padding: 0; place-items: stretch; }
+  .cal-backdrop > div { display: flex; }
+  .cal-backdrop .cal-pop { width: 100%; min-height: 100%; border-radius: 0; border-width: 0 0 0 var(--bar-width); overflow-y: auto; }
+}
+
+/* Add Workout chooser: Connect's side panel over the calendar's right edge on a laptop; the page itself on a phone. */
+.chooser { padding: var(--space-4); }
+.chooser h2 { margin: 0 0 var(--space-1); font-size: var(--fs-section); }
+.chooser > p { margin: 0 0 var(--space-3); color: var(--muted); }
+.chooser-list { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.chooser-list li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-left: var(--bar-width) solid var(--cal-workout); border-radius: var(--radius-control); background: var(--raised); }
+.chooser-list .cal-text { flex: 1; }
+.chooser-list form { margin: 0; }
+@media (max-width: 60em) { .cal-with-panel .cal { display: none; } }
+@media (min-width: 60.01em) {
+  .cal-with-panel .chooser { position: fixed; z-index: 5; top: var(--topbar-height); right: 0; bottom: 0; width: var(--chooser-width);
+    margin: 0; border-radius: 0; overflow-y: auto; }
+}
+
+/* Builder: each step folds to one line; Connect's Duration, Primary Target and Secondary Target sections. */
+.step-card.step-other { --bar: var(--step-other); }
+.step-card > details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); cursor: pointer; list-style: none; }
+.step-card > details > summary::-webkit-details-marker { display: none; }
+.step-card .step-sum-type { font-weight: var(--fw-semibold); min-width: var(--segment-width); }
+.step-card .step-sum-line { color: var(--text); }
+.step-card .step-sum-zone { color: var(--muted); }
+.step-card > details[open] > summary { margin-bottom: var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--line-width) solid var(--line); }
+.step-section { margin: var(--space-4) 0 0; padding: var(--space-3) 0 0; border-top: var(--line-width) solid var(--line); }
+.step-section > h3 { margin: 0 0 var(--space-2); font-size: var(--fs-body); }
+.step-section .step-grid { align-items: start; }
+.figure-beside { display: block; margin-top: var(--space-1); color: var(--muted); font-size: var(--fs-label); }
+.repeat-block { border-left: var(--bar-width) solid var(--control-line); padding-left: var(--space-3); }
+.builder-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--chooser-width); gap: var(--space-5); align-items: start; }
+.builder-side .row-actions { margin-top: 0; }
+@media (max-width: 60em) { .builder-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Step chart as Connect's, coloured by step type (WKT-003, JP 9 Dec): the step colour as a light-cycle outline with a
+   3px glow (--trail-glow), and inside a tint of it, 16% at the bottom fading to none at the top. The bright colours are
+   for lines and edges only, never filled blocks. */
+.step-chart-bars { display: flex; align-items: flex-end; gap: var(--zone-gap); height: var(--step-chart-height); padding: var(--space-2) var(--space-1) 0; }
+.sbar { --sc: var(--step-active); flex: 0 1 auto; min-width: 0; border-radius: var(--radius-bar) var(--radius-bar) 0 0;
+  background: linear-gradient(to top, color-mix(in oklab, var(--sc) var(--step-tint), var(--panel)), var(--panel));
+  box-shadow: inset 0 0 0 var(--rule-width) var(--sc), 0 0 var(--trail-glow) var(--sc); }
+.sbar.step-warmup { --sc: var(--step-warmup); } .sbar.step-recover { --sc: var(--step-recover); } .sbar.step-rest { --sc: var(--step-rest); }
+.sbar.step-cooldown { --sc: var(--step-cooldown); } .sbar.step-other { --sc: var(--step-other); }
+
+/* The day's date with its Add menu beside it (a menu can't sit inside the heading). */
+.cal-day-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); margin: 0 0 var(--space-1); }
+.cal-day-head .cal-date { margin: 0; }
+.builder-side select, .builder-side textarea { width: 100%; max-width: 100%; }
+/* Coach notes in the main column (JP 8 Dec): text about 70 characters a line; tables keep the column's width. */
+.coach-notes p, .coach-notes h3, .coach-notes .thread { max-width: var(--text-measure); }
+

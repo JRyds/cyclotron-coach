@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in · CycloTron Coach{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Log in</h1>
+  {% if error %}<div class="panel error">{{ error }}</div>{% endif %}
+  <form method="post" action="/login" class="panel auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" value="{{ username or '' }}" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit" class="wide-button">Log in</button>
+  </form>
+  {% if signup_open %}<p class="auth-link"><a href="/signup">New here? Create an account</a></p>{% endif %}
+</div>
+{% endblock %}

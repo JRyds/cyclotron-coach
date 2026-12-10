@@ -7,10 +7,10 @@ The request holds three JSON parts, then the conversation:
   and the values in force (FTP, max HR, weight, CP and W′, each with its date and how it was set).
 - `package`: everything the app worked out for this call. For an activity: `activity` (what it was, its date,
   whether the note is full or short), `ride` (the app's figures for it: power, heart rate, efforts, sets, climbs,
-  sections of the timeline, signals), `log` (label, notes, RPE, feel), `rules` (most sections, tables you may
-  place, whether the conditions table shows), `morning` (the last 14 mornings against the athlete's usual),
+  sections of the timeline, signals), `laps` (the recorded laps), `log` (label, notes, RPE, feel), `rules` (most
+  sections, tables you may place, whether the conditions table shows), `morning` (the last 14 mornings against the athlete's usual),
   `day` (load, fitness line, set HR, watts at set HR, EF, intensity mix on the activity's day), `load` (the last
-  6 weeks by day), `comparable` and `same_workout` (earlier activities), `profile` (the athlete's data profile as
+  6 weeks by day), `comparable`, `same_workout` and `history` (earlier activities), `profile` (the athlete's data profile as
   of that day), `recent_notes` and `recent_threads`. Outside an activity the package has no activity part.
 - `conversation`: this thread so far, then `stage`, which says what is asked of you now.
 

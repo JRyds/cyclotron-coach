@@ -110,3 +110,13 @@ def same_workout(athlete_id: int, item: dict) -> list[dict]:
 def latest(athlete_id: int, day: date, count: int = 10) -> list[dict]:
     """The athlete's last activities up to a day, for Coach chat."""
     return [summary(athlete_id, a) for a in activities.list(athlete_id, end=day.isoformat())[:count]]
+
+
+LAP_DROPPED = ("fit_s", "utc", "timestamp_utc", "lap_trigger")  # file bookkeeping, not figures
+
+
+def laps(item: dict) -> list[dict]:
+    """The recorded laps as Garmin stored them (measured figures only, no estimates are kept by activities)."""
+    parts = item.get("parts") or []
+    found = (parts[0].get("laps_json") or []) if parts else []
+    return [{k: v for k, v in lap.items() if k not in LAP_DROPPED} for lap in found]

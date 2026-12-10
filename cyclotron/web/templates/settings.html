@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<section class="panel"><h2>Coach settings</h2>
+  <form method="post" action="/settings/coach"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for key, words in (('input_level', 'Input level'), ('detail', 'Detail'), ('encouragement', 'Encouragement')) %}
+    <div class="form-field"><label for="{{ key }}">{{ words }}</label><select id="{{ key }}" name="{{ key }}">
+      {% for o in options[key] %}<option{% if coach_settings[key] == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select></div>
+    {% endfor %}
+    <button type="submit" class="secondary">Save</button></form>
+</section>
+<section class="panel"><h2>Garmin</h2>
+  <p>{{ 'History is in.' if status.history_done else 'Garmin is still sending your last 90 days.' }}{% if status.syncing %} A sync is running.{% endif %}</p>
+  <form method="post" action="/settings/garmin"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-field"><label for="gkey">New Garmin Personal API key</label><input id="gkey" name="key" autocomplete="off" required></div>
+    <div class="form-field"><label for="gexp">Expiry date (optional)</label><input id="gexp" name="expires" type="date"></div>
+    <button type="submit" class="secondary">Save key</button></form>
+</section>
+{% if admin %}
+<section class="panel"><h2>Coach model and Anthropic key (admin)</h2>
+  <p>{{ 'An Anthropic key is saved.' if has_anthropic_key else 'No Anthropic key yet: the coach can\'t run until one is added.' }}</p>
+  <form method="post" action="/settings/anthropic" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-field"><label for="akey">New Anthropic key (tested before it is saved)</label><input id="akey" name="key" autocomplete="off"></div>
+    <div class="form-field"><label for="model">Coach model</label><select id="model" name="model">
+      {% for m in models %}<option{% if m == model %} selected{% endif %}>{{ m }}</option>{% endfor %}</select></div>
+    <div class="form-field"><label><input type="checkbox" name="signup" value="1"{% if signup_open == '1' %} checked{% endif %}> Sign-up open</label></div>
+    <button type="submit" class="secondary">Save</button><p class="working muted" hidden>Testing the key…</p></form>
+</section>
+{% endif %}
+{% endblock %}

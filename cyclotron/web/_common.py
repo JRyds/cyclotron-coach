@@ -1,0 +1,123 @@
+"""Shared web helpers: templates, rendering, the signed-in athlete, flash messages and form protection (v1 web.py).
+
+Pages only display; figures come from other modules' interfaces and coaching from coach.
+"""
+
+import hmac
+import secrets
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fastapi import HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from cyclotron.accounts import api as accounts
+from cyclotron.athletes import api as athletes
+from cyclotron.coach import api as coach
+
+HERE = Path(__file__).parent
+VERSION = "2.0.0.dev0"
+templates = Jinja2Templates(directory=HERE / "templates")
+
+
+def user(request: Request) -> dict | None:
+    user_id = request.session.get("user_id")
+    found = accounts.user(user_id) if user_id else None
+    return found if found and not found["disabled"] else None
+
+
+def onboarded(user_id: int) -> bool:
+    found = athletes.profile(user_id)
+    return bool(found and found.get("onboarded_utc"))
+
+
+def render(request: Request, name: str, **context) -> HTMLResponse:
+    context.setdefault("me", user(request))
+    context["flash"] = request.session.pop("flash", None)
+    context["version"] = VERSION
+    context["csrf_token"] = csrf_token(request)
+    context["coach_paused"] = coach.paused_reason() if context["me"] else None
+    return templates.TemplateResponse(request, name, context)
+
+
+def flash(request: Request, message: str) -> None:
+    request.session["flash"] = message
+
+
+def go(path: str) -> RedirectResponse:
+    return RedirectResponse(path, status_code=303)
+
+
+class NeedsLogin(Exception):
+    """Raised by need_user; the app sends the browser to the login page."""
+
+    def __init__(self, to: str = "/login"):
+        self.to = to
+
+
+def need_user(request: Request, setup_done: bool = True) -> dict:
+    """The signed-in user, or a redirect to login (or to first-login setup while it isn't done)."""
+    found = user(request)
+    if found is None:
+        raise NeedsLogin()
+    if setup_done and not onboarded(found["id"]):
+        raise NeedsLogin("/setup")
+    return found
+
+
+# ---------- form protection (CSRF), as v1: a random token in the signed session, sent back by every form ----------
+
+
+def csrf_token(request: Request) -> str:
+    token = request.session.get("csrf")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        request.session["csrf"] = token
+    return token
+
+
+async def verify_csrf(request: Request) -> None:
+    if request.method != "POST":
+        return
+    sent = (await request.form()).get("csrf_token")
+    expected = request.session.get("csrf")
+    if not isinstance(sent, str) or not expected or not hmac.compare_digest(sent, expected):
+        raise HTTPException(status_code=403, detail="This form has expired. Go back, reload the page and try again.")
+
+
+def safe_local_path(target: str, default: str = "/") -> str:
+    """Only paths on this site (v1)."""
+    parts = urlsplit(target or "")
+    ok = target.startswith("/") and not target.startswith("//") and "\\" not in target
+    return target if ok and not parts.scheme and not parts.netloc else default
+
+
+# ---------- filters ----------
+
+
+def duration(seconds) -> str:
+    if seconds is None:
+        return "-"
+    seconds = int(seconds)
+    hours, rest = divmod(seconds, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+
+
+def figure(value, places: int = 0) -> str:
+    if value is None:
+        return "-"
+    return f"{value:.{places}f}" if places else str(round(value))
+
+
+def day_text(value) -> str:
+    if not value:
+        return ""
+    return datetime.fromisoformat(str(value)[:10]).strftime("%a %d %b %Y")
+
+
+templates.env.filters["duration"] = duration
+templates.env.filters["figure"] = figure
+templates.env.filters["day"] = day_text
+templates.env.filters["km"] = lambda m: "-" if m is None else f"{m / 1000:.1f} km"

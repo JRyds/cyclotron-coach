@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name or item.sport | capitalize }} · CycloTron Coach{% endblock %}
+{% block content %}
+<p class="back"><a href="/activities">Activities</a></p>
+<h1>{{ item.name or item.sport | capitalize }}</h1>
+<p class="text-label">{{ item.local_date | day }} · {{ item.timer_s | duration }}{% if item.distance_m %} · {{ item.distance_m | km }}{% endif %}{% if item.ascent_m %} · {{ item.ascent_m | figure }} m up{% endif %}
+  · <a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
+
+{% if tag_check and tag_check.open %}
+<div class="panel warning">
+  <p>This ride didn't look like its label: {{ (tag_check.hr_share * 100) | figure }}% of the time in the label's heart-rate zones{% if tag_check.power_share is not none %}, {{ (tag_check.power_share * 100) | figure }}% in its power zones{% endif %}. Was it an off day, or is the label right?</p>
+  <div class="button-row">
+    {% for value, words in (('off_day', 'Off day'), ('keep', 'Keep the label')) %}
+    <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="answer" value="{{ value }}"><button type="submit" class="secondary compact">{{ words }}</button></form>
+    {% endfor %}
+  </div>
+  <p class="text-label">Or change the label below.</p>
+</div>
+{% endif %}
+
+<form method="post" action="/activities/{{ item.id }}/input" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-field"><label for="label">Label</label>
+    <select id="label" name="label"><option value="">Choose a label</option>
+      {% for group, tags in tag_groups %}<optgroup label="{{ group }}">{% for key, name, line in tags %}
+        <option value="{{ key }}"{% if given.label == key %} selected{% endif %}>{{ name }}: {{ line }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select></div>
+  {% if given.rpe_source != 'device' %}
+  <div class="form-field"><label for="rpe">RPE (1 to 10, optional)</label>
+    <select id="rpe" name="rpe"><option value="">-</option>{% for n in range(1, 11) %}<option{% if given.rpe == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  {% else %}<p class="text-label">RPE {{ given.rpe }}, from your Edge.</p>{% endif %}
+  {% if given.feel_source != 'device' %}
+  <div class="form-field"><label for="feel">Feel (optional)</label>
+    <select id="feel" name="feel"><option value="">-</option>{% for v, name in feel_choices %}<option value="{{ v }}"{% if given.feel == v %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+  {% else %}<p class="text-label">Feel {{ dict(feel_choices).get(given.feel, given.feel) }}, from your Edge.</p>{% endif %}
+  <div class="form-field"><label for="notes">Notes for the coach (optional)</label><textarea id="notes" name="notes" rows="2">{{ given.notes or '' }}</textarea></div>
+  <button type="submit" class="secondary">Save</button>
+</form>
+
+<section id="coach" aria-labelledby="coach-h">
+  <h2 id="coach-h">Coaching</h2>
+  {% set back = '/activities/' ~ item.id ~ '#coach' %}
+  {% if thread %}{% include "_thread.html" %}{% endif %}
+  {% if thread and thread.questions %}
+  <form method="post" action="/activities/{{ item.id }}/answers" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for q in thread.questions %}<div class="form-field coach-question"><label for="q-{{ q.id }}">{{ q.text }}</label>
+      <textarea id="q-{{ q.id }}" name="q-{{ q.id }}" rows="2"></textarea></div>{% endfor %}
+    <p class="text-label">Leave any you'd rather not answer empty.</p>
+    <button type="submit">Send answers and get the note</button>
+    <p class="working muted" hidden>The coach is writing the note…</p>
+  </form>
+  {% elif why_not %}<p class="muted">{{ why_not }}</p>
+  {% elif not thread or not thread.has_note or thread.note_stale %}
+  <form method="post" action="/activities/{{ item.id }}/coach" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="wide-button">{{ 'Get coaching again' if thread and thread.note_stale else 'Get coaching' }}</button>
+    <p class="working muted" hidden>The coach is reading the ride…</p></form>
+  {% endif %}
+  {% if thread and thread.has_note and not thread.questions %}
+  <form method="post" action="/activities/{{ item.id }}/reply" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="reply">Reply to the coach</label><textarea id="reply" name="text" rows="3"></textarea>
+    <button type="submit">Send</button><p class="working muted" hidden>The coach is answering…</p></form>
+  {% endif %}
+</section>
+
+<form method="post" action="/activities/{{ item.id }}/hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">
+  <button type="submit" class="link">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
+{% endblock %}

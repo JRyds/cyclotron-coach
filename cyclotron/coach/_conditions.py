@@ -49,3 +49,28 @@ def table(package: dict) -> list[dict]:
                      "usual": f"{round(usual_load)} (average week)" if usual_load is not None else None,
                      "against": load_against(found["load_7d"], usual_load)})  # fmt: skip
     return rows
+
+
+# The columns each app-built table shows, with their headings (v1's efforts, laps and steps tables, in short).
+COLUMNS = {
+    "efforts": (("kind", "Effort"), ("distance_km", "At km"), ("duration_s", "Time s"), ("avg_power_w", "Avg W"),
+                ("np_w", "NP"), ("pct_ftp", "% FTP"), ("avg_hr_bpm", "Avg HR"), ("avg_cadence_rpm", "Cadence"),
+                ("grade_pct", "Grade %")),
+    "laps": (("total_timer_time_s", "Time s"), ("total_distance_m", "Distance m"), ("avg_power_w", "Avg W"),
+             ("normalized_power_w", "NP"), ("avg_heart_rate_bpm", "Avg HR"), ("avg_cadence_rpm", "Cadence")),
+    "workout_steps": (("lap_no", "Lap"), ("step_index", "Step"), ("target", "Target"), ("target_low", "From"),
+                      ("target_high", "To"), ("counted_s", "Time s"), ("score_pct", "In target %")),
+}  # fmt: skip
+
+
+def placed(package: dict, note: dict) -> dict[str, dict]:
+    """The app-built tables a note's sections place, from the package it was written from (the coach never writes a
+    table's numbers): {name: {heads, rows}} with only the columns that hold something."""
+    ride = package.get("ride") or {}
+    found = {"efforts": (ride.get("cycling") or {}).get("efforts") or [], "laps": package.get("laps") or [],
+             "workout_steps": (ride.get("execution") or {}).get("steps") or []}  # fmt: skip
+    out = {}
+    for name in {s.get("table") for s in note.get("sections", [])} & set(found):
+        cols = [(k, head) for k, head in COLUMNS[name] if any(r.get(k) is not None for r in found[name])]
+        out[name] = {"heads": [h for _, h in cols], "rows": [[r.get(k) for k, _ in cols] for r in found[name]]}
+    return out

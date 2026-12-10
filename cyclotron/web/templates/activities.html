@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Activities · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Activities</h1>
+<p class="page-actions"><a href="/activities?hidden={{ 0 if hidden else 1 }}">{{ 'Hide hidden activities' if hidden else 'Show hidden' }}</a></p>
+<div class="table-scroll wide"><table>
+  <tr><th>Date</th><th>Sport</th><th>Name</th><th>Duration</th><th>NP</th><th>Coaching</th></tr>
+  {% for a in rows %}<tr>
+    <td>{{ a.local_date | day }}</td><td>{{ a.sport | capitalize }}</td>
+    <td><a href="/activities/{{ a.id }}">{{ a.name or '-' }}</a>{% if a.hidden %} <span class="text-label">hidden</span>{% endif %}</td>
+    <td>{{ a.timer_s | duration }}</td><td>{{ (a.np | figure ~ ' W') if a.np else '' }}</td><td>{{ a.status }}</td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">No activities yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

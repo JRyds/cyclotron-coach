@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}What the coach saw · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>What the coach saw</h1>
+<p class="text-label">Built {{ package.built_utc[:16] | replace('T', ' ') }} UTC. Everything below was sent, exactly as written.</p>
+<details open class="panel"><summary>Sent text</summary><pre class="pre">{{ package.text }}</pre></details>
+{% endblock %}

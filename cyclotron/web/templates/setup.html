@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}First-login setup · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>First-login setup</h1>
+<p class="muted">Once only. Weight comes from your Garmin weigh-ins, so it isn't asked here.</p>
+{% for e in errors %}<div class="panel error">{{ e }}</div>{% endfor %}
+<form method="post" action="/setup" class="panel" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-field"><label for="name">Name</label><input id="name" name="name" value="{{ values.name or '' }}" required></div>
+  <div class="form-field"><label for="time_zone">Time zone</label>
+    <select id="time_zone" name="time_zone">{% for z in zones %}<option{% if values.time_zone == z %} selected{% endif %}>{{ z }}</option>{% endfor %}</select></div>
+  <div class="form-field"><label for="sex">Sex</label>
+    <select id="sex" name="sex"><option value="">Choose</option>
+      {% for s in ('female', 'male') %}<option value="{{ s }}"{% if values.sex == s %} selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select>
+    <p class="field-help">Used only for the heart-rate load (TRIMP) constants.</p></div>
+  <div class="form-field"><label for="birth_date">Birth date</label><input id="birth_date" name="birth_date" type="date" value="{{ values.birth_date or '' }}" required></div>
+  <div class="form-field"><label for="ftp">FTP in watts (leave empty if you have no figure you trust)</label><input id="ftp" name="ftp" inputmode="numeric" value="{{ values.ftp or '' }}"></div>
+  <div class="form-field"><label for="ftp_method">How is your FTP known?</label><input id="ftp_method" name="ftp_method" placeholder="for example a 20-minute test in March" value="{{ values.ftp_method or '' }}"></div>
+  <div class="form-field"><label for="max_hr">Max heart rate in bpm</label><input id="max_hr" name="max_hr" inputmode="numeric" value="{{ values.max_hr or '' }}" required></div>
+  <div class="form-field"><label for="max_hr_method">How is your max HR known?</label><input id="max_hr_method" name="max_hr_method" placeholder="for example the highest seen on a hard climb" value="{{ values.max_hr_method or '' }}"></div>
+  <div class="form-field"><label><input type="checkbox" name="power_meter" value="1"{% if values.power_meter %} checked{% endif %}> I ride with a power meter</label></div>
+  <div class="form-field"><label><input type="checkbox" name="chest_strap" value="1"{% if values.chest_strap %} checked{% endif %}> I wear a chest strap</label></div>
+  <div class="form-field"><label for="garmin_key">Garmin Personal API key</label><input id="garmin_key" name="garmin_key" autocomplete="off" required></div>
+  <div class="form-field"><label for="key_expires">Key expiry date (optional)</label><input id="key_expires" name="key_expires" type="date" value="{{ values.key_expires or '' }}"></div>
+  <button type="submit" class="wide-button">Save and fetch my last 90 days</button>
+  <p class="working muted" hidden>Checking the key with Garmin…</p>
+</form>
+{% endblock %}
