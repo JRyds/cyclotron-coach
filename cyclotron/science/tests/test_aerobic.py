@@ -1,7 +1,6 @@
 """D2 section 6: EF and decoupling for the whole ride and for Z2 blocks of 20 minutes or more."""
 
-from cyclotron.science import _aerobic as a
-from cyclotron.science import _steady_blocks as steady
+from cyclotron.science import _aerobic as a, _steady_blocks as steady
 
 
 def test_ef_and_z2_block_figures():

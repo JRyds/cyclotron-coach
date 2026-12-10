@@ -28,11 +28,11 @@ packages_with_private_modules = cyclotron
 
 # Each library contract below is switched on in the same change that adds the module importing the
 # library: import-linter refuses a protected contract for a library nothing imports yet.
-# [importlinter:contract:garmin-lib]
-# name = Only garmin talks to Garmin's Personal API
-# type = protected
-# protected_modules = garmin_personal_api
-# allowed_importers = cyclotron.garmin
+[importlinter:contract:garmin-lib]
+name = Only garmin talks to Garmin's Personal API
+type = protected
+protected_modules = garmin_personal_api
+allowed_importers = cyclotron.garmin
 
 [importlinter:contract:fit-lib]
 name = Only fit reads FIT files

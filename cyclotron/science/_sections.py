@@ -6,21 +6,10 @@ elevation over distance, flat stretches between them, and stops. Indoors they fo
 ride followed a workout), otherwise the steady blocks. Each section carries its own figures; the activity's efforts
 and stops are placed in their sections, and power and heart rate are given by third (or by hour from 3 hours).
 
-Terrain rules (sources in docs/ref/coaching-methods.md section 11):
-- Elevation is read every 10 metres of distance, from moving seconds only (speed at or above the activity page's
-  standing-still line, STILL_KPH), so a stop's barometric drift isn't read as a rise.
-- Turning points: a rise or fall counts once elevation has moved 3 metres from the last high or low point
-  (GoldenCheetah's default elevation hysteresis).
-- In each rise or fall between turning points, the section is the stretch with the most elevation change whose
-  average gradient is at least 3% (the floor of Garmin's ClimbPro and Hammerhead's Climber), with its flat ends
-  trimmed: it starts where the next 3 metres come at 3% or steeper (within 100 metres) and ends where the last 3
-  metres did, the same two figures. It must change at least 3 metres, and a gradient steeper than the steepest road on record (37.45%, Ffordd Pen Llech, Guinness World
-  Records 2019) is elevation noise and isn't kept.
-- A climb is a rise of at least 20 metres of elevation gain at 3% or steeper (no minimum horizontal length, so
-  steep punchy climbs count too); a smaller rise of at least 10 metres gain at 3% or steeper is a short rise.
-  Descents and short drops use the same rule downhill. Smaller bumps (< 10 m) stay part of flat/rolling stretches so
-  long endurance rides aren't flooded with tiny sections.
-- ClimbPro climbs (start to complete) come first: a climb or rise CycloTron finds inside one is part of it.
+Terrain rules (v1 sections.py, carried in D2 annex Part D): elevation every 10 m of moving distance; 3 m
+hysteresis turning points (GoldenCheetah's default); sections at 3% or steeper with flat ends trimmed; grades over
+37.45% (Ffordd Pen Llech) are noise; a climb gains at least 20 m, a short rise at least 10 m, the same downhill;
+ClimbPro climbs come first and absorb what CycloTron finds inside them.
 """
 
 from dataclasses import dataclass, field

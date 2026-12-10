@@ -1,7 +1,6 @@
 """Each section's figures (v1 sections.py, split out to keep files small)."""
 
-from cyclotron.science import _metrics as metrics
-from cyclotron.science import _zones as zones
+from cyclotron.science import _metrics as metrics, _zones as zones
 
 ENDS_S = 10  # heart rate at a section's start and end: the mean of its first and last 10 seconds
 PEAK_S = 5

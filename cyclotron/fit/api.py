@@ -6,13 +6,13 @@ numbers. 2.3 adds write_workout().
 
 from pathlib import Path
 
+from cyclotron.fit._names import type_name
 from cyclotron.fit._parts import ParsedActivity, Session, parts
-from cyclotron.fit._read import read as _read
-from cyclotron.fit._read import sdk_version
+from cyclotron.fit._read import read as _read, sdk_version
 
 READER_VERSION = 1  # raise when what read() gives changes, so stored activities are read again
 
-__all__ = ["READER_VERSION", "ParsedActivity", "Session", "read", "sdk_version"]
+__all__ = ["READER_VERSION", "ParsedActivity", "Session", "read", "sdk_version", "type_name"]
 
 
 def read(path: str | Path) -> ParsedActivity:

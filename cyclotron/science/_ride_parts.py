@@ -23,8 +23,7 @@ FTP and max HR for the ride's date (never Garmin's settings):
 
 from statistics import median
 
-from cyclotron.science import _cp as w_prime_balance
-from cyclotron.science import _zones as zones
+from cyclotron.science import _cp as w_prime_balance, _zones as zones
 from cyclotron.science._timeline import MIN_COVERAGE
 
 BLOCK_MIN_S = 180

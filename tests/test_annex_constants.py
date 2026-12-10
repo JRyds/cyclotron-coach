@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILT = {"platform", "accounts", "settings", "athletes", "science", "fit"}
+BUILT = {"platform", "accounts", "settings", "athletes", "science", "fit", "garmin", "health", "activities"}
 
 # Deliberate differences, each with its reason. Nothing else may differ.
 DIFFERENT = {
@@ -20,6 +20,21 @@ DIFFERENT = {
     ("tools/fit_profile.py", "OUT"): "v1's developer tool that wrote a FIT reference page; no screen or figure uses it",
     ("metrics.py", "BEST_EFFORT_SECONDS"): "v1's 18 durations plus 3, 7 and 12 minutes (annex Part B 3)",
     ("onboarding.py", "NUMBER_INPUTS"): "no weight on the form: weight comes from Garmin weigh-ins (JP, 10 Dec)",
+    (
+        "fit_store.py",
+        "FIT_READER_VERSION",
+    ): "v2's reader is new and counts from 1 (fit READER_VERSION, kept per activity)",
+    ("fit_store.py", "_FIT_EPOCH"): "the same value lives in fit/_read.py, which reads the files",
+    (
+        "garmin_figures.py",
+        "SUMMARY_KEYS",
+    ): "only moving time, food and drink are carried; Garmin's estimates are not (annex C.2.7)",
+    ("garmin_figures.py", "WHOLE"): "its three figures are Garmin estimates v2 doesn't keep (annex C.2.7)",
+    ("garmin_figures.py", "TEXT"): "Training Effect label is a Garmin estimate v2 doesn't keep (annex C.2.7)",
+    (
+        "garmin_figures.py",
+        "KILOJOULES",
+    ): "food is the one figure shown in kJ: activities food_kj() with GARMIN_KJ_PER_KCAL",
 }
 
 ROW = re.compile(r"^\| (\d+) \| `([A-Z0-9_]+)` \| `(.*)` \| .*\|$")

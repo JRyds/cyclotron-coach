@@ -7,8 +7,7 @@ from cyclotron.platform._backup import backup_if_due
 from cyclotron.platform._crypto import decrypt, encrypt, session_secret
 from cyclotron.platform._db import connect, utc_now, utc_text
 from cyclotron.platform._events import EVENT_KINDS, log, recent
-from cyclotron.platform._migrations import MigrationError
-from cyclotron.platform._migrations import run as _run
+from cyclotron.platform._migrations import MigrationError, run as _run
 from cyclotron.platform._paths import backup_dir, data_path, db_path, local_tz, now_local
 
 __all__ = [

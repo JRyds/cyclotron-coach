@@ -201,3 +201,10 @@ def fields(message: str) -> dict[str, tuple[str, str, bool]]:
         # unit suffix; the sub-fields carry it (v1 fit_schema.messages).
         out[f["name"]] = (f["name"] if unit_differs and kind in ("int", "real") else column, kind, array)
     return out
+
+
+def type_name(fit_type: str, code: int | None) -> str | None:
+    """Garmin's name for an enum code (sport 2 -> "cycling"), or None when the profile has none."""
+    if code is None:
+        return None
+    return Profile["types"].get(fit_type, {}).get(code)
