@@ -487,6 +487,10 @@ Each adds one module in its own layer; no 2.0 interface changes.
 | Settings, What the coach knows | `athletes.coach_profile()`, `dataprofile.as_of(today)` |
 | Settings, zones as % with watts and bpm | `science` zones on `athletes.values_on(today)` |
 
+**Building `web`** (agreed with JP, 10 Dec): no separate visual mock-up step. Pages are built on v1's `style.css`
+(palette and Open Sans), and Home and the activity page are shown to JP on the real app before the other screens are
+built.
+
 **Weekly summary package (2.1):** the finished Monday-Sunday week's stored bundles (never reprocessed), that week's
 `trends` rows (load, fitness/fatigue/form, mornings, intensity mix), the data profile as of the week's last day, open
 flags and suggestions, and the week's coach notes as date, headline and section titles.
