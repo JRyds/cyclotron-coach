@@ -1,0 +1,53 @@
+[importlinter]
+root_package = cyclotron
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Modules depend only downwards
+type = layers
+containers = cyclotron
+exhaustive = True
+layers =
+    web
+    coach | sync
+    (connect)
+    (plan)
+    (flags)
+    (suggestions)
+    dataprofile
+    trends
+    analysis
+    activities | health | garmin | athletes | accounts | settings
+    fit | science
+    platform
+
+[importlinter:contract:interfaces]
+name = Other modules use only a module's api.py
+type = private_modules
+packages_with_private_modules = cyclotron
+
+# Each library contract below is switched on in the same change that adds the module importing the
+# library: import-linter refuses a protected contract for a library nothing imports yet.
+# [importlinter:contract:garmin-lib]
+# name = Only garmin talks to Garmin's Personal API
+# type = protected
+# protected_modules = garmin_personal_api
+# allowed_importers = cyclotron.garmin
+
+# [importlinter:contract:fit-lib]
+# name = Only fit reads FIT files
+# type = protected
+# protected_modules = garmin_fit_sdk
+# allowed_importers = cyclotron.fit
+
+# [importlinter:contract:anthropic-lib]
+# name = Only coach calls Anthropic
+# type = protected
+# protected_modules = anthropic
+# allowed_importers = cyclotron.coach
+
+# [importlinter:contract:web-lib]
+# name = Only web serves pages
+# type = protected
+# protected_modules = fastapi
+# allowed_importers = cyclotron.web

@@ -1,0 +1,80 @@
+"""Every v1 constant the annex carries exists in its v2 module with v1's value (D3 section 1.5).
+
+Reads Part D of docs/d2/v1-rules-carried.md (the values) and Part D of docs/d3/traceability.md (the
+owning module and release). A module is checked once it is in BUILT; the list grows as modules land
+and holds all 15 at release 2.0.
+"""
+
+import ast
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILT = {"platform"}
+
+# Deliberate differences, each with its reason. Nothing else may differ.
+DIFFERENT = {
+    ("migrations/__init__.py", "FOLDER"): "v2 keeps one migrations folder per module, so this is the folder's name",
+    ("migrations/__init__.py", "FILE_NAME"): "v2 steps are SQL only; v1's Python steps rebuilt v1's schema",
+}
+
+ROW = re.compile(r"^\| (\d+) \| `([A-Z0-9_]+)` \| `(.*)` \| .*\|$")
+
+
+def annex_values() -> dict[tuple[str, str], str]:
+    text = (ROOT / "docs/d2/v1-rules-carried.md").read_text(encoding="utf-8")
+    part_d = text.split("## Part D.")[1].split("\n## Part E")[0]
+    found, current = {}, None
+    for line in part_d.splitlines():
+        if line.startswith("### `"):
+            current = line[5:].split("`")[0]
+        match = ROW.match(line)
+        if match and current:
+            found[(current, match.group(2))] = match.group(3).replace("\\|", "|")
+    return found
+
+
+def carried_rows() -> list[tuple[str, str, str]]:
+    text = (ROOT / "docs/d3/traceability.md").read_text(encoding="utf-8")
+    part_d = text.split("## Annex Part D")[1].split("\n## Annex Part E")[0]
+    rows = []
+    for line in part_d.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == 6 and cells[4].startswith("2.0") and cells[2].startswith("`"):
+            rows.append((cells[0], cells[2].strip("`"), cells[3]))
+    return rows
+
+
+def v2_constants(module: str) -> dict[str, ast.expr]:
+    found = {}
+    for path in (ROOT / "cyclotron" / module).rglob("*.py"):
+        if "tests" in path.parts:
+            continue
+        for node in ast.parse(path.read_text(encoding="utf-8")).body:
+            targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
+            for target in targets:
+                if isinstance(target, ast.Name) and node.value is not None:
+                    found[target.id] = node.value
+    return found
+
+
+def same(v2: ast.expr, v1_text: str) -> bool:
+    try:
+        return ast.literal_eval(v2) == ast.literal_eval(v1_text)
+    except (ValueError, SyntaxError, TypeError):
+        squash = lambda s: re.sub(r"\s+", "", s).rstrip(",")  # noqa: E731
+        return squash(ast.unparse(v2)) == squash(v1_text)
+
+
+def test_every_carried_constant_has_v1s_value():
+    values, problems, checked = annex_values(), [], 0
+    for v1_file, name, module in carried_rows():
+        if module not in BUILT or (v1_file, name) in DIFFERENT:
+            continue
+        constants = v2_constants(module)
+        checked += 1
+        if name not in constants:
+            problems.append(f"{module}: {name} (v1 {v1_file}) is missing")
+        elif not same(constants[name], values[(v1_file, name)]):
+            problems.append(f"{module}: {name} is {ast.unparse(constants[name])}, v1 has {values[(v1_file, name)]}")
+    assert checked and problems == []
