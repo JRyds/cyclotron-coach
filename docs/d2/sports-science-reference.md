@@ -52,7 +52,7 @@ Every activity is worked out with the athlete's values **in force on that day**:
 | 3 Tempo | 75-90 | 3 | 70-80 |
 | 4 Threshold | 90-105 | 4 | 80-90 |
 | 5 VO2 max | 105-120 | 5 | 90-100 |
-| 6 Anaerobic capacity | 120 to under 150 | Below Z1 | under 50 |
+| 6 Anaerobic | 120 to under 150 | Below Z1 | under 50 |
 | 7 Neuromuscular | 150 and over | Above max | over max HR |
 | Coasting | 0 W or less | | |
 
@@ -99,13 +99,13 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 | Tempo and sweet spot blocks (v1) | Sustained sub-threshold work | 60-second power at 76% of FTP or more and under 95%, for 3 min or more, outside hard efforts, gaps under 30 s joined, cut where a hard effort starts and dropped if the average falls under 76%; sweet spot when the average is 88% or more (TrainerRoad), otherwise tempo |
 | Sustained and maximal efforts | Any hard effort of 1 minute or more, at any steady power | GoldenCheetah's method: for each duration t the CP model gives the most the athlete could hold, W′/t + CP. A stretch whose average reaches 100% of that is **maximal**; 85% or more is **sustained**. Search runs from the longest duration down, taking the longest qualifying stretch first so efforts don't overlap. The 1-minute floor is a **Choice** (v1's), matching Allen's match below |
 | Matches | Short surges above threshold | Hunter Allen's definition: at least 20% over FTP for at least 1 minute. Each match also shows how much W′ it spent (section 7) |
-| Steady blocks (v1) | Long steady riding where heart rate settles | 30-second centred power held in one of two bands: Power Z2, or 76-105% of FTP. A block ends when power leaves its band for more than 30 s. Power and HR are averaged from minute 2 to the end (so HR has settled), and HR must be present for 90% of that time, so rides without HR have none. A 76-105% block is named by that unrounded average: sweet spot 88 to under 95%, threshold 95% or more, otherwise tempo; a quality block whose measured average is under 76% or over 105% is dropped. Minimum lengths: Z2 10 min, tempo and sweet spot 3 min, threshold 5 min. Each block stores watts per beat (average power ÷ average HR). v1's **Choices** |
+| Steady blocks (v1) | Long steady riding where heart rate settles | 30-second centred power held in one of two bands: Power Z2, or 76-105% of FTP. A block ends when power leaves its band for more than 30 s. Power and HR are averaged from minute 2 to the end (so HR has settled), and HR must be present for 90% of that time, so rides without HR have none. A 76-105% block is named by that unrounded average: sweet spot 88 to 94% (both ends included), threshold 95% or more, otherwise tempo (so just over 94% to under 95% is tempo); a quality block whose measured average is under 76% or over 105% is dropped. Minimum lengths: Z2 10 min, tempo and sweet spot 3 min, threshold 5 min. Each block stores watts per beat (average power ÷ average HR). v1's **Choices** |
 | Sprints (v1) | Short all-out bursts | 5-second power at 200% of FTP or more, 5-30 s long, gaps under 5 s joined, never on seconds another effort already took. v1's **Choice** |
 | Laps and workout steps | The athlete's or workout's own intervals | From the FIT file as recorded |
 
 **Repeats.** Efforts of the same kind and power zone with easier riding between them are grouped as a set when every length is within 25% of the set's median length, or within 30 s for short efforts (v1: max(30 s, 25%)): "5 × 4 min sustained, Power Z5, 3 min easy between". **Choice:** the 25% is v1's rule; no published tolerance exists. The coach sees each repeat's duration and power and judges the set. This is how hill repeats on a 2% drag and flat intervals are both found.
 
-**Ride label.** As v1 did. First the app describes the rest of the ride (outside efforts, not coasting) by its most common 30-second power zone (HR zone without power): Easy (Z1), Steady Z2 or Tempo when one zone holds half the time or more, otherwise Mixed. Then it suggests a label by checking anaerobic, VO2 max, threshold, sweet spot and tempo in that order: a kind wins when it adds up to 1, 3, 5, 10 or 10 minutes respectively and has structure (one effort of 10 minutes or more, or two or more within 25% of their median length). Efforts other than sprints without structure get no suggestion, because the athlete knows what they were. Otherwise Easy or Endurance from the rest of the ride; sprints alone don't change that. "Mixed" describes the rest of a ride and is never a label. Labels the athlete can choose: easy, endurance, tempo, sweet spot, threshold, VO2 max, anaerobic, 5-minute test, 20-minute test, group, gran fondo, brevet, commute. A ride matched to a planned workout takes that workout's label if it has none. Comparable rides are matched on the label.
+**Ride label.** As v1 did. First the app describes the rest of the ride (outside efforts, not coasting) by its most common 30-second power zone (HR zone without power): Easy (Z1), Steady Z2 or Tempo when one zone holds half the time or more, otherwise Mixed. Then it suggests a label by checking anaerobic, VO2 max, threshold, sweet spot and tempo in that order: a kind wins when it adds up to 1, 3, 5, 10 or 10 minutes respectively and has structure (one effort of 10 minutes or more, or two or more within 25% of their median length). When efforts other than sprints were found but none qualifies (too short in total or without structure), there is no suggestion, because the athlete knows what they were. Otherwise Easy or Endurance from the rest of the ride; sprints alone don't change that. "Mixed" describes the rest of a ride and is never a label. Labels the athlete can choose: easy, endurance, tempo, sweet spot, threshold, VO2 max, anaerobic, 5-minute test, 20-minute test, group, gran fondo, brevet, commute. A ride matched to a planned workout takes that workout's label if it has none. Comparable rides are matched on the label.
 
 **Terrain on each effort.** Average gradient (rise ÷ distance over the effort, from smoothed altitude), metres climbed, and whether it was on a climb. Flat, false flat and climb are read by the coach from the gradient; no gradient threshold is needed to find the effort.
 
@@ -268,7 +268,7 @@ The note then covers: how the activity went, how it compares with the comparable
 
 Records, the aerobic trend and recovery norms are worked out as they stood on the activity's day, so a later ride never leaks into an earlier note (v1's `as_of`); the other parts are current. Exact rules for each part: annex C.12.
 
-**What the coach gets and does:** the profile with every call, with power records trimmed to the 8 durations in section 12, as v1 did to keep the package small. It uses records and coverage to judge a best effort, typical rides to say whether this ride was normal for its type, and the trends to name what is improving or slipping.
+**What the coach gets and does:** the whole profile with every call, with power records trimmed to the 8 durations in section 12 as v1 did to keep the package small. v1 sent only those records and the 6-week EF and drift; sending the rest (coverage, typical rides, trends) is a v2 change, annex Part B 19. It uses records and coverage to judge a best effort, typical rides to say whether this ride was normal for its type, and the trends to name what is improving or slipping.
 
 ## 14. Workout execution
 
@@ -383,7 +383,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 | `data_profile.py` | Records, coverage, typical rides, aerobic trend, capacity, load, 60-day recovery norms, technique, `as_of` | Section 13; annex C.12 |
 | `progress.py` | Estimated FTP, watts at set HR (5 HR minutes, straight-line fallback), suggested set HR, direction arrows, power curve (30/90/365 days), stale fallback | Section 16; annex C.11; estimated FTP: Decided by JP 2 |
 | `trends.py` | Daily load, usual load (49 days), bands, fitness line, recovery, sleep and weight markers, training breaks (kinds, joining, 6-day shift) | Sections 9, 16; annex C.4, C.11 |
-| `intensity.py` | Three bands and target ranges per mix; needs FTP | Section 16; annex C.11 |
+| `intensity.py` | Three bands and target ranges per mix; power zones with power and FTP, otherwise HR zones | Section 16; annex C.11 |
 | `tag_check.py` | Easy and endurance labels against HR; needs FTP; first cycling session; blocks coaching until answered | Section 16; annex C.11 |
 | `suggestions.py` | FTP raise (from FTP start date), max HR raise (any sport), no repeats, applies from acceptance, Garmin copy reminders | Section 10; annex C.9-C.10 |
 | `flags.py` | Nine flag rules, input-level gating, limits and repeat thresholds per rule | Section 15; annex C.13 |
@@ -399,7 +399,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 
 | v1 file | What it does | Where v2 holds it |
 | --- | --- | --- |
-| `prompts/coach_notes_v11.md` | How the coach asks, reads a ride and writes a note | Coach text: Who you are, How a conversation runs, Asking, Reading the activity, How you write, Never (every rule, checked line by line) |
+| `prompts/coach_notes_v11.md` | How the coach asks, reads a ride and writes a note | Coach text: Who you are, How a conversation runs, Asking, Reading the activity, How you write, Never (every rule, checked line by line; wording changed only as annex Part B 17) |
 | `prompts/coach_flags_v2.md` | How the coach words a Home flag | Coach text: Flags on Home |
 | `docs/ref/coaching-methods.md` | Methods reference, never sent to the coach | Re-checked and replaced by this doc; its coaching knowledge is section 18 and coach text "More coaching knowledge" (two errors in it corrected). Its terms "ATL/CTL/TSB" and "Garmin Z2" are replaced by fitness/fatigue/form and Power Z2/HR Z2 |
 | `coach_package.py` | Package: figures, comparable (no length filter), last comparable (90%), same workout, history, conversation, memory, day, conditions; multisport skipped | Section 12; annex C.14 (same workout: C.14.10; W′ used: C.14.9; standing % and L/R balance: C.14.7 and section 13) |
@@ -428,10 +428,10 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 | `card_health.py` | Health pages (overnight HR, SpO2, respiration, sleep need, steps, weight) | Annex C.18 and Part E 30, left out (Decided by JP 3) |
 | `sport_display.py` | Running-dynamics colour bands | Annex C.18, left out (Decided by JP 3) |
 | `activity_page.py`, `activity_data.py` | Gear ratios and times, standing and seated time, W′ used as kJ and % of W′, Rally power phase angles, strength volume and rest, battery-low marks | Annex C.18 and Part E 30, left out (Decided by JP 3); standing %, L/R balance and W′ used go to the coach (annex C.14.7, C.14.9, section 13) |
-| `routes/pages.py` | W′ used %, RPE 1-10 and device first, coaching held on open tag checks, test label removal, break kinds | Sections 4, 16; annex C.9, C.11 |
+| `routes/pages.py` | W′ used %, RPE 1-10 and device first, coaching held on open tag checks, test label removal, break kinds | Sections 4, 7, 16; annex C.9, C.11, C.14.9 (W′ used %) |
 | `routes/settings.py`, `routes/profile.py` | Spin-up 0-60 s forward only; FTP 30-600 W, set HR 60-200 bpm and max HR 120-230 bpm entry limits; ERG setting forward only | Section 14; annex C.8, C.1.9 (ERG forward only), Part D and Part E 28 |
 | `display.py` | Half-up rounding for every stored and shown figure; never "−0.0" | Annex C.2.8 |
-| `migrations/` (22 files) | Tables and views: flag rules with levels, weight view, zone shares, watts per beat, spin-up default 0 | Annex Part D (SQL section), C.13 and Part E; schema for D3 |
+| `migrations/` (22 files) | Tables and views: flag rules with levels, weight view, zone shares, watts per beat, spin-up default 0 | Annex Part D (migrations sections), C.8.3 (spin-up default 0), C.13 and Part E; schema for D3 |
 
 ### Screens or plumbing (no figure or coaching rule)
 
