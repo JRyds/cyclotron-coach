@@ -112,6 +112,13 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 - Otherwise the app finds them itself with Garmin's published rule: at least 500 m, average at least 3%, climb score (grade × length) over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000, HC 80,000; Strava uses the same).
 - Altitude is smoothed with a 3 m hysteresis before detection. **Choice:** GoldenCheetah uses 3 m for elevation gain; no published climb-smoothing method was found. D3 checks own climbs against ClimbPro on rides that have both.
 
+**Ride timeline.** As v1 did, the whole ride is also cut into sections, so the coach can walk through it in order:
+
+- Outdoors, by terrain: ClimbPro climbs first, then climbs and rises the app finds, descents, flat or rolling stretches, and stops. Elevation is read every 10 m of moving distance, with a 3 m turning-point rule. A climb outside ClimbPro is 20 m or more of gain at 3% or steeper, and a short rise is 10 m or more. Descents use the same rule downhill. These are v1's **Choices**: 3% is ClimbPro's floor, and no published rule exists for rises. They give the coach punchy short climbs that Garmin's 500 m rule skips.
+- Indoors, by laps, or by workout steps when a workout was followed, otherwise by steady blocks.
+- Each section carries its own time, distance, gradient, power, NP, HR (including HR at its start and end), cadence and the efforts inside it.
+- Power and HR by third of the ride, or by hour from 3 hours, so a fade shows.
+
 **What the coach gets and does:** the list of efforts, sets, climbs and best efforts above. It names each by time and distance into the ride, says what kind of work it was (for example "four sustained 6-minute efforts at 98% of FTP on a 2% drag"), compares sets with the last comparable ones, and uses maximal efforts as evidence for FTP and CP (section 10). It knows that best efforts from training rides often fall short of what the athlete could do (Pallarés 2022: only with races included did efforts of 5 minutes or more match a test), so a best effort shows what was ridden, not a limit, unless the athlete says it was all-out.
 
 ## 6. Aerobic efficiency
@@ -142,6 +149,8 @@ Only blocks that pass the steady-block rule in section 5 qualify, which keeps in
 - **W′ balance:** Skiba's model (Skiba 2012). Above CP, W′ is spent second by second. Below CP it refills exponentially with time constant tau = 546 × e^(−0.01 × DCP) + 316 seconds, where DCP is CP minus the average power below CP.
 - **CP is not FTP.** In 17 cyclists their averages were close but individual differences ran from −19 to +33 W (Karsten 2021). The app keeps both and never enters CP as FTP.
 
+- **Energy split:** time and kJ below and above FTP, kJ above CP, and the most W′ used, as v1 did. v1 refilled W′ with the simpler differential form (rate (CP − power) ÷ W′). D3 picks one form and checks it on real rides.
+
 **What the coach gets and does:** CP and W′ in force, CP from rides with dates, the lowest W′ balance in the ride and when, and W′ spent per effort. It uses them to say how deep a set went ("you emptied about 80% of W′ in the last repeat"), to judge pacing, and as the base for durability.
 
 ## 8. Durability
@@ -155,6 +164,7 @@ Only blocks that pass the steady-block rule in section 5 qualify, which keeps in
 - Best 5 and 20-minute power after 10, 20, 30 and 40 kJ/kg of work already done in the ride. **Choice:** v1's levels; the research standardises on work done, and these steps cover rides from about 1 to 5 hours.
 - Each is shown as a % of the athlete's fresh best for that duration over the same 90 days.
 - For each, the kJ/kg of prior work done **above CP**, because intensity of prior work matters as much as amount.
+- **Last-hour durability** on rides of 3 hours or more, as v1 did. The reference is the median heart rate of minutes 15 to 75. Then compare the median power of the minutes within 4 bpm of that heart rate early (minutes 15 to 75) and in the last hour. The 4 bpm band and the minute windows are v1's **Choices**.
 - Decoupling (section 6) on long rides as a second, aerobic sign.
 
 **What the coach gets and does:** durability figures for this ride and their trend over long rides. It reads them per athlete, since spread between riders is large. It names a success when late-ride power holds better than before, links poor durability to the hard work done earlier in the ride, and suggests long steady rides and late-ride efforts when durability is a goal. It suggests testing fresh and after accumulated work when the athlete wants a direct measure, as the research does.
@@ -163,7 +173,7 @@ Only blocks that pass the steady-block rule in section 5 qualify, which keeps in
 
 **What they tell the coach:** how recovered the athlete is today.
 
-**How the app works them out:** today's resting HR, HRV and sleep from Garmin beside the athlete's own 7-day average (needing 3 readings). For resting HR, Buchheit gives a smallest worthwhile change of about 2%; a single morning varies about 10%. Sleep uses the same display; no source on sleep baselines was opened, so it is a **Choice**. A day Garmin has no data for stays blank.
+**How the app works them out:** today's resting HR, HRV and sleep hours from Garmin beside the athlete's own 7-day average (needing 3 readings). Recovery markers as v1: for HRV and resting HR, the 7-day average (at least 5 readings) against the 20th to 80th percentile of the 28 readings before that week (at least 20). The marker comes on when the average is outside that range (HRV below, resting HR above) on 3 days running. Sleep hours work the same way. The windows are v1's **Choices**. For resting HR, Buchheit gives a smallest worthwhile change of about 2%; a single morning varies about 10%. Sleep uses the same display; no source on sleep baselines was opened, so it is a **Choice**. A day Garmin has no data for stays blank.
 
 **What the coach gets and does:** the last 14 mornings against normal. It looks for a trend over several days before acting, and never acts on one morning.
 
@@ -186,11 +196,11 @@ The 20-minute test is the default: one effort, no trainer needed, and the best s
 **When the coach suggests a new FTP or a test:**
 
 1. IF above 1.05 for a ride or part of about 60 minutes: Coggan says this "is often a sign" FTP is set too low.
-2. The athlete confirms an effort was all-out and steady for 20 minutes: 95% of it is a test result.
+2. A ride's best 20 minutes at 95% is at least 3% above the current FTP (v1's rule). The coach asks whether it was all-out and steady; if the athlete confirms, 95% of it is a test result.
 3. Maximal efforts (section 5) or CP from rides well above what the current FTP predicts: a reason to suggest a test, never a new FTP on their own.
 4. After a long break or illness: suggest a test. Detraining costs about 4% of VO2 max within a month off and about 9% beyond (Zheng 2022). FTP is never lowered from ordinary rides, because an easy ride proves nothing about the limit.
 
-**Max HR.** Measured, never from age: 220 − age can miss an individual by 7-12 bpm (Lach 2021). Hard training or racing often records a higher HR than a lab test (Semin 2008), so a ride whose highest 5-second average HR is above the current max is a reason to suggest raising it. The athlete confirms it was a real effort, not a sensor fault; no published spike rule for 1-second data was found, so the 5-second average is a **Choice**. Max HR is never lowered from rides.
+**Max HR.** Measured, never from age: 220 − age can miss an individual by 7-12 bpm (Lach 2021). Hard training or racing often records a higher HR than a lab test (Semin 2008), so a ride whose highest 5-second average HR is above the current max is a reason to suggest raising it. As in v1, only chest-strap heart rate counts; wrist heart rate and 1-second spikes don't. The athlete confirms it was a real effort, not a sensor fault; no published spike rule for 1-second data was found, so the 5-second average is a **Choice**. Max HR is never lowered from rides.
 
 **What the coach gets and does:** the current values with their dates and method, the signals above when they fire, and it suggests; the athlete accepts or declines, and nothing changes by itself.
 
@@ -214,19 +224,99 @@ The 20-minute test is the default: one effort, no trainer needed, and the best s
 
 ## 12. What the coach is sent
 
-The app does all the working out in Python when an activity arrives and stores the result as one compact bundle per activity (as v1's coach package did). The coach never reads raw records. Stored bundles are what past rides are compared from, so nothing is recomputed. Every Get coaching call sends the Coaching methods tab first, then this package. Everything is computed by the app; the coach never estimates a missing figure and says when one is missing.
+The app does all the working out in Python when an activity arrives and stores the result as one compact bundle per activity (as v1's coach package did). The coach never reads raw records. Stored bundles are what past rides are compared from, so nothing is recomputed. Every Get coaching call sends the Coaching methods tab first, then the athlete's coach settings, then this package.
+
+**Coach settings**, as v1 had them, set by each athlete: how much it asks and suggests (reviews only, questions, or suggestions), how much detail it gives (brief, standard or full), and how much encouragement (measured, moderate or plenty). Full notes go to rides, runs, hikes, and walks of 6 km or 90 minutes; other activities get a short note. Everything is computed by the app; the coach never estimates a missing figure and says when one is missing.
 
 1. The athlete: values in force (FTP, max HR, weight, CP, W′, each with date and method), goals and context from onboarding.
-2. This activity: sport, duration, ride figures (section 2), zones, TRIMP, RPE and feel or that they are missing.
+2. This activity: sport, indoor or outdoor and trainer mode, duration, moving and work time, distance, ascent, cadence, ride figures (section 2), power zones including time coasting at 0 W, HR zones, TRIMP, RPE, feel and notes or that they are missing. Runs carry pace and running dynamics, and strength sessions their sets, as recorded.
 3. Efforts, sets, climbs, best efforts, W′ balance low point (sections 5 and 7).
 4. Aerobic efficiency and durability for this ride, and their trends (sections 6 and 8).
 5. Fitness, fatigue and form for 6 weeks, and week-on-week load (section 4).
 6. The last 14 mornings against normal (section 9).
-7. Recent comparable activities: same sport, the 5 most recent of similar duration and the same workout or lap pattern (**Choice**, v1's count).
-8. Any FTP, CP or max HR signal that fired (section 10).
-9. The current plan and this week's sessions (from 2.2).
+7. Recent comparable activities: same sport, indoor and outdoor kept apart, the same ride label, the 5 most recent at least 90% as long (v1's **Choices**). Plus the last 3 rides of the same structured workout, by name.
+8. The athlete's data profile (section 13) and the workout execution score (section 14) when the ride followed a workout.
+9. Any FTP, CP or max HR signal or coach flag that fired (sections 10 and 15).
+10. Recent coach notes, in short, and open flags.
+11. The current plan and this week's sessions (from 2.2).
 
 The note then covers: how the activity went, how it compares with the comparable ones, what it does to the plan, what is improving or slipping (efficiency, durability, best efforts, CP), and what to do next.
+
+## 13. Athlete data profile
+
+**What it tells the coach:** who this athlete is as a rider right now, without re-reading every ride.
+
+**How the app works it out:** worked out in Python after every sync and stored, as v1 did. It has nine parts:
+
+1. **Records:** best power at 5 s, 15 s, 30 s, 1, 3, 5, 7, 10, 12, 20 and 60 min, and 2, 4 and 6 h. Each one is dated, for all time, 90 days and 6 weeks, and never extrapolated.
+2. **Coverage:** durations with no real effort on record, so the coach says so instead of guessing. Up to 60 minutes, a record counts as real when at least half of it falls inside an effort the app found, or the ride was a test of that length.
+3. **Typical rides** per ride label, indoor and outdoor apart, over the last 6 weeks: duration, NP, IF, average HR, cadence and rides per week.
+4. **Aerobic efficiency and durability trends** (sections 6 and 8): the last 6 weeks against the 6 before, with how many rides were indoors, because indoor heart rate runs higher from heat.
+5. **Capacity:** FTP, CP and W′ with their dates and methods.
+6. **Load:** weekly hours and TRIMP by activity type; fitness, fatigue and form.
+7. **Recovery norms:** the usual range for resting HR, HRV and sleep hours (section 9).
+8. **Technique** on rides with Garmin Rally pedals: cadence, left/right balance, platform centre offset and time standing. Compared once there are 5 rides.
+9. **Cycling VO2 max:** VO2 max (ml/kg/min) = 16.6 + 8.87 × best 5-minute power in W/kg (Sitko 2021, 46 road cyclists, R² about 0.61-0.77), from the best 5 minutes in the last 42 days, as v1 did. It is an estimate from a field effort, and the coach says so.
+
+**What the coach gets and does:** the whole profile with every call. It uses records and coverage to judge a best effort, typical rides to say whether this ride was normal for its type, and the trends to name what is improving or slipping.
+
+## 14. Workout execution
+
+**What it tells the coach:** how well a structured workout was ridden.
+
+**How the app works it out**, as v1 did, from the FIT file's workout steps:
+
+- Only active and interval steps count; warm-up, cool-down, rest and recovery are left out.
+- Each step's score is the share of its seconds, after a spin-up allowance, with 3-second power (or HR) inside the step's target. The workout's score is the steps' scores weighted by time.
+- Targets are read the way Garmin's workout format writes them: % of FTP, watts, % of max HR, bpm or a zone, using the app's zones for that day.
+- Bands as Garmin's execution score: Good 67-100%, Average 34-66%, Low 0-33%.
+- ERG rides get no score, because the trainer holds the power. Instead they get completion: time ridden on workout steps against the planned time.
+
+**What the coach gets and does:** the score per step and for the workout, and completion for ERG rides. It names steps that were missed, links them to fatigue, pacing or a target that was too hard, and uses them when proposing the next session.
+
+## 15. Coach flags
+
+**What it tells the coach:** something in the stored figures needs the athlete's attention, even with no new ride.
+
+**How the app works it out:** Python decides when a flag is due, from stored figures only, as v1 did. The coach only words it: what was found and one thing to consider. The rules, in priority order, are all v1's **Choices** unless a source is named:
+
+1. **Recovery:** HRV low or resting HR high today, plus a second sign: 7-day load at 1.5 times usual or more, RPE 2 or more above usual for that ride type in the last 3 days, or Weak or Very weak feel in the last 3 days.
+2. **FTP retest:** 2 of 3 signs over the last 3 weeks against the 6 before: watts at a set HR 3% or more down; RPE up 1 or more for the same ride type and intensity; power steps from 91% of FTP under 70% in range on 2 workouts.
+3. **FTP raise and 4. max HR raise:** the signals in section 10.
+5. **Load level:** 7-day load at 90% or more of the athlete's own peak before past breaks they marked. Needs 2 marked breaks.
+6. **Intensity mix:** the last 4 weeks don't fit the mix the athlete chose (pyramidal, polarised or threshold). Needs 4 weeks and 8 activities.
+7. **Fitness:** aerobic efficiency up, or down on every day for 3 weeks.
+8. **Sleep:** 7-day average below the athlete's usual range on 3 days running.
+9. **Weight:** outside the usual range on the same side 3 days running and at least 1% away.
+
+Limits, also v1's: at most one new flag a week (recovery and suggestions exempt), no repeat while open, none for 6 weeks after "not relevant", and after "noted" only once the figure has moved a full threshold further.
+
+**What the coach gets and does:** a flag package with the figures behind it. It words the flag on Home in two or three lines.
+
+## 16. Training trends and checks
+
+**What they tell the coach:** where the athlete is going over weeks, and whether a ride was what its label says.
+
+**How the app works them out**, worked out daily and stored, as v1 did. All thresholds are v1's **Choices**, agreed with JP in v1 unless a source is named:
+
+- **Watts at a set heart rate:** the set HR is the middle of HR Z2 from max HR (the athlete can override it). Watts = the median power of endurance-ride minutes within 4 bpm of it over the last 4 weeks. It needs 5 rides.
+- **Fitness line:** the % change of EF and of watts at set HR from the athlete's baseline, averaged. The baseline is the first 6 weeks of endurance rides, counted from their first ride or from the end of their last training break, and needs 5 rides. It shows green or red only when the line has moved more than 3% from a week before and the last two endurance rides agree; otherwise grey.
+- **Load against usual:** 7-day TRIMP against the average week of the 6 weeks before.
+- **Intensity mix:** time in three bands (Power Z1-2, Z3-4, Z5 and up, or HR zones without power) over 7 days, 4 and 6 weeks. These are checked against the mix the athlete chose: pyramidal (low 65-85%, middle 12-28%, high 3-10%), polarised (72-85, 0-10, 10-20) or threshold (40-60, 35-55, 0-12). A week counts as shifted when a band moved 1.5 points from its 4-week share.
+- **Training breaks:** 14 days or more with no activity, or a run of days with 7-day load under half the usual. The coach asks the athlete what the break was.
+- **Tag check:** an easy or endurance ride with 20 minutes or more of both HR and power fails when the share of time HR spent in Z3 and up is 35 points or more over power's. The athlete can change the label, mark it an off day, or keep the label. Off days and open checks are left out of aerobic figures, durability, typical rides and comparisons, but still count in load, intensity mix, records and FTP evidence.
+- **Test labels:** labelling a ride "20-minute test" sets FTP to 95% of its best 20 minutes from that day (after the athlete confirms), even if lower; a "5-minute test" sets the 5-minute baseline. A manual lap of about the test's length is shown alongside.
+
+**What the coach gets and does:** all of these in the data profile and the flags. It uses the fitness line and intensity mix to judge whether the plan is working, and asks about breaks and failed tag checks instead of guessing.
+
+## 17. How ride data is prepared
+
+Pauses come only from the device's timer events. Between records the last value carries on, because smart recording writes only on change. A missing field is no data, never zero. A window average counts only when at least half its seconds have data. These are v1's rules, agreed with JP, and every figure above is worked out from that series.
+
+## For JP to decide: v1 parts that clash with earlier decisions
+
+1. **Body Battery and Sleep Score** were in v1's recovery norms. They are Garmin's own estimates, which the brief excludes. Proposed: leave them out and keep sleep hours.
+2. **Estimated FTP tile** (95% of the best 20 minutes in 6 weeks) was on v1's Home. D2 treats that figure as a reason to suggest a test, never as an FTP (Pallarés 2022). Proposed: show it labelled "from rides" next to the real FTP, not instead of it.
 
 ## Open points
 
@@ -238,6 +328,67 @@ None blocks D3. None is filled with an invented number.
 4. Women's TRIMP constant: peer-reviewed A = 0.86 is used; one 2025 preprint gives 0.64.
 5. Durability kJ/kg steps and the 90-day windows are Choices; D3 checks them on JP's and Sofia's real rides.
 6. Own climb smoothing: checked against ClimbPro in D3.
+
+## v1 coverage check
+
+Every file in v1 (JRyds/cyclotron at v1.1.1) checked against this methodology on 10 Dec 2026. "Screens or plumbing" means the file only draws pages, stores or fetches data, or runs the server: it holds no figure or coaching rule. Those belong to D3, not D2.
+
+### Figures and data preparation
+
+| v1 file | What it does | In D2 |
+| --- | --- | --- |
+| `timeline.py` | Turns records into a per-second series on timer time: pauses, carry-forward, half-data rule | Section 17 |
+| `processing.py` | Works out every ride's figures once, with the values in force that day | Sections 1, 2 and 12 (stored bundle) |
+| `metrics.py` | NP, best efforts, EF, drift, durability, last-hour durability, max HR over 5 s, HR minutes | Sections 2, 5, 6, 8 and 10 |
+| `zones.py` | Power and HR zone edges; coasting at 0 W | Section 3; coasting in section 12 |
+| `activity_zones.py` | Time-in-zone rows and power-curve periods for the screen | Section 3; screens for D3 |
+| `load.py` | Per-second Banister TRIMP; waits for resting HR | Section 4 (now a 7-day resting HR) |
+| `ride_parts.py` | Hard efforts, tempo and sweet spot blocks, sprints, repeats, ride label, energy split, test laps | Sections 5 and 7 |
+| `steady_blocks.py` | Z2 and quality steady blocks | Sections 5 and 6 |
+| `sections.py` | Ride timeline: climbs, rises, descents, flats, stops; thirds or hours | Section 5 (Ride timeline) |
+| `coach_timeline.py` | Words the timeline as figures for the coach | Section 5; coach text "Reading the activity" |
+| `execution.py` | Workout execution score and ERG completion | Section 14 |
+| `data_profile.py` | Records, coverage, typical rides, aerobic trend, capacity, load, recovery norms, technique | Section 13 |
+| `progress.py` | Estimated FTP, watts at set HR, EF and durability series, power curve (30/90/365 days) | Sections 13 and 16; estimated FTP is a decision for JP |
+| `trends.py` | Daily load, bands, fitness line, recovery, sleep and weight markers, training breaks | Sections 9 and 16 |
+| `intensity.py` | Three intensity bands and target ranges per chosen mix | Section 16 |
+| `tag_check.py` | Checks easy and endurance labels against HR; off days | Section 16 |
+| `suggestions.py` | FTP raise (20 min at 95%, 3% above) and max HR raise (chest strap, 5 s) | Section 10 |
+| `flags.py` | Nine Home flag rules and their limits | Section 15 |
+| `vo2max.py` | Cycling VO2 max from best 5-minute W/kg (Sitko 2021) | Section 13 |
+| `ftp.py` | Dated FTP; tests set it even if lower; no FTP means no effort detection | Sections 1 and 10 |
+| `athlete_profile.py` | Dated max HR and weight; Z2 midpoint for set HR; weigh-ins | Sections 1 and 16 |
+| `activity_log.py` | Tags, notes, RPE and feel boxes, test labels | Sections 4 and 16 |
+| `health.py` | Garmin's daily health readings | Section 9 (estimates excluded) |
+| `garmin_figures.py` | Garmin's server-side activity figures | Not used: Garmin estimates are excluded; raw sensor data comes from the FIT file |
+| `activity_store.py` | Stores each session's figures; RPE stored × 10 | Sections 4 and 12 |
+
+### Coach
+
+| v1 file | What it does | In D2 |
+| --- | --- | --- |
+| `prompts/coach_notes_v11.md` | How the coach asks, reads a ride and writes a note | Coach text: Asking, Reading the activity, How you write, Never |
+| `prompts/coach_flags_v2.md` | How the coach words a Home flag | Coach text: Flags on Home |
+| `docs/ref/coaching-methods.md` | Methods reference, never sent to the coach | Re-checked and replaced by this doc |
+| `coach_package.py` | Builds the compact package: figures, recent and same-workout rides, notes, flags, settings | Section 12 |
+| `coach_notes.py` | Question round, then the note; one note per activity | Coach text: How a conversation runs |
+| `coach_messages.py` | Questions and answers per activity | Coach text: How a conversation runs |
+| `profile.py`, `profile_models.py` | Coach profile; coach settings (input level, detail, encouragement) | Section 12 (coach settings) |
+| `onboarding.py` | Chat at first login; asks for 5 and 20-minute efforts | Brief settled a form instead; tests in section 10 |
+| `coach_api.py` | Calls the Claude API | Screens or plumbing (D3) |
+
+### Planning and workouts (release 2.2 and 2.3)
+
+| v1 file | What it does | In D2 |
+| --- | --- | --- |
+| `workouts.py` | Workout model; targets stored as % of FTP or max HR | Section 14 reads targets; model for D3 |
+| `plan.py` | Planned sessions, moves, matching rides to sessions | Section 11; matching for D3 |
+| `connect_delivery.py`, `workout_fit.py` | Sending workouts to Garmin | Release 2.3, D3 |
+| `calendar_notes.py`, `calendar_view.py` | Calendar notes and view | Screens or plumbing (D3) |
+
+### Screens or plumbing (no figure or coaching rule)
+
+`__init__.py`, `activity_data.py`, `activity_format.py`, `activity_page.py`, `backup.py`, `card_health.py`, `card_pages.py`, `card_parts.py`, `card_training.py`, `cards.py`, `config.py`, `db.py`, `display.py`, `fit_reader.py`, `fit_schema.py`, `fit_store.py`, `garmin.py`, `icons.py`, `main.py`, `maps.py`, `report_chart.py`, `scheduler.py`, `security.py`, `sport_display.py`, `sync.py`, `views.py`, `web.py`, `routes/` (8 files), `tools/` (FIT schema writer, effort sweep), `reference/` (bodyweight exercise names). The card files only draw figures listed above.
 
 ## Sources
 
