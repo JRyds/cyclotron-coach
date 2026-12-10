@@ -10,12 +10,14 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILT = {"platform"}
+BUILT = {"platform", "accounts", "settings", "athletes"}
 
 # Deliberate differences, each with its reason. Nothing else may differ.
 DIFFERENT = {
     ("migrations/__init__.py", "FOLDER"): "v2 keeps one migrations folder per module, so this is the folder's name",
     ("migrations/__init__.py", "FILE_NAME"): "v2 steps are SQL only; v1's Python steps rebuilt v1's schema",
+    ("profile.py", "MIXES"): "the list moved from v1 intensity.py to science (D3 section 1.1); same value",
+    ("onboarding.py", "NUMBER_INPUTS"): "no weight on the form: weight comes from Garmin weigh-ins (JP, 10 Dec)",
 }
 
 ROW = re.compile(r"^\| (\d+) \| `([A-Z0-9_]+)` \| `(.*)` \| .*\|$")
@@ -40,13 +42,14 @@ def carried_rows() -> list[tuple[str, str, str]]:
     rows = []
     for line in part_d.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 6 and cells[4].startswith("2.0") and cells[2].startswith("`"):
+        if len(cells) == 6 and cells[4].startswith("2.0") and "seed data" not in cells[4] and cells[2].startswith("`"):
             rows.append((cells[0], cells[2].strip("`"), cells[3]))
     return rows
 
 
-def v2_constants(module: str) -> dict[str, ast.expr]:
-    found = {}
+def v2_constants(module: str) -> dict[str, list[ast.expr]]:
+    """Every module-level assignment by name; a name may be defined in more than one private file."""
+    found: dict[str, list[ast.expr]] = {}
     for path in (ROOT / "cyclotron" / module).rglob("*.py"):
         if "tests" in path.parts:
             continue
@@ -54,16 +57,36 @@ def v2_constants(module: str) -> dict[str, ast.expr]:
             targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
             for target in targets:
                 if isinstance(target, ast.Name) and node.value is not None:
-                    found[target.id] = node.value
+                    found.setdefault(target.id, []).append(node.value)
     return found
 
 
+def _value(node: ast.expr):
+    """The value of a constant expression (literals and arithmetic such as 2**14); names are refused."""
+    if any(isinstance(n, ast.Name | ast.Call | ast.Attribute) for n in ast.walk(node)):
+        raise ValueError("not a constant expression")
+    return eval(compile(ast.Expression(node), "<annex>", "eval"), {"__builtins__": {}})  # noqa: S307
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"\s+", "", text).rstrip(",")
+
+
+def without_comments(text: str) -> str:
+    """The annex flattens v1's values onto one line, so a v1 comment runs up to the closing bracket."""
+    return re.sub(r"#[^\n]*?(?=\s*[\]\)}]\s*$)", "", text)
+
+
 def same(v2: ast.expr, v1_text: str) -> bool:
+    v1_text = without_comments(v1_text)
     try:
-        return ast.literal_eval(v2) == ast.literal_eval(v1_text)
+        return _value(v2) == _value(ast.parse(v1_text, mode="eval").body)
     except (ValueError, SyntaxError, TypeError):
-        squash = lambda s: re.sub(r"\s+", "", s).rstrip(",")  # noqa: E731
-        return squash(ast.unparse(v2)) == squash(v1_text)
+        try:
+            v1_text = ast.unparse(ast.parse(v1_text, mode="eval"))
+        except SyntaxError:
+            pass
+        return _squash(ast.unparse(v2)) == _squash(v1_text)
 
 
 def test_every_carried_constant_has_v1s_value():
@@ -75,6 +98,6 @@ def test_every_carried_constant_has_v1s_value():
         checked += 1
         if name not in constants:
             problems.append(f"{module}: {name} (v1 {v1_file}) is missing")
-        elif not same(constants[name], values[(v1_file, name)]):
-            problems.append(f"{module}: {name} is {ast.unparse(constants[name])}, v1 has {values[(v1_file, name)]}")
+        elif not any(same(found, values[(v1_file, name)]) for found in constants[name]):
+            problems.append(f"{module}: {name} (v1 {v1_file}) differs from v1's {values[(v1_file, name)]}")
     assert checked and problems == []

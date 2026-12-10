@@ -52,7 +52,7 @@ def test_athlete_tables_carry_athlete_id():
             continue
         columns = {row[1]: row for row in conn.execute(f'PRAGMA table_info("{name}")')}
         column = columns.get("athlete_id")
-        if column is None or column[2].upper() != "INTEGER" or not column[3]:
+        if column is None or column[2].upper() != "INTEGER" or not (column[3] or column[5]):
             missing.append(name)
     assert missing == []
 
