@@ -1,1 +1,51 @@
-"""The analysis module's interface. Other modules import only this file."""
+"""analysis: each activity worked out once with the values and settings in force that day, and its bundle stored
+(D3 section 6). Every function takes athlete_id first."""
+
+from datetime import date
+
+from cyclotron.activities import api as activities
+from cyclotron.analysis import _process, _store, _tag_check
+from cyclotron.analysis._process import PROCESSING_VERSION
+from cyclotron.analysis._store import best_efforts, cp_from_rides, hr_minutes
+from cyclotron.platform import api as platform
+
+__all__ = ["PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "hr_minutes", "process",
+           "reprocess_from", "tag_check"]  # fmt: skip
+
+
+def process(athlete_id: int, activity_id: int) -> bool:
+    """Work out one activity. False if it couldn't be done: the error is stored and logged, and one bad file
+    never stops the rest (v1)."""
+    try:
+        _process.process(athlete_id, activity_id)
+        return True
+    except Exception as exc:  # noqa: BLE001 - any failure is kept on the activity
+        item = activities.get(athlete_id, activity_id) or {}
+        error = f"{type(exc).__name__}: {exc}"
+        _store.save_error(athlete_id, activity_id, item.get("local_date", ""), PROCESSING_VERSION, error)
+        platform.log(athlete_id, "processing", "warning", f"Activity {activity_id}: figures not worked out. {error}",
+                     "analysis")  # fmt: skip
+        return False
+
+
+def bundle(athlete_id: int, activity_id: int) -> list[dict]:
+    """The stored bundles of an activity, one per session, with the values and settings they used."""
+    return _store.bundles(athlete_id, activity_id)
+
+
+def reprocess_from(athlete_id: int, day: date | None) -> int:
+    """Work out again every activity from a day on (a dated value or setting changed), and any on an older
+    processing version. Returns how many were worked out."""
+    ids = {a["id"] for a in activities.list(athlete_id, start=day.isoformat() if day else None, hidden=True)}
+    ids |= set(_store.activity_ids_from(athlete_id, None, PROCESSING_VERSION))
+    items = sorted((activities.get(athlete_id, i) for i in ids), key=lambda a: a["start_utc"])
+    return sum(process(athlete_id, a["id"]) for a in items)
+
+
+def tag_check(athlete_id: int, activity_id: int) -> dict:
+    """{check, counts}: the ride's label check (None when not checked) and whether it counts in comparisons."""
+    found = _store.bundles(athlete_id, activity_id)
+    given = activities.get_input(athlete_id, activity_id)
+    off_day = bool(given.get("off_day"))
+    check = _tag_check.result(found[0], given.get("label"), off_day, given.get("kept_label")) if found else None
+    return {"check": check, "counts": _tag_check.counts(check, off_day)}

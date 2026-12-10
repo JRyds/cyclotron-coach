@@ -65,6 +65,7 @@ from cyclotron.science._sections import Inputs as SectionInputs, build as build_
 from cyclotron.science._steady_blocks import find as steady_blocks
 from cyclotron.science._timeline import (
     FIELDS,
+    STILL_KPH,
     Timeline,
     build as build_timeline,
     find_stops,
