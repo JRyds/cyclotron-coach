@@ -1127,3 +1127,15 @@ body { position: relative; min-height: 100vh; }
 .zone-dot.pz5 { --zc: var(--pz5); } .zone-dot.pz6 { --zc: var(--pz6); } .zone-dot.pz7 { --zc: var(--pz7); }
 /* Activity page on a phone: the log card first while the ride still needs it (v2's order), v1's columns otherwise. */
 @media (max-width: 47.99em) { .page-cols.log-first .page-side { order: -1; } }
+/* 2.0.3 (JP 11 Dec): the top bar stays pinned while the page scrolls, and the menu opens under it from wherever you are. */
+.topbar { position: sticky; top: 0; z-index: 6; }
+.drawer { position: fixed; top: var(--topbar-height); bottom: 0; overflow-y: auto; }
+/* Figure pop-out (2.0.3): v1's pop-up box, wide enough for the chart; the whole screen on a phone (v1 .cal-backdrop). */
+.cal-pop.fig-pop { --bar: var(--accent); width: 56rem; max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; }
+.fig-pop .panel { border: 0; padding: 0; background: none; }
+body.pop-open { overflow: hidden; }
+@media (max-width: 40em) { .cal-backdrop .cal-pop.fig-pop { width: 100%; max-height: none; } }
+.cal-backdrop > div { min-width: 0; max-width: 100%; }
+/* A section heading with a periods switch (Home intensity mix): on a phone the switch drops under the heading. */
+.section-head.head-periods { flex-wrap: wrap; gap: var(--space-3); }
+@media (max-width: 40em) { .section-head.head-periods nav.periods { order: 0; } }

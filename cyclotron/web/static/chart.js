@@ -3,7 +3,9 @@
 // scrolls (touch-action: pan-y). The table under the chart stays the text version.
 (function () {
   'use strict';
-  document.querySelectorAll('.rchart-plot[data-cursor]').forEach((plot) => {
+  function start(root) { root.querySelectorAll('.rchart-plot[data-cursor]').forEach(cursor); }
+  window.figureChart = start;  // static/popout.js starts the chart in a pop-out it has just filled
+  function cursor(plot) {
     const points = JSON.parse(plot.dataset.cursor);
     const marker = plot.querySelector('.rchart-cursor'), pop = plot.querySelector('.chart-popout');
     let at = null;
@@ -44,5 +46,6 @@
       show(Math.max(0, Math.min(points.length - 1, i)));
     });
     plot.addEventListener('blur', () => { if (!plot.matches(':hover')) hide(); });
-  });
+  }
+  start(document);
 })();

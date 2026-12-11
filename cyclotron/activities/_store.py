@@ -177,9 +177,16 @@ def list_items(athlete_id: int, start: str | None = None, end: str | None = None
         args.append(end)
     if not hidden:
         where.append("hidden = 0")
+    # The first session's average HR and work time ride along for the list's figures (v1 Activities list).
+    extra = ("json_extract(p.session_json, '$.avg_heart_rate_bpm') AS avg_hr, "
+             "json_extract(p.session_json, '$.active_time_s') AS work_s")  # fmt: skip
+    columns = ", ".join(f"i.{c.strip()}" for c in ITEM_COLUMNS.split(","))
     with platform.connect() as conn:
         rows = conn.execute(
-            f"SELECT {ITEM_COLUMNS} FROM activities_items WHERE {' AND '.join(where)} ORDER BY start_utc DESC", args
+            f"SELECT {columns}, {extra} FROM activities_items i LEFT JOIN activities_parts p "
+            f"ON p.activity_id = i.id AND p.session_no = 0 WHERE {' AND '.join('i.' + w for w in where)} "
+            "ORDER BY i.start_utc DESC",
+            args,
         ).fetchall()
     return [dict(r) for r in rows]
 

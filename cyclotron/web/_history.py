@@ -90,7 +90,8 @@ RELATED = {
 
 
 @router.get("/history/{key}")
-def history(request: Request, key: str, span: str = Query("3m", alias="range")):
+def history(request: Request, key: str, span: str = Query("3m", alias="range"), part: int = 0):
+    """The figure's history: as a pop-out's inside (part=1, fetched by static/popout.js), else as its own page."""
     me = need_user(request)
     if key not in FIGURES:
         raise HTTPException(status_code=404, detail="No history for that figure.")
@@ -106,7 +107,7 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range")):
     elif start:
         found = [p for p in found if p[0] >= start]
     chart = _chart.build(found, start or (found[0][0] if found else today), today, steps, unit)
-    return render(request, "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
+    return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
                   now=found[-1] if found else None, chart=chart,
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED],

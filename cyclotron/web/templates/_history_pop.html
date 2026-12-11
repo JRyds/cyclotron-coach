@@ -1,0 +1,11 @@
+{# A figure's history as a pop-out over the page (v1's pop-up: calendar _cal_pop.html, cal-pop styles), fetched by
+   static/popout.js. Without JavaScript the same link opens history.html. #}
+{% set icons = {'ftp': 'power', 'estimated_ftp': 'power', 'cp': 'power', 'durability': 'power', 'max_hr': 'hr',
+                'resting_hr': 'hr', 'weight': 'weight', 'fitness': 'load', 'fatigue': 'load', 'form': 'load',
+                'load_7d': 'load', 'fitness_line': 'aero', 'ef': 'aero', 'hrv': 'hrv', 'sleep': 'sleep'} %}
+{% set icon = card_icon(icons.get(key, 'load')) %}
+<div class="cal-pop fig-pop" role="dialog" aria-labelledby="pop-title">
+  <div class="pop-head">{{ icon }}<h2 id="pop-title">{{ figure_name }}</h2>
+    <button type="button" class="icon-button pop-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pop-body">{% include "_history_body.html" %}</div>
+</div>

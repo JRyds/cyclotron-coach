@@ -6,13 +6,13 @@
 <form method="post" action="/settings/numbers">{{ csrf() }}
   <h3 class="settings-sub">FTP</h3>
   <p>{% if ftp %}CycloTron uses <b>{{ ftp.value }} W</b> since {{ ftp.valid_from | day }}, {{ ftp.how }}.{% else %}No FTP set yet, so no zones or intervals are worked out from power.{% endif %}</p>
-  <p class="settings-help">Garmin's estimate is never used. A test ride or a suggestion you accept can replace it. <a href="/history/ftp">History</a></p>
+  <p class="settings-help">Garmin's estimate is never used. A test ride or a suggestion you accept can replace it. <a data-pop href="/history/ftp">History</a></p>
   {% call row('ftp', 'New FTP', '', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric">{% endcall %}
   {% call row('ftp_method', 'How is it known?', 'Optional, for example a 20-minute test today.') %}<input id="ftp_method" name="ftp_method" type="text" aria-describedby="ftp_method-help">{% endcall %}
 
   <h3 class="settings-sub">Max heart rate</h3>
   <p>{% if max_hr %}<b>{{ max_hr.value }} bpm</b> since {{ max_hr.valid_from | day }}, {{ max_hr.how }}.{% else %}Not set yet.{% endif %}</p>
-  <p class="settings-help">Measured, never from age. Your heart rate zones follow it. <a href="/history/max_hr">History</a></p>
+  <p class="settings-help">Measured, never from age. Your heart rate zones follow it. <a data-pop href="/history/max_hr">History</a></p>
   {% call row('max_hr', 'New max HR', '', 'bpm') %}<input id="max_hr" name="max_hr" type="text" class="field-short" inputmode="numeric">{% endcall %}
   {% call row('max_hr_method', 'How is it known?', 'Optional, for example the highest seen on a hard climb.') %}<input id="max_hr_method" name="max_hr_method" type="text" aria-describedby="max_hr_method-help">{% endcall %}
 
@@ -24,7 +24,7 @@
 </form>
 
 {% if cp %}<h3 class="settings-sub">Critical power</h3>
-<p>Critical power <b>{{ cp.value }} W</b>{% if w_prime %}, W′ {{ w_prime.value }} kJ{% endif %}, since {{ cp.valid_from | day }}, {{ cp.how }}. <a href="/history/cp">History</a></p>{% endif %}
+<p>Critical power <b>{{ cp.value }} W</b>{% if w_prime %}, W′ {{ w_prime.value }} kJ{% endif %}, since {{ cp.valid_from | day }}, {{ cp.how }}. <a data-pop href="/history/cp">History</a></p>{% endif %}
 
 <p class="settings-help">Copy your FTP and max HR into Garmin Connect, with power zones set to % of FTP and heart rate
   zones to % of max HR, so your Edge shows the same zones as CycloTron.</p>

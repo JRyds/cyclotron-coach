@@ -10,43 +10,5 @@
 {% block content %}
 <a class="back-link" href="/">{{ ui('prev', 'icon') }}Home</a>
 <div class="act-title"><span class="act-icon">{{ icon }}</span><h1>{{ figure_name }}</h1></div>
-<div class="period-bar">
-  <span class="period-range">{{ ranges[span][0] }}</span>
-  <nav class="segmented periods" aria-label="Period">
-    {% for k, r in ranges.items() %}<a href="/history/{{ key }}?range={{ k }}"{% if k == span %} aria-current="page"{% endif %}>{{ r[0] }}</a>{% endfor %}
-  </nav>
-</div>
-<section class="panel" aria-labelledby="chart-h">
-  <h2 id="chart-h" class="gcard-title">{{ icon }}{{ figure_name }}{% if unit %} <span class="text-label">({{ unit }})</span>{% endif %}</h2>
-  {% if now %}
-  <p><span class="figure-lg">{{ now[1] | figure(1) if now[1] is float else now[1] }}</span> <span class="text-unit">{{ unit }}</span><br>
-    <span class="figure-sub">{{ now[0] | day }}</span></p>
-  {% if chart %}
-  <div class="rchart" role="group" aria-label="{{ figure_name }} over {{ ranges[span][0] | lower }}, from {{ low | figure(1) }} to {{ high | figure(1) }} {{ unit }}. The dated points are listed below.">
-    <div class="rchart-y" aria-hidden="true">{% for t in chart.ys %}<span>{{ t }}</span>{% endfor %}</div>
-    <div class="rchart-plot" tabindex="0" aria-label="Cursor: use the left and right arrow keys to move it" data-cursor='{{ chart.cursor | tojson }}'>
-      <svg class="chart-svg trail" viewBox="{{ chart.viewbox }}" preserveAspectRatio="none" aria-hidden="true">
-        <path class="grid" d="{{ chart.grid }}" vector-effect="non-scaling-stroke"></path>
-        <path class="ln" d="{{ chart.path }}" stroke="var(--accent)" vector-effect="non-scaling-stroke"></path>
-      </svg>
-      {% for x, y in chart.dots %}<span class="chart-dot" style="left: {{ x }}%; top: {{ y }}%"></span>{% endfor %}
-      <span class="rchart-cursor" hidden></span><div class="chart-popout" aria-live="polite" hidden></div>
-    </div>
-    <div class="rchart-x" aria-hidden="true">{% for d in chart.xs %}<span>{{ d }}</span>{% endfor %}</div>
-  </div>
-  {% endif %}
-  {% else %}<p class="card-empty">Nothing in these dates.</p>{% endif %}
-  <p class="small chart-text">{{ how }}</p>
-  {% if related %}<p class="text-label">See also: {% for k, n in related %}<a href="/history/{{ k }}?range={{ span }}">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
-</section>
-{% if listed %}
-<section class="panel" aria-labelledby="points-h">
-  <h2 id="points-h" class="gcard-title">{{ card_icon('table') }}Dated points</h2>
-  <div class="table-scroll" role="region" aria-labelledby="points-h" tabindex="0"><table>
-    <thead><tr><th scope="col">Date</th><th scope="col">{{ figure_name }}{% if unit %} ({{ unit }}){% endif %}</th></tr></thead>
-    <tbody>{% for d, v in listed %}<tr><td>{{ d | day }}</td><td>{{ v | figure(1) if v is float else v }}</td></tr>{% endfor %}</tbody>
-  </table></div>
-</section>
-{% endif %}
-<script src="/static/chart.js" defer></script>
+{% include "_history_body.html" %}
 {% endblock %}

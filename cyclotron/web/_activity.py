@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.coach import api as coach
+from cyclotron.web import _rows
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -22,16 +23,25 @@ def _np(athlete_id: int, activity_id: int):
 
 
 @router.get("/activities")
-def activities_page(request: Request, hidden: int = 0):
+def activities_page(request: Request, hidden: int = 0, sport: str = ""):
     me = need_user(request)
-    items = activities.list(me["id"], hidden=bool(hidden))
-    rows = []
+    if sport and sport not in _rows.LIST_SPORTS and sport != "other":
+        return go("/activities")
+    rows = [_rows.row(a) for a in with_state(me["id"], activities.list(me["id"], hidden=bool(hidden)))
+            if _rows.in_filter(a["sport"], sport)]  # fmt: skip
+    return render(request, "activities.html", me=me, rows=rows, hidden=bool(hidden), sport=sport,
+                  filters=_rows.FILTERS)  # fmt: skip
+
+
+def with_state(athlete_id: int, items: list[dict]) -> list[dict]:
+    """Each activity with its NP (rides) and coaching state, for the list rows (Activities and Home)."""
+    out = []
     for item in items:
-        t = coach.thread(me["id"], activity_id=item["id"])
+        t = coach.thread(athlete_id, activity_id=item["id"])
         status = "Coach note" if t and t["has_note"] else "Coach asked" if t and t["questions"] else ""
-        rows.append({**item, "np": _np(me["id"], item["id"]) if item["sport"] == "cycling" else None,
-                     "status": status})  # fmt: skip
-    return render(request, "activities.html", me=me, rows=rows, hidden=bool(hidden))
+        out.append({**item, "np": _np(athlete_id, item["id"]) if item["sport"] == "cycling" else None,
+                    "status": status})  # fmt: skip
+    return out
 
 
 def _item(me: dict, activity_id: int) -> dict:

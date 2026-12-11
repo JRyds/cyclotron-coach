@@ -21,7 +21,7 @@ def test_forms_without_the_token_are_refused(client):
 def test_home_shows_its_parts_with_no_data_yet(signed_in):
     page = signed_in.get("/")
     assert page.status_code == 200
-    for words in ("For you", "This morning", "Your figures", "Intensity mix", "Latest activities",
+    for words in ("For you", "Last night", "Your figures", "Intensity mix", "Latest activities",
                   "No data from Garmin", "No weight from Garmin", "Finish setup"):  # fmt: skip
         assert words in page.text
 

@@ -52,3 +52,24 @@ def test_home_warns_about_missing_numbers(signed_in, monkeypatch):
     assert "Not synced yet" in page and "Missing from your numbers" not in page
     monkeypatch.setattr(athletes, "values_on", lambda athlete_id, day: {})
     assert "Missing from your numbers: FTP, max heart rate" in signed_in.get("/").text
+
+
+def test_activity_rows_follow_v1_and_filter_by_sport():
+    from cyclotron.web import _rows
+
+    ride = {"id": 1, "sport": "cycling", "name": "Morning Ride", "distance_m": 4200, "timer_s": 600, "ascent_m": 12,
+            "indoor": 0, "np": 125, "status": "Coach note", "local_date": "2026-12-05"}  # fmt: skip
+    row = _rows.row(ride)
+    assert [f["text"] for f in row["figures"]] == ["4.20 km", "10:00", "25.2 kph", "12 m", "125 W"]
+    assert row["sub"] == "Coach note" and row["time"] == "10:00"
+    walk = _rows.row({"id": 2, "sport": "walking", "distance_m": 3160, "timer_s": 2232, "local_date": "2026-11-26"})
+    assert walk["figures"][2] == {"label": "Avg Pace", "text": "11:46 /km"}  # v1's walk on JP's screen
+    assert _rows.in_filter("training", "strength") and _rows.in_filter("swimming", "other")
+    assert not _rows.in_filter("cycling", "running")
+
+
+def test_history_opens_as_a_pop_out_part(signed_in):
+    part = signed_in.get("/history/ftp?part=1").text
+    assert part.lstrip().startswith("{#") is False and "cal-pop fig-pop" in part and "<html" not in part
+    assert "data-pop" in signed_in.get("/").text and "/static/popout.js" in signed_in.get("/").text
+    assert signed_in.get("/activities?sport=running").status_code == 200

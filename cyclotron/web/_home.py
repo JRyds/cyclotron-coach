@@ -1,4 +1,4 @@
-"""Home (D4): For you, This morning, Your figures, Intensity mix, Latest activities. Displays only: every figure
+"""Home (D4): For you, Last night, Your figures, Intensity mix, Latest activities. Displays only: every figure
 comes from athletes, trends, dataprofile, health or coach as those modules worked it out."""
 
 import threading
@@ -15,6 +15,8 @@ from cyclotron.platform import api as platform
 from cyclotron.science import api as science
 from cyclotron.sync import api as sync
 from cyclotron.trends import api as trends
+from cyclotron.web import _rows
+from cyclotron.web._activity import with_state
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -102,7 +104,7 @@ def home(request: Request, mix_window: str = Query("28", alias="mix")):
         for_you=coach.needs_you(athlete_id), needs_profile=athletes.coach_profile(athlete_id) is None or not athlete.get("intensity_mix"),
         morning=morning(athlete_id, today, profile), mix=mix(day, athlete.get("intensity_mix"), window),
         mix_window=window, mix_windows=MIX_WINDOWS, chosen_mix=athlete.get("intensity_mix"),
-        latest=activities.list(athlete_id)[:LATEST], sync=status, synced_ago=ago(status["last_open_sync_utc"]),
+        latest=[_rows.row(a) for a in with_state(athlete_id, activities.list(athlete_id)[:LATEST])], sync=status, synced_ago=ago(status["last_open_sync_utc"]),
         warn=warnings(athlete_id, values, status["garmin"]),
     )  # fmt: skip
 

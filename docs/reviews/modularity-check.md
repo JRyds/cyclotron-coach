@@ -10,7 +10,7 @@ is a count or a ratio you worked out from the code, with the command or method y
   private (`_name.py`). The layers and the private-modules rule are in `.importlinter` and checked with
   `lint-imports`.
 - Each module owns its own database tables (named `<module>_<name>`, created by the module's `migrations/`).
-  `tests/test_tables.py` checks that. Files are meant to stay at or under 300 lines (`tests/test_file_sizes.py`).
+  `tests/test_tables.py` checks that. Files are meant to stay at or under 300 lines (`tests/test_file_sizes.py`). That limit is the project's own house rule, not a standard: judge file size on analysability, not against the number.
 - The design is in `docs/d3/technical-design.md`. Check the code against it; don't take it on trust.
 - This is a home app for two people. Judge proportion as well: a finding that only matters for a large team or a
   public product should be marked as such, not counted as a defect.
@@ -44,8 +44,8 @@ is in the sibling folder `CycloTron` (app/templates, app/static); version 2 is t
 
 1. Modules only use each other through `api.py`; `lint-imports` reports 6 contracts kept, 0 broken.
 2. Each module owns its own tables and no module reads another module's tables (`tests/test_tables.py`).
-3. No Python file or template is over 300 lines (`tests/test_file_sizes.py`).
-4. `pytest -q` passes with 233 tests.
+3. No Python file or template is over the house limit of 300 lines (`tests/test_file_sizes.py`).
+4. `pytest -q` passes with 235 tests.
 5. Commit 1a7135b ("every page on v1's final layout") changed only page markup, layout and styles. Its only other
    changes are: Settings split into sections at their own addresses (/settings/numbers, coach, profile, rider,
    garmin, log, anthropic), a dot per point on step charts, and the Activities coaching words "Coach note" and "Coach
@@ -63,13 +63,19 @@ is in the sibling folder `CycloTron` (app/templates, app/static); version 2 is t
 10. Migration `activities/migrations/0002_intent.sql` maps old labels: endurance to steady; tempo, sweet spot,
     threshold, VO2 max and anaerobic to hard; group, gran fondo, brevet and commute to unstructured; tests unchanged.
 11. The old `web/_more.py` is split into files by page, and the figure chart (`web/_chart.py`, `static/chart.js`) is
-    written fresh, not copied from v1. The only file copied from v1 unchanged is `web/_icons.py` (said in its
-    docstring).
+    written fresh, not copied from v1. Files taken from v1: `web/_icons.py` (said in its docstring),
+    `templates/_form.html`, and `static/style.css` (v1's file unchanged, with v2 additions only at the end).
 12. The agreed 2.0.2 items are built: figure history chart with axes and a cursor pop-out; Settings > Your numbers
     with zones and the copy-to-Garmin prompt; read-only rider profile; one help line for every coach setting,
     intensity mix and ERG option; Home sync line with warnings for sync errors, missing numbers and storage; profile
     form without limits on bikes, injuries, goals and other activities; Garmin and Anthropic key help with a key test
     button; version number in Settings.
+13. Version 2.0.3 (commit "Version 2.0.3"): Activities is v1's list (sport filter row; figures per sport as v1:
+    ride Distance, Time, Avg Speed, Total Ascent, Normalized Power; walk/run/hike Distance, Time, Avg Pace, Total
+    Ascent; strength Time, Work Time, Avg HR; coaching state on the line under the name). Home says "Last night" and
+    its latest activities use the same rows as Activities (last 5). A figure's history opens as a pop-out (Home
+    cards, Your numbers, See also) that closes on an outside tap, the close button, Esc or Back, and /history still
+    works as its own page. The top bar stays on screen when scrolling. Nothing else changed in what pages do.
 
 List every claim that is false or only partly true at the top of the report, before Part 1's findings.
 
@@ -77,7 +83,7 @@ List every claim that is false or only partly true at the top of the report, bef
 
 Write the report to `docs/reviews/modularity-report.md`:
 
-- Part 2 first: a table of the 12 claims (true, partly true, false) with the evidence for each.
+- Part 2 first: a table of the 13 claims (true, partly true, false) with the evidence for each.
 - A summary table: sub-characteristic, score 1-5, key figures.
 - Findings, numbered, each with file and line, the figure behind it, severity (high, medium, low) and a suggested
   fix. Mark findings that drop or narrow a feature as "scope cut" so the owner decides; don't recommend them as fixes.
