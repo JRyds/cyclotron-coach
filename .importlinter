@@ -10,8 +10,8 @@ exhaustive = True
 layers =
     web
     coach | sync
-    (connect)
-    (plan)
+    (dispatch)
+    (calendar)
     (flags)
     (suggestions)
     dataprofile

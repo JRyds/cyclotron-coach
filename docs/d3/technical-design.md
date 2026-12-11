@@ -43,7 +43,7 @@ cyclotron/
 | --- | --- | --- | --- |
 | `platform` | 2.0 | The data folder, the SQLite connection, the migration runner, encryption, the event log, nightly backup | `connect()`, `migrate_all()`, `encrypt()`, `decrypt()`, `data_path()`, `log()`, `backup_if_due()` |
 | `science` | 2.0 | Every D2 formula and every v1 calculation rule as pure functions, and fixed lists that modules on several layers need (the intensity mixes): ride data preparation, NP/IF/TSS/VI, zones, TRIMP and fitness/fatigue/form, best efforts, v1's three detectors, steady blocks, base and label, repeats, CP-model efforts and matches, CP fit and W′ balance, durability, EF and decoupling, sections and climbs, workout execution, VO2 max, half-up rounding. No database, no files | One function per figure, taking plain data and returning plain data |
-| `fit` | 2.0 | Decoding a FIT file into plain data with Garmin's FIT SDK (annex C.1, E.2); from 2.3 also writing a workout FIT for `connect` (annex C.17.4). No tables | `read(path) -> ParsedActivity`; 2.3 adds `write_workout(steps) -> bytes` |
+| `fit` | 2.0 | Decoding a FIT file into plain data with Garmin's FIT SDK (annex C.1, E.2); from 2.3 also writing a workout FIT for `dispatch` (annex C.17.4). No tables | `read(path) -> ParsedActivity`; 2.3 adds `write_workout(steps) -> bytes` |
 | `accounts` | 2.0 | Logins, password hashes, admin flag, v1's lock-out (5 failed logins, 15 minutes) | `create()`, `verify()`, `change_password()`, `reset()`, `disable()`, `is_admin()` |
 | `settings` | 2.0 | Shared admin settings: the Anthropic key (encrypted), the coach model, efforts per call kind | `get()`, `set()`, `anthropic_key()` |
 | `athletes` | 2.0 | Profile (name, time zone, sex, birth date, power meter, chest strap, ERG setting, spin-up, set HR override, intensity mix choice), dated values (FTP, max HR, weight, CP, W′ and the 5-min baseline) with method and source, test results as values tied to their activity (so `dataprofile` reads the last 6 tests here), weigh-ins as weight values with time, BMI and body composition, the coach profile (12 sections; its live figures such as watts at Z2 are filled in by `coach` from `trends` when a package is built) and coach settings (input level, detail, encouragement), entry limits | `profile()`, `values_on(athlete, day)`, `add_value()`, `coach_profile()`, `coach_settings()`, `settings_on(athlete, day)` |
@@ -58,8 +58,8 @@ cyclotron/
 | `web` | 2.0 | Pages and forms. Displays only; no figures or coaching logic. Only importer of FastAPI | the FastAPI app |
 | `suggestions` | 2.1 | FTP, max HR and test suggestions from `analysis` signals and `trends`; test labels (20-minute and 5-minute tests); accept or decline; Garmin copy reminders | `refresh()`, `open()`, `accept()`, `dismiss()`, `set_test_label()` |
 | `flags` | 2.1 | v1's nine flag rules, levels, weekly limit and repeat rules; finds flags and gives Home the app's own text. `coach` words a flag only when the athlete presses "Ask the coach" (D4), reading it through `flags.api` | `due(athlete)`, `record()`, `answer()` |
-| `plan` | 2.2 | Goals, phases, weeks, planned sessions, workouts with targets as %, ride-to-session matching and label copy, plan versions | `current()`, `propose()`, `accept()`, `match()` |
-| `connect` | 2.3 | python-garminconnect sign-in, v1's job queue to send, move and remove workouts, the Connect workout and schedule ids, reading the Connect calendar. It finds what to send by comparing `plan`'s session versions with what it last sent, so `plan` never calls `connect`. Only importer of `garminconnect` | `sign_in()`, `sync_plan()`, `run_queue()`, `calendar()` |
+| `calendar` | 2.2 | Goals, phases, weeks, planned sessions, workouts with targets as %, ride-to-session matching and label copy, plan versions | `current()`, `propose()`, `accept()`, `match()` |
+| `dispatch` | 2.3 | python-garminconnect sign-in, v1's job queue to send, move and remove workouts, the Connect workout and schedule ids, reading the Connect calendar. It finds what to send by comparing `calendar`'s session versions with what it last sent, so `calendar` never calls `dispatch`. Only importer of `garminconnect` | `sign_in()`, `sync_plan()`, `run_queue()`, `calendar()` |
 
 **Release placement.** 2.0 holds everything a coached ride needs, including the tag check (it holds back coaching),
 breaks, the data profile and workout execution. 2.1 holds what changes FTP or max HR from a ride (suggestions and
@@ -73,8 +73,8 @@ each other. Brackets mark modules that arrive after 2.0.
 ```
 web
 coach | sync
-(connect)                                                     2.3
-(plan)                                                        2.2
+(dispatch)                                                     2.3
+(calendar)                                                        2.2
 (flags)                                                       2.1
 (suggestions)                                                 2.1
 dataprofile
@@ -113,8 +113,8 @@ exhaustive = True
 layers =
     web
     coach | sync
-    (connect)
-    (plan)
+    (dispatch)
+    (calendar)
     (flags)
     (suggestions)
     dataprofile
@@ -154,9 +154,9 @@ protected_modules = fastapi
 allowed_importers = cyclotron.web
 ```
 
-`exhaustive = True` fails CI if a new module is not placed in a layer. In 2.3 `connect` writes workout FIT files
-through `fit.api.write_workout()`, so `garmin_fit_sdk` stays inside `fit`. The `connect` contract (`garminconnect` only
-in `cyclotron.connect`) is added with 2.3: import-linter refuses a protected contract for a library nothing imports
+`exhaustive = True` fails CI if a new module is not placed in a layer. In 2.3 `dispatch` writes workout FIT files
+through `fit.api.write_workout()`, so `garmin_fit_sdk` stays inside `fit`. The `dispatch` contract (`garminconnect` only
+in `cyclotron.dispatch`) is added with 2.3: import-linter refuses a protected contract for a library nothing imports
 yet (checked).
 
 **The one table test, `tests/test_tables.py`.** It builds an empty database with every module's migrations and
@@ -221,8 +221,8 @@ are dated too and frozen into each bundle the first time it is processed (annex 
 | `sync` | `sync_state` (athlete_id, health_done_date, last_open_sync_utc, history_done) · `sync_runs` (athlete_id, kind, started_utc, finished_utc, result, text) |
 | `suggestions` (2.1) | `suggestions_items` (athlete_id, kind, value, activity_id, evidence_json, status open/accepted/dismissed, created_utc, decided_utc) · `suggestions_tests` (activity_id, athlete_id, label, test_date, result_value, lap_json, confirmed_utc) |
 | `flags` (2.1) | `flags_rules` (rule, priority, kind, every_level, weekly_exempt: v1's nine rows) · `flags_items` (athlete_id, rule, direction, measure, found_date, figures_json, status, answer, suggestion_id, created_utc, answered_utc) |
-| `plan` (2.2) | `plan_goals`, `plan_versions`, `plan_sessions`, `plan_workouts`, `plan_workout_steps`, `plan_matches` (each with athlete_id) |
-| `connect` (2.3) | `connect_sessions` (athlete_id, session_encrypted, updated_utc) · `connect_jobs` (athlete_id, kind send/move/remove, session_id, session_version, status, attempts, last_error) · `connect_workouts` (athlete_id, session_id, connect_workout_id, connect_schedule_id, workout_version_id, sent_utc) · `connect_calendar_items` (athlete_id, date, item_json, read_utc) |
+| `calendar` (2.2) | `calendar_goals`, `calendar_versions`, `calendar_sessions`, `calendar_workouts`, `calendar_workout_steps`, `calendar_matches` (each with athlete_id) |
+| `dispatch` (2.3) | `dispatch_sessions` (athlete_id, session_encrypted, updated_utc) · `dispatch_jobs` (athlete_id, kind send/move/remove, session_id, session_version, status, attempts, last_error) · `dispatch_workouts` (athlete_id, session_id, connect_workout_id, connect_schedule_id, workout_version_id, sent_utc) · `dispatch_calendar_items` (athlete_id, date, item_json, read_utc) |
 
 **FIT storage.** The original file stays on disk at `/data/fit/athlete_<id>/<garmin_activity_id>.fit` (v1's
 layout). Only the parts the figures and coach use are stored (JP, 10 Dec): session, laps, events, workout steps,
@@ -476,11 +476,11 @@ Kept from v1, which runs on JP's ZimaOS server today:
   `analysis.reprocess_from()`. `flags` runs v1's nine rules and limits (annex C.13); Home shows them as app text and `coach` words one only on
   "Ask the coach" (D4). The
   weekly summary is a `coach` thread kind. The zone check reads Garmin's HR zones through `garmin`.
-- **2.2** `plan` holds goals, phases, weeks, sessions and workouts (targets as %, annex C.17.1-2), versions, matching
-  rides to sessions and copying the label (annex C.5.10, E.25). Each session change raises its version; `connect`
-  (2.3) reads those versions to queue send, move and remove, so `plan` needs nothing above it. `coach` proposes changes through `plan`; nothing
+- **2.2** `calendar` holds goals, phases, weeks, sessions and workouts (targets as %, annex C.17.1-2), versions, matching
+  rides to sessions and copying the label (annex C.5.10, E.25). Each session change raises its version; `dispatch`
+  (2.3) reads those versions to queue send, move and remove, so `calendar` needs nothing above it. `coach` proposes changes through `calendar`; nothing
   changes without the athlete's yes.
-- **2.3** `connect` holds the python-garminconnect session and v1's job queue (annex C.17.3-4, E.26). If the library
+- **2.3** `dispatch` holds the python-garminconnect session and v1's job queue (annex C.17.3-4, E.26). If the library
   breaks, 2.2 still works and workouts are copied by hand (brief).
 
 Each adds one module in its own layer; no 2.0 interface changes (2.3 adds one function to `fit.api`).
@@ -499,7 +499,7 @@ Each adds one module in its own layer; no 2.0 interface changes (2.3 adds one fu
 | Home, This morning; Your figures; Intensity mix (2.0) | `trends.day()`, `athletes.values_on()` |
 | Figure history (steps where a test or accepted suggestion set the value) | `trends.series()`, `athletes` dated values |
 | Activities list, activity page, Open in Garmin Connect | `activities`, `analysis.bundle()`, `coach.thread()` |
-| Action cards (Accept / Decline under a coach message) | `coach_actions`; an accepted card calls the owning module: `athletes` (coach profile, intensity mix, and from 2.1 FTP, max HR, CP), `trends` (days as break or illness), `plan` (2.2) |
+| Action cards (Accept / Decline under a coach message) | `coach_actions`; an accepted card calls the owning module: `athletes` (coach profile, intensity mix, and from 2.1 FTP, max HR, CP), `trends` (days as break or illness), `calendar` (2.2) |
 | Settings, What the coach knows | `athletes.coach_profile()`, `dataprofile.as_of(today)` |
 | Settings, zones as % with watts and bpm | `science` zones on `athletes.values_on(today)` |
 
