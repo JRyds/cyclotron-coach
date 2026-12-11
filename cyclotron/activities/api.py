@@ -2,12 +2,13 @@
 time, food, drink) and what the athlete sets on an activity. Every function takes athlete_id first."""
 
 from cyclotron.activities._input import (
-    CHECK_ANSWERS,
+    CHECK_NOTE_MAX,
     FEEL_CHOICES,
-    TAG_GROUPS,
-    TAG_LINES,
-    TAG_NAMES,
-    TAGS,
+    INTENTS,
+    LABEL_LINES,
+    LABEL_NAMES,
+    LABELS,
+    TESTS,
     answer_check as answer_check,
     feel_name,
     get as get_input,
@@ -25,13 +26,14 @@ from cyclotron.activities._store import (
 )
 
 __all__ = [
-    "CHECK_ANSWERS",
+    "CHECK_NOTE_MAX",
     "FEEL_CHOICES",
     "GARMIN_KJ_PER_KCAL",
-    "TAGS",
-    "TAG_GROUPS",
-    "TAG_LINES",
-    "TAG_NAMES",
+    "INTENTS",
+    "LABELS",
+    "LABEL_LINES",
+    "LABEL_NAMES",
+    "TESTS",
     "add_from_fit",
     "answer_check",
     "feel_name",

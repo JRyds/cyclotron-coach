@@ -65,7 +65,8 @@ def summary(athlete_id: int, item: dict) -> dict:
     cyc, hr, given = b.get("cycling") or {}, b.get("hr") or {}, activities.get_input(athlete_id, item["id"])
     execution = b.get("execution") or {}
     return {
-        "activity_id": item["id"], "date": item["local_date"], "name": item.get("name"), "label": given.get("label"),
+        "activity_id": item["id"], "date": item["local_date"], "name": item.get("name"),
+        "set_out_to_do": activities.LABEL_NAMES.get(given.get("label")), "kind_from_data": cyc.get("suggested_tag"),
         "duration_s": item.get("timer_s"), "distance_m": item.get("distance_m"), "np_w": cyc.get("np_w"),
         "intensity_factor": cyc.get("intensity_factor"), "tss": cyc.get("tss"), "trimp": hr.get("trimp"),
         "avg_hr_bpm": (b.get("session") or {}).get("avg_heart_rate_bpm"), "efficiency_factor":
@@ -79,19 +80,16 @@ def _earlier(athlete_id: int, item: dict) -> list[dict]:
             if a["id"] != item["id"] and a["start_utc"] < item["start_utc"]]  # fmt: skip
 
 
-def comparable(athlete_id: int, item: dict, label: str | None) -> list[dict]:
-    """The last activities of the same sport (rides: same indoor or outdoor and label) that count in comparisons:
-    no off days, no open label checks (v1 _comparable)."""
+def comparable(athlete_id: int, item: dict) -> list[dict]:
+    """The last activities of the same sport (rides: same indoor or outdoor and the same kind by the data; v1
+    _comparable read the label, JP 11 Dec)."""
     out = []
+    kind = analysis.kind(athlete_id, item["id"])
     for a in _earlier(athlete_id, item):
         if a["sport"] != item["sport"]:
             continue
         cycling = item["sport"] == "cycling"
-        if cycling and (
-            a.get("indoor") != item.get("indoor") or activities.get_input(athlete_id, a["id"]).get("label") != label
-        ):
-            continue
-        if not analysis.tag_check(athlete_id, a["id"])["counts"]:
+        if cycling and (a.get("indoor") != item.get("indoor") or analysis.kind(athlete_id, a["id"]) != kind):
             continue
         out.append(summary(athlete_id, a))
         if len(out) == RECENT_ACTIVITIES:

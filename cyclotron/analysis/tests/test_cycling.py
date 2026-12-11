@@ -1,7 +1,7 @@
 """Ports v1 tests/test_ride_parts.py::test_cycling_figures_add_parts_for_rides (annex E.3) to v2's own NP
 (Part B 1), plus v2's additions. Made-up series only."""
 
-from cyclotron.analysis import _cycling, _signals, _tag_check
+from cyclotron.analysis import _cycling, _hr_check, _signals
 from cyclotron.analysis._session import SessionData
 from cyclotron.science import api as science
 
@@ -61,24 +61,28 @@ def test_if_signal_needs_an_hour_above_1_05():
     assert _signals.best_np(power[:3000], 3600) is None
 
 
-def _bundle(hr_z3_s, power_z3_s, total=1500):
+def _bundle(hr_z3_s, power_z3_s, total=1500, kind="endurance"):
     return {"hr": {"hr_zones": [(1, 0, 0, total - hr_z3_s), (3, 0, 0, hr_z3_s)]},
             "cycling": {"ftp_used_w": 200, "power_zones": [(1, 0, 0, total - power_z3_s), (3, 0, 0, power_z3_s)],
-                        "hr_drift_pct": 4.0}}  # fmt: skip
+                        "hr_drift_pct": 4.0, "suggested_tag": kind, "base": "Steady Z2"}}  # fmt: skip
 
 
-def test_tag_check_fails_at_35_points_and_answers_close_it():
-    failed = _tag_check.result(_bundle(600, 75), "endurance", False, None)
-    assert failed.failed and failed.open and not _tag_check.counts(failed, False)
-    assert not _tag_check.result(_bundle(500, 75), "endurance", False, None).failed
-    assert not _tag_check.result(_bundle(600, 75), "endurance", False, "endurance").open
-    assert _tag_check.result(_bundle(600, 75), "threshold", False, None) is None
-    assert _tag_check.result(_bundle(600, 75, total=1100), "easy", False, None) is None
-
-
-def test_tag_check_edges_from_v1():
-    assert _tag_check.result(_bundle(600, 75), "easy", False, "endurance").open  # a kept label covers that label only
-    assert not _tag_check.result(_bundle(600, 75), "easy", True, None).open  # an off day closes it
+def test_hr_check_reads_the_data_not_the_label_and_a_note_answers_it():
+    flagged = _hr_check.result(_bundle(600, 75), False, None)
+    assert flagged.open and flagged.note is None
+    assert _hr_check.result(_bundle(500, 75), False, None) is None  # under 35 points
+    assert _hr_check.result(_bundle(600, 75, kind="threshold"), False, None) is None  # hard by the data
+    assert _hr_check.result(_bundle(600, 75, total=1100), False, None) is None  # under 20 minutes
+    answered = _hr_check.result(_bundle(600, 75, kind="easy"), True, "slept badly")
+    assert not answered.open and answered.note == "slept badly"
     no_ftp = _bundle(600, 75)
     no_ftp["cycling"]["ftp_used_w"] = None
-    assert _tag_check.result(no_ftp, "easy", False, None) is None
+    assert _hr_check.result(no_ftp, False, None) is None
+
+
+def test_kind_comes_from_the_data():
+    assert _hr_check.kind(_bundle(0, 0)) == "endurance"
+    mixed = _bundle(0, 0, kind=None)
+    assert _hr_check.kind(mixed) == "mixed"
+    mixed["cycling"]["base"] = None
+    assert _hr_check.kind(mixed) is None and _hr_check.kind({}) is None

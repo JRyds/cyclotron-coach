@@ -17,9 +17,22 @@ from fastapi.templating import Jinja2Templates
 from cyclotron.accounts import api as accounts
 from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
+from cyclotron.platform import api as platform
 
 HERE = Path(__file__).parent
-VERSION = "2.0.0.dev0"
+VERSION = platform.VERSION
+# One line per option, from v1's wording (profile/coach.html, preferences.html, indoor.html), adapted to v2 where
+# detail sets how many sections a note has (D2 coaching methods). Used by the profile form and Settings.
+HELP = {
+    "input_level": "Reviews only: reviews your rides and answers you, never suggests what to ride. Questions: also "
+    "asks questions that help you decide. Suggestions: also proposes changes, and you accept or decline each one.",
+    "detail": "How much a full note covers: brief, one section; standard, two; full, three.",
+    "encouragement": "Praise only, not tone. Measured: records and clear improvements, always with what they rest on. "
+    "Moderate: also steady, consistent work. Plenty: good sessions often.",
+    "intensity_mix": "Pyramidal: mostly easy, some tempo and threshold, a little above. Polarised: mostly easy, the "
+    "rest hard, little in between. Threshold: a lot of tempo and threshold. Home tracks your rides against it.",
+    "erg": "ERG mode means your trainer holds the target power for you. It decides how workout rides are scored.",
+}
 templates = Jinja2Templates(directory=HERE / "templates")
 
 

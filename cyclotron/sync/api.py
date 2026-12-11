@@ -3,14 +3,24 @@ the morning window fetches health; the first key brings 90 days of history; the 
 Every function takes athlete_id first."""
 
 import threading
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
+from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.garmin import api as garmin
 from cyclotron.platform import api as platform
 from cyclotron.sync import _runs, _work
 
-__all__ = ["health_due", "is_syncing", "on_open", "on_key_saved", "refresh", "start_background", "status"]
+__all__ = [
+    "health_due",
+    "is_syncing",
+    "on_open",
+    "on_key_saved",
+    "on_values_changed",
+    "refresh",
+    "start_background",
+    "status",
+]
 
 HEALTH_WINDOW_START_HOUR = 6
 HEALTH_WINDOW_END_HOUR = 10
@@ -85,6 +95,17 @@ def on_open(athlete_id: int) -> bool:
 def on_key_saved(athlete_id: int) -> None:
     """The 90-day history in the background, once (runs again on later ticks until it is in)."""
     threading.Thread(target=_guarded, args=(athlete_id, lambda: _work.history(athlete_id)), daemon=True).start()
+
+
+def on_values_changed(athlete_id: int, day: date) -> None:
+    """FTP, max HR or set HR changed from a day: the activities from then are worked out again, then the trends
+    and the profile, in the background (D4: saved from its date, rides reprocessed from then)."""
+
+    def work():
+        analysis.reprocess_from(athlete_id, day)
+        _work.refresh_after(athlete_id, day)
+
+    threading.Thread(target=_guarded, args=(athlete_id, work), daemon=True).start()
 
 
 def status(athlete_id: int) -> dict:

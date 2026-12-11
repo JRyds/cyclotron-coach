@@ -12,7 +12,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from cyclotron.platform import api as platform
 from cyclotron.sync import api as sync
-from cyclotron.web import _activity, _auth, _home, _more, _profile, _setup
+from cyclotron.web import _activity, _auth, _coach_chat, _history, _home, _numbers, _profile, _rider, _settings, _setup
 from cyclotron.web._common import HERE, NeedsLogin, go, render
 
 SESSION_DAYS = 30  # how long a login lasts on a device
@@ -33,7 +33,7 @@ def create_app(background: bool = True) -> FastAPI:
     app.add_middleware(SessionMiddleware, secret_key=platform.session_secret(), max_age=SESSION_DAYS * 86400,
                        same_site="lax", https_only=False)  # fmt: skip
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
-    for module in (_auth, _setup, _profile, _home, _activity, _more):
+    for module in (_auth, _setup, _profile, _home, _history, _numbers, _rider, _activity, _coach_chat, _settings):
         app.include_router(module.router)
 
     @app.get("/healthz")

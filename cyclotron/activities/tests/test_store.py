@@ -32,10 +32,10 @@ def test_ride_is_stored_with_parts_and_streams(add):
 
 def test_reading_again_keeps_one_row_and_the_input(add):
     aid = add(fit_samples.ride())
-    api.set_input(1, aid, label="endurance", notes=" windy ")
+    api.set_input(1, aid, label="steady", notes=" windy ")
     assert add(fit_samples.ride()) == aid
     assert len(api.list(1)) == 1
-    assert api.get_input(1, aid)["label"] == "endurance" and api.get_input(1, aid)["notes"] == "windy"
+    assert api.get_input(1, aid)["label"] == "steady" and api.get_input(1, aid)["notes"] == "windy"
 
 
 def test_multisport_and_indoor(add):
@@ -83,12 +83,48 @@ def test_input_rejects_unknown_values(add):
 
 def test_check_answers(add):
     aid = add(fit_samples.ride())
-    assert api.answer_check(1, aid, "keep") is False  # no label yet
-    api.set_input(1, aid, label="threshold")
-    assert api.answer_check(1, aid, "keep") and api.get_input(1, aid)["kept_label"] == "threshold"
-    assert api.answer_check(1, aid, "off_day") and api.get_input(1, aid)["off_day"] == 1
-    assert api.answer_check(1, aid, "bogus") is False
+    assert not api.get_input(1, aid).get("check_answered")
+    api.answer_check(1, aid, "  ")  # a blank answer still answers
+    assert api.get_input(1, aid)["check_answered"] == 1 and api.get_input(1, aid)["check_note"] is None
+    api.answer_check(1, aid, "x" * 600)
+    assert len(api.get_input(1, aid)["check_note"]) == api.CHECK_NOTE_MAX
+    with pytest.raises(LookupError):
+        api.answer_check(2, aid, "not mine")
+
+
+def test_every_intent_and_test_is_accepted(add):
+    aid = add(fit_samples.ride())
+    for key in api.LABELS:
+        api.set_input(1, aid, label=key)
+    assert api.get_input(1, aid)["label"] == "test_progression" and len(api.TESTS) == 6
 
 
 def test_food_in_kj_uses_garmins_factor():
     assert api.food_kj(100) == pytest.approx(419.0) and api.food_kj(None) is None
+
+
+def test_old_labels_move_to_what_you_set_out_to_do():
+    """Migration 0002 on a 2.0.1 database: labels mapped, off days and kept labels answer the check (JP 11 Dec)."""
+    import sqlite3
+    from pathlib import Path
+
+    folder = Path(api.__file__).parent / "migrations"
+    conn = sqlite3.connect(":memory:")
+    conn.executescript((folder / "0001_activities.sql").read_text())
+    for n, label, off in [
+        (1, "endurance", 0),
+        (2, "threshold", 1),
+        (3, "commute", 0),
+        (4, "test_20min", 0),
+        (5, None, 0),
+    ]:
+        conn.execute("INSERT INTO activities_items (id, athlete_id, garmin_activity_id, fit_path, fit_reader_version, "
+                     "sport, start_utc, start_local, local_date, sessions, added_utc) "
+                     "VALUES (?, 1, ?, 'f', 1, 'cycling', 't', 't', 'd', 1, 't')", (n, str(n)))  # fmt: skip
+        conn.execute("INSERT INTO activities_input (activity_id, athlete_id, label, off_day, updated_utc) "
+                     "VALUES (?, 1, ?, ?, 't')", (n, label, off))  # fmt: skip
+    conn.execute("INSERT INTO activities_keep_label VALUES (3, 1, 'commute')")
+    conn.executescript((folder / "0002_intent.sql").read_text())
+    rows = conn.execute("SELECT activity_id, label, check_answered FROM activities_input ORDER BY 1").fetchall()
+    assert rows == [(1, "steady", 0), (2, "hard", 1), (3, "unstructured", 1), (4, "test_20min", 0), (5, None, 0)]
+    assert not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'activities_keep_label'").fetchone()

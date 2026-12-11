@@ -86,9 +86,9 @@ def needs_you(athlete_id: int) -> list[dict]:
         t = thread(athlete_id, activity_id=item["id"])
         name = item.get("name") or item["sport"].capitalize()
         base = {"activity_id": item["id"], "name": name, "date": item["local_date"]}
-        check = analysis.tag_check(athlete_id, item["id"])["check"]
+        check = analysis.hr_check(athlete_id, item["id"])
         if check is not None and check.open:
-            out.append({**base, "kind": "tag_check", "text": f"{name}: does the label fit?"})
+            out.append({**base, "kind": "hr_check", "text": f"{name}: heart rate ran high, anything going on?"})
         elif t is None or not (t["has_note"] or t["questions"]):
             if _flow.processed(athlete_id, item):
                 out.append({**base, "kind": "ready", "text": f"{name}: ready for coaching"})

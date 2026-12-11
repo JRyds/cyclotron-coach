@@ -6,27 +6,22 @@
 <p class="text-label">{{ item.local_date | day }} · {{ item.timer_s | duration }}{% if item.distance_m %} · {{ item.distance_m | km }}{% endif %}{% if item.ascent_m %} · {{ item.ascent_m | figure }} m up{% endif %}
   · <a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
 
-{% if tag_check and tag_check.open %}
+{% if hr_check and hr_check.open %}
 <div class="panel warning">
-  <p>This ride didn't look like its label: {{ (tag_check.hr_share * 100) | figure }}% of the time in the label's heart-rate zones{% if tag_check.power_share is not none %}, {{ (tag_check.power_share * 100) | figure }}% in its power zones{% endif %}. Was it an off day, or is the label right?</p>
-  <div class="button-row">
-    {% for value, words in (('off_day', 'Off day'), ('keep', 'Keep the label')) %}
-    <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      <input type="hidden" name="answer" value="{{ value }}"><button type="submit" class="secondary compact">{{ words }}</button></form>
-    {% endfor %}
-  </div>
-  <p class="text-label">Or change the label below.</p>
+  <p>Your heart rate ran high for the power on this ride: {{ (hr_check.hr_share * 100) | figure }}% of your heart-rate time was in Z3 or above, against {{ (hr_check.power_share * 100) | figure }}% of your power time. Anything going on? Poor sleep, getting ill, heat, stress? Your answer goes to the coach.</p>
+  <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-field"><label for="check-note">Anything going on? (blank is fine)</label>
+      <textarea id="check-note" name="note" rows="2" maxlength="{{ note_max }}"></textarea></div>
+    <button type="submit" class="secondary">Send to the coach</button></form>
 </div>
+{% elif hr_check %}
+<p class="text-label">Heart rate ran high for the power on this ride. You told the coach: {{ (hr_check.note or 'nothing to add') | trim('.') }}.</p>
 {% endif %}
 
 {% set due = not why_not and not (thread and thread.questions) and (not thread or not thread.has_note or thread.note_stale or thread.note_due) %}
 {% set folded = thread and thread.has_note and not thread.note_stale and not thread.note_due %}
 {% set ride_form %}<form method="post" action="/activities/{{ item.id }}/input" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <div class="form-field"><label for="label">Label</label>
-    <select id="label" name="label"><option value="">Choose a label</option>
-      {% for group, tags in tag_groups %}<optgroup label="{{ group }}">{% for key, name, line in tags %}
-        <option value="{{ key }}"{% if given.label == key %} selected{% endif %}>{{ name }}: {{ line }}</option>{% endfor %}</optgroup>{% endfor %}
-    </select></div>
+  {% if item.sport == 'cycling' %}{% include "_intent.html" %}{% endif %}
   {% if given.rpe_source != 'device' %}
   <div class="form-field"><label for="rpe">RPE (1 to 10, optional)</label>
     <select id="rpe" name="rpe"><option value="">-</option>{% for n in range(1, 11) %}<option{% if given.rpe == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
@@ -48,7 +43,7 @@
 {% set ride %}
 {% if folded %}
 <details class="panel coach-more">
-  <summary>{{ label_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · {{ dict(feel_choices).get(given.feel, given.feel) }}{% endif %}{% if given.notes %} · notes{% endif %} · Edit</summary>
+  <summary>{{ intent_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · {{ dict(feel_choices).get(given.feel, given.feel) }}{% endif %}{% if given.notes %} · notes{% endif %} · Edit</summary>
   {{ ride_form }}
 </details>
 {% else %}<div class="panel">{{ ride_form }}</div>{% endif %}

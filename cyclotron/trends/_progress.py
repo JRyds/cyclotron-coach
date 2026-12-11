@@ -40,11 +40,9 @@ def power_curve(athlete_id: int, until: date) -> dict[int, dict[int, dict]]:
 
 
 def durability_series(athlete_id: int, start: date, end: date) -> list[dict]:
-    """Best 5 and 20 minutes after 10 kJ/kg on each ride that counts (off days and open checks left out)."""
+    """Best 5 and 20 minutes after 10 kJ/kg on each ride (every ride counts, JP 11 Dec)."""
     out = []
     for item in sorted(activities.list(athlete_id, start.isoformat(), end.isoformat()), key=lambda a: a["start_utc"]):
-        if not analysis.tag_check(athlete_id, item["id"])["counts"]:
-            continue
         for b in analysis.bundle(athlete_id, item["id"]):
             rows = [d for d in (b.get("cycling") or {}).get("durability", [])
                     if str(d["after_kj_per_kg"]) == DURABILITY_STEP]  # fmt: skip

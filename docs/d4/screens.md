@@ -45,7 +45,7 @@ Every activity newest first: date, sport, name, duration, NP for rides, coaching
 ## Activity (coaching page)
 
 Where the athlete presses **Get coaching** and is coached. Not a ride display (JP: needs more thought; current content):
-Open in Garmin Connect; ride label; RPE and feel boxes only when the Edge didn't record them; the coach's questions, then the note, then the conversation; only the figures the coach quotes; What the coach saw under each coach message; menu: hide, label as test (2.1).
+Open in Garmin Connect; "What did you set out to do?" (Unstructured, Easy, Steady, Hard, Test with the six tests; JP 11 Dec, replaces the ride label); RPE and feel boxes only when the Edge didn't record them; the coach's questions, then the note, then the conversation; only the figures the coach quotes; What the coach saw under each coach message; menu: hide. A ride marked as a test gets its result card in 2.1.
 
 ## Coach chat
 

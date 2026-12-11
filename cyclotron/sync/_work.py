@@ -22,7 +22,7 @@ def today_for(athlete_id: int) -> date:
     return datetime.now(athletes.zone(athlete_id)).date()
 
 
-def _refresh(athlete_id: int, since: date | None) -> None:
+def refresh_after(athlete_id: int, since: date | None) -> None:
     filled = analysis.fill_waiting(athlete_id)
     if filled and (since is None or filled < since):
         since = filled
@@ -47,7 +47,7 @@ def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
             stored += 1
         note["text"] = f"{stored} new activities"
     if stored:
-        _refresh(athlete_id, earliest)
+        refresh_after(athlete_id, earliest)
     return stored if note["ok"] else None
 
 
@@ -76,7 +76,7 @@ def health_pass(athlete_id: int, start: date, end: date, weigh_ins_from: date | 
                 athletes.store_weigh_ins(athlete_id, response)
         note["text"] = f"{len(found_days)} days with readings"
     if found_days:
-        _refresh(athlete_id, min(date.fromisoformat(d) for d in found_days))
+        refresh_after(athlete_id, min(date.fromisoformat(d) for d in found_days))
     if not note["ok"]:
         return None
     return all(not garmin.missing_days(athlete_id, k, end, end) for k in garmin.HEALTH_KINDS)

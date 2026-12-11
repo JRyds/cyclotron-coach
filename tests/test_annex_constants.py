@@ -29,6 +29,16 @@ BUILT = {
 
 # Deliberate differences, each with its reason. Nothing else may differ.
 DIFFERENT = {
+    (
+        "activity_log.py",
+        "TAG_GROUPS",
+    ): "JP 11 Dec: 'What did you set out to do?' (activities INTENTS, TESTS) replaces the labels",
+    ("activity_log.py", "TAGS"): "JP 11 Dec: activities LABELS, the intents and the six D2 tests",
+    ("activity_log.py", "TAG_NAMES"): "JP 11 Dec: activities LABEL_NAMES",
+    ("activity_log.py", "TAG_LINES"): "JP 11 Dec: activities LABEL_LINES",
+    ("activity_log.py", "CHECK_ANSWERS"): "JP 11 Dec: no off day or keep label; the check is answered with a note",
+    ("progress.py", "AEROBIC_TAG"): "JP 11 Dec: the aerobic trends read the ride data (trends AEROBIC_KIND)",
+    ("tag_check.py", "CHECKED_TAGS"): "JP 11 Dec: the check reads the ride data (analysis CHECKED_KINDS)",
     ("migrations/__init__.py", "FOLDER"): "v2 keeps one migrations folder per module, so this is the folder's name",
     ("migrations/__init__.py", "FILE_NAME"): "v2 steps are SQL only; v1's Python steps rebuilt v1's schema",
     ("profile.py", "MIXES"): "the list moved from v1 intensity.py to science (D3 section 1.1); same value",

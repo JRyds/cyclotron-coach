@@ -1,6 +1,6 @@
 """Coaching an activity: Get coaching, the questions and answers, the note and replies (D3 section 7.1).
 
-1. Get coaching. A ride needs its label first; an open tag check is answered first (annex C.11.7).
+1. Get coaching. An open heart-rate check is answered first (annex C.11.7, changed by JP on 11 Dec).
 2. The check call returns questions (each with what its answer changes) or the note.
 3. Answers (any skipped), then the note call. 4. Reply checks before anything is saved; one retry.
 5. Replies continue the thread; a reply that changes the reading saves a new note version.
@@ -51,19 +51,15 @@ def processed(athlete_id: int, item: dict) -> bool:
     return bool(found) and not found[0].get("error") and item.get("sessions") == 1
 
 
-def why_not(athlete_id: int, item: dict | None, label_coming: bool = False) -> str | None:
-    """Why the activity can't be coached yet, or None when it can. label_coming: the page's form sets the label in
-    the same step as coaching, so a missing label doesn't count."""
+def why_not(athlete_id: int, item: dict | None) -> str | None:
+    """Why the activity can't be coached yet, or None when it can. What the athlete set out to do is optional."""
     if item is None:
         return "Activity not found."
     if not processed(athlete_id, item):
         return "CycloTron can't coach this activity: its figures couldn't be worked out."
-    given = activities.get_input(athlete_id, item["id"])
-    if item["sport"] == "cycling" and not given.get("label") and not label_coming:
-        return "Label the ride first: the coach reads the ride against what it was meant to be."
-    check = analysis.tag_check(athlete_id, item["id"])["check"]
+    check = analysis.hr_check(athlete_id, item["id"])
     if check is not None and check.open:
-        return "Answer the label check first: the ride didn't look like its label."
+        return "Answer the heart-rate question first: it tells the coach whether something was going on."
     return None
 
 

@@ -1,4 +1,5 @@
-"""Activities list and the activity (coaching) page (D4): label, RPE and feel when the Edge didn't record them,
+"""Activities list and the activity (coaching) page (D4): what the athlete set out to do, RPE and feel when the
+Edge didn't record them,
 notes, Get coaching, the coach's questions, the note and the conversation, with What the coach saw."""
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
@@ -10,6 +11,9 @@ from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
 CONNECT = "https://connect.garmin.com/modern/activity/"  # Open in Garmin Connect (D4)
+# The intent button outlined as a hint, from the kind of ride the data shows (analysis.kind).
+HINTS = {"easy": "easy", "endurance": "steady", "tempo": "hard", "sweet_spot": "hard", "threshold": "hard",
+         "vo2max": "hard", "anaerobic": "hard", "mixed": "unstructured"}  # fmt: skip
 
 
 def _np(athlete_id: int, activity_id: int):
@@ -44,13 +48,15 @@ def activity_page(request: Request, activity_id: int):
     t = coach.thread(me["id"], activity_id=activity_id)
     if t:
         coach.seen(me["id"], t["id"])
-    tag = analysis.tag_check(me["id"], activity_id)["check"]
     given = activities.get_input(me["id"], activity_id)
-    why_not = coach.why_not(me["id"], item, label_coming=True)  # the label is chosen in the same form
-    names = {key: name for _, tags in activities.TAG_GROUPS for key, name, _ in tags}
-    return render(request, "activity.html", me=me, item=item, given=given, label_name=names.get(given.get("label"), "No label"),
-                  thread=t, why_not=why_not, tag_check=tag, tag_groups=activities.TAG_GROUPS,
-                  feel_choices=activities.FEEL_CHOICES, connect=CONNECT)  # fmt: skip
+    kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
+    hint = HINTS.get(kind)
+    return render(request, "activity.html", me=me, item=item, given=given,
+                  intent_name=activities.LABEL_NAMES.get(given.get("label"), "Not said"), thread=t,
+                  why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
+                  intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],
+                  hint=hint, hint_name=dict((k, n) for k, n, _ in activities.INTENTS).get(hint, "").lower(),
+                  feel_choices=activities.FEEL_CHOICES, connect=CONNECT, note_max=activities.CHECK_NOTE_MAX)  # fmt: skip
 
 
 @router.post("/activities/{activity_id}/input")
@@ -58,7 +64,9 @@ async def save_input(request: Request, activity_id: int):
     me = need_user(request)
     _item(me, activity_id)
     form = await request.form()
-    fields = {"label": form.get("label") or None, "notes": (form.get("notes") or "").strip() or None}
+    intent = form.get("intent") or None
+    label = (form.get("test") or None) if intent == "test" else intent
+    fields = {"label": label, "notes": (form.get("notes") or "").strip() or None}
     for key in ("rpe", "feel"):
         if form.get(key):
             fields[key] = int(form[key])
@@ -73,9 +81,10 @@ async def save_input(request: Request, activity_id: int):
 
 
 @router.post("/activities/{activity_id}/check")
-def answer_check(request: Request, activity_id: int, answer: str = Form(...)):
+def answer_check(request: Request, activity_id: int, note: str = Form("")):
     me = need_user(request)
-    activities.answer_check(me["id"], activity_id, answer)
+    _item(me, activity_id)
+    activities.answer_check(me["id"], activity_id, note)
     return go(f"/activities/{activity_id}")
 
 

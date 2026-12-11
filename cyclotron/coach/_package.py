@@ -51,12 +51,21 @@ def athlete_part(athlete_id: int, day: date) -> dict:
     }
 
 
+def _hr_check(athlete_id: int, activity_id: int) -> dict | None:
+    """Heart rate ran high for the power on an easy or steady ride, and what the athlete said about it."""
+    check = analysis.hr_check(athlete_id, activity_id)
+    if check is None:
+        return None
+    return {"hr_share_z3_up": round(check.hr_share, 2), "power_share_z3_up": round(check.power_share, 2),
+            "athlete_said": check.note}  # fmt: skip
+
+
 def sources(athlete_id: int, activity_id: int) -> dict:
     """What a note rests on; when any of it changes the note is out of date (D3 section 2, annex C.15.2)."""
     given = activities.get_input(athlete_id, activity_id)
     found = analysis.bundle(athlete_id, activity_id)
     return {"label": given.get("label"), "notes": given.get("notes") or None, "rpe": given.get("rpe"),
-            "feel": given.get("feel"), "off_day": bool(given.get("off_day")),
+            "feel": given.get("feel"), "check_note": given.get("check_note"),
             "processing_version": found[0]["processing_version"] if found else None}  # fmt: skip
 
 
@@ -115,14 +124,14 @@ def activity_package(athlete_id: int, item: dict) -> dict:
         "ride": _parts.ride(bundle, full),
         "laps": _parts.laps(item) if full else [],
         "log": {
-            "label": given.get("label"),
-            "label_name": activities.TAG_NAMES.get(given.get("label")),
+            "set_out_to_do": activities.LABEL_NAMES.get(given.get("label")),  # the athlete's intent (JP 11 Dec)
+            "kind_from_data": analysis.kind(athlete_id, item["id"]),  # what the ride data shows it was
             "notes": given.get("notes"),
             "rpe": given.get("rpe"),
             "rpe_source": given.get("rpe_source"),
             "feel": activities.feel_name(given.get("feel")),  # the word, as v1 sent it ("Feel Weak"), not 0-100
             "feel_source": given.get("feel_source"),
-            "off_day": bool(given.get("off_day")),
+            "hr_check": _hr_check(athlete_id, item["id"]),
         },  # fmt: skip
         "rules": {
             "max_sections": MAX_SECTIONS[settings["detail"]] if full else 0,
@@ -134,7 +143,7 @@ def activity_package(athlete_id: int, item: dict) -> dict:
         "morning": morning,
         "day": trends.day(athlete_id, day),
         "load": _parts.load(athlete_id, day),
-        "comparable": _parts.comparable(athlete_id, item, given.get("label")),
+        "comparable": _parts.comparable(athlete_id, item),
         "same_workout": _parts.same_workout(athlete_id, item),
         "history": _history.history(athlete_id, item),
         "profile": _parts.profile(athlete_id, day),

@@ -20,7 +20,7 @@ def rides(athlete_id: int, until: date | None = None) -> list[dict]:
     items = activities.list(athlete_id, end=until.isoformat() if until else None)
     for item in sorted(items, key=lambda a: a["start_utc"]):
         given = activities.get_input(athlete_id, item["id"])
-        counts = analysis.tag_check(athlete_id, item["id"])["counts"]
+        kind = analysis.kind(athlete_id, item["id"])
         for b in analysis.bundle(athlete_id, item["id"]):
             if b.get("error"):
                 continue
@@ -28,7 +28,7 @@ def rides(athlete_id: int, until: date | None = None) -> list[dict]:
             out.append({
                 "id": item["id"], "day": date.fromisoformat(item["local_date"]), "sport": b["sport"],
                 "indoor": bool(b.get("indoor")), "duration_s": s.get("total_timer_time_s") or 0,
-                "load": b["hr"].get("trimp"), "tag": given.get("label"), "counts": counts, "session": s,
+                "load": b["hr"].get("trimp"), "intent": given.get("label"), "kind": kind, "session": s,
                 "cycling": c, "best": {p["duration_s"]: p for p in c.get("best_power", [])},
                 "efforts": c.get("efforts", []) + c.get("cp_efforts", []) + c.get("matches", []),
             })  # fmt: skip

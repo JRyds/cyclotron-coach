@@ -48,7 +48,7 @@ cyclotron/
 | `settings` | 2.0 | Shared admin settings: the Anthropic key (encrypted), the coach model, efforts per call kind | `get()`, `set()`, `anthropic_key()` |
 | `athletes` | 2.0 | Profile (name, time zone, sex, birth date, power meter, chest strap, ERG setting, spin-up, set HR override, intensity mix choice), dated values (FTP, max HR, weight, CP, W′ and the 5-min baseline) with method and source, test results as values tied to their activity (so `dataprofile` reads the last 6 tests here), weigh-ins as weight values with time, BMI and body composition, the coach profile (12 sections; its live figures such as watts at Z2 are filled in by `coach` from `trends` when a package is built) and coach settings (input level, detail, encouragement), entry limits | `profile()`, `values_on(athlete, day)`, `add_value()`, `coach_profile()`, `coach_settings()`, `settings_on(athlete, day)` |
 | `garmin` | 2.0 | The Personal API key (encrypted) and its expiry warning, token cache, the Personal API calls and the kinds asked for (v1's `DAY_KINDS`, `RANGE_KINDS`, page size), every download and its status, raw responses kept whole. Only importer of `garmin_personal_api` | `check_key()`, `search_activities()`, `download_pending()`, `fetch_health(kinds, days)`, `status()` |
-| `activities` | 2.0 | Activity records, sport mapping, the stored FIT parts and 1-second streams, Garmin's non-estimate figures (moving time, food, drink), what the athlete sets on an activity: label, notes, RPE, feel, off day, keep-label, hide | `add_from_fit()`, `list()`, `get()`, `streams()`, `set_input()`, `hide()` |
+| `activities` | 2.0 | Activity records, sport mapping, the stored FIT parts and 1-second streams, Garmin's non-estimate figures (moving time, food, drink), what the athlete sets on an activity: what they set out to do (or the test), notes, RPE, feel, their answer to the heart-rate check, hide | `add_from_fit()`, `list()`, `get()`, `streams()`, `set_input()`, `hide()` |
 | `health` | 2.0 | Typed daily readings: resting HR, overnight HRV, sleep hours, overnight average HR, overnight breathing rate, steps; stored only: sleep stages, SpO2, floors, daily highest HR | `save_day()`, `days(athlete, from, to)`, `missing()` |
 | `analysis` | 2.0 | Processing each activity once with the values and settings in force that day, and storing its bundle: timeline and sections, figures, zones, TRIMP, efforts, sets, label, climbs, W′, EF, durability, execution, tag check, signals; best efforts, steady blocks and HR minutes kept for look-ups; CP from rides | `process(activity)`, `bundle(activity)`, `reprocess_from(athlete, day)`, `best_efforts()`, `hr_minutes()`, `cp_from_rides()` |
 | `trends` | 2.0 | Day-by-day series: daily load, usual load, fitness/fatigue/form, recovery, sleep and weight markers, training breaks, intensity mix, watts at set HR, suggested set HR, fitness line, estimated FTP, aerobic trends | `refresh_from(athlete, day)`, `day(athlete, day)`, `series()`, `breaks()` |
@@ -213,7 +213,7 @@ are dated too and frozen into each bundle the first time it is processed (annex 
 | `settings` | `settings_values` (key, value or value_encrypted, updated_utc) |
 | `athletes` | `athletes_profiles` (athlete_id, name, time_zone, sex, birth_date, power_meter, chest_strap, intensity_mix, onboarded_utc) · `athletes_values` (athlete_id, kind ftp/max_hr/weight/cp/w_prime/p5_baseline, value, valid_from_date, measured_utc, method, source, activity_id, suggestion_id, detail_json for a weigh-in's BMI and body composition, entered_utc, replaced_utc) · `athletes_ride_settings` (athlete_id, kind erg/spin_up_s/set_hr, value, valid_from_date, entered_utc) · `athletes_coach_profiles` (athlete_id, version, schema_version, sections_json, source, created_utc, confirmed_utc, replaced_utc) · `athletes_coach_settings` (athlete_id, input_level, detail, encouragement, updated_utc) |
 | `garmin` | `garmin_links` (athlete_id, key_encrypted, key_expires_date, added_utc, last_ok_utc, last_error) · `garmin_activity_files` (athlete_id, garmin_activity_id, summary_json, start_utc, status pending/done/failed, attempts, last_error, fit_path, fetched_utc) · `garmin_health_raw` (athlete_id, kind, calendar_date, status found/empty/failed, data_json, attempts, fetched_utc) |
-| `activities` | `activities_items` (id, athlete_id, garmin_activity_id, fit_reader_version, sport, sub_sport, indoor, name, workout_name, start_utc, local_date, timer_s, elapsed_s, moving_s, distance_m, ascent_m, descent_m, food_kcal, drink_ml, sessions, hidden) · `activities_parts` (activity_id, athlete_id, session_no, session_json, laps_json, events_json, workout_steps_json, climbpro_json, device_json, zones_target_json, time_in_zone_json, sets_json, has_workout, decode_notes_json) · `activities_streams` (activity_id, athlete_id, session_no, columns_json, data compressed) · `activities_input` (activity_id, athlete_id, label, notes, rpe, rpe_source, feel, feel_source, off_day, updated_utc) · `activities_keep_label` (activity_id, athlete_id, label) |
+| `activities` | `activities_items` (id, athlete_id, garmin_activity_id, fit_reader_version, sport, sub_sport, indoor, name, workout_name, start_utc, local_date, timer_s, elapsed_s, moving_s, distance_m, ascent_m, descent_m, food_kcal, drink_ml, sessions, hidden) · `activities_parts` (activity_id, athlete_id, session_no, session_json, laps_json, events_json, workout_steps_json, climbpro_json, device_json, zones_target_json, time_in_zone_json, sets_json, has_workout, decode_notes_json) · `activities_streams` (activity_id, athlete_id, session_no, columns_json, data compressed) · `activities_input` (activity_id, athlete_id, label (what the athlete set out to do, or the test), notes, rpe, rpe_source, feel, feel_source, check_answered, check_note, updated_utc); migration 0002 (JP 11 Dec) maps v1 labels, drops off_day and activities_keep_label |
 | `health` | `health_days` (athlete_id, date, resting_hr, hrv_overnight_ms, sleep_s, sleep_start_utc, sleep_end_utc, overnight_hr, breathing_brpm, steps, sleep_stages_json, spo2_avg, floors_up, hr_high, updated_utc) |
 | `analysis` | `analysis_bundles` (activity_id, athlete_id, session_no, local_date, processing_version, values_used_json, settings_used_json, bundle_json, waiting_json, computed_utc) · `analysis_best_efforts` (activity_id, athlete_id, local_date, duration_s, start_s, watts, after_kj_per_kg, kj_per_kg_above_cp, in_effort) · `analysis_steady_blocks` (activity_id, athlete_id, local_date, band, start_s, duration_s, avg_power, avg_hr, watts_per_beat, ef, decoupling_pct, temperature_c) · `analysis_hr_minutes` (activity_id, athlete_id, local_date, minute, hr, watts) · `analysis_tag_checks` (activity_id, athlete_id, result, hr_share, power_share, answer, answered_utc) · `analysis_cp_from_rides` (athlete_id, as_of_date, cp, w_prime, points_json) |
 | `trends` | `trends_daily` (athlete_id, date, trimp, session_rpe, load_7d, usual_load, fitness, fatigue, form, settling, resting_hr_7d, hrv_7d, sleep_7d, overnight_hr_7d, breathing_7d, steps_7d, readings_json, markers_json, set_hr, watts_at_set_hr, ef_6, fitness_line, fitness_colour, estimated_ftp, intensity_json) · `trends_breaks` (athlete_id, start_date, end_date, found_by, kind, notes, answered_utc) |
@@ -231,7 +231,7 @@ ClimbPro and device as JSON, and the 1-second records as one compressed stream p
 tables are not rebuilt; `tools/fit_schema.py` is not carried for that reason.
 
 **Notes are never overwritten.** A note is a message; a re-think is a new message with the next `note_version`.
-A note goes stale when the label, notes, RPE, feel, off day, processing version or prompt version changes (annex
+A note goes stale when what the athlete set out to do, notes, RPE, feel, the heart-rate answer, processing version or prompt version changes (annex
 C.15.2); it is marked stale, not rewritten. Each note stores those values in `sources_json`, and `coach` compares them
 with the current ones when the thread is read, so lower modules never have to tell `coach`.
 
@@ -342,7 +342,7 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
    9. **Aerobic efficiency and durability** (D2 6, 8): whole-ride EF and drift (v1) plus EF and decoupling per Power
       Z2 block of 20 minutes or more; durability rows; v1's last-hour durability.
    10. **Workout execution** (D2 14, annex C.8) when a workout was followed, or ERG completion.
-   11. **Tag check** (D2 16, annex C.11.7) for easy and endurance rides with an FTP.
+   11. **Heart-rate check** (D2 16, annex C.11.7; JP 11 Dec) for rides the data shows were easy or steady, with an FTP.
    12. **Signals** (D2 10): IF above 1.05 for about 60 minutes; highest 5-second HR above max (chest strap); maximal
        efforts or CP from rides well above what the current FTP predicts (a reason for a test, never a new FTP). The
        fourth signal, a test after a long break or illness, comes from `trends` breaks in `suggestions` (2.1).
@@ -381,8 +381,8 @@ climb finder against ClimbPro on rides that have both. JP's data folder (approve
 
 ### 7.1 What happens
 
-1. **Get coaching** on an activity. If the ride has no label, the label is asked first, pre-filled with the
-   suggested one (Part B 9). If its tag check failed and is open, that is answered first (annex C.11.7). RPE and feel
+1. **Get coaching** on an activity. "What did you set out to do?" is optional (JP 11 Dec), with the button matching
+   the kind from the data outlined. If its heart-rate check is open, that is answered first (annex C.11.7). RPE and feel
    boxes appear if the FIT file lacked them (skippable), with an optional note.
 2. **Check call:** the coach returns questions (each with what its answer changes, at most 8) or goes straight to the
    note. The format is fixed with structured outputs.
@@ -393,7 +393,7 @@ climb finder against ClimbPro on rides that have both. JP's data folder (approve
 5. **Conversation:** later replies use the same layout (Part B 7). A re-think saves a new note version; a stale note
    is marked, and Get coaching writes a new one keeping the old.
 6. **Coach page** and **onboarding chat** use the same machinery with their own package (no activity part).
-7. **Home** asks `coach.needs_you()`: notes ready, replies, questions waiting, open tag checks and break questions.
+7. **Home** asks `coach.needs_you()`: notes ready, replies, questions waiting, open heart-rate checks and break questions.
 
 ### 7.2 What is sent, in order, and what is cached
 
@@ -493,7 +493,7 @@ Each adds one module in its own layer; no 2.0 interface changes (2.3 adds one fu
 
 | Screen part | Comes from |
 | --- | --- |
-| Home, For you: ready for coaching, note ready, replies, open tag checks and break questions | `coach.needs_you()`, `analysis` (tag checks), `trends.breaks()` |
+| Home, For you: ready for coaching, note ready, replies, open heart-rate checks and break questions | `coach.needs_you()`, `analysis` (heart-rate checks), `trends.breaks()` |
 | Home, For you: flags and suggestions (app text, no tokens; "Ask the coach" opens Coach chat with the flag package) | `flags.due()`, `suggestions.open()` (2.1) |
 | Home, For you: new records (21 power durations, best block EF, best durability) | `dataprofile` (records part, extended with EF and durability records) |
 | Home, This morning; Your figures; Intensity mix (2.0) | `trends.day()`, `athletes.values_on()` |

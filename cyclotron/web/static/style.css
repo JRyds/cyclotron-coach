@@ -1104,3 +1104,20 @@ body { position: relative; min-height: 100vh; }
 /* Coach notes in the main column (JP 8 Dec): text about 70 characters a line; tables keep the column's width. */
 .coach-notes p, .coach-notes h3, .coach-notes .thread { max-width: var(--text-measure); }
 
+/* "What did you set out to do?": radios shown as segment buttons; Test opens its list (JP 11 Dec). */
+.intent { border: 0; padding: 0; margin: 0 0 var(--space-4); }
+.intent legend { padding: 0; margin-bottom: var(--space-2); }
+.intent-row { display: flex; flex-wrap: nowrap; width: 100%; } /* one row of five, also on a phone */
+.intent-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.intent-row label { margin: 0; display: inline-flex; align-items: center; min-height: calc(var(--control-height) - 2 * var(--line-width));
+  flex: 1 1 auto; justify-content: center; min-width: 0; padding: 0 var(--space-2); cursor: pointer; }
+.intent-row label + input + label { border-left: var(--line-width) solid var(--field-line); }
+.intent-row input:checked + label { background: var(--control-on); color: var(--text); }
+.intent-row input:focus-visible + label { outline: 2px solid var(--tron-cyan); outline-offset: -2px; }
+.intent-row label.hint { box-shadow: inset 0 0 0 var(--line-width) var(--tron-cyan); }
+.intent-tests { display: none; margin-top: var(--space-3); }
+.intent-tests select { width: 100%; max-width: 100%; }
+.intent:has(#intent-test:checked) .intent-tests { display: block; }
+/* Figure history points: a dot per dated point on the line (up to 60), placed over the stretched SVG. */
+.chart-dot { position: absolute; width: 0.4rem; height: 0.4rem; margin: -0.2rem 0 0 -0.2rem; border-radius: 50%;
+  background: var(--accent); pointer-events: none; }

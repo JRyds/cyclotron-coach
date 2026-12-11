@@ -79,7 +79,11 @@ from cyclotron.science._timeline import (
 from cyclotron.science._vo2max import estimate as vo2max_estimate, series as vo2max_series
 from cyclotron.science._zones import (
     HR_NAMES,
+    HR_PERCENTS,
+    HR_ZONES,
     POWER_NAMES,
+    POWER_PERCENTS,
+    POWER_ZONES,
     half_up,
     hr_floors,
     hr_range,

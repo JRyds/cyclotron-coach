@@ -13,11 +13,11 @@ from tests import fit_samples
 TODAY = date(2026, 12, 10)
 
 
-def _ride(day=TODAY, tag=None, **cycling):
+def _ride(day=TODAY, intent=None, kind="endurance", **cycling):
     best = {300: {"watts": 125, "start_s": 600}, 1200: {"watts": 101, "start_s": 0},
             3600: {"watts": 85, "start_s": 0}}  # fmt: skip
-    return {"id": 1, "day": day, "sport": "cycling", "indoor": False, "duration_s": 3700, "load": 50, "tag": tag,
-            "counts": True, "session": {"avg_heart_rate_bpm": 130}, "best": best,
+    return {"id": 1, "day": day, "sport": "cycling", "indoor": False, "duration_s": 3700, "load": 50, "intent": intent,
+            "kind": kind, "session": {"avg_heart_rate_bpm": 130}, "best": best,
             "efforts": [{"kind": "vo2max", "start_s": 590, "duration_s": 320}],
             "cycling": {"suggested_tag": "endurance", "efficiency_factor": 0.74, "hr_drift_pct": 2.1, "np_w": 90,
                         "intensity_factor": 0.456, **cycling}}  # fmt: skip
@@ -30,11 +30,11 @@ def test_records_coverage_and_typical_rides():
     cover = {c["seconds"]: c for c in _parts.coverage(rides, best)}
     assert cover[300]["real_effort"] and not cover[1200]["real_effort"] and cover[1200]["note"]
     assert cover[5]["note"] == "nothing on record"
-    typical = _parts.typical(rides, TODAY, {})
-    assert typical[0]["tag"] == "endurance" and typical[0]["untagged"] == 1 and typical[0]["if"] == 0.46
-    assert _parts.aerobic(rides, TODAY, None, [])["endurance_rides_6w"] == 0  # suggested only
-    tagged = _parts.aerobic([_ride(tag="endurance")], TODAY, None, [])
-    assert (tagged["endurance_rides_6w"], tagged["ef_6w"], tagged["drift_6w"], tagged["ef_6w_n"]) == (1, 0.74, 2.1, 1)
+    typical = _parts.typical(rides, TODAY, {"endurance": "Steady"})
+    assert typical[0]["kind_name"] == "Steady" and typical[0]["if"] == 0.46
+    steady = _parts.aerobic(rides, TODAY, None, [])  # the data decides, whatever the athlete said (JP 11 Dec)
+    assert (steady["endurance_rides_6w"], steady["ef_6w"], steady["drift_6w"], steady["ef_6w_n"]) == (1, 0.74, 2.1, 1)
+    assert _parts.aerobic([_ride(intent="steady", kind="threshold")], TODAY, None, [])["endurance_rides_6w"] == 0
 
 
 def test_windows_and_the_earliest_ride_wins_a_tie():
@@ -46,8 +46,11 @@ def test_windows_and_the_earliest_ride_wins_a_tie():
 
 
 def test_a_test_label_and_long_rides_count_as_real_efforts():
-    ride = _ride(tag="test_20min")
+    ride = _ride(intent="test_20min")
     assert _parts.real_effort(ride, 1200) and not _parts.real_effort(_ride(), 7200)
+    cp = _ride(intent="test_cp")
+    cp["best"][420] = {"watts": 150, "start_s": 0}
+    assert _parts.real_effort(cp, 420) and not _parts.real_effort(_ride(), 420)
 
 
 def test_lr_balance_reads_garmins_bits():

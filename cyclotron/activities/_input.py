@@ -1,4 +1,5 @@
-"""Labels, feel and the athlete's input on an activity (v1 activity_log.py).
+"""What the athlete set out to do, feel and the athlete's input on an activity (v1 activity_log.py, changed
+by JP on 11 Dec: intent instead of v1's training labels, no off day).
 
 RPE and feel come from the FIT file when the Edge recorded them (session workout_rpe / 10 and workout_feel); a
 typed value never overwrites what the Edge recorded (D2 section 4).
@@ -6,39 +7,27 @@ typed value never overwrites what the Edge recorded (D2 section 4).
 
 from cyclotron.platform import api as platform
 
-TAG_GROUPS = [
-    (
-        "Training",
-        [
-            ("easy", "Easy", "Recovery spin, Z1"),
-            ("endurance", "Endurance", "Steady aerobic riding, Z2"),
-            ("tempo", "Tempo", "Z3 efforts with rests"),
-            ("sweet_spot", "Sweet spot", "Just below FTP, 88-94%"),
-            ("threshold", "Threshold", "At FTP, 95-105%, or over-unders"),
-            ("vo2max", "VO2 max", "Z5, 106-120%, with rests"),
-            ("anaerobic", "Anaerobic", "Z6+, over 120%, short and hard"),
-        ],
-    ),
-    (
-        "Tests",
-        [
-            ("test_5min", "5-minute test", "Hardest 5 min you can hold"),
-            ("test_20min", "20-minute test", "Hard, steady 20 min; sets FTP"),
-        ],
-    ),
-    (
-        "Rides and events",
-        [
-            ("group", "Group", "Unstructured, mixed efforts"),
-            ("gran_fondo", "Gran fondo", "Mass-start sportive"),
-            ("brevet", "Brevet", "Randonnée, 200 km or more"),
-            ("commute", "Commute", "Riding to get somewhere, incl. city bike"),
-        ],
-    ),
+# "What did you set out to do?" (JP 11 Dec): the athlete's intent, the one thing the ride data can't show. What the
+# ride turned out to be is worked out from the data (analysis.kind); the trends never read this answer.
+INTENTS = [
+    ("unstructured", "Unstructured", "No set plan: you rode how you felt"),
+    ("easy", "Easy", "Recovery or a light spin"),
+    ("steady", "Steady", "Long, even, aerobic riding"),
+    ("hard", "Hard", "Efforts or intervals"),
 ]
-TAGS = [key for _, tags in TAG_GROUPS for key, _, _ in tags]
-TAG_NAMES = {key: name for _, tags in TAG_GROUPS for key, name, _ in tags}
-TAG_LINES = {key: line for _, tags in TAG_GROUPS for key, _, line in tags}
+# Test is the fifth choice; it opens the tests D2 section 10 offers. The coach is told, and the data profile counts
+# the test's efforts as real; offering its result as a new FTP or CP card is 2.1's suggestions module.
+TESTS = [
+    ("test_20min", "20-minute test", "One 20-minute steady all-out effort"),
+    ("test_5min", "5-minute test", "One solid 5-minute effort, on another day from the 20-minute one"),
+    ("test_8min", "8-minute test", "Two 8-minute all-out efforts, 10 minutes easy between"),
+    ("test_ramp", "Ramp test", "Steps rising each minute until you can't go on"),
+    ("test_cp", "Critical power test", "3, 7 and 12 minutes all-out, 30 minutes easy between"),
+    ("test_progression", "Progression test", "5-10 minutes just under target, then hold 100% as long as possible"),
+]
+LABELS = [key for key, _, _ in INTENTS + TESTS]
+LABEL_NAMES = {key: name for key, name, _ in INTENTS + TESTS}
+LABEL_LINES = {key: line for key, _, line in INTENTS + TESTS}
 FEEL_CHOICES = [(0, "Very weak"), (25, "Weak"), (50, "Normal"), (75, "Strong"), (100, "Very strong")]
 
 
@@ -49,15 +38,15 @@ def feel_name(value) -> str | None:
     return min(FEEL_CHOICES, key=lambda choice: abs(choice[0] - value))[1]
 
 
-CHECK_ANSWERS = ("off_day", "keep")  # the third answer, change the label, is the input form
+CHECK_NOTE_MAX = 500
 
 
 def get(athlete_id: int, activity_id: int) -> dict:
     with platform.connect() as conn:
         row = conn.execute(
-            "SELECT i.label, i.notes, i.rpe, i.rpe_source, i.feel, i.feel_source, i.off_day, i.updated_utc, "
-            "k.label AS kept_label FROM activities_items a LEFT JOIN activities_input i ON i.activity_id = a.id "
-            "LEFT JOIN activities_keep_label k ON k.activity_id = a.id WHERE a.id = ? AND a.athlete_id = ?",
+            "SELECT i.label, i.notes, i.rpe, i.rpe_source, i.feel, i.feel_source, i.check_answered, i.check_note, "
+            "i.updated_utc FROM activities_items a LEFT JOIN activities_input i ON i.activity_id = a.id "
+            "WHERE a.id = ? AND a.athlete_id = ?",
             (activity_id, athlete_id),
         ).fetchone()
     return {k: row[k] for k in row.keys()} if row else {}
@@ -86,11 +75,12 @@ def set_device_effort(athlete_id: int, activity_id: int, rpe: int | None, feel: 
 
 
 def set_input(athlete_id: int, activity_id: int, **fields) -> None:
-    """The input form: label, notes, typed RPE and feel, off day. Typed RPE or feel never replace the device's."""
-    allowed = {"label", "notes", "rpe", "feel", "off_day"}
+    """The input form: what the athlete set out to do (label), notes, typed RPE and feel. Typed RPE or feel never
+    replace the device's."""
+    allowed = {"label", "notes", "rpe", "feel"}
     if set(fields) - allowed:
         raise ValueError(f"Unknown fields {sorted(set(fields) - allowed)}")
-    if fields.get("label") not in (None, *TAGS):
+    if fields.get("label") not in (None, *LABELS):
         raise ValueError(f"Unknown label {fields['label']!r}")
     if fields.get("feel") not in (None, *(v for v, _ in FEEL_CHOICES)):
         raise ValueError("Feel must be one of the five steps")
@@ -105,31 +95,15 @@ def set_input(athlete_id: int, activity_id: int, **fields) -> None:
                              (value, "typed" if value is not None else None, activity_id))  # fmt: skip
             else:
                 value = (value.strip() or None) if key == "notes" and isinstance(value, str) else value
-                conn.execute(f"UPDATE activities_input SET {key} = ? WHERE activity_id = ?",
-                             (int(value) if key == "off_day" else value, activity_id))  # fmt: skip
+                conn.execute(f"UPDATE activities_input SET {key} = ? WHERE activity_id = ?", (value, activity_id))
         conn.execute("UPDATE activities_input SET updated_utc = ? WHERE activity_id = ?",
                      (platform.utc_now(), activity_id))  # fmt: skip
 
 
-def answer_check(athlete_id: int, activity_id: int, answer: str) -> bool:
-    """Answer a failed tag check: mark an off day, or keep the label (for that label only). False when there's
-    no label to answer on or the answer is unknown (v1)."""
-    if answer not in CHECK_ANSWERS:
-        return False
+def answer_check(athlete_id: int, activity_id: int, note: str) -> None:
+    """Answer the heart-rate check ("anything going on?"). The note may be empty; it goes to the coach as is."""
+    note = (note or "").strip()[:CHECK_NOTE_MAX] or None
     with platform.connect() as conn:
-        row = conn.execute(
-            "SELECT label FROM activities_input WHERE activity_id = ? AND athlete_id = ? AND label IS NOT NULL",
-            (activity_id, athlete_id),
-        ).fetchone()
-        if row is None:
-            return False
-        if answer == "off_day":
-            conn.execute("UPDATE activities_input SET off_day = 1, updated_utc = ? WHERE activity_id = ?",
-                         (platform.utc_now(), activity_id))  # fmt: skip
-        else:
-            conn.execute(
-                "INSERT INTO activities_keep_label (activity_id, athlete_id, label) VALUES (?, ?, ?) "
-                "ON CONFLICT (activity_id) DO UPDATE SET label = excluded.label",
-                (activity_id, athlete_id, row["label"]),
-            )
-    return True
+        _ensure(conn, athlete_id, activity_id)
+        conn.execute("UPDATE activities_input SET check_answered = 1, check_note = ?, updated_utc = ? "
+                     "WHERE activity_id = ?", (note, platform.utc_now(), activity_id))  # fmt: skip

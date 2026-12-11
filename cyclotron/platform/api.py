@@ -8,14 +8,18 @@ from cyclotron.platform._crypto import decrypt, encrypt, session_secret
 from cyclotron.platform._db import connect, utc_now, utc_text
 from cyclotron.platform._events import EVENT_KINDS, log, recent
 from cyclotron.platform._migrations import MigrationError, run as _run
-from cyclotron.platform._paths import backup_dir, data_path, db_path, local_tz, now_local
+from cyclotron.platform._paths import backup_dir, data_path, data_writable, db_path, local_tz, now_local
+
+VERSION = "2.0.2"  # shown in Settings; pyproject.toml carries the same
 
 __all__ = [
     "EVENT_KINDS",
+    "VERSION",
     "MigrationError",
     "backup_if_due",
     "connect",
     "data_path",
+    "data_writable",
     "decrypt",
     "encrypt",
     "local_tz",

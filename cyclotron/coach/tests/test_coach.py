@@ -68,14 +68,12 @@ def note(**extra) -> _schema.Note:
                         sections=[section], conditions="Came in fresh.", **extra)  # fmt: skip
 
 
-def test_ride_needs_a_label_first(fake, ride):
-    with pytest.raises(api.CoachError, match="Label the ride"):
-        api.start(1, ride)
-    assert fake.sent == []
+def test_what_you_set_out_to_do_is_optional(fake, ride):
+    assert api.why_not(1, activities.get(1, ride)) is None  # nothing to answer first (JP 11 Dec)
 
 
 def test_questions_then_answers_then_note(fake, ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     fake.replies = [_schema.Check(questions=[_schema.Question(question="Why the stop?", changes="pacing")]),
                     note()]  # fmt: skip
     assert api.start(1, ride) == "questions"
@@ -99,7 +97,7 @@ def test_questions_then_answers_then_note(fake, ride):
 
 
 def test_a_bad_reply_is_retried_once_then_nothing_saved(fake, ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     bad = note()
     bad.sections[0].figures = ["ride.cycling.made_up"]
     fake.replies = [_schema.Check(note=bad), _schema.Check(note=note())]
@@ -113,7 +111,7 @@ def test_a_bad_reply_is_retried_once_then_nothing_saved(fake, ride):
 
 
 def test_prefixed_paths_count_and_a_failed_note_after_answers_is_written_next(fake, ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     fake.replies = [_schema.Check(questions=[_schema.Question(question="Why the stop?", changes="pacing")]),
                     Exception("network down")]  # fmt: skip
     api.start(1, ride)
@@ -130,7 +128,7 @@ def test_prefixed_paths_count_and_a_failed_note_after_answers_is_written_next(fa
 
 
 def test_reply_can_rewrite_the_note_and_offer_a_card(fake, ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     fake.replies = [_schema.Check(note=note())]
     api.start(1, ride)
     card = _schema.Action(kind="Coach_Profile", summary="Add the niggle", reason="You said so",
@@ -157,7 +155,7 @@ def test_chat_card_sets_the_intensity_mix(fake, ride, monkeypatch):
 
 
 def test_credit_run_out_pauses_the_coach(fake, ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     response = httpx.Response(402, request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
     fake.replies = [anthropic.APIStatusError("no credit", response=response,
                                              body={"error": {"message": "Your credit balance is too low"}})]  # fmt: skip
@@ -170,7 +168,7 @@ def test_credit_run_out_pauses_the_coach(fake, ride):
 
 
 def test_no_key_means_no_call(ride):
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     with pytest.raises(api.CoachPaused, match="Anthropic key"):
         api.start(1, ride)
 
@@ -178,7 +176,7 @@ def test_no_key_means_no_call(ride):
 def test_home_lists_ready_rides_and_notes_until_seen(fake, ride, monkeypatch):
     monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
     assert [n["kind"] for n in api.needs_you(1)] == ["ready"]
-    activities.set_input(1, ride, label="group")
+    activities.set_input(1, ride, label="unstructured")
     fake.replies = [_schema.Check(note=note())]
     api.start(1, ride)
     (line,) = api.needs_you(1)

@@ -9,7 +9,7 @@ from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.health import api as health
 
-AEROBIC_TAG = "endurance"  # v1 progress.py: only rides the athlete labels Endurance count for the aerobic trends
+AEROBIC_KIND = "endurance"  # rides the data shows were steady aerobic riding (JP 11 Dec; v1 read the label)
 HEALTH_KEYS = {"hrv": "hrv_overnight_ms", "rhr": "resting_hr", "sleep": "sleep_s", "overnight_hr": "overnight_hr",
                "breathing": "breathing_brpm", "steps": "steps"}  # fmt: skip
 
@@ -60,7 +60,7 @@ def load(athlete_id: int) -> History:
             best = {p["duration_s"]: p["watts"] for p in (b.get("cycling") or {}).get("best_power", [])}
             if best.get(1200):
                 h.best_20min.append((day, best[1200]))
-        if given.get("label") == AEROBIC_TAG and analysis.tag_check(athlete_id, item["id"])["counts"]:
+        if analysis.kind(athlete_id, item["id"]) == AEROBIC_KIND:
             for b in bundles:
                 c = b.get("cycling")
                 if c:

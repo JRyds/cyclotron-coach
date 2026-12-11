@@ -2,6 +2,11 @@
 {% block title %}Home · CycloTron Coach{% endblock %}
 {% block content %}
 <h1>Home</h1>
+<p class="sync-line text-label">{% if sync.syncing %}<span class="warning">Sync running. Refresh in a minute.</span>{% elif synced_ago %}Synced with Garmin {{ synced_ago }}{% else %}Not synced yet{% endif %}</p>
+{% if warn.garmin %}<div class="panel {{ 'error' if warn.garmin.level in ('error', 'missing') else 'warning' }}"><p>{{ warn.garmin.text }} <a href="/settings">Go to Settings</a></p></div>{% endif %}
+{% if warn.errors %}<div class="panel error"><p>{{ warn.errors }} sync error{{ 's' if warn.errors != 1 }} in the last day. See the event log in <a href="/settings">Settings</a>.</p></div>{% endif %}
+{% if warn.missing %}<div class="panel warning"><p>Missing from your numbers: {{ warn.missing | join(', ') }}. Zones and load need them. <a href="/settings/numbers">Add them</a></p></div>{% endif %}
+{% if not warn.storage_ok %}<div class="panel error"><p>Data storage is not writable. Check the volume in ZimaOS.</p></div>{% endif %}
 
 <section aria-labelledby="for-you">
   <h2 id="for-you">For you</h2>
@@ -17,48 +22,48 @@
 <section aria-labelledby="morning">
   <h2 id="morning">This morning</h2>
   <div class="panel figure-row">
-    {% for r in morning %}<div><div class="figure-sub">{{ r.name }}</div>
+    {% for r in morning %}<a href="/history/{{ r.key }}"><div class="figure-sub">{{ r.name }}</div>
       {% if r.value is none %}<div class="muted">No data from Garmin</div>
       {% else %}<div class="figure">{{ r.value }} <span class="text-label">{{ r.unit }}</span></div>{% endif %}
-      {% if r.usual %}<div class="figure-sub">usual {{ r.usual }}</div>{% endif %}</div>{% endfor %}
+      {% if r.usual %}<div class="figure-sub">usual {{ r.usual }}</div>{% endif %}</a>{% endfor %}
   </div>
 </section>
 
 <section aria-labelledby="figures">
   <h2 id="figures">Your figures</h2>
   <div class="card-grid">
-    <div class="card gcard"><div class="figure-sub">FTP</div><div class="figure">{{ figures.ftp | figure }} <span class="text-label">W</span></div>
-      {% if day and day.estimated_ftp %}<div class="figure-sub">estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">CP and W′</div>
+    <a class="card gcard" href="/history/ftp"><div class="figure-sub">FTP</div><div class="figure">{{ figures.ftp | figure }} <span class="text-label">W</span></div>
+      {% if day and day.estimated_ftp %}<div class="figure-sub">estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</div>{% endif %}</a>
+    <a class="card gcard" href="/history/cp"><div class="figure-sub">CP and W′</div>
       {% if figures.cp %}<div class="figure">{{ figures.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.w_prime | figure(1) }} kJ, tested</div>
       {% elif figures.cp_from_rides %}<div class="figure">{{ figures.cp_from_rides.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ, from rides</div>
-      {% else %}<div class="muted">Not enough rides yet</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">Max HR</div><div class="figure">{{ figures.max_hr | figure }} <span class="text-label">bpm</span></div></div>
-    <div class="card gcard"><div class="figure-sub">Weight</div>
+      {% else %}<div class="muted">Not enough rides yet</div>{% endif %}</a>
+    <a class="card gcard" href="/history/max_hr"><div class="figure-sub">Max HR</div><div class="figure">{{ figures.max_hr | figure }} <span class="text-label">bpm</span></div></a>
+    <a class="card gcard" href="/history/weight"><div class="figure-sub">Weight</div>
       {% if figures.weight %}<div class="figure">{{ figures.weight.value | figure(1) }} <span class="text-label">kg</span></div><div class="figure-sub">{{ figures.weight.valid_from | day }}</div>
-      {% else %}<div class="muted">No weight from Garmin</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">Fitness, fatigue, form</div>
+      {% else %}<div class="muted">No weight from Garmin</div>{% endif %}</a>
+    <a class="card gcard" href="/history/fitness"><div class="figure-sub">Fitness, fatigue, form</div>
       {% if day and day.fitness is not none %}<div class="figure">{{ day.fitness | figure }} / {{ day.fatigue | figure }} / {{ day.form | figure }}</div>
       {% if day.settling %}<div class="figure-sub">Still settling: under 6 weeks of history</div>{% endif %}
-      {% else %}<div class="muted">No load yet</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">7-day load</div>
+      {% else %}<div class="muted">No load yet</div>{% endif %}</a>
+    <a class="card gcard" href="/history/load_7d"><div class="figure-sub">7-day load</div>
       {% if day and day.load_7d is not none %}<div class="figure">{{ day.load_7d | figure }}</div>
       <div class="figure-sub">{% if day.usual_load %}usual {{ day.usual_load | figure }}{% else %}no usual load yet{% endif %}</div>
-      {% else %}<div class="muted">No load yet</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">Fitness line</div>
+      {% else %}<div class="muted">No load yet</div>{% endif %}</a>
+    <a class="card gcard" href="/history/fitness_line"><div class="figure-sub">Fitness line</div>
       {% if day and day.fitness_line is not none %}<div class="figure">{{ '%+.1f' % day.fitness_line }} <span class="text-label">%</span></div>
       <div class="figure-sub">watts at set HR {{ day.watts_at_set_hr | figure }} W, set HR {{ day.set_hr | figure }} bpm</div>
-      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">Durability</div>
+      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</a>
+    <a class="card gcard" href="/history/durability"><div class="figure-sub">Durability</div>
       {% if figures.durability %}<div class="figure">{{ figures.durability.min20 | figure }} <span class="text-label">W</span></div>
       <div class="figure-sub">best 20 min after 10 kJ/kg, {{ figures.durability.date | day }}</div>
-      {% else %}<div class="muted">Needs a long ride with power</div>{% endif %}</div>
+      {% else %}<div class="muted">Needs a long ride with power</div>{% endif %}</a>
     <div class="card gcard"><div class="figure-sub">Cycling VO2 max</div>
       {% if figures.vo2max %}<div class="figure">{{ figures.vo2max.ml_kg_min | figure(1) }}</div><div class="figure-sub">ml/kg/min, from the best 5 minutes in 6 weeks</div>
       {% else %}<div class="muted">Needs power and weight</div>{% endif %}</div>
-    <div class="card gcard"><div class="figure-sub">Efficiency factor</div>
+    <a class="card gcard" href="/history/ef"><div class="figure-sub">Efficiency factor</div>
       {% if figures.ef %}<div class="figure">{{ figures.ef | figure(2) }}</div><div class="figure-sub">median of {{ figures.ef_n }} endurance rides, 6 weeks</div>
-      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</div>
+      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</a>
   </div>
 </section>
 

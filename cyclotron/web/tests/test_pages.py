@@ -1,47 +1,12 @@
 """The pages end to end with FastAPI's test client: sign-up, first-login setup, Home, Activities and the activity
 page. Garmin and the coach are stood in for at their interfaces; nothing leaves the machine."""
 
-import re
-
-import pytest
-from fastapi.testclient import TestClient
-
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.coach import api as coach
-from cyclotron.garmin import api as garmin
 from cyclotron.platform import api as platform
-from cyclotron.sync import api as sync
-from cyclotron.web import api
+from cyclotron.web.tests.conftest import post, token
 from tests import fit_samples
-
-
-@pytest.fixture
-def client(monkeypatch):
-    monkeypatch.setattr(garmin, "check_key", lambda athlete_id: None)
-    monkeypatch.setattr(sync, "on_key_saved", lambda athlete_id: None)
-    monkeypatch.setattr(sync, "on_open", lambda athlete_id: False)
-    with TestClient(api.create_app(background=False)) as c:
-        yield c
-
-
-def token(page) -> str:
-    return re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
-
-
-def post(c, path: str, data: dict, page_path: str):
-    return c.post(path, data={**data, "csrf_token": token(c.get(page_path))}, follow_redirects=True)
-
-
-@pytest.fixture
-def signed_in(client):
-    post(client, "/signup", {"username": "jp", "password": "a long password 1", "again": "a long password 1"},
-         "/signup")  # fmt: skip
-    page = post(client, "/setup", {"name": "JP", "time_zone": "Europe/Berlin", "sex": "male",
-                                   "birth_date": "1980-05-01", "ftp": "250", "max_hr": "185",
-                                   "garmin_key": "garmin-key", "power_meter": "1"}, "/setup")  # fmt: skip
-    assert "About your riding" in page.text
-    return client
 
 
 def test_login_needed_and_first_account_signs_up(client):
@@ -70,18 +35,20 @@ def ride() -> int:
     return aid
 
 
-def test_activity_page_asks_for_a_label_then_coaches(signed_in, monkeypatch):
+def test_activity_page_asks_what_you_set_out_to_do_then_coaches(signed_in, monkeypatch):
     aid = ride()
     page = signed_in.get(f"/activities/{aid}")
     assert "Save and get coaching" in page.text and "Open in Garmin Connect" in page.text
-    post(signed_in, f"/activities/{aid}/input", {"label": "group", "rpe": "6"}, f"/activities/{aid}")
+    assert "What did you set out to do?" in page.text and "Critical power test" in page.text
+    post(signed_in, f"/activities/{aid}/input", {"intent": "test", "test": "test_cp", "rpe": "6"}, f"/activities/{aid}")
+    assert activities.get_input(1, aid)["label"] == "test_cp"
     page = signed_in.get(f"/activities/{aid}")
     assert "Save and get coaching" in page.text
     called = []
     monkeypatch.setattr(coach, "start", lambda athlete_id, activity_id: called.append(activity_id) or "note")
-    post(signed_in, f"/activities/{aid}/input", {"label": "group", "rpe": "7"}, f"/activities/{aid}")
+    post(signed_in, f"/activities/{aid}/input", {"intent": "unstructured", "rpe": "7"}, f"/activities/{aid}")
     assert called == []  # plain Save doesn't coach
-    post(signed_in, f"/activities/{aid}/input", {"label": "group", "then": "coach"}, f"/activities/{aid}")
+    post(signed_in, f"/activities/{aid}/input", {"intent": "unstructured", "then": "coach"}, f"/activities/{aid}")
     assert called == [aid]  # one step: saved and coached
     listing = signed_in.get("/activities")
     assert listing.status_code == 200 and f"/activities/{aid}" in listing.text
@@ -89,7 +56,9 @@ def test_activity_page_asks_for_a_label_then_coaches(signed_in, monkeypatch):
 
 def test_coach_paused_shows_its_reason(signed_in, monkeypatch):
     aid = ride()
-    page = post(signed_in, f"/activities/{aid}/input", {"label": "group", "then": "coach"}, f"/activities/{aid}")
+    page = post(
+        signed_in, f"/activities/{aid}/input", {"intent": "unstructured", "then": "coach"}, f"/activities/{aid}"
+    )
     assert "Anthropic key" in page.text  # no key saved: the coach says so and nothing breaks
 
 
@@ -103,12 +72,17 @@ def test_settings_and_coach_pages_open(signed_in):
 
 def test_profile_form_saves_the_mix_and_shows_it_again(signed_in):
     data = {"first": "1", "intensity_mix": "pyramidal", "company": "solo", "day_Monday": "1", "day_Saturday": "1",
-            "long_day": "Saturday", "bike0": "Roubaix", "no_injuries": "1", "goal_type": "general",
-            "goal_text": "Ride stronger", "input_level": "suggestions", "other": "Strength work\nWalking"}  # fmt: skip
+            "long_day": "Saturday", "bike0": "Roubaix", "bike0_power": "yes", "bike1": "Tarmac", "bike2": "Gravel",
+            "no_injuries": "1", "goal0_type": "general", "goal0_text": "Ride stronger", "goal1_type": "event",
+            "goal1_text": "Mallorca 312", "input_level": "suggestions", "other0": "Strength work",
+            "other0_notes": "twice a week", "other1": "Walking"}  # fmt: skip
     page = post(signed_in, "/settings/profile", data, "/setup/profile")
     assert "Finish setup" not in page.text and "No mix chosen" not in page.text  # back on Home with the mix set
     again = signed_in.get("/settings/profile").text
     assert 'value="pyramidal" selected' in again and "Roubaix" in again and "Strength work" in again
+    assert "Gravel" in again and "Mallorca 312" in again and "twice a week" in again  # no cap on the lists
+    assert 'name="bike3"' in again and 'name="goal2_text"' in again  # one empty row to add another
+    assert "Reviews only: reviews your rides" in again  # every option explained
 
 
 def test_sign_up_closes_itself_at_the_second_account(signed_in):
@@ -121,7 +95,7 @@ def test_sign_up_closes_itself_at_the_second_account(signed_in):
 
 def test_open_questions_show_once_with_why_asked(signed_in, monkeypatch):
     aid = ride()
-    activities.set_input(1, aid, label="group")
+    activities.set_input(1, aid, label="unstructured")
     q = {"id": 7, "kind": "question", "role": "coach", "text": "Was the stop planned?", "paired": False, "open": True,
          "answer": None, "body": {"changes": "how the second hour reads"}, "actions": [], "package_id": None}  # fmt: skip
     found = {"id": 1, "messages": [q], "questions": [q], "has_note": False, "note_stale": False, "note_due": False}

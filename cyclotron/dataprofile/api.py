@@ -4,7 +4,7 @@ day. Every function takes athlete_id first."""
 import json
 from datetime import date, datetime
 
-from cyclotron.activities import api as activities
+from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.dataprofile import _more, _parts, _rides
 from cyclotron.platform import api as platform
@@ -26,7 +26,7 @@ def build(athlete_id: int, day: date) -> dict:
         "athlete": {k: (values.get(k) or {}).get("value") for k in ("weight", "max_hr")},
         "records": best,
         "coverage": _parts.coverage(rides, best),
-        "typical": _parts.typical(rides, day, activities.TAG_NAMES),
+        "typical": _parts.typical(rides, day, analysis.KIND_NAMES),
         "aerobic": _parts.aerobic(rides, day, trend_day, durability),
         "capacity": _more.capacity(athlete_id, rides, day),
         "load": _more.load(rides, day, trend_day),

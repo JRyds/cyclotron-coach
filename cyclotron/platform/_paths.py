@@ -28,3 +28,14 @@ def local_tz() -> ZoneInfo:
 
 def now_local() -> datetime:
     return datetime.now(local_tz())
+
+
+def data_writable() -> bool:
+    """Whether the data folder can be written to (v1 web.data_dir_writable), for Home's storage warning."""
+    try:
+        probe = data_path() / ".write-check"
+        probe.write_text("ok")
+        probe.unlink()
+        return True
+    except OSError:
+        return False

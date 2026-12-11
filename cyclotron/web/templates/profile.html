@@ -17,7 +17,7 @@
     {{ text('current_notes', 'Your typical week now', '', 2) }}
     <div class="form-field"><label for="style">How you train</label>{{ pick('style', choices['style']) }}</div>
     <div class="form-field"><label for="intensity_mix">Intensity mix</label>{{ pick('intensity_mix', choices.intensity_mix) }}
-      <p class="field-help">Pyramidal: mostly easy, some tempo and threshold, a little above. Polarised: mostly easy, the rest hard, little in between. Threshold: a lot of tempo and threshold. Home tracks your rides against it.</p></div>
+      <p class="field-help">{{ help.intensity_mix }}</p></div>
     {{ text('preference_notes', 'Anything else about how you like to train', '', 2) }}
   </section>
   <section class="panel"><h2>Training days</h2>
@@ -28,30 +28,44 @@
   <section class="panel"><h2>Indoors and bikes</h2>
     {{ text('trainer', 'Indoor trainer', 'For example a smart trainer, rollers, none.') }}
     {{ text('power_source', 'Power indoors comes from', 'For example the trainer, power pedals.') }}
-    <div class="form-field"><label for="erg">Do you ride in ERG mode?</label>{{ pick('erg', ('yes', 'no')) }}</div>
-    {% for n in bikes %}{{ text('bike' ~ n, 'Bike ' ~ (n + 1)) }}
-    {{ text('bike' ~ n ~ '_fit', 'Bike ' ~ (n + 1) ~ ' fit numbers (optional)', '', 2) }}{% endfor %}
+    <div class="form-field"><label for="erg">Do you ride in ERG mode?</label>{{ pick('erg', ('yes', 'no')) }}
+      <p class="field-help">{{ help.erg }}</p></div>
+    {% for n in bikes %}<fieldset class="item-group"><legend>{{ v['bike' ~ n] or 'Add a bike' }}</legend>
+    {{ text('bike' ~ n, 'Name', 'Clear the name to remove this bike.' if v['bike' ~ n] else 'Leave empty if none.') }}
+    <div class="form-field"><label for="bike{{ n }}_power">Power meter</label><select id="bike{{ n }}_power" name="bike{{ n }}_power">
+      <option value="no">No power meter</option><option value="yes"{% if v['bike' ~ n ~ '_power'] == 'yes' %} selected{% endif %}>Has a power meter</option></select></div>
+    {{ text('bike' ~ n ~ '_notes', 'Notes (optional)') }}
+    {{ text('bike' ~ n ~ '_fit', 'Fit numbers (optional)', '', 2) }}</fieldset>{% endfor %}
+    <p class="field-help">Save to get a row for another bike.</p>
     {{ text('biomechanics', 'Bike fit or biomechanics notes', '', 2) }}
   </section>
   <section class="panel"><h2>Injuries and other activities</h2>
     <div class="form-field"><label><input type="checkbox" name="no_injuries" value="1"{% if v.no_injuries %} checked{% endif %}> No injuries or niggles</label></div>
-    {% for n in injuries %}{{ text('injury' ~ n, 'Injury or niggle ' ~ (n + 1) ~ ': where') }}
+    {% for n in injuries %}<fieldset class="item-group"><legend>{{ v['injury' ~ n] or 'Add an injury or niggle' }}</legend>
+    {{ text('injury' ~ n, 'Where', 'Clear it to remove this one.' if v['injury' ~ n] else '') }}
     <div class="form-field"><label for="injury{{ n }}_status">Current or past</label>{{ pick('injury' ~ n ~ '_status', ('current', 'past')) }}</div>
-    {{ text('injury' ~ n ~ '_notes', 'Notes') }}{% endfor %}
-    {{ text('other', 'Other activities that matter', 'One per line, for example strength work, walking.', 2) }}
+    {{ text('injury' ~ n ~ '_notes', 'Notes') }}</fieldset>{% endfor %}
+    {% for n in others %}<fieldset class="item-group"><legend>{{ v['other' ~ n] or 'Add another activity that matters' }}</legend>
+    {{ text('other' ~ n, 'Activity', 'For example strength work, walking.' if not v['other' ~ n] else 'Clear it to remove this one.') }}
+    {{ text('other' ~ n ~ '_notes', 'Notes (optional)') }}</fieldset>{% endfor %}
+    <p class="field-help">Save to get a row for another one.</p>
   </section>
-  <section class="panel"><h2>Goal</h2>
-    <div class="form-field"><label for="goal_type">Kind of goal</label>{{ pick('goal_type', choices.goal_type) }}</div>
-    {{ text('goal_text', 'Your goal in your words', '', 2) }}
-    <div class="form-field"><label for="goal_measure">For a figure goal, which figure</label>{{ pick('goal_measure', measures.keys() | list, measures) }}</div>
-    {{ text('goal_target', 'Target', 'For example 250 W or a sportive name.') }}
-    <div class="form-field"><label for="goal_by">By</label><input id="goal_by" name="goal_by" type="date" value="{{ v.goal_by or '' }}"></div>
+  <section class="panel"><h2>Goals</h2>
+    {% for n in goals %}<fieldset class="item-group"><legend>{{ v['goal' ~ n ~ '_text'] or v['goal' ~ n ~ '_target'] or 'Add a goal' }}</legend>
+    <div class="form-field"><label for="goal{{ n }}_type">Kind of goal</label>{{ pick('goal' ~ n ~ '_type', choices.goal_type) }}</div>
+    {{ text('goal' ~ n ~ '_text', 'Your goal in your words', 'Clear the words and target to remove this goal.' if v['goal' ~ n ~ '_text'] else '', 2) }}
+    <div class="form-field"><label for="goal{{ n }}_measure">For a figure goal, which figure</label>{{ pick('goal' ~ n ~ '_measure', measures.keys() | list, measures) }}</div>
+    {{ text('goal' ~ n ~ '_target', 'Target', 'For example 250 W or a sportive name.') }}
+    <div class="form-field"><label for="goal{{ n }}_by">By</label><input id="goal{{ n }}_by" name="goal{{ n }}_by" type="date" value="{{ v['goal' ~ n ~ '_by'] or '' }}"></div></fieldset>{% endfor %}
+    <p class="field-help">Save to get a row for another goal.</p>
   </section>
   <section class="panel"><h2>How the coach talks to you</h2>
     <div class="form-field"><label for="input_level">What the coach does</label>{{ pick('input_level', options.input_level) }}
-      <p class="field-help">Suggestions: it proposes changes and you accept or decline each one.</p></div>
-    <div class="form-field"><label for="detail">Detail</label>{{ pick('detail', options.detail) }}</div>
-    <div class="form-field"><label for="encouragement">Encouragement</label>{{ pick('encouragement', options.encouragement) }}</div>
+      <p class="field-help">{{ help.input_level }}</p></div>
+    <div class="form-field"><label for="detail">Detail</label>{{ pick('detail', options.detail) }}
+      <p class="field-help">{{ help.detail }}</p></div>
+    <div class="form-field"><label for="encouragement">Encouragement</label>{{ pick('encouragement', options.encouragement) }}
+      <p class="field-help">{{ help.encouragement }}</p></div>
     {{ text('notes', 'Anything else the coach should know', '', 3) }}
   </section>
   <button type="submit" class="wide-button">{% if first %}Save and go to Home{% else %}Save{% endif %}</button>

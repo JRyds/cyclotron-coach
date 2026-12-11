@@ -4,13 +4,14 @@
 from datetime import date
 
 from cyclotron.activities import api as activities
-from cyclotron.analysis import _process, _store, _tag_check
+from cyclotron.analysis import _hr_check, _process, _store
+from cyclotron.analysis._hr_check import KIND_NAMES
 from cyclotron.analysis._process import PROCESSING_VERSION
 from cyclotron.analysis._store import best_efforts, cp_from_rides, hr_minutes
 from cyclotron.platform import api as platform
 
-__all__ = ["PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "fill_waiting", "hr_minutes", "process",
-           "reprocess_from", "tag_check"]  # fmt: skip
+__all__ = ["KIND_NAMES", "PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "fill_waiting", "hr_minutes", "process",
+           "reprocess_from", "hr_check", "kind"]  # fmt: skip
 
 
 def process(athlete_id: int, activity_id: int) -> bool:
@@ -42,13 +43,17 @@ def reprocess_from(athlete_id: int, day: date | None) -> int:
     return sum(process(athlete_id, a["id"]) for a in items)
 
 
-def tag_check(athlete_id: int, activity_id: int) -> dict:
-    """{check, counts}: the ride's label check (None when not checked) and whether it counts in comparisons."""
+def hr_check(athlete_id: int, activity_id: int):
+    """The ride's heart-rate check (open until the athlete answers), or None when it isn't flagged."""
     found = _store.bundles(athlete_id, activity_id)
     given = activities.get_input(athlete_id, activity_id)
-    off_day = bool(given.get("off_day"))
-    check = _tag_check.result(found[0], given.get("label"), off_day, given.get("kept_label")) if found else None
-    return {"check": check, "counts": _tag_check.counts(check, off_day)}
+    return _hr_check.result(found[0], bool(given.get("check_answered")), given.get("check_note")) if found else None
+
+
+def kind(athlete_id: int, activity_id: int) -> str | None:
+    """What kind of ride the data shows (easy, endurance, tempo, ..., mixed), or None."""
+    found = _store.bundles(athlete_id, activity_id)
+    return _hr_check.kind(found[0]) if found else None
 
 
 def fill_waiting(athlete_id: int) -> date | None:
