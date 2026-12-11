@@ -35,8 +35,12 @@ Rules for all work: `docs/gemini/rules.md`. Where this file and a task brief dis
 | 3 | 2.1 `suggestions` module | `docs/gemini/task-2.1-modules.md` | `gemini/2.1-suggestions` | No | not started |
 | 4 | 2.1 `flags` module | `docs/gemini/task-2.1-modules.md` | `gemini/2.1-flags` (based on 3) | No | not started |
 | 5 | 2.1 and 2.2 design drafts for JP (weekly summary package, zone check route, calendar screens) | `docs/gemini/task-design-drafts.md` | live branch, docs only | Docs only | not started |
+| 6 | 2.1 weekly summary (`coach` thread kind) built from the task 5 draft, choices marked for JP | `docs/gemini/task-2.1-more.md` | `gemini/2.1-weekly` | No | after 5 |
+| 7 | 2.1 screens: Home "For you" notices for flags and suggestions, Accept/Decline cards, "Ask the coach" (D4) | `docs/gemini/task-2.1-more.md` | `gemini/2.1-web` (based on 4) | No | after 4 |
+| 8 | Check: every v2 page side by side with v1's final page; list layout differences | `docs/gemini/task-2.1-more.md` | live branch, report only | Report only | any time |
+| 9 | Check: every annex row owned by a 2.0 module is in the code (D3 traceability) | `docs/gemini/task-2.1-more.md` | live branch, report only | Report only | any time |
 Not in these 72 hours (Lead's call): `calendar` code (2.2) and `dispatch` code (2.3). Their screens and design need
-JP's sign-off first, and `dispatch` waits for task 2's result. Do 1 whenever JP has issues; otherwise 2, then 3 to 5.
+JP's sign-off first, and `dispatch` waits for task 2's result. Do 1 whenever JP has issues and 2 when JP is free for the live test; otherwise 3 to 9 in order.
 
 ## 5. Decisions (Lead, 11 Dec)
 1. **2.3 route: Intervals.icu first, if the task 2 test passes.** JP and Sofia have accounts; it uses Garmin's
