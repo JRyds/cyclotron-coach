@@ -4,6 +4,7 @@ Pages only display; figures come from other modules' interfaces and coaching fro
 """
 
 import hmac
+import re
 import secrets
 from datetime import datetime
 from pathlib import Path
@@ -117,7 +118,14 @@ def day_text(value) -> str:
     return datetime.fromisoformat(str(value)[:10]).strftime("%a %d %b %Y")
 
 
+def steps(text) -> list[str]:
+    """ "1. Warm up. 2. Start at 50 W." as its numbered steps, for a list; text without numbers stays one item."""
+    parts = [p.strip() for p in re.split(r"(?:^|\s)\d{1,2}\.\s+", str(text or "")) if p.strip()]
+    return parts or [str(text or "")]
+
+
 templates.env.filters["duration"] = duration
+templates.env.filters["steps"] = steps
 templates.env.filters["figure"] = figure
 templates.env.filters["day"] = day_text
 templates.env.filters["km"] = lambda m: "-" if m is None else f"{m / 1000:.1f} km"

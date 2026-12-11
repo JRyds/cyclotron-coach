@@ -69,7 +69,7 @@ def home(request: Request, mix_window: str = Query("28", alias="mix")):
     }  # fmt: skip
     return render(
         request, "home.html", me=me, today=today, day=day, figures=figures,
-        for_you=coach.needs_you(athlete_id), needs_profile=athletes.coach_profile(athlete_id) is None,
+        for_you=coach.needs_you(athlete_id), needs_profile=athletes.coach_profile(athlete_id) is None or not athlete.get("intensity_mix"),
         morning=morning(athlete_id, today, profile), mix=mix(day, athlete.get("intensity_mix"), window),
         mix_window=window, mix_windows=MIX_WINDOWS, chosen_mix=athlete.get("intensity_mix"),
         latest=activities.list(athlete_id)[:LATEST], sync=sync.status(athlete_id),

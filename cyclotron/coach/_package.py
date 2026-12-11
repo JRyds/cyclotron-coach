@@ -26,6 +26,9 @@ def system(kind: str) -> list[dict]:
     """House rules, then the coaching methods (D2), then for the first-login chat its own instructions."""
     names = ("house.md", "methods.md") + (("onboarding.md",) if kind == "onboarding" else ())
     text = "\n".join((HERE / name).read_text(encoding="utf-8") for name in names)
+    text += "\n\nThe coach profile's section names, the only keys a coach_profile action may use: " + ", ".join(
+        athletes.SECTIONS
+    )  # from athletes, so there is one list
     return [{"type": "text", "text": text, "cache_control": CACHED}]
 
 
@@ -117,7 +120,7 @@ def activity_package(athlete_id: int, item: dict) -> dict:
             "notes": given.get("notes"),
             "rpe": given.get("rpe"),
             "rpe_source": given.get("rpe_source"),
-            "feel": given.get("feel"),
+            "feel": activities.feel_name(given.get("feel")),  # the word, as v1 sent it ("Feel Weak"), not 0-100
             "feel_source": given.get("feel_source"),
             "off_day": bool(given.get("off_day")),
         },  # fmt: skip

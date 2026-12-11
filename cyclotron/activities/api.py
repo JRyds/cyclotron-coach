@@ -9,6 +9,7 @@ from cyclotron.activities._input import (
     TAG_NAMES,
     TAGS,
     answer_check as answer_check,
+    feel_name,
     get as get_input,
     set_input as set_input,
 )
@@ -33,6 +34,7 @@ __all__ = [
     "TAG_NAMES",
     "add_from_fit",
     "answer_check",
+    "feel_name",
     "fit_file",
     "food_kj",
     "get",

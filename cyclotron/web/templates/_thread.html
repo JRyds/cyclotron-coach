@@ -1,31 +1,32 @@
-{# One conversation: questions, answers, notes and replies, each coach message with its cards and What the coach saw.
-   Needs: thread, back (the page to come back to). #}
+{# One conversation, laid out as v1's coach card (_coach_notes.html, _coach_thread.html): the coach's questions each
+   with why it asks and the answer under it; the newest note with its headline and opening on show and the rest
+   behind Read the full note; earlier notes folded; replies after. Open questions are answered in the form on the
+   page, so they don't show here. Needs: thread, back (the page to come back to). #}
 <div class="chat">
-{% for m in thread.messages %}
-  {% if m.kind == 'note' %}
-  <article class="panel coach-card{% if m.stale %} warning{% endif %}" id="note-{{ m.id }}">
-    {% if m.superseded %}<p class="text-label">An earlier version of the note.</p>
-    {% elif m.stale %}<p class="text-label">Out of date: the label, notes, RPE, feel or the figures have changed since. Get coaching writes a new note and keeps this one.</p>{% endif %}
-    <h2>{{ m.body.headline }}</h2>
-    <p>{{ m.body.opening }}</p>
-    {% if m.body.summary %}<p class="muted">{{ m.body.summary }}</p>{% endif %}
-    {% for s in m.body.sections %}
-      <h3>{{ s.title }}</h3>
-      <p class="text-body">{{ s.body }}</p>
-      {% set t = (m.tables or {}).get(s.table) %}
-      {% if t and t.rows %}<div class="table-scroll wide"><table>
-        <tr>{% for h in t.heads %}<th>{{ h }}</th>{% endfor %}</tr>
-        {% for r in t.rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '-' }}</td>{% endfor %}</tr>{% endfor %}
-      </table></div>{% endif %}
-    {% endfor %}
-    {% if m.body.conditions %}<h3>How you came in</h3><p>{{ m.body.conditions }}</p>
-      {% if m.conditions %}<table class="kv">{% for r in m.conditions %}<tr><td>{{ r.name }}</td><td>{{ r.value }}</td><td class="muted">{{ ('usual ' ~ r.usual) if r.usual else '' }}</td><td>{{ r.against or '' }}</td></tr>{% endfor %}</table>{% endif %}
-    {% endif %}
-    {% if m.body.looking_ahead %}<h3>Looking ahead</h3><p>{{ m.body.looking_ahead }}</p>{% endif %}
+{% for m in thread.messages if not m.paired and not m.open %}
+  {% if m.kind == 'question' %}
+  {% if not loop.previtem or loop.previtem.kind != 'question' %}<h3>The coach asked</h3>{% endif %}
+  <div class="thread-item">
+    <p><span class="who">Coach</span><br>{{ m.text }}</p>
+    {% if m.body and m.body.changes %}<p class="text-label">Why I'm asking: {{ m.body.changes }}</p>{% endif %}
+    {% if m.answer %}<p class="reply"><span class="who">You</span><br>{{ m.answer.text if m.answer.text != '(skipped)' else 'Skipped.' }}</p>{% endif %}
+  </div>
+  {% elif m.kind == 'note' and m.superseded %}
+  <details class="coach-more">
+    <summary>Earlier note: {{ m.body.headline }}</summary>
+    {% set n = m %}{% include "_note.html" %}
+  </details>
+  {% elif m.kind == 'note' %}
+  <article class="coach-note" id="note-{{ m.id }}">
+    {% if m.stale %}<p class="text-label warning">Out of date: the label, notes, RPE, feel or the figures have changed since. Getting coaching again writes a new note and keeps this one.</p>{% endif %}
+    <p class="figure coach-summary">{{ m.body.headline }}</p>
+    <p class="text-body">{{ m.body.opening }}</p>
+    <details class="coach-more">
+      <summary>Read the full note</summary>
+      {% set n = m %}{% include "_note.html" %}
+    </details>
     {% include "_cards.html" %}
   </article>
-  {% elif m.kind == 'question' %}
-  <div class="bubble coach">{{ m.text }}{% if m.body and m.body.changes %}<br><span class="text-label">Would change: {{ m.body.changes }}</span>{% endif %}</div>
   {% else %}
   <div class="bubble {{ m.role }}">{{ m.text }}
     {% if m.role == 'coach' %}{% include "_cards.html" %}{% endif %}</div>

@@ -1,0 +1,21 @@
+{# The body of a note below its headline and opening (v1 _coach_notes.html): summary, sections with the tables the
+   app built, conditions and recovery, looking ahead. Needs: n (the note message). #}
+{% if n.body.summary %}<p>{{ n.body.summary }}</p>{% endif %}
+{% for s in n.body.sections %}
+  <h3>{{ s.title }}</h3>
+  {% set t = (n.tables or {}).get(s.table) %}
+  {% if t and t.rows %}<div class="table-scroll wide" role="region" aria-label="{{ s.title }}" tabindex="0"><table>
+    <thead><tr>{% for h in t.heads %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in t.rows %}<tr>{% for v in r %}<td>{{ v if v is not none else '' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+  <p>{{ s.body }}</p>
+{% endfor %}
+{% if n.body.conditions %}
+  <h3>Conditions and recovery</h3>
+  <p>{{ n.body.conditions }}</p>
+  {% if n.conditions %}<div class="table-scroll" role="region" aria-label="Conditions" tabindex="0"><table>
+    <thead><tr><th scope="col">Reading</th><th scope="col">That day</th><th scope="col">Usual</th><th scope="col">Compared with usual</th></tr></thead>
+    <tbody>{% for r in n.conditions %}<tr><th scope="row">{{ r.name }}</th><td>{{ r.value }}</td><td>{{ r.usual or '' }}</td><td>{{ r.against or '' }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% endif %}
+{% endif %}
+{% if n.body.looking_ahead %}<h3>Looking ahead</h3><p>{{ n.body.looking_ahead }}</p>{% endif %}

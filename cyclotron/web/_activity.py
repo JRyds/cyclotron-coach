@@ -47,7 +47,8 @@ def activity_page(request: Request, activity_id: int):
     tag = analysis.tag_check(me["id"], activity_id)["check"]
     given = activities.get_input(me["id"], activity_id)
     why_not = coach.why_not(me["id"], item, label_coming=True)  # the label is chosen in the same form
-    return render(request, "activity.html", me=me, item=item, given=given,
+    names = {key: name for _, tags in activities.TAG_GROUPS for key, name, _ in tags}
+    return render(request, "activity.html", me=me, item=item, given=given, label_name=names.get(given.get("label"), "No label"),
                   thread=t, why_not=why_not, tag_check=tag, tag_groups=activities.TAG_GROUPS,
                   feel_choices=activities.FEEL_CHOICES, connect=CONNECT)  # fmt: skip
 
@@ -106,7 +107,7 @@ def get_coaching(request: Request, activity_id: int):
 async def answers(request: Request, activity_id: int):
     me = need_user(request)
     form = await request.form()
-    said = {int(k[2:]): str(v) for k, v in form.items() if k.startswith("q-")}
+    said = {} if form.get("send") == "anyway" else {int(k[2:]): str(v) for k, v in form.items() if k.startswith("q-")}
     return _coach(request, activity_id, lambda: coach.answer(me["id"], activity_id, said))
 
 

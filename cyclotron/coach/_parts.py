@@ -70,7 +70,7 @@ def summary(athlete_id: int, item: dict) -> dict:
         "intensity_factor": cyc.get("intensity_factor"), "tss": cyc.get("tss"), "trimp": hr.get("trimp"),
         "avg_hr_bpm": (b.get("session") or {}).get("avg_heart_rate_bpm"), "efficiency_factor":
         cyc.get("efficiency_factor"), "hr_drift_pct": cyc.get("hr_drift_pct"), "execution_score_pct":
-        execution.get("score_pct"), "rpe": given.get("rpe"), "feel": given.get("feel"),
+        execution.get("score_pct"), "rpe": given.get("rpe"), "feel": activities.feel_name(given.get("feel")),
     }  # fmt: skip
 
 

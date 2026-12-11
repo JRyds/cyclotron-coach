@@ -20,7 +20,8 @@
 {% endif %}
 
 {% set due = not why_not and not (thread and thread.questions) and (not thread or not thread.has_note or thread.note_stale or thread.note_due) %}
-<form method="post" action="/activities/{{ item.id }}/input" class="panel" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+{% set folded = thread and thread.has_note and not thread.note_stale and not thread.note_due %}
+{% set ride_form %}<form method="post" action="/activities/{{ item.id }}/input" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <div class="form-field"><label for="label">Label</label>
     <select id="label" name="label"><option value="">Choose a label</option>
       {% for group, tags in tag_groups %}<optgroup label="{{ group }}">{% for key, name, line in tags %}
@@ -43,29 +44,43 @@
   <button type="submit" class="secondary">Save</button>
   {% endif %}
 </form>
+{% endset %}
+{% set ride %}
+{% if folded %}
+<details class="panel coach-more">
+  <summary>{{ label_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · {{ dict(feel_choices).get(given.feel, given.feel) }}{% endif %}{% if given.notes %} · notes{% endif %} · Edit</summary>
+  {{ ride_form }}
+</details>
+{% else %}<div class="panel">{{ ride_form }}</div>{% endif %}
 {% if why_not %}<p class="muted">{{ why_not }}</p>{% endif %}
-
-<section id="coach" aria-labelledby="coach-h">
-  <h2 id="coach-h">Coaching</h2>
+{% endset %}
+{% set coach_card %}
+<section id="coach" class="panel coach-notes" aria-labelledby="coach-h">
+  <h2 id="coach-h">Coach notes</h2>
   {% set back = '/activities/' ~ item.id ~ '#coach' %}
   {% if thread %}{% include "_thread.html" %}{% endif %}
   {% if thread and thread.questions %}
-  <form method="post" action="/activities/{{ item.id }}/answers" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <form method="post" action="/activities/{{ item.id }}/answers" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h3>Before the note</h3>
+    <p class="text-body">{{ 'The coach has a question' if thread.questions | length == 1 else 'The coach has ' ~ thread.questions | length ~ ' questions' }} about this ride. Answer what you can; a blank answer is skipped.</p>
     {% for q in thread.questions %}<div class="form-field coach-question"><label for="q-{{ q.id }}">{{ q.text }}</label>
-      <textarea id="q-{{ q.id }}" name="q-{{ q.id }}" rows="2"></textarea></div>{% endfor %}
-    <p class="text-label">Leave any you'd rather not answer empty.</p>
-    <button type="submit">Send answers and get the note</button>
+      {% if q.body and q.body.changes %}<p class="text-label" id="why-{{ q.id }}">Why I'm asking: {{ q.body.changes }}</p>{% endif %}
+      <textarea id="q-{{ q.id }}" name="q-{{ q.id }}" rows="3" maxlength="2000"{% if q.body and q.body.changes %} aria-describedby="why-{{ q.id }}"{% endif %}></textarea></div>{% endfor %}
+    <div class="button-row"><button type="submit">Send answers</button>
+      <button type="submit" name="send" value="anyway" class="secondary">Write the note anyway</button></div>
     <p class="working muted" hidden>The coach is writing the note. This usually takes one to three minutes; keep this page open.</p>
   </form>
   {% elif thread and thread.note_due %}<p class="muted">Your answers are saved but the note wasn't written. Press Save and write the note above.</p>
-  {% elif not thread %}<p class="muted">No coaching for this ride yet.</p>
+  {% elif not thread %}<p class="muted">No notes yet for this ride.</p>
   {% endif %}
   {% if thread and thread.has_note and not thread.questions %}
-  <form method="post" action="/activities/{{ item.id }}/reply" class="panel answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <form method="post" action="/activities/{{ item.id }}/reply" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="reply">Reply to the coach</label><textarea id="reply" name="text" rows="3"></textarea>
     <button type="submit">Send</button><p class="working muted" hidden>The coach is answering…</p></form>
   {% endif %}
 </section>
+{% endset %}
+{% if folded %}{{ coach_card }}{{ ride }}{% else %}{{ ride }}{{ coach_card }}{% endif %}
 
 <form method="post" action="/activities/{{ item.id }}/hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">

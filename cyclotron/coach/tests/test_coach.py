@@ -85,6 +85,7 @@ def test_questions_then_answers_then_note(fake, ride):
     t = api.thread(1, activity_id=ride)
     assert t["has_note"] and not t["note_stale"] and t["questions"] == []
     assert [m["kind"] for m in t["messages"]] == ["question", "answer", "note"]
+    assert t["messages"][0]["answer"]["text"] == "A puncture" and t["messages"][1]["paired"]  # shown as a pair
     sent = fake.sent[1]
     assert sent["model"] == "claude-opus-5-5" and sent["output_config"] == {"effort": "high"}
     assert sent["fallbacks"] == "default" and sent["thinking"] == {"type": "adaptive"}
@@ -213,3 +214,17 @@ def test_schemas_fit_structured_output_limits():
 def test_methods_text_is_d2s():
     d2 = (ROOT / "docs/d2/coaching-methods.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
     assert (ROOT / "cyclotron/coach/methods.md").read_text(encoding="utf-8").strip() == d2
+
+
+def test_near_miss_profile_sections_and_feel_words_and_tidy_tables():
+    from cyclotron.activities import api as activities_api
+    from cyclotron.coach import _checks, _conditions
+
+    card = _schema.Action(
+        kind="coach_profile", summary="s", reason="r", content='{"Injuries and niggles": {"none": true}}'
+    )
+    assert _checks.action(card) == [] and list(card.content) == ["injuries"]
+    assert activities_api.feel_name(25) == "Weak" and activities_api.feel_name(60) == "Normal"
+    laps = {"laps": [{"total_timer_time_s": 240.677, "total_distance_m": 1459.37, "avg_power_w": 127.4}]}
+    t = _conditions.placed(laps, {"sections": [{"table": "laps"}]})["laps"]
+    assert t["heads"][:3] == ["Lap", "Time", "Distance km"] and t["rows"][0][:4] == [1, "4:01", "1.46", 127]

@@ -20,6 +20,7 @@ def _talk(athlete_id: int, kind: str, thread_id: int, text: str) -> int:
     reply, package_id, call_id = ask(athlete_id, kind, kind, day, package, msgs, Reply,
                                      lambda r, pkg, known: _checks.reply(r, pkg, known, kind))  # fmt: skip
     _store.add_message(athlete_id, thread_id, "athlete", "chat", text)  # kept only once the coach has answered
+    platform.log(athlete_id, "coach", "ok", f"Coach answered in the {kind} chat", "coach")
     message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, {"figures": reply.figures, "choices": reply.choices},
                                     package_id, call_id)  # fmt: skip
     if reply.action:

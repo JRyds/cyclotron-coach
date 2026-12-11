@@ -33,8 +33,27 @@ def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | Non
         m["stale"] = bool(m["stale"]) or m["superseded"]
     if notes and current is not None and notes[-1]["sources"] != current:
         notes[-1]["stale"] = True
+    _pair(msgs)
     return {**row, "messages": msgs, "questions": _flow.open_questions(msgs), "has_note": bool(notes),
             "note_stale": bool(notes) and notes[-1]["stale"], "note_due": _flow.answered_without_note(msgs)}  # fmt: skip
+
+
+def _pair(msgs: list[dict]) -> None:
+    """Each answered question gets its answer (v1 _coach_thread: question, why it's asked, then the answer under it);
+    the answers it took are marked paired so the page doesn't show them twice. Open questions are marked open: the
+    page shows them only in the answer form."""
+    asked: list[dict] = []
+    for m in msgs:
+        m["answer"], m["paired"], m["open"] = None, False, False
+        if m["kind"] == "question":
+            asked.append(m)
+        elif m["kind"] == "answer" and asked:
+            q = asked.pop(0)
+            q["answer"], m["paired"] = m, True
+        elif m["kind"] == "note":
+            asked = []
+    for q in asked:
+        q["open"] = True
 
 
 def thread_id(athlete_id: int, kind: str) -> int | None:

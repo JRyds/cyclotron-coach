@@ -117,3 +117,15 @@ def test_sign_up_closes_itself_at_the_second_account(signed_in):
          "/signup")  # fmt: skip
     signed_in.post("/logout", data={"csrf_token": token(signed_in.get("/setup"))})
     assert signed_in.get("/signup", follow_redirects=False).status_code in (302, 303, 307)
+
+
+def test_open_questions_show_once_with_why_asked(signed_in, monkeypatch):
+    aid = ride()
+    activities.set_input(1, aid, label="group")
+    q = {"id": 7, "kind": "question", "role": "coach", "text": "Was the stop planned?", "paired": False, "open": True,
+         "answer": None, "body": {"changes": "how the second hour reads"}, "actions": [], "package_id": None}  # fmt: skip
+    found = {"id": 1, "messages": [q], "questions": [q], "has_note": False, "note_stale": False, "note_due": False}
+    monkeypatch.setattr(coach, "thread", lambda athlete_id, activity_id=None, thread_id=None: found)
+    monkeypatch.setattr(coach, "seen", lambda athlete_id, thread_id: None)
+    page = signed_in.get(f"/activities/{aid}").text
+    assert page.count("Was the stop planned?") == 1 and "asking: how the second hour reads" in page

@@ -40,6 +40,15 @@ TAGS = [key for _, tags in TAG_GROUPS for key, _, _ in tags]
 TAG_NAMES = {key: name for _, tags in TAG_GROUPS for key, name, _ in tags}
 TAG_LINES = {key: line for _, tags in TAG_GROUPS for key, _, line in tags}
 FEEL_CHOICES = [(0, "Very weak"), (25, "Weak"), (50, "Normal"), (75, "Strong"), (100, "Very strong")]
+
+
+def feel_name(value) -> str | None:
+    """The feel word for a 0-100 feel value (the Edge's scale), nearest step as v1 activity_format.feel."""
+    if value is None:
+        return None
+    return min(FEEL_CHOICES, key=lambda choice: abs(choice[0] - value))[1]
+
+
 CHECK_ANSWERS = ("off_day", "keep")  # the third answer, change the label, is the input form
 
 

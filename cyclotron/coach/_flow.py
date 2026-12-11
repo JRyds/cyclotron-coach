@@ -157,6 +157,7 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
     answer_, package_id, call_id = ask(athlete_id, "reply", "reply", day, package, msgs, Reply,
                                        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply"))  # fmt: skip
     _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered
+    platform.log(athlete_id, "coach", "ok", f"Coach answered a reply on activity {activity_id}", "coach")
     message_id = _store.add_message(athlete_id, thread_id, "coach", "reply", answer_.text,
                                     {"figures": answer_.figures}, package_id, call_id)  # fmt: skip
     if answer_.action:
