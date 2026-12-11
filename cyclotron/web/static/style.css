@@ -1146,8 +1146,12 @@ body.pop-open { overflow: hidden; }
 .break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }
 /* Milestone 1 diary calendar: disabled date bounds, same-line TRIMP header, clean cards, Day pop-up. */
 .cal-step-off { color: var(--muted); opacity: 0.35; cursor: default; }
-.cal-date a.cal-date-link { width: 100%; justify-content: space-between; gap: var(--space-1); padding-right: var(--space-1); }
-.cal-trimp { font-size: var(--fs-label); color: var(--muted-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-date a.cal-date-link { width: 100%; justify-content: space-between; gap: var(--space-1); padding-right: 0; }
+.cal-date a.cal-date-link:hover { text-decoration: none; }
+.cal-date a.cal-date-link:hover > span:first-child { text-decoration: underline; }
+.cal-trimp { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control); background: var(--raised); color: var(--text); font-size: var(--fs-label); font-weight: var(--fw-semibold); line-height: var(--lh-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-trimp .card-icon { width: var(--fs-body); height: var(--fs-body); flex: none; }
+.cal-date a.cal-date-link:hover .cal-trimp { border-color: var(--accent); }
 .cal-weigh .cal-entry { align-items: center; }
 .cal-detail { font-variant-numeric: tabular-nums; }
 .cal-detail.cal-power { color: var(--text); }

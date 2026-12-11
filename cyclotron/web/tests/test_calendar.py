@@ -179,5 +179,6 @@ def test_calendar_view_date_helpers():
     assert cv.step("month", date(2026, 1, 15), -1) == date(2025, 12, 1)
     assert cv.step("month", date(2026, 12, 15), 1) == date(2027, 1, 1)
     assert cv.long_day(date(2026, 12, 11)) == "Friday 11 December 2026"
+    assert cv.Day(day=date(2026, 12, 11), in_period=True, today=False, trimp=118.4).trimp_value == "118"
     assert cv.Day(day=date(2026, 12, 11), in_period=True, today=False, trimp=118.4).trimp_text == "TRIMP 118"
     assert cv.Day(day=date(2026, 12, 11), in_period=True, today=False, trimp=0.0).trimp_text == ""

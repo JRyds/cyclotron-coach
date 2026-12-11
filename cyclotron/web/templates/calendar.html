@@ -58,9 +58,9 @@
         {% for d in week.days %}
         {% set day_href = '/calendar/day/' ~ d.day.isoformat() ~ '?back=' ~ (back | urlencode) %}
         <li class="cal-day{% if not d.in_period %} cal-out{% endif %}{% if d.today %} cal-today{% endif %}">
-          {% set show_trimp = 'load' not in hidden and d.trimp_text %}
+          {% set show_trimp = 'load' not in hidden and d.trimp_value %}
           <h3 class="cal-date"{% if d.today %} aria-current="date"{% endif %}>
-            <a class="cal-date-link" href="{{ day_href }}" data-pop><span aria-hidden="true">{{ d.day.day }}</span>{% if show_trimp %}<span class="cal-trimp" aria-hidden="true">{{ d.trimp_text }}</span>{% endif %}<span class="visually-hidden">{{ d.sr_label }}{% if show_trimp %}, {{ d.trimp_text }}{% endif %}</span></a>
+            <a class="cal-date-link" href="{{ day_href }}" data-pop{% if show_trimp %} title="Daily load: {{ d.trimp_text }}"{% endif %}><span aria-hidden="true">{{ d.day.day }}</span>{% if show_trimp %}<span class="cal-trimp" aria-hidden="true">{{ card_icon('load') }}{{ d.trimp_value }}</span>{% endif %}<span class="visually-hidden">{{ d.sr_label }}{% if show_trimp %}, Daily load {{ d.trimp_text }}{% endif %}</span></a>
           </h3>
           {% set has_weight = 'weigh' not in hidden and d.weight_kg is not none %}
           {% set items = d.activities | rejectattr('sport', 'in', hidden) | list %}

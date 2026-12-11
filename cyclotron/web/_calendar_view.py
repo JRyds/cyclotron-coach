@@ -159,8 +159,12 @@ class Day:
         return f"{science.dec(self.weight_kg, 1)} kg" if self.weight_kg is not None else ""
 
     @property
+    def trimp_value(self) -> str:
+        return science.dec(self.trimp, 0) if self.trimp and self.trimp > 0 else ""
+
+    @property
     def trimp_text(self) -> str:
-        return f"TRIMP {science.dec(self.trimp, 0)}" if self.trimp and self.trimp > 0 else ""
+        return f"TRIMP {self.trimp_value}" if self.trimp_value else ""
 
 
 @dataclass
