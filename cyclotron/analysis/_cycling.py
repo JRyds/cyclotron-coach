@@ -13,11 +13,11 @@ def _round(value, digits=0):
     return None if value is None else round(value, digits) if digits else round(value)
 
 
-def figures(sd: SessionData, ftp_w: int | None, max_hr: int | None, cp: dict | None, trainer_mode: str | None,
-            weight_kg: float | None) -> dict:  # fmt: skip
+def _summary(
+    sd: SessionData, power, hr, has_power: bool, ftp_w, cp, trainer_mode, weight_kg
+) -> tuple[dict, float | None, float]:
+    """The ride's whole-session figures, and every other figure empty until worked out."""
     line, session = sd.line, sd.session
-    power, hr = line.get("power"), line.get("hr") or [None] * len(line)
-    has_power = bool(power) and any(power)
     np_w = science.normalized_power(power, sd.moving()) if has_power else None
     avg_p = session.get("avg_power_w") or (science.mean(power) if has_power else None)
     avg_hr = session.get("avg_heart_rate_bpm") or science.mean(hr)
@@ -32,6 +32,33 @@ def figures(sd: SessionData, ftp_w: int | None, max_hr: int | None, cp: dict | N
         "energy": None, "w_prime_low": None, "steady_blocks": [], "aerobic": None, "z2_blocks": [],
         "climbs": _efforts.climbs(line.series, sd.climbpro, sd.indoor), "base": None, "suggested_tag": None,
     }  # fmt: skip
+    return out, np_w, timer_s
+
+
+def _bests(power: list, line, kj_before: list, weight_kg, cp_w) -> tuple[list, list]:
+    """Best efforts at each duration with the work done before them, and durability (D2 Part B 3, 7)."""
+    above = _efforts.kj_before([max(0, (w or 0) - cp_w) for w in power]) if cp_w else None
+    best_power = [
+        {"duration_s": seconds, "watts": watts, "start_s": at, "start_utc": line.start_text(at),
+         "kj_before": round(kj_before[at], 1),
+         "kj_per_kg_before": round(kj_before[at] / weight_kg, 2) if weight_kg else None,
+         "above_cp_kj_per_kg_before": round(above[at] / weight_kg, 2) if weight_kg and above else None}
+        for seconds, (watts, at) in science.best_efforts_at(power).items()
+    ]  # fmt: skip
+    durability = [
+        {"after_kj_per_kg": kj, "duration_s": seconds, "watts": watts,
+         "above_cp_kj_per_kg": bests.get("above_cp_kj_per_kg")}
+        for kj, bests in science.durability(power, weight_kg, cp_w).items()
+        for seconds, watts in bests.items() if seconds != "above_cp_kj_per_kg"
+    ]  # fmt: skip
+    return best_power, durability
+
+
+def figures(sd: SessionData, ftp_w: int | None, max_hr: int | None, cp: dict | None, trainer_mode: str | None,
+            weight_kg: float | None) -> dict:  # fmt: skip
+    line, power, hr = sd.line, sd.line.get("power"), sd.line.get("hr") or [None] * len(sd.line)
+    has_power = bool(power) and any(power)
+    out, np_w, timer_s = _summary(sd, power, hr, has_power, ftp_w, cp, trainer_mode, weight_kg)
     found_if = science.intensity(np_w, timer_s, ftp_w)
     if found_if:
         out["tss"], out["intensity_factor"] = found_if
@@ -47,20 +74,7 @@ def figures(sd: SessionData, ftp_w: int | None, max_hr: int | None, cp: dict | N
     ctx = {"ftp": ftp_w, "cp": cp_w, "w_prime_j": w_prime_j, "balance": balance, "kj_before": kj_before,
            "climbs": out["climbs"]}  # fmt: skip
     out["hr_drift_pct"] = science.hr_drift(power, hr)
-    above = _efforts.kj_before([max(0, (w or 0) - cp_w) for w in power]) if cp_w else None
-    out["best_power"] = [
-        {"duration_s": seconds, "watts": watts, "start_s": at, "start_utc": line.start_text(at),
-         "kj_before": round(kj_before[at], 1),
-         "kj_per_kg_before": round(kj_before[at] / weight_kg, 2) if weight_kg else None,
-         "above_cp_kj_per_kg_before": round(above[at] / weight_kg, 2) if weight_kg and above else None}
-        for seconds, (watts, at) in science.best_efforts_at(power).items()
-    ]  # fmt: skip
-    out["durability"] = [
-        {"after_kj_per_kg": kj, "duration_s": seconds, "watts": watts,
-         "above_cp_kj_per_kg": bests.get("above_cp_kj_per_kg")}
-        for kj, bests in science.durability(power, weight_kg, cp_w).items()
-        for seconds, watts in bests.items() if seconds != "above_cp_kj_per_kg"
-    ]  # fmt: skip
+    out["best_power"], out["durability"] = _bests(power, line, kj_before, weight_kg, cp_w)
     out["hr_minutes"] = science.hr_minutes(power, hr)
     out["last_hour"] = science.last_hour(out["hr_minutes"], len(line))
     found = science.efforts(power, hr, ftp_w) if ftp_w else []

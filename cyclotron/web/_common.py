@@ -8,7 +8,6 @@ import re
 import secrets
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -19,6 +18,7 @@ from cyclotron.accounts import api as accounts
 from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
 from cyclotron.platform import api as platform
+from cyclotron.science import api as science
 from cyclotron.web import _icons
 
 HERE = Path(__file__).parent
@@ -103,22 +103,12 @@ async def verify_csrf(request: Request) -> None:
         raise HTTPException(status_code=403, detail="This form has expired. Go back, reload the page and try again.")
 
 
-def safe_local_path(target: str, default: str = "/") -> str:
-    """Only paths on this site (v1)."""
-    parts = urlsplit(target or "")
-    ok = target.startswith("/") and not target.startswith("//") and "\\" not in target
-    return target if ok and not parts.scheme and not parts.netloc else default
-
-
 # ---------- filters ----------
 
 
 def duration(seconds) -> str:
-    if seconds is None:
-        return "-"
-    seconds = int(seconds)
-    hours, rest = divmod(seconds, 3600)
-    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+    """Connect's h:mm:ss, rounded half up (science.clock); a dash when there is none."""
+    return "-" if seconds is None else science.clock(seconds)
 
 
 def figure(value, places: int = 0) -> str:
@@ -155,4 +145,4 @@ templates.env.globals["card_icon"] = lambda key: Markup(_icons.card_icon(key))
 templates.env.filters["steps"] = steps
 templates.env.filters["figure"] = figure
 templates.env.filters["day"] = day_text
-templates.env.filters["km"] = lambda m: "-" if m is None else f"{m / 1000:.1f} km"
+templates.env.filters["km"] = lambda m: "-" if m is None else science.km(m) or "0.0 km"

@@ -4,7 +4,7 @@ comes from athletes, trends, dataprofile, health or coach as those modules worke
 import threading
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Form, Query, Request
 
 from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
@@ -101,12 +101,28 @@ def home(request: Request, mix_window: str = Query("28", alias="mix")):
     }  # fmt: skip
     return render(
         request, "home.html", me=me, today=today, day=day, figures=figures,
-        for_you=coach.needs_you(athlete_id), needs_profile=athletes.coach_profile(athlete_id) is None or not athlete.get("intensity_mix"),
+        for_you=coach.needs_you(athlete_id), break_answers=BREAK_ANSWERS, needs_profile=athletes.coach_profile(athlete_id) is None or not athlete.get("intensity_mix"),
         morning=morning(athlete_id, today, profile), mix=mix(day, athlete.get("intensity_mix"), window),
         mix_window=window, mix_windows=MIX_WINDOWS, chosen_mix=athlete.get("intensity_mix"),
         latest=[_rows.row(a) for a in with_state(athlete_id, activities.list(athlete_id)[:LATEST])], sync=status, synced_ago=ago(status["last_open_sync_utc"]),
         warn=warnings(athlete_id, values, status["garmin"]),
     )  # fmt: skip
+
+
+BREAK_ANSWERS = {"easy_week": "Easy week", "training_break": "Training break", "illness": "Illness", "other": "Other"}
+
+
+@router.post("/breaks/{break_id}")
+def answer_break(request: Request, break_id: int, kind: str = Form(...)):
+    """For you: one tap says what a break was (trends.answer_break works the figures out again). No coach call."""
+    me = need_user(request)
+    if kind not in BREAK_ANSWERS:
+        return go("/")
+    try:
+        trends.answer_break(me["id"], break_id, kind)
+    except LookupError:
+        pass
+    return go("/")
 
 
 @router.post("/sync")

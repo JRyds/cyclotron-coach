@@ -11,17 +11,16 @@ from cyclotron.web import _sections
 from cyclotron.web._common import HELP, flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
-DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+DAYS = athletes.DAYS
 # Bikes, injuries, goals and other activities have no cap (v1): the form shows each saved one plus one empty row
 # to add another, and a saved row cleared of its name is removed.
 CHOICES = {
-    "company": ("solo", "group", "mixed"),
-    "style": ("structured", "unstructured", "mixed"),
+    "company": athletes.COMPANY,
+    "style": athletes.STYLES,
     "intensity_mix": science.MIXES,
     "goal_type": ("general", "event", "metric"),
 }
-MEASURES = {"watts_at_z2": "Watts at the middle of Power Z2", "ftp": "FTP", "best_5min": "Best 5-minute power",
-            "best_20min": "Best 20-minute power", "weight": "Weight", "other": "Other"}  # athletes MEASURES  # fmt: skip
+MEASURES = {**athletes.MEASURES, "watts_at_z2": "Watts at the middle of Power Z2"}  # the form names the zone fully
 
 
 def _rows(f: dict, prefix: str) -> list[int]:

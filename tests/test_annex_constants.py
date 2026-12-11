@@ -2,7 +2,10 @@
 
 Reads Part D of docs/d2/v1-rules-carried.md (the values) and Part D of docs/d3/traceability.md (the
 owning module and release). A module is checked once it is in BUILT; the list grows as modules land
-and holds all 15 at release 2.0.
+and holds the 14 modules below at release 2.0.
+
+web is left out on purpose: D4 redrew the screens (no map, stops, report charts or v1 cards), so most of
+v1's screen constants have no v2 home; screens are checked side by side against v1 instead.
 """
 
 import ast
@@ -58,6 +61,9 @@ DIFFERENT = {
     ("intensity.py", "SHIFT_POINTS"): "v1's intensity.py is copied whole into science (_intensity.py); same value",
     ("trends.py", "BREAK_KINDS"): "v1's three kinds plus illness: D4's action card marks days as break or illness",
     ("processing.py", "PROCESSING_VERSION"): "v2's first processing version is 4, after v1's 1-3",
+    ("migrations/0002_new_data_model.py", "EVENT_KINDS"): "v1's kinds plus page: a page that fails is logged",
+    ("ftp.py", "TEST_FACTOR"): "the same 0.95 lives once in science (TWENTY_MIN_FACTOR); athletes uses from_20min",
+    ("progress.py", "EFTP_FACTOR"): "trends reads science TWENTY_MIN_FACTOR, the same 0.95, instead of a copy",
     ("coach_api.py", "SCHEMA_KEYWORDS"): "v2 sends Pydantic models through the anthropic SDK, which trims the schema",
     ("coach_api.py", "NAMED_MAPS"): "part of v1's own schema trimming; the anthropic SDK does it in v2",
     ("coach_api.py", "LIMIT_WORDS"): "part of v1's own schema trimming; the anthropic SDK does it in v2",

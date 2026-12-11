@@ -1139,3 +1139,8 @@ body.pop-open { overflow: hidden; }
 /* A section heading with a periods switch (Home intensity mix): on a phone the switch drops under the heading. */
 .section-head.head-periods { flex-wrap: wrap; gap: var(--space-3); }
 @media (max-width: 40em) { .section-head.head-periods nav.periods { order: 0; } }
+/* What the coach saw (2.0.4): the package's sections as readable name and value rows. */
+.saw-dl { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: var(--space-2) 0 0; }
+.saw-dl dt { color: var(--muted); } .saw-dl dd { margin: 0; overflow-wrap: anywhere; }
+.saw-list { margin: 0; padding-left: var(--space-4); } .saw-list > li + li { margin-top: var(--space-2); }
+.break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }

@@ -10,7 +10,7 @@ from cyclotron.platform._events import EVENT_KINDS, log, recent
 from cyclotron.platform._migrations import MigrationError, run as _run
 from cyclotron.platform._paths import backup_dir, data_path, data_writable, db_path, local_tz, now_local
 
-VERSION = "2.0.3"  # shown in Settings; pyproject.toml carries the same
+VERSION = "2.0.4"  # shown in Settings; pyproject.toml carries the same
 
 __all__ = [
     "EVENT_KINDS",

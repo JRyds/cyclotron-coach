@@ -72,6 +72,16 @@ def short_duration(seconds) -> str:
     return f"{minutes // 60}h {minutes % 60:02d}m" if minutes >= 60 else f"{minutes}m"
 
 
+def speed(metres, seconds) -> str:
+    """Average speed as Connect lists it (25.2 kph); blank when there is none."""
+    return f"{dec(metres / seconds * 3.6, 1)} kph" if metres and seconds else ""
+
+
+def pace(metres, seconds) -> str:
+    """Average pace per kilometre as Connect lists it (5:42 /km); blank when there is none."""
+    return f"{clock(seconds / (metres / 1000))} /km" if metres and seconds else ""
+
+
 def km(metres) -> str:
     """A distance in kilometres to one decimal (42.2 km); blank when there is none."""
     return f"{dec(metres / 1000, 1)} km" if metres else ""

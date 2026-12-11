@@ -59,9 +59,11 @@ def _health(athlete_id: int) -> None:
         _runs.set_state(athlete_id, health_done_date=today.isoformat())
 
 
-def _guarded(athlete_id: int, work) -> bool:
+def _guarded(athlete_id: int, work, wait: bool = False) -> bool:
+    """Runs work under the athlete's lock. A fetch skips when one is already running; a recalculation (wait=True)
+    waits for it, so a change saved during a sync is never dropped."""
     lock = _runs.lock(athlete_id)
-    if not lock.acquire(blocking=False):
+    if not lock.acquire(blocking=wait):
         return False
     try:
         work()
@@ -105,7 +107,7 @@ def on_values_changed(athlete_id: int, day: date) -> None:
         analysis.reprocess_from(athlete_id, day)
         _work.refresh_after(athlete_id, day)
 
-    threading.Thread(target=_guarded, args=(athlete_id, work), daemon=True).start()
+    threading.Thread(target=_guarded, args=(athlete_id, work, True), daemon=True).start()
 
 
 def status(athlete_id: int) -> dict:

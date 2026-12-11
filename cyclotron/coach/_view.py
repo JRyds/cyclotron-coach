@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
+from cyclotron.athletes import api as athletes
 from cyclotron.coach import _conditions, _flow, _package, _store
 from cyclotron.trends import api as trends
 
@@ -75,7 +76,11 @@ def seen(athlete_id: int, thread_id: int) -> None:
 
 
 def what_the_coach_saw(athlete_id: int, package_id: int) -> dict | None:
-    return _store.package(athlete_id, package_id)
+    """The package as sent, with the token counts of the calls that sent it (D3 7.2)."""
+    found = _store.package(athlete_id, package_id)
+    if found is not None:
+        found["calls"] = _store.calls_for_package(athlete_id, package_id)
+    return found
 
 
 def needs_you(athlete_id: int) -> list[dict]:
@@ -103,8 +108,11 @@ def needs_you(athlete_id: int) -> list[dict]:
         words = {"questions": "the coach has questions", "note": "coach note ready", "reply": "the coach replied"}
         out.append({"kind": kind, "thread_id": row["id"], "activity_id": row["activity_id"], "name": name,
                     "text": f"{name}: {words[kind]}"})  # fmt: skip
-    for b in trends.breaks(athlete_id):
-        if b["found_by"] == "cyclotron" and not b["answered_utc"]:
+    today = _package.today(athlete_id)
+    since = ((athletes.profile(athlete_id) or {}).get("onboarded_utc") or "9999")[:10]
+    for b in trends.breaks(athlete_id):  # JP 11 Dec: only breaks since sign-up, and only once they have ended
+        if (b["found_by"] == "cyclotron" and not b["answered_utc"] and b["end_date"] >= since
+                and b["end_date"] < today.isoformat()):  # fmt: skip
             out.append({"kind": "break", "break_id": b["id"], "text": f"What was the break from {b['start_date']} "
                         f"to {b['end_date']}?"})  # fmt: skip
     return out

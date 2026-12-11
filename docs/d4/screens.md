@@ -24,7 +24,7 @@ Home, Activities, Coach, Settings. Plan joins in 2.2. First-login setup is not i
 1. **For you** (notifications). Each line only routes into the agreed flow; none spends tokens:
    - "<ride>: ready for coaching" opens the activity page, where the athlete presses Get coaching.
    - "Coach note ready" / "Coach replied" opens that activity's conversation.
-   - Open checks that hold back coaching (tag check, "what was this break?").
+   - Open checks that hold back coaching (tag check, "what was this break?"). Breaks are asked about only once they have ended and only if they end after sign-up; one tap answers (Easy week, Training break, Illness, Other), no coach call (JP 11 Dec).
    - Flags and suggestions (D2 sections 10 and 15), up and down: FTP looks low, test suggested, max HR above set, fitness line green or red, FTP retest signs, recovery, load before past breaks, intensity mix off, sleep, weight, test after a break.
    - New records: any of the 21 power durations. Also best block EF and best durability (JP).
    - "Weekly summary ready" (2.1).

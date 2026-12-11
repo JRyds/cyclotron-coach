@@ -1,9 +1,15 @@
-{# A figure's history: period switch, the line with how it is worked out, and the dated points. Used by the page
+{# A figure's history: v1 card.html's period bar (previous/next dates, period switch), the line with how it is worked out, and the dated points. Used by the page
    (history.html) and the pop-out (_history_pop.html); links carry data-pop so the pop-out swaps them in place. #}
+{% set here = '/history/' ~ key %}
 <div class="period-bar">
-  <span class="period-range">{{ ranges[span][0] }}</span>
+  {% if nav %}<nav class="period-steps" aria-label="Dates">
+    <a class="cal-step" data-pop href="{{ here }}?range={{ span }}&amp;end={{ nav.prev.isoformat() }}" aria-label="Previous {{ ranges[span][0] }}">{{ ui('prev') }}</a>
+    <span class="period-range">{{ range_text }}</span>
+    {% if nav.next %}<a class="cal-step" data-pop href="{{ here }}?range={{ span }}&amp;end={{ nav.next.isoformat() }}" aria-label="Next {{ ranges[span][0] }}">{{ ui('next') }}</a>
+    {% else %}<span class="cal-step" aria-hidden="true"></span>{% endif %}
+  </nav>{% else %}<span class="period-range">{{ range_text }}</span>{% endif %}
   <nav class="segmented periods" aria-label="Period">
-    {% for k, r in ranges.items() %}<a data-pop href="/history/{{ key }}?range={{ k }}"{% if k == span %} aria-current="page"{% endif %}>{{ r[0] }}</a>{% endfor %}
+    {% for k, r in ranges.items() %}<a data-pop href="{{ here }}?range={{ k }}{% if nav and nav.end and r[1] %}&amp;end={{ nav.end.isoformat() }}{% endif %}"{% if k == span %} aria-current="page"{% endif %}>{{ r[0] }}</a>{% endfor %}
   </nav>
 </div>
 <section class="panel" aria-labelledby="chart-h">

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {# Home, in v1's final layout (app/templates/home.html): sync line, warning panels, then sections of Connect-style
    cards (section head, icon titles, large figure, label, foot). v2's content: For you, Last night, Your figures,
-   Intensity mix, Latest activities. Each card opens its figure history. #}
+   Intensity mix, Latest activities. Last night and Your figures hide and show as v1's At a Glance and In Focus;
+   Last night uses v1's three-column In Focus row. Each card opens its figure history. #}
 {% macro dash_or(text) %}<span class="figure-lg">–</span><span class="card-foot">{{ text }}</span>{% endmacro %}
 {% set morning_icons = {'resting_hr': 'hr', 'hrv': 'hrv', 'sleep': 'sleep'} %}
 {% block title %}Home · CycloTron Coach{% endblock %}
@@ -20,14 +21,16 @@
   {% if not sync.history_done %}<p class="figure-sub">Garmin is still sending your last 90 days. Figures fill in as it arrives.</p>{% endif %}
   {% if needs_profile %}<a class="activity-row" href="/setup/profile"><span class="grow">Finish setup: tell the coach about your riding, goals and intensity mix.</span>{{ ui('next', 'icon') }}</a>{% endif %}
   {% for n in for_you %}
-    {% if n.kind == 'break' %}<div class="activity-row"><span class="grow">{{ n.text }}</span></div>
+    {% if n.kind == 'break' %}<div class="activity-row break-row"><span class="grow">{{ n.text }}</span>
+      <form method="post" action="/breaks/{{ n.break_id }}" class="choices"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {% for k, label in break_answers.items() %}<button type="submit" name="kind" value="{{ k }}" class="secondary">{{ label }}</button>{% endfor %}</form></div>
     {% else %}<a class="activity-row" href="{{ '/activities/' ~ n.activity_id ~ '#coach' if n.activity_id else '/coach?thread=' ~ n.thread_id }}"><span class="grow">{{ n.text }}</span>{{ ui('next', 'icon') }}</a>{% endif %}
   {% else %}{% if not needs_profile %}<p class="figure-sub">Nothing waiting.</p>{% endif %}{% endfor %}
 </section>
 
 <section aria-labelledby="h-morning">
-  <div class="section-head"><h2 id="h-morning">Last night</h2></div>
-  <div class="card-grid">
+  <div class="section-head"><h2 id="h-morning">Last night</h2><button type="button" class="section-toggle" aria-expanded="true" aria-controls="sec-morning">Hide</button></div>
+  <div id="sec-morning" class="focus-cols">
     {% for r in morning %}
     <a class="gcard" data-pop href="/history/{{ r.key }}"><span class="gcard-title">{{ card_icon(morning_icons.get(r.key, 'hr')) }}{{ r.name }}</span>
       {% if r.value is none %}{{ dash_or('No data from Garmin') }}
@@ -38,8 +41,8 @@
 </section>
 
 <section aria-labelledby="h-figures">
-  <div class="section-head"><h2 id="h-figures">Your figures</h2></div>
-  <div class="card-grid">
+  <div class="section-head"><h2 id="h-figures">Your figures</h2><button type="button" class="section-toggle" aria-expanded="true" aria-controls="sec-figures">Hide</button></div>
+  <div id="sec-figures" class="card-grid">
     <a class="gcard" data-pop href="/history/ftp"><span class="gcard-title">{{ card_icon('power') }}FTP</span>
       <span class="figure-lg">{{ figures.ftp | figure }}</span><span class="figure-sub">watts</span>
       {% if day and day.estimated_ftp %}<span class="card-foot">Estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</span>{% endif %}</a>
@@ -97,4 +100,5 @@
   <div class="section-head"><h2 id="latest">Latest activities</h2><a href="/activities">See All</a></div>
   {% if latest %}{% with rows = latest %}{% include "_act_rows.html" %}{% endwith %}{% else %}<p class="figure-sub">No activities yet.</p>{% endif %}
 </section>
+<script src="/static/home.js?v={{ version }}" defer></script>
 {% endblock %}

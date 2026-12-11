@@ -16,6 +16,7 @@ from cyclotron.athletes import api as athletes
 from cyclotron.coach import _client, _package, _schema, api
 from cyclotron.platform import api as platform
 from cyclotron.settings import api as settings
+from cyclotron.trends import api as trends
 from tests import fit_samples
 
 DAY = date(2026, 1, 5)
@@ -226,3 +227,13 @@ def test_near_miss_profile_sections_and_feel_words_and_tidy_tables():
     laps = {"laps": [{"total_timer_time_s": 240.677, "total_distance_m": 1459.37, "avg_power_w": 127.4}]}
     t = _conditions.placed(laps, {"sections": [{"table": "laps"}]})["laps"]
     assert t["heads"][:3] == ["Lap", "Time", "Distance km"] and t["rows"][0][:4] == [1, "4:01", "1.46", 127]
+
+
+def test_home_asks_only_about_ended_breaks_since_sign_up(monkeypatch):
+    found = [{"id": i, "found_by": "cyclotron", "answered_utc": None, "start_date": s, "end_date": e}
+             for i, (s, e) in enumerate([("2026-10-20", "2026-11-23"), ("2026-12-02", "2026-12-08"),
+                                         ("2026-12-09", "2026-12-11")], 1)]  # fmt: skip
+    monkeypatch.setattr(trends, "breaks", lambda a: found)
+    monkeypatch.setattr(athletes, "profile", lambda a: {"onboarded_utc": "2026-12-01T10:00:00Z"})
+    monkeypatch.setattr(_package, "today", lambda a: date(2026, 12, 11))
+    assert [n["break_id"] for n in api.needs_you(1) if n["kind"] == "break"] == [2]  # before sign-up, still going

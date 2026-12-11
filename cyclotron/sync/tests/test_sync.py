@@ -87,3 +87,19 @@ def test_refresh_does_not_run_twice_at_once(fake):
     finally:
         lock.release()
     assert api.refresh(1) is True and api.status(1)["last_open_sync_utc"]
+
+
+def test_numbers_saved_during_a_sync_are_worked_out_once_it_ends(fake, monkeypatch):
+    import threading
+
+    done = threading.Event()
+    monkeypatch.setattr(analysis, "reprocess_from", lambda a, d: None)
+    monkeypatch.setattr(_work, "refresh_after", lambda a, d: done.set())
+    lock = _runs.lock(1)
+    lock.acquire()
+    try:
+        api.on_values_changed(1, TODAY)
+        assert not done.wait(0.2)  # waits for the running sync instead of being dropped
+    finally:
+        lock.release()
+    assert done.wait(5)

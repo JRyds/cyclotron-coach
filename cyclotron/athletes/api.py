@@ -18,10 +18,15 @@ from cyclotron.athletes._profile import (
     settings_on,
     zone,
 )
+from cyclotron.athletes._profile_clean import COMPANY, DAYS, MEASURES, STYLES
 from cyclotron.athletes._values import VALUE_KINDS, add_value, critical_power, from_test, replace_test, store_weigh_ins
 
 __all__ = [
     "COACH_SETTINGS",
+    "COMPANY",
+    "DAYS",
+    "MEASURES",
+    "STYLES",
     "FTP_W",
     "MAX_HR_BPM",
     "SECTIONS",

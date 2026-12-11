@@ -2,8 +2,7 @@
 sport_display headers, JP 11 Dec): the sport filter, and per sport the figures v1 showed in its columns. Used by
 Activities and by Home's Latest activities, so both lists look the same."""
 
-from decimal import ROUND_HALF_UP, Decimal
-
+from cyclotron.science import api as science
 from cyclotron.web._common import duration as clock
 
 # v1 views.LIST_SPORTS: filter key -> (name, FIT sports). Anything else is Other.
@@ -24,8 +23,8 @@ OTHER = ("Time", "Distance", "Avg HR")
 
 
 def dec(value: float, places: int) -> str:
-    """Half up, as v1 and Connect round."""
-    return str(Decimal(str(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+    """Half up, as v1 and Connect round (science.dec, the one rounding rule)."""
+    return science.dec(value, places)
 
 
 def in_filter(sport: str | None, key: str) -> bool:
@@ -46,9 +45,9 @@ def _value(label: str, a: dict) -> str | None:
         case "Work Time":
             return clock(a["work_s"]) if a.get("work_s") else None
         case "Avg Speed":
-            return f"{dec(dist / time * 3.6, 1)} kph" if dist and time else None
+            return science.speed(dist, time) or None
         case "Avg Pace":
-            return f"{clock(time / (dist / 1000))} /km" if dist and time else None
+            return science.pace(dist, time) or None
         case "Total Ascent":
             return f"{dec(a['ascent_m'], 0)} m" if a.get("ascent_m") is not None and not a.get("indoor") else None
         case "Normalized Power":

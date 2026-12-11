@@ -40,7 +40,14 @@ from cyclotron.science._metrics import (
     normalized_power,
     percentile,
 )
-from cyclotron.science._protocols import from_8min, from_20min, from_progression, from_ramp, ftp_rating
+from cyclotron.science._protocols import (
+    TWENTY_MIN_FACTOR,
+    from_8min,
+    from_20min,
+    from_progression,
+    from_ramp,
+    ftp_rating,
+)
 from cyclotron.science._ride_parts import (
     base,
     breakdown,
@@ -57,7 +64,9 @@ from cyclotron.science._rounding import (
     hm,
     km,
     num,
+    pace,
     rounded,
+    speed,
     step_type_name,
     whole,
 )
@@ -94,3 +103,21 @@ from cyclotron.science._zones import (
     power_zone,
     power_zone_seconds,
 )
+
+# fmt: off
+__all__ = [
+    "BANDS", "BEST_EFFORT_SECONDS", "Band", "FIELDS", "HR_NAMES", "HR_PERCENTS", "HR_ZONES", "Lap", "MIXES",
+    "POWER_NAMES", "POWER_PERCENTS", "POWER_ZONES", "RANGES", "SHIFT_POINTS", "STEADY_VI", "STEP_TYPES",
+    "STILL_KPH", "SectionInputs", "Step", "TWENTY_MIN_FACTOR", "Timeline", "bands", "base", "best_efforts_at",
+    "best_mean", "breakdown", "build_sections", "build_timeline", "clock", "completed_pct", "cp_efforts", "dec",
+    "durability", "duration_words", "ef", "efforts", "energy_split", "find_climbs", "find_stops", "fit_cp",
+    "fitness_fatigue_form", "from_20min", "from_8min", "from_progression", "from_ramp", "ftp_rating", "half_up",
+    "headline", "hm", "hr_drift", "hr_floors", "hr_minutes", "hr_range", "hr_zone", "hr_zone_seconds",
+    "intensity", "km", "lap_effort", "last_hour", "matches", "max_hr_5s", "mean", "normalized_power", "num", "pace",
+    "parse_utc", "percentile", "power_range", "power_starts", "power_zone", "power_zone_seconds",
+    "resting_hr_7d", "rounded", "score_band", "scored", "session_rpe", "shares", "shift", "steady_blocks",
+    "speed", "step_type_name", "suggested_tag", "timer_offset", "timer_spans", "trimp", "utc_text", "vo2max_estimate",
+    "vo2max_series", "w_prime_balance", "w_prime_low_point", "w_prime_used_in", "whole", "whole_ride",
+    "window_means", "z2_blocks",
+]
+# fmt: on

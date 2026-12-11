@@ -11,6 +11,8 @@ RECORD_SECONDS = science.BEST_EFFORT_SECONDS  # one list of durations (Part B 3)
 WINDOWS = {"all": None, "90d": 90, "6w": 42}
 TYPICAL_DAYS = 42
 # A test the athlete names counts as a real effort at its durations (v1, extended to every D2 test, 11 Dec).
+# Test lengths whose best effort counts as a test. The progression test has no set length (held as long as
+# possible, D2 section 10), so it marks no fixed duration.
 TEST_SECONDS = {"test_5min": (300,), "test_20min": (1200,), "test_8min": (480,), "test_ramp": (60,),
                 "test_cp": (180, 420, 720)}  # fmt: skip
 

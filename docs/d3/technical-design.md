@@ -88,8 +88,7 @@ platform
 `sync` does the orchestration: it asks `garmin` for files and readings, hands them to `activities`, `health` and
 `athletes` (weigh-ins), then calls `analysis`, `trends` and `dataprofile`. So `garmin`, `activities`, `health` and
 `athletes` never need each other. `athlete_id` is the account id; `athletes` and `accounts` share the number, not each
-other's code. Where a page needs two modules on one line, `web` asks each: the onboarding chat opens once
-`sync.status()` says the 90-day history is in, and `web` hands that history to `coach.onboarding()` (annex E.23).
+other's code. Where a page needs two modules on one line, `web` asks each.
 
 ### 1.3 CI checks
 
@@ -285,8 +284,8 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
 
 ## 4. Logins and separate data
 
-- The admin creates accounts with a one-time password; the athlete sets their own at first sign-in. There is no
-  sign-up page or route (v1 had sign-up open by default).
+- Sign-up (changed in testing, 11 Dec): `/signup` is open until two accounts exist, then closes by itself; the
+  first account is the admin. The admin can still create accounts with a one-time password.
 - Passwords: scrypt from the Python standard library with v1's parameters (n 2^14, r 8, p 1; `security.py`).
   Session: a signed cookie (itsdangerous, v1) with its key in `/data`. Every form POST carries a CSRF token (v1).
 - The admin flag covers shared settings only (Anthropic key, model, accounts). The admin sees no other athlete's
@@ -305,8 +304,9 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
 - **Form** (annex Part B 13): name, time zone, sex, birth date, FTP and max HR with how each is known, power
   meter, chest strap, Garmin key. No weight: it comes from Garmin weigh-ins only (JP, 10 Dec). Entry limits are v1's (annex E.28: FTP 30-600 W, max HR 120-230, set HR 60-200,
   comma accepted). One birth-date range is used (annex E.23 left it open): 1900 to before today.
-- **Coach chat** for goals and context, ending with the 12-section coach profile the athlete confirms (annex C.16).
-  The close suggests the 5- and 20-minute efforts and, once, copying max HR and FTP into Garmin with zones as %.
+- **Profile form** (changed in testing, JP 11 Dec, commit 09facbc): the coach profile's sections are filled in a
+  plain form at first login, not in a coach chat; no tokens are spent. It stays editable in Settings > Coach
+  profile. Zones as % and the copy-to-Garmin prompt live in Settings > Your numbers.
 - **Coach settings** per athlete: input level, detail, encouragement; defaults suggestions (JP, 10 Dec: the coach suggests, the athlete accepts each), standard, measured.
 
 ---
@@ -392,7 +392,7 @@ climb finder against ClimbPro on rides that have both. JP's data folder (approve
    nothing and the call is retried once (**Choice**; v1 refused it and stopped).
 5. **Conversation:** later replies use the same layout (Part B 7). A re-think saves a new note version; a stale note
    is marked, and Get coaching writes a new one keeping the old.
-6. **Coach page** and **onboarding chat** use the same machinery with their own package (no activity part).
+6. **Coach page** uses the same machinery with its own package (no activity part).
 7. **Home** asks `coach.needs_you()`: notes ready, replies, questions waiting, open heart-rate checks and break questions.
 
 ### 7.2 What is sent, in order, and what is cached

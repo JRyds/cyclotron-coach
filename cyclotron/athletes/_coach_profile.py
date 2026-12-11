@@ -7,11 +7,10 @@ Coach settings live in their own table (athletes_coach_settings) and are shown a
 """
 
 import json
-from datetime import date
 
 from cyclotron.athletes import _profile_models
+from cyclotron.athletes._profile_clean import COACH_SETTINGS, DAYS, SOURCES, clean
 from cyclotron.platform import api as platform
-from cyclotron.science import api as science
 
 # Sections in the order the coach and the profile page show them.
 SECTIONS = {
@@ -41,154 +40,12 @@ DATA_SECTIONS = (
 )
 TEXT_SECTIONS = tuple(s for s in SECTIONS if s not in DATA_SECTIONS)
 # Narrative text sections written in note style. Biomechanics (and each bike's fit) are pasted data, left as given.
-# Fixed choices in the structured sections (0.6.0).
-COMPANY = ("solo", "group", "mixed")
-STYLES = ("structured", "unstructured", "mixed")
-MIXES = science.MIXES
-INJURY_STATUS = ("current", "past")
-SOURCES = ("onboarding", "chat", "settings", "coach")
-
 # How the coach writes text sections (JP 25 Nov): short notes, not sentences about the athlete.
 NOTE_STYLE = (
     'Write text sections as short note-style lines, one point per line starting with "- ", like '
     '"- Mainly solo" or "- Left knee niggle on long climbs". No "you", no "I", no name or '
     '"the athlete": just the point. Keep every detail and any instruction the athlete gave.'
 )
-
-DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-GOAL_TYPES = ("metric", "event", "general")
-# What a metric goal measures. Shown with the athlete's current figures filled in.
-MEASURES = {
-    "watts_at_z2": "Watts at the middle of Z2",
-    "ftp": "FTP",
-    "best_5min": "Best 5-minute power",
-    "best_20min": "Best 20-minute power",
-    "weight": "Weight",
-    "other": "Other",
-}
-
-# Fixed choices for the coach settings, used by onboarding buttons and the profile page.
-COACH_SETTINGS = {
-    "input_level": ["reviews only", "questions", "suggestions"],
-    "detail": ["brief", "standard", "full"],
-    "encouragement": ["measured", "moderate", "plenty"],
-    "language": ["English"],  # more later; onboarding doesn't ask for now
-}
-
-
-# ---------- cleaning data before it's saved ----------
-
-
-def _text(value, limit: int = 300) -> str:
-    return str(value).strip()[:limit] if value not in (None, "") else ""
-
-
-def _bool(value):
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, str) and value.lower() in ("yes", "true", "1"):
-        return True
-    if isinstance(value, str) and value.lower() in ("no", "false", "0"):
-        return False
-    return None
-
-
-def _day(value) -> str | None:
-    value = _text(value).capitalize()
-    return next((d for d in DAYS if d.startswith(value[:3])), None) if len(value) >= 3 else None
-
-
-def clean(section: str, data) -> dict | None:
-    """The data for a data section in its fixed shape, or None if it can't be read."""
-    if not isinstance(data, dict):
-        return None
-    if section == "availability":
-        days = [d for d in (_day(x) for x in data.get("days") or []) if d]
-        return {"days": sorted(set(days), key=DAYS.index), "long_day": _day(data.get("long_day"))}
-    if section == "indoor_setup":
-        return {
-            "trainer": _text(data.get("trainer")),
-            "power_source": _text(data.get("power_source")),
-            "erg": _bool(data.get("erg")),
-        }
-    if section == "kit":
-        bikes = []
-        for bike in data.get("bikes") or []:
-            if isinstance(bike, dict) and _text(bike.get("name")):
-                bikes.append(
-                    {
-                        "name": _text(bike.get("name"), 80),
-                        "power_meter": bool(_bool(bike.get("power_meter"))),
-                        "notes": _text(bike.get("notes")),
-                        "fit": _text(bike.get("fit"), 5000),
-                    }
-                )
-        return {"bikes": bikes}
-    if section == "current_training":
-        company = _text(data.get("company")).lower()
-        return {"company": company if company in COMPANY else None, "notes": _text(data.get("notes"), 600)}
-    if section == "training_preferences":
-        style = _text(data.get("style")).lower()
-        mix = _text(data.get("intensity_mix")).lower()
-        return {
-            "style": style if style in STYLES else None,
-            "intensity_mix": mix if mix in MIXES else None,
-            "notes": _text(data.get("notes"), 600),
-        }
-    if section == "other_activities":
-        items = []
-        for item in data.get("activities") or []:
-            if isinstance(item, dict) and _text(item.get("name")):
-                items.append({"name": _text(item.get("name"), 60), "notes": _text(item.get("notes"))})
-        return {"activities": items}
-    if section == "injuries":
-        items = []
-        for item in data.get("injuries") or []:
-            if isinstance(item, dict) and _text(item.get("area")):
-                status = _text(item.get("status")).lower()
-                items.append(
-                    {
-                        "area": _text(item.get("area"), 80),
-                        "status": status if status in INJURY_STATUS else "current",
-                        "notes": _text(item.get("notes")),
-                    }
-                )
-        return {
-            "injuries": items,
-            "none": bool(_bool(data.get("none"))) and not items,
-            "notes": _text(data.get("notes"), 600),
-        }
-    if section == "goals":
-        goals = []
-        for goal in data.get("goals") or []:
-            if not isinstance(goal, dict):
-                continue
-            kind = goal.get("type") if goal.get("type") in GOAL_TYPES else "general"
-            measure = goal.get("measure") if goal.get("measure") in MEASURES else None
-            by = None
-            try:
-                by = date.fromisoformat(str(goal.get("by"))[:10]).isoformat() if goal.get("by") else None
-            except ValueError:
-                pass
-            text = _text(goal.get("text"), 500)
-            target = _text(goal.get("target"), 120)
-            if text or target or measure:
-                goals.append(
-                    {
-                        "type": kind,
-                        "measure": measure if kind == "metric" else None,
-                        "target": target,
-                        "by": by,
-                        "text": text,
-                    }
-                )
-        return {"goals": goals}
-    if section == "coach_settings":
-        out = {k: data[k] for k, options in COACH_SETTINGS.items() if data.get(k) in options}
-        out.setdefault("language", "English")
-        return out
-    return None
-
 
 WEEKDAYS = {day: n for n, day in enumerate(DAYS, start=1)}
 DEFAULT_SETTINGS = {"input_level": "suggestions", "detail": "standard", "encouragement": "measured"}  # JP 10 Dec

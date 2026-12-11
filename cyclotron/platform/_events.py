@@ -2,7 +2,18 @@
 
 from cyclotron.platform._db import connect, utc_now
 
-EVENT_KINDS = ["account", "activities", "background", "backup", "coach", "database", "health", "history", "processing"]
+EVENT_KINDS = [
+    "account",
+    "activities",
+    "background",
+    "backup",
+    "coach",
+    "database",
+    "health",
+    "history",
+    "page",
+    "processing",
+]
 LEVELS = ("ok", "warning", "error")
 
 

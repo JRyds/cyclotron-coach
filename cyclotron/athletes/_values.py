@@ -14,13 +14,13 @@ import json
 from datetime import UTC, date, datetime
 
 from cyclotron.platform import api as platform
+from cyclotron.science import api as science
 
 KINDS = ("birth_date", "sex", "weight_kg", "max_hr")
 SEXES = ("female", "male")  # for TRIMP's weighting only (decision 0109)
 SOURCES = ("settings", "onboarding", "weigh_in", "ride", "suggestion")
 SOURCE_NAMES = {"weigh_in": "weigh-in"}
 FIGURE_KINDS = {"max_hr": "max_hr_bpm", "weight_kg": "weight_kg"}
-TEST_FACTOR = 0.95
 
 VALUE_KINDS = ("ftp", "max_hr", "weight", "cp", "w_prime", "p5_baseline")
 VALUE_SOURCES = ("settings", "onboarding", "chat", "coach", "manual", "test", "ride", "suggestion", "weigh_in")
@@ -128,7 +128,7 @@ def values_on(athlete_id: int, day: date | None) -> dict:
 
 def from_test(best_20min: int) -> int:
     """FTP from a 20-minute test: 95% of its average power (v1 ftp.from_test)."""
-    return round(best_20min * TEST_FACTOR)
+    return science.from_20min(best_20min)
 
 
 def critical_power(p5: int, p20: int) -> dict | None:
@@ -136,9 +136,7 @@ def critical_power(p5: int, p20: int) -> dict | None:
     Needs the 5-minute power above the 20-minute power."""
     if not p5 or not p20 or p5 <= p20:
         return None
-    cp = (p20 * 1200 - p5 * 300) / (1200 - 300)
-    w_prime = (p5 - cp) * 300
-    return {"cp": round(cp), "w_prime_kj": round(w_prime / 1000, 1)}
+    return science.fit_cp([(300, p5), (1200, p20)])
 
 
 # ---------- weigh-ins from Garmin (v1 athlete_profile.readings) ----------

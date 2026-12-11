@@ -89,8 +89,15 @@ RELATED = {
 }
 
 
+def _end(text: str, today: date) -> date:
+    try:
+        return min(date.fromisoformat(text), today)
+    except ValueError:
+        return today
+
+
 @router.get("/history/{key}")
-def history(request: Request, key: str, span: str = Query("3m", alias="range"), part: int = 0):
+def history(request: Request, key: str, span: str = Query("3m", alias="range"), end: str = "", part: int = 0):
     """The figure's history: as a pop-out's inside (part=1, fetched by static/popout.js), else as its own page."""
     me = need_user(request)
     if key not in FIGURES:
@@ -99,16 +106,20 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range"), 
     span = span if span in RANGES else "3m"
     today = datetime.now(athletes.zone(me["id"])).date()
     days = RANGES[span][1]
-    start = today - timedelta(days=days - 1) if days else None
-    found = sorted(read(me["id"], start))
+    last = _end(end, today) if days else today  # v1 card_parts.period: step back and forward a whole period
+    start = last - timedelta(days=days - 1) if days else None
+    steps_nav = {"prev": last - timedelta(days=days), "next": None if last >= today else min(last + timedelta(days=days), today),
+                 "end": last if last < today else None} if days else None  # fmt: skip
+    found = [p for p in sorted(read(me["id"], start)) if p[0] <= last]
     if steps and start:  # the value in force at the start of the range, then its changes
         before = [p for p in found if p[0] < start]
         found = ([(start, before[-1][1])] if before else []) + [p for p in found if p[0] >= start]
     elif start:
         found = [p for p in found if p[0] >= start]
-    chart = _chart.build(found, start or (found[0][0] if found else today), today, steps, unit)
+    chart = _chart.build(found, start or (found[0][0] if found else today), last, steps, unit)
     return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
                   now=found[-1] if found else None, chart=chart,
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED],
-                  related=[(k, FIGURES[k][0]) for k in RELATED.get(key, ())])  # fmt: skip
+                  related=[(k, FIGURES[k][0]) for k in RELATED.get(key, ())], nav=steps_nav,
+                  range_text=f"{start:%-d %b %Y} – {last:%-d %b %Y}" if start else RANGES[span][0])  # fmt: skip

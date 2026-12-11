@@ -77,6 +77,17 @@ def package(athlete_id: int, package_id: int) -> dict | None:
     return {"sections": json.loads(row["sections_json"]), "text": row["rendered_text"], "built_utc": row["built_utc"]}
 
 
+def calls_for_package(athlete_id: int, package_id: int) -> list[dict]:
+    """Each call that was sent this package, oldest first, with its token counts."""
+    with platform.connect() as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT c.* FROM coach_calls c JOIN coach_messages m ON m.call_id = c.id "
+            "WHERE m.package_id = ? AND c.athlete_id = ? ORDER BY c.started_utc",
+            (package_id, athlete_id),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def add_message(athlete_id: int, thread_id: int, role: str, kind: str, text: str, body: dict | None = None,
                 package_id: int | None = None, call_id: int | None = None, sources: dict | None = None) -> int:  # fmt: skip
     with platform.connect() as conn:

@@ -39,14 +39,7 @@ def create_app(background: bool = True) -> FastAPI:
     @app.get("/healthz")
     def healthz():
         """For the container health check and ZimaOS: up, and whether the data folder can be written (v1)."""
-        try:
-            probe = platform.data_path() / ".write-check"
-            probe.write_text("ok")
-            probe.unlink()
-            writable = True
-        except OSError:
-            writable = False
-        return JSONResponse({"ok": True, "data_dir_writable": writable})
+        return JSONResponse({"ok": True, "data_dir_writable": platform.data_writable()})
 
     @app.exception_handler(NeedsLogin)
     async def needs_login(request: Request, exc: NeedsLogin):
@@ -56,6 +49,17 @@ def create_app(background: bool = True) -> FastAPI:
     async def http_error(request: Request, exc: HTTPException) -> HTMLResponse:
         page = render(request, "error.html", status=exc.status_code, detail=exc.detail)
         page.status_code = exc.status_code
+        return page
+
+    @app.exception_handler(Exception)
+    async def crash(request: Request, exc: Exception) -> HTMLResponse:
+        """A page that failed: written to the event log (who, which page, the error), then a plain error page."""
+        athlete = request.session.get("user_id") if "session" in request.scope else None
+        platform.log(
+            athlete, "page", "error", f"{request.method} {request.url.path}: {type(exc).__name__}: {exc}", "web"
+        )
+        page = render(request, "error.html", status=500, detail="Something went wrong. It is in the event log.")
+        page.status_code = 500
         return page
 
     return app
