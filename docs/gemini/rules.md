@@ -34,9 +34,9 @@ the project instructions and from how JP has asked the work to be run. When a ru
 14. Before merging, all of these must pass, run from the repo root:
     `ruff format .` then `ruff check .`, `lint-imports` (6 contracts kept, 0 broken), `pytest -q` (all pass).
     Add a test for every fix.
-15. Branches and merging follow `docs/HANDOFF.md` section 2: only docs and agreed 2.0.5 display fixes go to the live
-    branch `claude/project-thread-rtr81y` (every push there builds the `:preview` image JP runs). All other work
-    stays on its `gemini/*` branch for Claude's review.
+15. Branches and commits follow `docs/HANDOFF.md` section 3: until Claude's review, only docs go to the live branch
+    `claude/project-thread-rtr81y` (every push there builds the `:preview` image JP runs); all code stays on its
+    `gemini/*` branch; one change per commit; every task ends with a report in `docs/reports/`.
 16. Click through every changed page yourself before handover: run the app locally
     (`CYCLOTRON_DATA_DIR=<empty temp folder> uvicorn cyclotron.web.api:create_app --factory --port 8743`), sign up,
     fill the setup form, open each changed page on a phone-sized and a laptop-sized window. No errors in the browser
