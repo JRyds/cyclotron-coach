@@ -1144,16 +1144,18 @@ body.pop-open { overflow: hidden; }
 .saw-dl dt { color: var(--muted); } .saw-dl dd { margin: 0; overflow-wrap: anywhere; }
 .saw-list { margin: 0; padding-left: var(--space-4); } .saw-list > li + li { margin-top: var(--space-2); }
 .break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }
-/* Milestone 1 diary calendar: disabled date bounds, morning health card, tabular ride power line, Day pop-up. */
+/* Milestone 1 diary calendar: disabled date bounds, same-line TRIMP header, clean cards, Day pop-up. */
 .cal-step-off { color: var(--muted); opacity: 0.35; cursor: default; }
-.cal-item.cal-health { --bar: transparent; }
-.cal-item.cal-health .card-icon { color: var(--muted); }
+.cal-date a.cal-date-link { width: 100%; justify-content: space-between; gap: var(--space-1); padding-right: var(--space-1); }
+.cal-trimp { font-size: var(--fs-label); color: var(--muted-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-weigh .cal-entry { align-items: center; }
 .cal-detail { font-variant-numeric: tabular-nums; }
 .cal-detail.cal-power { color: var(--text); }
-.cal-parts { display: flex; flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; }
+.cal-parts { display: flex; flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; font-variant-numeric: tabular-nums; }
 .cal-part { white-space: nowrap; }
 .cal-pop.pop-day { --bar: var(--accent); }
 .pop-section { margin: 0 0 var(--space-1); font-size: var(--fs-body); }
 .pop-acts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .cal-pop .cal-text { display: flex; }
 .cal-pop .cal-entry { justify-content: flex-start; padding: var(--space-1) var(--space-2); }
+@media (max-width: 40em) { .cal-trimp { display: none; } }

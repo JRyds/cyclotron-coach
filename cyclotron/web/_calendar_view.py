@@ -13,9 +13,10 @@ from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.health import api as health
 from cyclotron.science import api as science
+from cyclotron.trends import api as trends
 
 VIEWS = ("month", "week")
-CATEGORIES = (("health", "Health"),)
+CATEGORIES = (("load", "Daily load"), ("weigh", "Weigh-ins"))
 SPORT_NAMES = {
     "cycling": "Cycling",
     "running": "Running",
@@ -130,7 +131,7 @@ class Activity:
 
 @dataclass
 class MorningHealth:
-    """Morning health figures stored for a day."""
+    """Morning health figures stored for a day (shown in the Day pop-up)."""
 
     resting_hr: int | None = None
     hrv_ms: int | None = None
@@ -138,32 +139,6 @@ class MorningHealth:
     overnight_hr: int | None = None
     breathing_brpm: float | None = None
     steps: int | None = None
-
-    @property
-    def has_summary(self) -> bool:
-        return any(v is not None for v in (self.resting_hr, self.hrv_ms, self.sleep_s))
-
-    @property
-    def compact_parts(self) -> list[str]:
-        parts = [
-            f"{science.dec(self.resting_hr, 0)} bpm" if self.resting_hr is not None else "",
-            f"{science.dec(self.hrv_ms, 0)} ms" if self.hrv_ms is not None else "",
-            science.hm(self.sleep_s) if self.sleep_s is not None else "",
-        ]
-        return [p for p in parts if p]
-
-    @property
-    def compact(self) -> str:
-        return " · ".join(self.compact_parts)
-
-    @property
-    def week_lines(self) -> list[str]:
-        lines = [
-            f"RHR {science.dec(self.resting_hr, 0)} bpm" if self.resting_hr is not None else "",
-            f"HRV {science.dec(self.hrv_ms, 0)} ms" if self.hrv_ms is not None else "",
-            f"Sleep {science.hm(self.sleep_s)}" if self.sleep_s is not None else "",
-        ]
-        return [line for line in lines if line]
 
 
 @dataclass
@@ -173,7 +148,7 @@ class Day:
     today: bool
     activities: list[Activity] = field(default_factory=list)
     weight_kg: float | None = None
-    health: MorningHealth | None = None
+    trimp: float | None = None
 
     @property
     def sr_label(self) -> str:
@@ -182,6 +157,10 @@ class Day:
     @property
     def weight_text(self) -> str:
         return f"{science.dec(self.weight_kg, 1)} kg" if self.weight_kg is not None else ""
+
+    @property
+    def trimp_text(self) -> str:
+        return f"TRIMP {science.dec(self.trimp, 0)}" if self.trimp and self.trimp > 0 else ""
 
 
 @dataclass
@@ -257,7 +236,11 @@ def days(athlete_id: int, view: str, anchor: date, today: date) -> tuple[list[Da
     by_day: dict[date, list[Activity]] = {}
     for item in found:
         by_day.setdefault(item.local_date, []).append(item)
-    health_by_day = {date.fromisoformat(r["date"]): morning_from(r) for r in health.days(athlete_id, first, last)}
+    trimp_by_day = {
+        date.fromisoformat(r["date"]): r["trimp"]
+        for r in trends.series(athlete_id, first, last)
+        if r.get("trimp") and r["trimp"] > 0
+    }
     weight_by_day = weights_between(athlete_id, first, last)
     out, cur = [], first
     while cur <= last:
@@ -268,7 +251,7 @@ def days(athlete_id: int, view: str, anchor: date, today: date) -> tuple[list[Da
                 today=cur == today,
                 activities=by_day.get(cur, []),
                 weight_kg=weight_by_day.get(cur),
-                health=health_by_day.get(cur),
+                trimp=trimp_by_day.get(cur),
             )
         )
         cur += timedelta(days=1)

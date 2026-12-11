@@ -68,11 +68,13 @@ def test_month_and_week_show_activities_power_health_weight_and_totals(signed_in
     month = signed_in.get(f"/calendar?view=month&date={ride_day.isoformat()}")
     assert month.status_code == 200
     assert f'/activities/{ride_id}"' in month.text
-    assert "Threshold Loop" in month.text
-    assert "Evening Run" in month.text
+    assert 'title="Threshold Loop"' in month.text
+    assert 'title="Evening Run"' in month.text
     assert "Secret Spin" not in month.text
-    assert "51 bpm · 67 ms · 7h 20m" in month.text
+    # Grid stays clean: no morning health on Month/Week cells, no "Weigh-in" label, no visible activity title
+    assert "51 bpm" not in month.text
     assert "73.7 kg" in month.text  # half-up rounding on 73.65
+    assert '<span class="cal-detail">Weigh-in</span>' not in month.text
     assert "W</span>" in month.text
     assert "NP " not in month.text  # ride card omits NP prefix
     assert "Calories" not in month.text
@@ -80,8 +82,8 @@ def test_month_and_week_show_activities_power_health_weight_and_totals(signed_in
 
     week = signed_in.get(f"/calendar?view=week&date={ride_day.isoformat()}")
     assert week.status_code == 200
-    assert "RHR 51 bpm" in week.text and "HRV 67 ms" in week.text and "Sleep 7h 20m" in week.text
-    assert "Evening Run" in week.text and "150 bpm" in week.text
+    assert "51 bpm" not in week.text
+    assert "73.7 kg" in week.text and 'title="Evening Run"' in week.text
 
 
 def test_filter_and_weekly_totals_persist_in_session(signed_in):
@@ -90,15 +92,15 @@ def test_filter_and_weekly_totals_persist_in_session(signed_in):
     health.save_day(1, ride_day, {"summary": {"restingHeartRate": 50}})
     athletes.add_value(1, "weight", 74.0, "weigh_in", ride_day)
 
-    # Hide Health while keeping Cycling
+    # Hide Weigh-ins while keeping Cycling
     filtered = signed_in.get(f"/calendar?view=month&date={ride_day.isoformat()}&filter=1&show=sport:cycling")
     assert filtered.status_code == 200
-    assert "Morning Ride" in filtered.text
-    assert "50 bpm" not in filtered.text and "74.0 kg" not in filtered.text
+    assert 'title="Morning Ride"' in filtered.text
+    assert "74.0 kg" not in filtered.text
 
     # Reopening without filter=1 keeps session preference
     again = signed_in.get(f"/calendar?view=month&date={ride_day.isoformat()}")
-    assert "Morning Ride" in again.text and "50 bpm" not in again.text
+    assert 'title="Morning Ride"' in again.text and "74.0 kg" not in again.text
 
     # Turn off Weekly Totals column
     no_weekly = signed_in.get(f"/calendar?view=month&date={ride_day.isoformat()}&pick=1")
@@ -177,3 +179,5 @@ def test_calendar_view_date_helpers():
     assert cv.step("month", date(2026, 1, 15), -1) == date(2025, 12, 1)
     assert cv.step("month", date(2026, 12, 15), 1) == date(2027, 1, 1)
     assert cv.long_day(date(2026, 12, 11)) == "Friday 11 December 2026"
+    assert cv.Day(day=date(2026, 12, 11), in_period=True, today=False, trimp=118.4).trimp_text == "TRIMP 118"
+    assert cv.Day(day=date(2026, 12, 11), in_period=True, today=False, trimp=0.0).trimp_text == ""

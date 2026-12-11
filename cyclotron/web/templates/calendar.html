@@ -58,23 +58,19 @@
         {% for d in week.days %}
         {% set day_href = '/calendar/day/' ~ d.day.isoformat() ~ '?back=' ~ (back | urlencode) %}
         <li class="cal-day{% if not d.in_period %} cal-out{% endif %}{% if d.today %} cal-today{% endif %}">
+          {% set show_trimp = 'load' not in hidden and d.trimp_text %}
           <h3 class="cal-date"{% if d.today %} aria-current="date"{% endif %}>
-            <a href="{{ day_href }}" data-pop><span aria-hidden="true">{{ d.day.day }}</span><span class="visually-hidden">{{ d.sr_label }}</span></a>
+            <a class="cal-date-link" href="{{ day_href }}" data-pop><span aria-hidden="true">{{ d.day.day }}</span>{% if show_trimp %}<span class="cal-trimp" aria-hidden="true">{{ d.trimp_text }}</span>{% endif %}<span class="visually-hidden">{{ d.sr_label }}{% if show_trimp %}, {{ d.trimp_text }}{% endif %}</span></a>
           </h3>
-          {% set show_health = 'health' not in hidden %}
-          {% set has_weight = show_health and d.weight_kg is not none %}
-          {% set has_morning = show_health and d.health and d.health.has_summary %}
+          {% set has_weight = 'weigh' not in hidden and d.weight_kg is not none %}
           {% set items = d.activities | rejectattr('sport', 'in', hidden) | list %}
-          {% if has_weight or has_morning or items %}
+          {% if has_weight or items %}
           <ul class="cal-items">
             {% if has_weight %}
-            <li class="cal-item cal-weigh"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ ui('weigh', 'card-icon') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ d.weight_text }}</span><span class="cal-detail">Weigh-in</span></span><span class="visually-hidden">Weigh-in: {{ d.weight_text }}</span></a></li>
-            {% endif %}
-            {% if has_morning %}
-            <li class="cal-item cal-health"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ card_icon('hr') }}<span class="cal-text" aria-hidden="true">{% if view == 'week' %}{% for line in d.health.week_lines %}<span class="cal-detail">{{ line }}</span>{% endfor %}{% else %}<span class="cal-detail cal-parts">{% for part in d.health.compact_parts %}<span class="cal-part">{{ part }}</span>{% endfor %}</span>{% endif %}</span><span class="visually-hidden">Morning health: {{ d.health.compact }}</span></a></li>
+            <li class="cal-item cal-weigh"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ ui('weigh', 'card-icon') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ d.weight_text }}</span></span><span class="visually-hidden">Weigh-in: {{ d.weight_text }}</span></a></li>
             {% endif %}
             {% for a in items %}
-            <li class="cal-item sport-{{ a.style }}"><a class="cal-entry" href="/activities/{{ a.id }}">{{ icon_for(a.style) }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ a.title }}</span>{% if a.detail_parts %}<span class="cal-detail cal-parts">{% for part in a.detail_parts %}<span class="cal-part">{{ part }}</span>{% endfor %}</span>{% endif %}{% if a.power_line %}<span class="cal-detail cal-power">{{ a.power_line }}</span>{% elif view == 'week' and a.hr_line %}<span class="cal-detail">{{ a.hr_line }}</span>{% endif %}</span><span class="visually-hidden">{{ a.title }}{% if a.detail %}, {{ a.detail }}{% endif %}{% if a.power_line %}, {{ a.power_line }}{% endif %}</span></a></li>
+            <li class="cal-item sport-{{ a.style }}"><a class="cal-entry" href="/activities/{{ a.id }}" title="{{ a.title }}">{{ icon_for(a.style) }}<span class="cal-text" aria-hidden="true">{% if a.detail_parts %}<span class="cal-name cal-parts">{% for part in a.detail_parts %}<span class="cal-part">{{ part }}</span>{% endfor %}</span>{% elif not a.power_line %}<span class="cal-name">{{ a.title }}</span>{% endif %}{% if a.power_line %}<span class="cal-detail cal-power">{{ a.power_line }}</span>{% elif not a.distance_m and a.hr_line %}<span class="cal-detail">{{ a.hr_line }}</span>{% endif %}</span><span class="visually-hidden">{{ a.title }}{% if a.detail %}, {{ a.detail }}{% endif %}{% if a.power_line %}, {{ a.power_line }}{% endif %}</span></a></li>
             {% endfor %}
           </ul>
           {% endif %}
