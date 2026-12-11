@@ -44,8 +44,9 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 
 ## 5. Current state
 - Live: `claude/project-thread-rtr81y`, version 2.0.4. Claude back Tuesday 15 Dec, 4pm Berlin.
-- Task a (`docs/drafts/m1-diary-screens.md`): written and pushed; waiting on JP's check before Part B (`gemini/m1-diary`).
-- Open Gemini branches: none yet.
+- Task a (`docs/drafts/m1-diary-screens.md`): finalized with JP's choices (`7cd5c8e`).
+- Task b (`gemini/m1-diary`): built, tested, clicked through at laptop & phone widths, pushed to origin, and running locally on JP's laptop at `http://localhost:8750/`; report in `docs/reports/m1-diary.md`. Held for Claude's Tuesday review.
+- Open Gemini branches: `gemini/m1-diary`.
 
 ## 6. Gotchas
 - Only `api.py` is importable; tables are `<module>_<name>`, STRICT, with `athlete_id`; migrations live in the
@@ -58,6 +59,7 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - No AI calls in milestone 1. Never commit a key, password or JP's data.
 
 ## 7. Recent handoffs (last 5)
+- 11 Dec, Gemini: Task b done — Milestone 1 diary built on `gemini/m1-diary` (`docs/reports/m1-diary.md`), running locally at `http://localhost:8750/`.
 - 11 Dec, Gemini: Task a done — Milestone 1 diary screens draft (`docs/drafts/m1-diary-screens.md`).
 - 11 Dec, Claude: milestones set by JP; old nine-task list dropped; briefs a to d.
 - 11 Dec, Gemini: workout push research (`docs/reviews/workout-push-research.md`).
