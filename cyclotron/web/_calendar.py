@@ -3,9 +3,13 @@
 from datetime import date, datetime
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
+from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
+from cyclotron.health import api as health
+from cyclotron.science import api as science
+from cyclotron.trends import api as trends
 from cyclotron.web import _calendar_view as cv
 from cyclotron.web._common import go, need_user, render, verify_csrf
 
@@ -127,4 +131,66 @@ def calendar_page(request: Request):
             "month": _link("month", anchor, totals_sport),
         },
         totals_label="Week Totals" if view == "week" else "Month Totals",
+    )
+
+
+def _safe_back(value: str | None) -> str:
+    if value and value.startswith("/calendar") and not value.startswith("//"):
+        return value
+    return "/calendar"
+
+
+def _day_diary(athlete_id: int, on: date) -> dict:
+    h_rows = health.days(athlete_id, on, on)
+    m = cv.morning_from(h_rows[0]) if h_rows else None
+    weight = cv.weights_between(athlete_id, on, on).get(on)
+    health_rows = [
+        ("Resting HR", f"{science.dec(m.resting_hr, 0)} bpm" if m and m.resting_hr is not None else "—"),
+        ("HRV overnight", f"{science.dec(m.hrv_ms, 0)} ms" if m and m.hrv_ms is not None else "—"),
+        ("Sleep", science.hm(m.sleep_s) if m and m.sleep_s is not None else "—"),
+        ("Weight", f"{science.dec(weight, 1)} kg" if weight is not None else "—"),
+    ]
+    if m and m.overnight_hr is not None:
+        health_rows.append(("Overnight avg HR", f"{science.dec(m.overnight_hr, 0)} bpm"))
+    if m and m.breathing_brpm is not None:
+        health_rows.append(("Breathing rate", f"{science.dec(m.breathing_brpm, 1)} brpm"))
+    if m and m.steps is not None:
+        health_rows.append(("Steps", science.dec(m.steps, 0)))
+
+    t_day = trends.day(athlete_id, on)
+    load_rows = [
+        ("Day TRIMP", science.dec(t_day["trimp"], 1) if t_day and t_day.get("trimp") is not None else "—"),
+        ("Fitness", science.dec(t_day["fitness"], 1) if t_day and t_day.get("fitness") is not None else "—"),
+        ("Fatigue", science.dec(t_day["fatigue"], 1) if t_day and t_day.get("fatigue") is not None else "—"),
+        ("Form", science.dec(t_day["form"], 1, sign=True) if t_day and t_day.get("form") is not None else "—"),
+    ]
+    raw = list(reversed(activities.list(athlete_id, on.isoformat(), on.isoformat())))
+    acts = [cv.build_activity(athlete_id, r) for r in raw]
+    return {
+        "day": on,
+        "title": cv.long_day(on),
+        "health_rows": health_rows,
+        "load_rows": load_rows,
+        "activities": acts,
+    }
+
+
+@router.get("/calendar/day/{day_str}")
+def calendar_day(request: Request, day_str: str, back: str = "/calendar", part: int = 0):
+    """One day's diary: as a pop-out dialog (part=1 via static/popout.js), or its own full page."""
+    me = need_user(request)
+    try:
+        on = date.fromisoformat(day_str)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Day not found.") from exc
+    if on.year < 2000 or on.year > 2100:
+        raise HTTPException(status_code=404, detail="Day not found.")
+    diary = _day_diary(me["id"], on)
+    return render(
+        request,
+        "_cal_day_pop.html" if part else "calendar_day.html",
+        me=me,
+        diary=diary,
+        back=_safe_back(back),
+        part=bool(part),
     )

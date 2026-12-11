@@ -120,6 +120,10 @@ class Activity:
     def hr_line(self) -> str:
         return f"{science.dec(self.avg_hr, 0)} bpm" if self.sport != "cycling" and self.avg_hr else ""
 
+    @property
+    def avg_hr_text(self) -> str:
+        return f"{science.dec(self.avg_hr, 0)} bpm" if self.avg_hr else ""
+
 
 @dataclass
 class MorningHealth:

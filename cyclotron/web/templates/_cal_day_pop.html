@@ -1,0 +1,55 @@
+{# Day diary pop-up (Milestone 1, reusing v1 _cal_pop.html shell and v2 popout.js). Rendered as a dialog over the
+   calendar when part=1, or wrapped by calendar_day.html as a standalone page without JavaScript. #}
+{% macro icon_for(style) %}{{ sport_icon('training' if style == 'strength_training' else style) }}{% endmacro %}
+<div class="cal-pop pop-day" role="dialog" aria-labelledby="pop-heading">
+  <div class="pop-head">
+    <h2 id="pop-heading">{{ diary.title }}</h2>
+    {% if part %}
+    <button type="button" class="icon-button pop-close" aria-label="Close">{{ card_icon('close') }}</button>
+    {% else %}
+    <a class="icon-button pop-close" href="{{ back }}" aria-label="Close">{{ card_icon('close') }}</a>
+    {% endif %}
+  </div>
+  <div class="pop-body">
+    <section aria-labelledby="pop-health">
+      <h3 class="pop-section" id="pop-health">Morning health</h3>
+      <dl class="pop-facts">
+        {% for label, value in diary.health_rows %}
+        <dt>{{ label }}</dt><dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <section aria-labelledby="pop-load">
+      <h3 class="pop-section" id="pop-load">Daily load</h3>
+      <dl class="pop-facts">
+        {% for label, value in diary.load_rows %}
+        <dt>{{ label }}</dt><dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+    </section>
+
+    <section aria-labelledby="pop-acts">
+      <h3 class="pop-section" id="pop-acts">Activities</h3>
+      {% if diary.activities %}
+      <ul class="pop-acts">
+        {% for a in diary.activities %}
+        <li class="cal-item sport-{{ a.style }}">
+          <a class="cal-entry" href="/activities/{{ a.id }}">
+            {{ icon_for(a.style) }}
+            <span class="cal-text">
+              <span class="cal-name">{{ a.title }}</span>
+              {% if a.detail %}<span class="cal-detail">{{ a.detail }}</span>{% endif %}
+              {% if a.power_line %}<span class="cal-detail cal-power">Normalised Power: {{ a.power_line }}</span>{% endif %}
+              {% if a.avg_hr_text %}<span class="cal-detail">Avg HR: {{ a.avg_hr_text }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">No activities recorded.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>

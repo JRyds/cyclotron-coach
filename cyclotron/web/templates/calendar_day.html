@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{# Day diary as its own page, for browsers without JavaScript and direct links (ported from v1 calendar_pop.html). #}
+{% block title %}{{ diary.title }} · Calendar · CycloTron Coach{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ back }}">Calendar</a></p>
+<h1 class="visually-hidden">{{ diary.title }}</h1>
+<div class="pop-page">{% include "_cal_day_pop.html" %}</div>
+{% endblock %}
