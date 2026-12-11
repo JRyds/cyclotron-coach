@@ -106,11 +106,14 @@ class Activity:
         return self.sport if self.sport in STYLED else "other"
 
     @property
-    def detail(self) -> str:
-        parts = [
+    def detail_parts(self) -> list[str]:
+        return [
             p for p in (science.km(self.distance_m), science.clock(self.duration_s) if self.duration_s else "") if p
         ]
-        return " · ".join(parts)
+
+    @property
+    def detail(self) -> str:
+        return " · ".join(self.detail_parts)
 
     @property
     def power_line(self) -> str:
@@ -141,13 +144,17 @@ class MorningHealth:
         return any(v is not None for v in (self.resting_hr, self.hrv_ms, self.sleep_s))
 
     @property
-    def compact(self) -> str:
+    def compact_parts(self) -> list[str]:
         parts = [
             f"{science.dec(self.resting_hr, 0)} bpm" if self.resting_hr is not None else "",
             f"{science.dec(self.hrv_ms, 0)} ms" if self.hrv_ms is not None else "",
             science.hm(self.sleep_s) if self.sleep_s is not None else "",
         ]
-        return " · ".join(p for p in parts if p)
+        return [p for p in parts if p]
+
+    @property
+    def compact(self) -> str:
+        return " · ".join(self.compact_parts)
 
     @property
     def week_lines(self) -> list[str]:
