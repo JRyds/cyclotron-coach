@@ -15,7 +15,7 @@ Spec: `docs/drafts/m1-diary-screens.md` (updated with JP's decisions before codi
    - Omitted Garmin Calories from Weekly Totals and Month/Week Totals; omitted training breaks per JP's decision.
    - Bounded `Prev` at the earliest stored activity/health/weigh-in period and `Next` at the current period.
    - Kept `Filter by Category` (`Daily load`, `Weigh-ins` + sports in period) and `Weekly Totals` toggle in `request.session`.
-   - Scaled the cycling light-cycle SVG (`cyclotron/web/_icons.py`, viewBox `199 -712 562 488` with `preserveAspectRatio="none"`, ~+15% vertical per JP's mockup choice) to match Runner, Walker, and Strength proportions across Calendar, Activities, and Home.
+   - Cropped the cycling light-cycle SVG (`cyclotron/web/_icons.py`, viewBox `195 -753 570 570`, Option B natural proportions, ~91% fill) to match Runner, Walker, and Strength across Calendar, Activities, and Home.
 2. **Day pop-up (`/calendar/day/YYYY-MM-DD`):**
    - Reused v2's existing `cyclotron/web/static/popout.js` (`a[data-pop]` + `?part=1`) and v1's `.cal-pop` dialog shell (`_cal_day_pop.html` and full-page fallback `calendar_day.html`).
    - Tapping a day number (or health/weigh-in card) opens the day's stored Morning health (including Overnight avg HR, Breathing rate, and Steps when stored; `—` when missing), Daily load snapshot (`Day TRIMP`, `Fitness`, `Fatigue`, `Form` from `trends.day()`), and that day's activities (with `Normalised Power:` for rides and `Avg HR:` when present).
@@ -32,6 +32,7 @@ Spec: `docs/drafts/m1-diary-screens.md` (updated with JP's decisions before codi
 - `06df910` — Simplify calendar grid: TRIMP in day header, clean icon+figure cards
 - `73aae0b` — Style calendar day TRIMP as compact icon + number badge
 - `ce74996` — Scale cycling icon to match other sport icon proportions
+- `ca28836` — Use Option B natural crop for cycling icon
 
 (Docs-only commits on `claude/project-thread-rtr81y`: `7cd5c8e`, `5b5f907`, and this report update.)
 
