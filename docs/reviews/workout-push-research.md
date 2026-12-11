@@ -42,10 +42,11 @@ Use **Intervals.icu** as the bridge for Release 2.3 instead of `python-garmincon
 
 ### Scope cuts and decisions for JP
 
-Choosing Intervals.icu changes three things compared to D3 section 10 (listed explicitly as scope cuts per project rules):
+**Update from JP (11 Dec 2026):** JP and Sofia already have Intervals.icu accounts (not yet connected to CycloTron). That removes the "new account" setup friction — only linking/verifying Garmin Connect in Intervals.icu and pasting one Intervals.icu API key per rider into CycloTron would be needed. Note also that CycloTron v2 does not yet generate `.fit` workout files (`fit.api.write_workout()` is planned for 2.3; v1 has `app/workout_fit.py`), so the 5-minute `.fit` target test either waits until `write_workout()` is built or runs via a one-off script when ready.
+
+Choosing Intervals.icu changes two features compared to D3 section 10 (listed explicitly as scope cuts per project rules):
 1. **Scope cut — no Garmin Connect calendar read (`dispatch.calendar()`):** CycloTron will not see workouts JP created directly in Garmin Connect (only its own plan).
 2. **Scope cut — 7-day window on Garmin:** Workouts more than ~7 days away sit on CycloTron and Intervals.icu and appear on Garmin Connect / the Edge as they enter the next 7 days (rather than showing 14+ days ahead in Garmin Connect immediately).
-3. **One extra free account per rider:** JP and Sofia each need a free Intervals.icu account linked once to Garmin Connect.
 
 ---
 
