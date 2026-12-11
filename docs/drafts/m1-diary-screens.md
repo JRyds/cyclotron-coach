@@ -1,7 +1,7 @@
 # Milestone 1: Calendar as a diary — screens draft
 
-Draft by Gemini, 11 Dec 2026 (`docs/gemini/task-m1-diary.md` Part A). Docs only; nothing built yet.
-Source layout: v1 `JRyds/cyclotron` `origin/main` (`app/routes/calendar.py`, `app/calendar_view.py`, `app/templates/calendar.html`, `_cal_pop.html`, `calendar_pop.html`, `app/static/calendar.js`, `app/static/style.css`).
+Draft by Gemini, 11 Dec 2026 (`docs/gemini/task-m1-diary.md` Part A). Updated after JP's decisions on the open choices.
+Source layout: v1 `JRyds/cyclotron` `origin/main` (`app/routes/calendar.py`, `app/calendar_view.py`, `app/templates/calendar.html`, `_cal_pop.html`, `calendar_pop.html`, `app/static/calendar.js`, `app/static/style.css`). v2's `cyclotron/web/static/style.css` already carries v1's `.cal-*` and `.cal-pop` rules, and `cyclotron/web/static/popout.js` provides v1's overlay dialog (`a[data-pop]` + `?part=1`).
 Every v2 module and `api.py` call below was checked against `cyclotron-coach` at commit `8a1fbea`. No new tables are needed.
 
 ---
@@ -16,7 +16,7 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
 
 1. **Top bar (`.cal-bar`, from v1 `calendar.html`):**
    - `Today` button (jumps to athlete's local today via `athletes.zone(athlete_id)`).
-   - Previous / Next month buttons (`ui('prev')`, `ui('next')`), stepping back through all stored history to the earliest stored day (derived from `activities.list(athlete_id)` and `trends.series(athlete_id)`).
+   - Previous / Next month buttons (`ui('prev')`, `ui('next')`): `Prev` stops at the month of the earliest stored activity or health reading (`activities.list(athlete_id)`, `health.days(...)`, `athletes.history(..., "weight")`); `Next` stops at the current month (Milestone 1 is past/present diary only).
    - Month heading (e.g. `December 2026`).
    - `Week | Month` segmented view switcher.
 2. **Filter by Category (`details.cal-filter`, from v1 `calendar.html`):**
@@ -25,14 +25,14 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
    - Filter choices kept in the browser session (`request.session`), as in v1.
 3. **7-column Monday–Sunday calendar grid (`.cal.cal-month`, from v1 `calendar.html` & `style.css`):**
    - Covers whole weeks from the Monday on or before the 1st to the Sunday on or after the last day; out-of-month days dimmed (`.cal-out`), today highlighted (`.cal-today`).
-   - **Day header:** Day number; tapping the day opens the **Day pop-up** (Screen 3) — see Open choices #1 below.
+   - **Day header:** Day number; tapping the day number opens the **Day pop-up** (Screen 3).
    - **Activity cards (`.cal-item.sport-<style>`):** From `activities.list(athlete_id, start, end)` (non-hidden) plus `analysis.bundle(athlete_id, activity_id)` for cycling `np_w`:
-     - Sport icon (`sport_icon`), title (`name` or sport name), duration (`timer_s`), and for cycling rides **NP** (`np_w` W).
+     - Sport icon (`sport_icon`), title (`name` or sport name), **distance** (when present) and **time** (`timer_s`) for all sports, plus **NP** (`np_w` W) for cycling rides, styled cleanly to avoid awkward wrapping.
      - Tapping an activity card opens `/activities/<id>` directly.
    - **Day's health figures:**
-     - Resting HR (`resting_hr` bpm), overnight HRV (`hrv_overnight_ms` ms), and sleep (`sleep_s` in hours) from `health.days(athlete_id, start, end)`.
+     - Resting HR (`resting_hr` bpm), overnight HRV (`hrv_overnight_ms` ms), and sleep (`sleep_s` in hours/minutes) from `health.days(athlete_id, start, end)`.
      - Weight (`value` kg, latest weigh-in of that day) from `athletes.history(athlete_id, "weight")` (note: in v2, weigh-ins live in `athletes_values`, not `health_days`; `web` already imports `athletes.api`).
-     - Shown compactly on the cell (proposed: v1's `.cal-weigh` row when weighed + one compact morning-health line `RHR · HRV · Sleep` when any reading exists) so Month cells stay readable on laptop and phone.
+     - Shown as one compact morning-health card (`RHR · HRV · Sleep`) plus v1's `.cal-weigh` row when weighed; on phone width (`<= 40em`), v1's stylesheet hides `.cal-text` so each item collapses to a clean icon. Can be toggled off with `Filter by Category → Health`.
 4. **Weekly Totals column (`.cal-week-totals`, optional, on by default in Month view as in v1):**
    - One summary box beside each week row: **Distance** (km) and **Time** (`h:mm:ss`) summed over that week's activities (filtered by the Totals sport dropdown).
    - **No Garmin Calories** (omitted per v2 rules).
@@ -56,15 +56,15 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
 
 ## Screen 3: Day pop-up (`/calendar/day/YYYY-MM-DD`)
 
-1. **Shell & behaviour (from v1 `_cal_pop.html`, `calendar_pop.html`, `calendar.js`):**
-   - Works as its own full page (`calendar_pop.html`) without JavaScript, and opens as an overlay dialog (`.cal-backdrop` + `.cal-pop`) over the calendar via `calendar.js` (`?part=1`, Escape key, backdrop click, close button, focus trap).
+1. **Shell & behaviour (from v1 `_cal_pop.html`, `calendar_pop.html`, and v2 `popout.js`):**
+   - Works as its own full page (`calendar_pop.html`) without JavaScript, and opens as an overlay dialog (`.cal-backdrop` + `.cal-pop`) over the calendar via `popout.js` (`a[data-pop]`, `?part=1`, Escape key, backdrop click, browser Back, close button, focus trap).
 2. **Heading (`.pop-head`):** Full date (e.g. `Thursday 11 December 2026`) and Close button returning to the calendar view/date it was opened from.
 3. **Morning health & weigh-in (`.pop-facts`):**
    - From `health.days(athlete_id, day, day)`: Resting HR (bpm), Overnight HRV (ms), Sleep (h:mm), plus Overnight avg HR (bpm), Breathing rate (brpm), and Steps when stored.
    - From `athletes.history(athlete_id, "weight")`: Weight (kg) for that day when weighed.
    - Missing readings shown as `—` (never zero, never Garmin estimates).
-4. **Daily load snapshot (proposed, optional — see Open choices #2):**
-   - From `trends.day(athlete_id, day)`: Day TRIMP, Fitness, Fatigue, Form (stored numbers only, no recalculation).
+4. **Daily load snapshot:**
+   - From `trends.day(athlete_id, day)`: Day TRIMP, Fitness, Fatigue, Form (stored numbers only, no recalculation). Shown in the Day pop-up only, not on Month cells.
 5. **Activities that day:**
    - From `activities.list(athlete_id, day, day)` + `analysis.bundle(athlete_id, activity_id)`: each activity with sport icon, title, time, distance (if present), NP (W, for rides), avg HR (bpm, if present), and a link to `/activities/<id>` (`Open activity`).
    - Empty state when no activities were recorded that day: plain line ("No activities recorded.").
@@ -93,9 +93,11 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
 
 ---
 
-## Open choices & unknowns for JP
+## Decisions agreed with JP (11 Dec 2026)
 
-1. **Tapping a day in Month view:** In v1, tapping the day number jumped to Week view (and there was no day pop-up). Proposal: tapping the day number/header opens the **Day pop-up**, while the `Week | Month` button in the top bar switches to Week view. Confirm if you prefer that, or prefer v1's click-number-to-Week with a separate click target for the Day pop-up.
-2. **Load snapshot in the Day pop-up:** Proposal: include stored TRIMP, Fitness, Fatigue, and Form from `trends.day()` in the Day pop-up alongside morning health. Confirm if you want them shown or prefer health + activities only.
-3. **Training breaks on the calendar:** `trends.breaks()` already holds marked break/illness days. Proposal: leave out of Milestone 1 to keep cells clean, or show a subtle tag on break days — your choice.
-4. **Compact health display on Month cells:** Showing 4 metrics (`RHR`, `HRV`, `Sleep`, `Weight`) on narrow Month cells can crowd mobile screens (**unknown** how tight it looks with real 7-day data until tested on phone width in Part B). Proposal: compact single morning-health line + weigh-in row on Month cells, full breakdown in Week view and Day pop-up.
+1. **Tapping a day in Month view:** Tapping the day number opens the **Day pop-up**; `Week | Month` in the top bar switches views.
+2. **Load snapshot:** Included in the **Day pop-up only** (not on Month cells).
+3. **Training breaks:** **Left off the calendar** (activity and coaching focus; coach handles break conversations).
+4. **Health on Month cells:** Compact single morning-health card + `.cal-weigh` row on laptop, icon-only on phone via v1's `@media (max-width: 40em)` `.cal-text` collapse, toggleable via `Filter by Category → Health`. Full breakdown in Week view and Day pop-up.
+5. **Activity card details:** Line 1 = activity name, line 2 = distance and time (`42.3 km · 1:24:10`, or time alone when no distance), line 3 = power in watts (`215 W`, no `NP` prefix on the small card) for cycling rides with power. Day pop-up labels it `Normalised Power`.
+6. **Date stepping bounds:** `Prev` stops at the earliest stored month/week; `Next` stops at the current month/week.
