@@ -10,10 +10,12 @@ Spec: `docs/drafts/m1-diary-screens.md` (updated with JP's decisions before codi
    - Ported v1's calendar markup, filters, and totals to `cyclotron/web/_calendar_view.py`, `cyclotron/web/_calendar.py`, and `cyclotron/web/templates/calendar.html`.
    - Added **Calendar** (`/calendar`) to the slide-out menu (`cyclotron/web/templates/base.html`) between **Activities** and **Coach**, and registered `_calendar.router` in `cyclotron/web/_app.py`.
    - Reused v1's existing `.cal-*` and `.cal-pop` styles in `cyclotron/web/static/style.css` (adding only minimal rules for disabled date bounds, morning health card, tabular power line, non-wrapping metric parts, and Day pop-up layout).
-   - Displays stored activities (sport icon, title, distance & time, plus power in watts without `NP` prefix for rides; tapping opens `/activities/<id>`), morning health (`RHR`, `HRV`, `Sleep` compactly on Month cells and labelled in Week view), and weigh-ins (half-up rounded).
+   - Displays stored activities consistently across Month and Week (sport icon, distance & time, plus power in watts without `NP` prefix for rides, or avg HR when no distance/power; titles shown on hover tooltip and in the Day pop-up; tapping opens `/activities/<id>`), 1-line weigh-ins (`XX.X kg`, no `"Weigh-in"` word), and a compact `[load icon] <TRIMP>` badge right-aligned on the same line as the date on days with `trimp > 0` (hidden on phone width).
+   - Morning health (`RHR`, `HRV`, `Sleep`) moved off grid cells into the Day pop-up after JP tested with his real 91-day backup, keeping rest days clean and training rhythm clear.
    - Omitted Garmin Calories from Weekly Totals and Month/Week Totals; omitted training breaks per JP's decision.
    - Bounded `Prev` at the earliest stored activity/health/weigh-in period and `Next` at the current period.
-   - Kept `Filter by Category` (`Health` + sports in period) and `Weekly Totals` toggle in `request.session`.
+   - Kept `Filter by Category` (`Daily load`, `Weigh-ins` + sports in period) and `Weekly Totals` toggle in `request.session`.
+   - Scaled the cycling light-cycle SVG (`cyclotron/web/_icons.py`, viewBox `199 -712 562 488` with `preserveAspectRatio="none"`, ~+15% vertical per JP's mockup choice) to match Runner, Walker, and Strength proportions across Calendar, Activities, and Home.
 2. **Day pop-up (`/calendar/day/YYYY-MM-DD`):**
    - Reused v2's existing `cyclotron/web/static/popout.js` (`a[data-pop]` + `?part=1`) and v1's `.cal-pop` dialog shell (`_cal_day_pop.html` and full-page fallback `calendar_day.html`).
    - Tapping a day number (or health/weigh-in card) opens the day's stored Morning health (including Overnight avg HR, Breathing rate, and Steps when stored; `—` when missing), Daily load snapshot (`Day TRIMP`, `Fitness`, `Fatigue`, `Form` from `trends.day()`), and that day's activities (with `Normalised Power:` for rides and `Avg HR:` when present).
@@ -27,8 +29,11 @@ Spec: `docs/drafts/m1-diary-screens.md` (updated with JP's decisions before codi
 - `9624595` — Add Day pop-up view and overlay for diary calendar
 - `4fe80b4` — Add tests for Milestone 1 diary calendar
 - `39fc719` — Keep calendar card metrics intact when narrow cells wrap
+- `06df910` — Simplify calendar grid: TRIMP in day header, clean icon+figure cards
+- `73aae0b` — Style calendar day TRIMP as compact icon + number badge
+- `ce74996` — Scale cycling icon to match other sport icon proportions
 
-(Docs-only commit on `claude/project-thread-rtr81y`: `7cd5c8e` — Record JP's agreed choices for Milestone 1 diary screens.)
+(Docs-only commits on `claude/project-thread-rtr81y`: `7cd5c8e`, `5b5f907`, and this report update.)
 
 ## Checks run and results
 
@@ -41,9 +46,8 @@ Spec: `docs/drafts/m1-diary-screens.md` (updated with JP's decisions before codi
   - **Laptop (`1440x900`):** login, menu order, Month view, Prev/Next bounds, Day pop-up overlay & close, Week view, ride link to `/activities/1`, Filter by Category hide/restore — all passed with **0 JS console errors and 0 HTTP errors**. Caught mid-value wrapping on `7h 25m` and orphan `·` on narrow 8-column Month cells; fixed in `39fc719`.
   - **Phone (`390x844`):** Month view collapses cleanly to icon-only cards with 2-letter weekdays, no Weekly Totals column, and zero horizontal overflow; tapping a day opens the full-screen Day pop-up with full activity text visible.
 
-## Open / awaiting JP's check
+## Open / awaiting JP's final check
 
-1. **Test copy running on JP's laptop:** `http://localhost:8750/` (and LAN `http://192.168.1.31:8750/`) with its own isolated data folder outside the repo.
-2. **Real busy-day density:** JP to check how Month cells look with his real multi-activity days (ride + walk/run + health + weigh-in) once loaded with a backup or Garmin sync.
-3. **Top-bar `Week` button from a past month:** Matches v1 `_week_anchor` (opens today's week if viewing the current month, else the 1st week of the shown month). Easy to change if JP prefers it to track the last-viewed date.
-4. **Pre-existing Windows test failure:** `cyclotron/web/_history.py:125` uses `%-d`; left untouched as out of scope for Milestone 1.
+1. **Test copy running on JP's laptop with his real 11 Dec backup:** `http://localhost:8750/` (and LAN `http://192.168.1.31:8750/`), isolated data folder outside the repo, encrypted API key fields cleared so it cannot contact Garmin or Anthropic.
+2. **Final check on resized bike icon & TRIMP badge:** JP to refresh `http://localhost:8750/calendar` (`Ctrl+F5`) and confirm the scaled cycling icon and TRIMP badge.
+3. **Pre-existing Windows test failure:** `cyclotron/web/_history.py:125` uses `%-d`; left untouched as out of scope for Milestone 1.

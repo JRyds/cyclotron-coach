@@ -20,19 +20,17 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
    - Month heading (e.g. `December 2026`).
    - `Week | Month` segmented view switcher.
 2. **Filter by Category (`details.cal-filter`, from v1 `calendar.html`):**
-   - `Calendar` group: **Health** (toggles morning health + weigh-in on day cells).
+   - `Calendar` group: **Daily load** (toggles same-line TRIMP badge in the day header) and **Weigh-ins** (toggles weigh-in cards).
    - `Activities` group: one checkbox per sport present in the shown period (`activities.list(athlete_id, start, end)`), matching v1's sport naming (`Cycling`, `Running`, `Walking`, `Hiking`, `Swimming`, `Strength`, plus any other sport).
    - Filter choices kept in the browser session (`request.session`), as in v1.
 3. **7-column Monday–Sunday calendar grid (`.cal.cal-month`, from v1 `calendar.html` & `style.css`):**
    - Covers whole weeks from the Monday on or before the 1st to the Sunday on or after the last day; out-of-month days dimmed (`.cal-out`), today highlighted (`.cal-today`).
-   - **Day header:** Day number; tapping the day number opens the **Day pop-up** (Screen 3).
+   - **Day header:** Day number on the left; on days with `trimp > 0` (from `trends.series`), a compact dark badge with the cyan load icon and semibold TRIMP number on the right (same line; hidden on phone width to prevent wrapping). Clicking the date or TRIMP badge opens the **Day pop-up** (Screen 3).
+   - **Weigh-in card (`.cal-item.cal-weigh`):** Scale icon + `XX.X kg` on one line (no `"Weigh-in"` word); tapping opens the **Day pop-up**.
    - **Activity cards (`.cal-item.sport-<style>`):** From `activities.list(athlete_id, start, end)` (non-hidden) plus `analysis.bundle(athlete_id, activity_id)` for cycling `np_w`:
-     - Sport icon (`sport_icon`), title (`name` or sport name), **distance** (when present) and **time** (`timer_s`) for all sports, plus **NP** (`np_w` W) for cycling rides, styled cleanly to avoid awkward wrapping.
+     - Consistent icon + figures layout across both Month and Week: sport icon, **distance** (when present) and **time** (`timer_s`), plus **watts** (`np_w` W, no `NP` prefix) for cycling rides (or avg HR when no distance/power). Activity titles omitted from grid cards (shown on hover tooltip, inside the Day pop-up, and on `/activities/<id>`).
      - Tapping an activity card opens `/activities/<id>` directly.
-   - **Day's health figures:**
-     - Resting HR (`resting_hr` bpm), overnight HRV (`hrv_overnight_ms` ms), and sleep (`sleep_s` in hours/minutes) from `health.days(athlete_id, start, end)`.
-     - Weight (`value` kg, latest weigh-in of that day) from `athletes.history(athlete_id, "weight")` (note: in v2, weigh-ins live in `athletes_values`, not `health_days`; `web` already imports `athletes.api`).
-     - Shown as one compact morning-health card (`RHR · HRV · Sleep`) plus v1's `.cal-weigh` row when weighed; on phone width (`<= 40em`), v1's stylesheet hides `.cal-text` so each item collapses to a clean icon. Can be toggled off with `Filter by Category → Health`.
+   - **Morning health (`resting_hr`, `hrv_overnight_ms`, `sleep_s`):** Removed from grid cells after JP's real-data review to keep rest days clean and training rhythm clear; shown in full inside the **Day pop-up**.
 4. **Weekly Totals column (`.cal-week-totals`, optional, on by default in Month view as in v1):**
    - One summary box beside each week row: **Distance** (km) and **Time** (`h:mm:ss`) summed over that week's activities (filtered by the Totals sport dropdown).
    - **No Garmin Calories** (omitted per v2 rules).
@@ -46,10 +44,7 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
 ## Screen 2: Week view (`/calendar?view=week&date=YYYY-MM-DD`)
 
 1. Carried from v1 (`calendar.html` with `.cal-week`): same top bar, same Filter by Category, and same 7-day Monday–Sunday layout as a single tall row.
-2. **Each day column** shows the same items as Month view with more room:
-   - Activity cards: sport icon, title, distance (when present), time, and **NP** for cycling rides (or average HR for non-cycling activities when present, from `activities.list` `avg_hr`). Tapping opens `/activities/<id>`.
-   - Morning health figures (`health.days`) and weigh-in (`athletes.history(..., "weight")`) displayed clearly per day (resting HR, HRV, sleep, weight).
-   - Tapping the day opens the **Day pop-up** (Screen 3).
+2. **Each day column** uses the exact same consistent card layout as Month view (same-line TRIMP badge in the day header, 1-line weigh-in card, icon + figures activity cards with full titles in the Day pop-up and hover tooltip).
 3. **Week Totals footer (`.cal-totals`):** Same sport selector and totals (**Activities**, **Distance**, **Time**; no Calories) for that 7-day week. No `Weekly Totals` checkbox.
 
 ---
@@ -98,6 +93,6 @@ Every v2 module and `api.py` call below was checked against `cyclotron-coach` at
 1. **Tapping a day in Month view:** Tapping the day number opens the **Day pop-up**; `Week | Month` in the top bar switches views.
 2. **Load snapshot:** Included in the **Day pop-up only** (not on Month cells).
 3. **Training breaks:** **Left off the calendar** (activity and coaching focus; coach handles break conversations).
-4. **Health on Month cells:** Compact single morning-health card + `.cal-weigh` row on laptop, icon-only on phone via v1's `@media (max-width: 40em)` `.cal-text` collapse, toggleable via `Filter by Category → Health`. Full breakdown in Week view and Day pop-up.
-5. **Activity card details:** Line 1 = activity name, line 2 = distance and time (`42.3 km · 1:24:10`, or time alone when no distance), line 3 = power in watts (`215 W`, no `NP` prefix on the small card) for cycling rides with power. Day pop-up labels it `Normalised Power`.
+4. **Grid cleanup after JP's live data check:** Morning health (`RHR`, `HRV`, `Sleep`) moved exclusively into the **Day pop-up** so rest days stay clean; days with training load show a compact `[load icon] <TRIMP>` badge on the same line as the date; weigh-ins show `[scale] XX.X kg` on one line without `"Weigh-in"`; activity titles dropped from Month & Week grid cards so both views stay clean and consistent; cycling light-cycle icon scaled (`199 -712 562 488`, +15% vertical) to match other sport icons.
+5. **Activity card details:** Icon + distance & time (`42.3 km  1:24:10`, or time alone when no distance), plus power in watts (`215 W`, no `NP` prefix) for cycling rides with power. Day pop-up shows full activity names and labels power `Normalised Power`.
 6. **Date stepping bounds:** `Prev` stops at the earliest stored month/week; `Next` stops at the current month/week.
