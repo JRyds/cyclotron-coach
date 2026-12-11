@@ -50,7 +50,8 @@ def value_text(value: float, unit: str) -> str:
 
 
 def build(points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str) -> dict | None:
-    """The chart for points dated from start to end: SVG path and grid, axis labels, and the cursor's points.
+    """The chart for points dated from start to end: SVG path and grid, axis labels, a dot per point (so a figure
+    set once, or set today, still shows), and the cursor's points.
     Steps: a value set by someone holds until the next one, drawn flat then straight up or down."""
     if not points:
         return None
@@ -85,6 +86,6 @@ def build(points: list[tuple[date, float]], start: date, end: date, steps: bool,
     xs = [date_text(date.fromordinal(first.toordinal() + d), long) for d in picks]
     cursor = [{"x": round(x(day) / WIDTH, 4), "date": date_text(day, False) + (f" {day.year}" if long else ""),
                "value": value_text(value, unit)} for day, value in points]  # fmt: skip
-    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": " ".join(parts), "grid": grid, "dots": [] if steps or len(points) > MAX_DOTS else
+    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": " ".join(parts), "grid": grid, "dots": [] if len(points) > MAX_DOTS else
             [(round(100 * x(d) / WIDTH, 2), round(100 * y(v) / HEIGHT, 2)) for d, v in points],
             "ys": [tick_text(t) for t in reversed(ticks)], "xs": xs, "cursor": cursor}  # fmt: skip

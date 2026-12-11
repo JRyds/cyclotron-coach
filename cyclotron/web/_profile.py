@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Request
 
 from cyclotron.athletes import api as athletes
 from cyclotron.science import api as science
+from cyclotron.web import _sections
 from cyclotron.web._common import HELP, flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -105,10 +106,13 @@ def _page(request: Request, me: dict, first: bool, errors: list[str] | None = No
     current = athletes.coach_profile(me["id"])
     v = values if values is not None else flat((current or {}).get("sections") or {}, athletes.coach_settings(me["id"]))
     counts = v.get("_counts") or {}
-    return render(request, "profile.html", me=me, first=first, errors=errors or [], days=DAYS, choices=CHOICES,
-                  measures=MEASURES, options=athletes.COACH_SETTINGS, v=v, help=HELP,
-                  bikes=range(counts.get("bikes", 0) + 1), injuries=range(counts.get("injuries", 0) + 1),
-                  others=range(counts.get("others", 0) + 1), goals=range(counts.get("goals", 0) + 1))  # fmt: skip
+    ctx = {"first": first, "errors": errors or [], "days": DAYS, "choices": CHOICES, "measures": MEASURES,
+           "options": athletes.COACH_SETTINGS, "v": v, "help": HELP, "bikes": range(counts.get("bikes", 0) + 1),
+           "injuries": range(counts.get("injuries", 0) + 1), "others": range(counts.get("others", 0) + 1),
+           "goals": range(counts.get("goals", 0) + 1)}  # fmt: skip
+    if first:
+        return render(request, "profile.html", me=me, **ctx)
+    return _sections.page(request, me, "profile", **ctx)
 
 
 @router.get("/setup/profile")
@@ -140,4 +144,4 @@ async def save(request: Request):
     except ValueError as exc:
         return _page(request, me, bool(form.get("first")), [str(exc)])
     flash(request, "Saved. The coach reads this with every ride.")
-    return go("/" if form.get("first") else "/settings")
+    return go("/" if form.get("first") else "/settings/profile")

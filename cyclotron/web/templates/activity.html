@@ -1,22 +1,20 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name or item.sport | capitalize }} · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
 {% block content %}
-<p class="back"><a href="/activities">Activities</a></p>
-<h1>{{ item.name or item.sport | capitalize }}</h1>
-<p class="text-label">{{ item.local_date | day }} · {{ item.timer_s | duration }}{% if item.distance_m %} · {{ item.distance_m | km }}{% endif %}{% if item.ascent_m %} · {{ item.ascent_m | figure }} m up{% endif %}
-  · <a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
-
-{% if hr_check and hr_check.open %}
-<div class="panel warning">
-  <p>Your heart rate ran high for the power on this ride: {{ (hr_check.hr_share * 100) | figure }}% of your heart-rate time was in Z3 or above, against {{ (hr_check.power_share * 100) | figure }}% of your power time. Anything going on? Poor sleep, getting ill, heat, stress? Your answer goes to the coach.</p>
-  <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <div class="form-field"><label for="check-note">Anything going on? (blank is fine)</label>
-      <textarea id="check-note" name="note" rows="2" maxlength="{{ note_max }}"></textarea></div>
-    <button type="submit" class="secondary">Send to the coach</button></form>
-</div>
-{% elif hr_check %}
-<p class="text-label">Heart rate ran high for the power on this ride. You told the coach: {{ (hr_check.note or 'nothing to add') | trim('.') }}.</p>
-{% endif %}
+{# v1's final activity page layout (app/templates/activity_page.html): back link, type line, icon and title, headline
+   figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
+   right; one column on a phone. #}
+<a class="back-link" href="/activities">{{ ui('prev', 'icon') }}Activities</a>
+<p class="act-type">{{ item.sport }} · {{ item.local_date | day }}</p>
+<div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or item.sport | capitalize }}</h1>
+  {%- if given.label %}<a class="chip" href="#log">{{ intent_name }}</a>{% endif %}</div>
+<dl class="act-figures">
+  <div><dt>Time</dt><dd class="figure-lg">{{ item.timer_s | duration }}</dd></div>
+  {% if item.distance_m %}<div><dt>Distance</dt><dd class="figure-lg">{{ '%.2f' % (item.distance_m / 1000) }} <span class="text-unit">km</span></dd></div>{% endif %}
+  {% if item.ascent_m %}<div><dt>Total Ascent</dt><dd class="figure-lg">{{ item.ascent_m | figure }} <span class="text-unit">m</span></dd></div>{% endif %}
+</dl>
+<p class="small"><a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
 
 {% set due = not why_not and not (thread and thread.questions) and (not thread or not thread.has_note or thread.note_stale or thread.note_due) %}
 {% set folded = thread and thread.has_note and not thread.note_stale and not thread.note_due %}
@@ -32,26 +30,39 @@
   {% else %}<p class="text-label">Feel {{ dict(feel_choices).get(given.feel, given.feel) }}, from your Edge.</p>{% endif %}
   <div class="form-field"><label for="notes">Notes for the coach (optional)</label><textarea id="notes" name="notes" rows="2">{{ given.notes or '' }}</textarea></div>
   {% if due %}
-  <button type="submit" name="then" value="coach" class="wide-button">{{ 'Save and write the note' if thread and thread.note_due else 'Save and get coaching again' if thread and thread.note_stale else 'Save and get coaching' }}</button>
-  <button type="submit" class="link">Save without coaching</button>
+  <div class="choices"><button type="submit" name="then" value="coach">{{ 'Save and write the note' if thread and thread.note_due else 'Save and get coaching again' if thread and thread.note_stale else 'Save and get coaching' }}</button>
+  <button type="submit" class="link">Save without coaching</button></div>
   <p class="working muted" hidden>The coach is reading the ride. This usually takes one to three minutes; keep this page open.</p>
   {% else %}
-  <button type="submit" class="secondary">Save</button>
+  <div class="choices"><button type="submit">Save</button></div>
   {% endif %}
 </form>
 {% endset %}
 {% set ride %}
-{% if folded %}
-<details class="panel coach-more">
-  <summary>{{ intent_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · {{ dict(feel_choices).get(given.feel, given.feel) }}{% endif %}{% if given.notes %} · notes{% endif %} · Edit</summary>
-  {{ ride_form }}
-</details>
-{% else %}<div class="panel">{{ ride_form }}</div>{% endif %}
-{% if why_not %}<p class="muted">{{ why_not }}</p>{% endif %}
+<section class="panel" id="log" aria-labelledby="log-heading">
+  <h2 id="log-heading" class="gcard-title"><svg class="card-icon ic-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Your log</h2>
+  {% if hr_check and hr_check.open %}
+  <div class="tag-check" id="tag-check" role="group" aria-labelledby="hr-check-heading">
+    <h3 id="hr-check-heading">Heart rate ran high for the power</h3>
+    <p>{{ (hr_check.hr_share * 100) | figure }}% of your heart-rate time was in Z3 or above, against {{ (hr_check.power_share * 100) | figure }}% of your power time. Anything going on? Poor sleep, getting ill, heat, stress? Your answer goes to the coach.</p>
+    <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="check-note">Anything going on? (blank is fine)</label>
+      <textarea id="check-note" name="note" rows="2" maxlength="{{ note_max }}"></textarea>
+      <div class="choices"><button type="submit">Send to the coach</button></div></form>
+  </div>
+  {% elif hr_check %}
+  <p class="text-label">Heart rate ran high for the power on this ride. You told the coach: {{ (hr_check.note or 'nothing to add') | trim('.') }}.</p>
+  {% endif %}
+  {% if folded %}
+  <p class="text-label">{{ intent_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · Feel {{ dict(feel_choices).get(given.feel, given.feel) | lower }}{% endif %}{% if given.notes %} · one note{% endif %}</p>
+  <details class="log-edit" id="log-edit"><summary>Edit</summary>{{ ride_form }}</details>
+  {% else %}{{ ride_form }}{% endif %}
+  {% if why_not %}<p class="muted">{{ why_not }}</p>{% endif %}
+</section>
 {% endset %}
 {% set coach_card %}
 <section id="coach" class="panel coach-notes" aria-labelledby="coach-h">
-  <h2 id="coach-h">Coach notes</h2>
+  <h2 id="coach-h" class="gcard-title">{{ card_icon('coach') }}Coach notes</h2>
   {% set back = '/activities/' ~ item.id ~ '#coach' %}
   {% if thread %}{% include "_thread.html" %}{% endif %}
   {% if thread and thread.questions %}
@@ -75,8 +86,12 @@
   {% endif %}
 </section>
 {% endset %}
-{% if folded %}{{ coach_card }}{{ ride }}{% else %}{{ ride }}{{ coach_card }}{% endif %}
-
+{# v1's columns: coach card on the left, your log on the right on a laptop. On a phone the log comes first while the
+   ride still needs it (log-first); once a note is written the coach card leads. #}
+<div class="page-cols{{ '' if folded else ' log-first' }}">
+<div class="page-main">{{ coach_card }}</div>
+<div class="page-side">{{ ride }}</div>
+</div>
 <form method="post" action="/activities/{{ item.id }}/hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">
   <button type="submit" class="link">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>

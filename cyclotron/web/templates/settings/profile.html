@@ -1,0 +1,65 @@
+{# Coach profile: everything the coach reads about you, as one form, in v1's settings layout (form rows, item groups,
+   day choices; v1 profile/*.html). Also the last step of first-login setup (first). #}
+{% from "_form.html" import row, csrf with context %}
+{% macro pick(name, label, options, labels=None, help='') %}{% call row(name, label, help) %}<select id="{{ name }}" name="{{ name }}"{% if help %} aria-describedby="{{ name }}-help"{% endif %}><option value="">Not set</option>
+  {% for o in options %}<option value="{{ o }}"{% if v[name] == o %} selected{% endif %}>{{ (labels[o] if labels else o) | capitalize }}</option>{% endfor %}</select>{% endcall %}{% endmacro %}
+{% macro text(name, label, help='', rows=0) %}{% call row(name, label, help) %}
+  {% if rows %}<textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}"{% if help %} aria-describedby="{{ name }}-help"{% endif %}>{{ v[name] or '' }}</textarea>{% else %}<input id="{{ name }}" name="{{ name }}" type="text" value="{{ v[name] or '' }}"{% if help %} aria-describedby="{{ name }}-help"{% endif %}>{% endif %}{% endcall %}{% endmacro %}
+<p class="settings-help">{% if first %}Last step of setup. The coach reads this with every ride. Everything is optional and you can change it later in Settings.{% else %}The coach reads this with every ride. Your rides already show your power meter, heart rate strap and zones, so they aren't asked here.{% endif %}</p>
+{% for e in errors %}<div class="panel error">{{ e }}</div>{% endfor %}
+<form method="post" action="/settings/profile" data-busy>{{ csrf() }}
+  {% if first %}<input type="hidden" name="first" value="1">{% endif %}
+  <h3 class="settings-sub">Your riding</h3>
+  {{ text('background', 'Sport background', 'For example years riding, other sports before cycling.', 3) }}
+  {{ pick('company', 'Who you ride with', choices.company) }}
+  {{ text('current_notes', 'Your typical week now', '', 2) }}
+  {{ pick('style', 'How you train', choices['style']) }}
+  {{ pick('intensity_mix', 'Intensity mix', choices.intensity_mix, help=help.intensity_mix) }}
+  {{ text('preference_notes', 'Anything else about how you like to train', '', 2) }}
+
+  <h3 class="settings-sub">Training days</h3>
+  <fieldset class="choice-grid"><legend>Days you can usually ride</legend>
+    {% for d in days %}<label class="choice"><input type="checkbox" name="day_{{ d }}" value="1"{% if v['day_' ~ d] %} checked{% endif %}> <abbr title="{{ d }}">{{ d[:3] }}</abbr></label>{% endfor %}</fieldset>
+  {{ pick('long_day', 'Long ride day', days) }}
+
+  <h3 class="settings-sub">Indoors and bikes</h3>
+  {{ text('trainer', 'Indoor trainer', 'For example a smart trainer, rollers, none.') }}
+  {{ text('power_source', 'Power indoors comes from', 'For example the trainer, power pedals.') }}
+  {{ pick('erg', 'Do you ride in ERG mode?', ('yes', 'no'), help=help.erg) }}
+  {% for n in bikes %}<fieldset class="item-group"><legend>{{ v['bike' ~ n] or 'Add a bike' }}</legend>
+    {{ text('bike' ~ n, 'Name', 'Clear the name to remove this bike.' if v['bike' ~ n] else 'Leave empty if none.') }}
+    {% call row('bike' ~ n ~ '_power', 'Power meter') %}<select id="bike{{ n }}_power" name="bike{{ n }}_power">
+      <option value="no">No power meter</option><option value="yes"{% if v['bike' ~ n ~ '_power'] == 'yes' %} selected{% endif %}>Has a power meter</option></select>{% endcall %}
+    {{ text('bike' ~ n ~ '_notes', 'Notes', 'Optional.') }}
+    {{ text('bike' ~ n ~ '_fit', 'Fit numbers', 'Optional.', 2) }}</fieldset>{% endfor %}
+  <p class="settings-help">Save to get a row for another bike.</p>
+  {{ text('biomechanics', 'Bike fit or biomechanics notes', '', 2) }}
+
+  <h3 class="settings-sub">Injuries and other activities</h3>
+  {% call row('no_injuries', 'No injuries or niggles') %}<input id="no_injuries" type="checkbox" name="no_injuries" value="1"{% if v.no_injuries %} checked{% endif %}>{% endcall %}
+  {% for n in injuries %}<fieldset class="item-group"><legend>{{ v['injury' ~ n] or 'Add an injury or niggle' }}</legend>
+    {{ text('injury' ~ n, 'Where', 'Clear it to remove this one.' if v['injury' ~ n] else '') }}
+    {{ pick('injury' ~ n ~ '_status', 'Current or past', ('current', 'past')) }}
+    {{ text('injury' ~ n ~ '_notes', 'Notes') }}</fieldset>{% endfor %}
+  {% for n in others %}<fieldset class="item-group"><legend>{{ v['other' ~ n] or 'Add another activity that matters' }}</legend>
+    {{ text('other' ~ n, 'Activity', 'For example strength work, walking.' if not v['other' ~ n] else 'Clear it to remove this one.') }}
+    {{ text('other' ~ n ~ '_notes', 'Notes', 'Optional.') }}</fieldset>{% endfor %}
+  <p class="settings-help">Save to get a row for another one.</p>
+
+  <h3 class="settings-sub">Goals</h3>
+  {% for n in goals %}<fieldset class="item-group"><legend>{{ v['goal' ~ n ~ '_text'] or v['goal' ~ n ~ '_target'] or 'Add a goal' }}</legend>
+    {{ pick('goal' ~ n ~ '_type', 'Kind of goal', choices.goal_type) }}
+    {{ text('goal' ~ n ~ '_text', 'Your goal in your words', 'Clear the words and target to remove this goal.' if v['goal' ~ n ~ '_text'] else '', 2) }}
+    {{ pick('goal' ~ n ~ '_measure', 'For a figure goal, which figure', measures.keys() | list, measures) }}
+    {{ text('goal' ~ n ~ '_target', 'Target', 'For example 250 W or a sportive name.') }}
+    {% call row('goal' ~ n ~ '_by', 'By') %}<input id="goal{{ n }}_by" name="goal{{ n }}_by" type="date" class="field-date" value="{{ v['goal' ~ n ~ '_by'] or '' }}">{% endcall %}</fieldset>{% endfor %}
+  <p class="settings-help">Save to get a row for another goal.</p>
+
+  <h3 class="settings-sub">How the coach talks to you</h3>
+  {{ pick('input_level', 'What the coach does', options.input_level, help=help.input_level) }}
+  {{ pick('detail', 'Detail', options.detail, help=help.detail) }}
+  {{ pick('encouragement', 'Encouragement', options.encouragement, help=help.encouragement) }}
+  {{ text('notes', 'Anything else the coach should know', '', 3) }}
+  <div class="form-actions"><button type="submit">{% if first %}Save and go to Home{% else %}Save{% endif %}</button></div>
+  <p class="working muted" hidden>Saving…</p>
+</form>

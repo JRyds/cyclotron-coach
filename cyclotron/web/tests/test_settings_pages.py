@@ -26,8 +26,10 @@ def test_your_numbers_show_zones_and_save_from_today(signed_in, monkeypatch):
 def test_rider_page_and_settings_extras(signed_in):
     assert signed_in.get("/settings/rider").status_code == 200
     page = signed_in.get("/settings").text
-    assert f"CycloTron Coach {platform.VERSION}" in page and "Test the saved key" not in page  # no Anthropic key yet
-    assert "Detail" in page and "brief, one section" in page and "Personal API Key page" in page
+    assert f"CycloTron Coach {platform.VERSION}" in page
+    assert "Test key" not in signed_in.get("/settings/anthropic").text  # no Anthropic key yet
+    assert "brief, one section" in signed_in.get("/settings/coach").text
+    assert "Personal API Key page" in signed_in.get("/settings/garmin").text
 
 
 def test_history_chart_has_axes_and_cursor_points(signed_in):
@@ -41,7 +43,7 @@ def test_chart_axis_values_and_dates():
     chart = _chart.build([(date(2026, 11, 1), 250), (date(2026, 12, 1), 262)], date(2026, 11, 1), date(2026, 12, 11),
                          True, "W")  # fmt: skip
     assert chart["ys"][0] == "265" and chart["ys"][-1] == "245" and len(chart["xs"]) == 5
-    assert chart["cursor"][1] == {"x": 0.75, "date": "1 Dec", "value": "262 W"} and chart["dots"] == []
+    assert chart["cursor"][1] == {"x": 0.75, "date": "1 Dec", "value": "262 W"} and len(chart["dots"]) == 2
     assert _chart.build([], date(2026, 1, 1), date(2026, 2, 1), False, "") is None
 
 

@@ -28,7 +28,7 @@ def activities_page(request: Request, hidden: int = 0):
     rows = []
     for item in items:
         t = coach.thread(me["id"], activity_id=item["id"])
-        status = "Note" if t and t["has_note"] else "Questions" if t and t["questions"] else ""
+        status = "Coach note" if t and t["has_note"] else "Coach asked" if t and t["questions"] else ""
         rows.append({**item, "np": _np(me["id"], item["id"]) if item["sport"] == "cycling" else None,
                      "status": status})  # fmt: skip
     return render(request, "activities.html", me=me, rows=rows, hidden=bool(hidden))

@@ -13,11 +13,13 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 
 from cyclotron.accounts import api as accounts
 from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
 from cyclotron.platform import api as platform
+from cyclotron.web import _icons
 
 HERE = Path(__file__).parent
 VERSION = platform.VERSION
@@ -137,7 +139,19 @@ def steps(text) -> list[str]:
     return parts or [str(text or "")]
 
 
+def short_day(value) -> str:
+    """v1's list date: "Thu 10 Dec"."""
+    if not value:
+        return ""
+    return datetime.fromisoformat(str(value)[:10]).strftime("%a %d %b")
+
+
 templates.env.filters["duration"] = duration
+templates.env.filters["short_day"] = short_day
+templates.env.filters["list_day"] = lambda v: f"{datetime.fromisoformat(str(v)[:10]):%d %b}".lstrip("0") if v else ""
+templates.env.globals["ui"] = lambda key, cls="": Markup(_icons.ui(key, cls))
+templates.env.globals["sport_icon"] = lambda sport: Markup(_icons.sport_icon(sport))
+templates.env.globals["card_icon"] = lambda key: Markup(_icons.card_icon(key))
 templates.env.filters["steps"] = steps
 templates.env.filters["figure"] = figure
 templates.env.filters["day"] = day_text

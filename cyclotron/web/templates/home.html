@@ -1,92 +1,108 @@
 {% extends "base.html" %}
+{# Home, in v1's final layout (app/templates/home.html): sync line, warning panels, then sections of Connect-style
+   cards (section head, icon titles, large figure, label, foot). v2's content: For you, This morning, Your figures,
+   Intensity mix, Latest activities. Each card opens its figure history. #}
+{% macro dash_or(text) %}<span class="figure-lg">–</span><span class="card-foot">{{ text }}</span>{% endmacro %}
+{% set morning_icons = {'resting_hr': 'hr', 'hrv': 'hrv', 'sleep': 'sleep'} %}
 {% block title %}Home · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
 {% block content %}
-<h1>Home</h1>
-<p class="sync-line text-label">{% if sync.syncing %}<span class="warning">Sync running. Refresh in a minute.</span>{% elif synced_ago %}Synced with Garmin {{ synced_ago }}{% else %}Not synced yet{% endif %}</p>
-{% if warn.garmin %}<div class="panel {{ 'error' if warn.garmin.level in ('error', 'missing') else 'warning' }}"><p>{{ warn.garmin.text }} <a href="/settings">Go to Settings</a></p></div>{% endif %}
-{% if warn.errors %}<div class="panel error"><p>{{ warn.errors }} sync error{{ 's' if warn.errors != 1 }} in the last day. See the event log in <a href="/settings">Settings</a>.</p></div>{% endif %}
-{% if warn.missing %}<div class="panel warning"><p>Missing from your numbers: {{ warn.missing | join(', ') }}. Zones and load need them. <a href="/settings/numbers">Add them</a></p></div>{% endif %}
-{% if not warn.storage_ok %}<div class="panel error"><p>Data storage is not writable. Check the volume in ZimaOS.</p></div>{% endif %}
+<h1 class="visually-hidden">Home</h1>
+<p class="sync-line">{% if sync.syncing %}<span class="warning">Sync running. Refresh in a minute.</span>{% elif synced_ago %}Synced with Garmin {{ synced_ago }}{% else %}Not synced yet{% endif %}</p>
 
-<section aria-labelledby="for-you">
-  <h2 id="for-you">For you</h2>
-  {% if needs_profile %}<a class="card coach-card" href="/setup/profile"><p>Finish setup: tell the coach about your riding, goals and intensity mix.</p></a>{% endif %}
-  {% if not sync.history_done %}<div class="panel"><p class="muted">Garmin is still sending your last 90 days. Figures fill in as it arrives.</p></div>{% endif %}
+{% if warn.garmin %}<div class="panel"><span class="{{ 'error' if warn.garmin.level in ('error', 'missing') else 'warning' }}">{{ warn.garmin.text }}</span><br><a href="/settings/garmin">Go to Settings</a></div>{% endif %}
+{% if warn.errors %}<div class="panel error-panel">{{ warn.errors }} sync error{{ 's' if warn.errors != 1 }} in the last day. See the <a href="/settings/log">event log</a>.</div>{% endif %}
+{% if warn.missing %}<div class="panel warning-panel">Missing from your numbers: {{ warn.missing | join(', ') }}. Zones and load need them. <a href="/settings/numbers">Add in Settings</a>.</div>{% endif %}
+{% if not warn.storage_ok %}<p class="error">Data storage is not writable. Check the volume in ZimaOS.</p>{% endif %}
+
+<section aria-labelledby="for-you" class="gcard">
+  <h2 id="for-you" class="gcard-title">{{ card_icon('coach') }}For you</h2>
+  {% if not sync.history_done %}<p class="figure-sub">Garmin is still sending your last 90 days. Figures fill in as it arrives.</p>{% endif %}
+  {% if needs_profile %}<a class="activity-row" href="/setup/profile"><span class="grow">Finish setup: tell the coach about your riding, goals and intensity mix.</span>{{ ui('next', 'icon') }}</a>{% endif %}
   {% for n in for_you %}
-    {% if n.kind == 'break' %}<div class="card coach-card"><p>{{ n.text }}</p></div>
-    {% elif n.activity_id %}<a class="card coach-card" href="/activities/{{ n.activity_id }}#coach"><p>{{ n.text }}</p></a>
-    {% else %}<a class="card coach-card" href="/coach?thread={{ n.thread_id }}"><p>{{ n.text }}</p></a>{% endif %}
-  {% else %}{% if not needs_profile %}<p class="muted">Nothing waiting.</p>{% endif %}{% endfor %}
+    {% if n.kind == 'break' %}<div class="activity-row"><span class="grow">{{ n.text }}</span></div>
+    {% else %}<a class="activity-row" href="{{ '/activities/' ~ n.activity_id ~ '#coach' if n.activity_id else '/coach?thread=' ~ n.thread_id }}"><span class="grow">{{ n.text }}</span>{{ ui('next', 'icon') }}</a>{% endif %}
+  {% else %}{% if not needs_profile %}<p class="figure-sub">Nothing waiting.</p>{% endif %}{% endfor %}
 </section>
 
-<section aria-labelledby="morning">
-  <h2 id="morning">This morning</h2>
-  <div class="panel figure-row">
-    {% for r in morning %}<a href="/history/{{ r.key }}"><div class="figure-sub">{{ r.name }}</div>
-      {% if r.value is none %}<div class="muted">No data from Garmin</div>
-      {% else %}<div class="figure">{{ r.value }} <span class="text-label">{{ r.unit }}</span></div>{% endif %}
-      {% if r.usual %}<div class="figure-sub">usual {{ r.usual }}</div>{% endif %}</a>{% endfor %}
+<section aria-labelledby="h-morning">
+  <div class="section-head"><h2 id="h-morning">This morning</h2></div>
+  <div class="card-grid">
+    {% for r in morning %}
+    <a class="gcard" href="/history/{{ r.key }}"><span class="gcard-title">{{ card_icon(morning_icons.get(r.key, 'hr')) }}{{ r.name }}</span>
+      {% if r.value is none %}{{ dash_or('No data from Garmin') }}
+      {% else %}<span class="figure-lg">{{ r.value }}</span><span class="figure-sub">{{ r.unit }}</span>
+      {% if r.usual %}<span class="card-foot">Usual {{ r.usual }}</span>{% endif %}{% endif %}</a>
+    {% endfor %}
   </div>
 </section>
 
-<section aria-labelledby="figures">
-  <h2 id="figures">Your figures</h2>
+<section aria-labelledby="h-figures">
+  <div class="section-head"><h2 id="h-figures">Your figures</h2></div>
   <div class="card-grid">
-    <a class="card gcard" href="/history/ftp"><div class="figure-sub">FTP</div><div class="figure">{{ figures.ftp | figure }} <span class="text-label">W</span></div>
-      {% if day and day.estimated_ftp %}<div class="figure-sub">estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</div>{% endif %}</a>
-    <a class="card gcard" href="/history/cp"><div class="figure-sub">CP and W′</div>
-      {% if figures.cp %}<div class="figure">{{ figures.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.w_prime | figure(1) }} kJ, tested</div>
-      {% elif figures.cp_from_rides %}<div class="figure">{{ figures.cp_from_rides.cp | figure }} <span class="text-label">W</span></div><div class="figure-sub">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ, from rides</div>
-      {% else %}<div class="muted">Not enough rides yet</div>{% endif %}</a>
-    <a class="card gcard" href="/history/max_hr"><div class="figure-sub">Max HR</div><div class="figure">{{ figures.max_hr | figure }} <span class="text-label">bpm</span></div></a>
-    <a class="card gcard" href="/history/weight"><div class="figure-sub">Weight</div>
-      {% if figures.weight %}<div class="figure">{{ figures.weight.value | figure(1) }} <span class="text-label">kg</span></div><div class="figure-sub">{{ figures.weight.valid_from | day }}</div>
-      {% else %}<div class="muted">No weight from Garmin</div>{% endif %}</a>
-    <a class="card gcard" href="/history/fitness"><div class="figure-sub">Fitness, fatigue, form</div>
-      {% if day and day.fitness is not none %}<div class="figure">{{ day.fitness | figure }} / {{ day.fatigue | figure }} / {{ day.form | figure }}</div>
-      {% if day.settling %}<div class="figure-sub">Still settling: under 6 weeks of history</div>{% endif %}
-      {% else %}<div class="muted">No load yet</div>{% endif %}</a>
-    <a class="card gcard" href="/history/load_7d"><div class="figure-sub">7-day load</div>
-      {% if day and day.load_7d is not none %}<div class="figure">{{ day.load_7d | figure }}</div>
-      <div class="figure-sub">{% if day.usual_load %}usual {{ day.usual_load | figure }}{% else %}no usual load yet{% endif %}</div>
-      {% else %}<div class="muted">No load yet</div>{% endif %}</a>
-    <a class="card gcard" href="/history/fitness_line"><div class="figure-sub">Fitness line</div>
-      {% if day and day.fitness_line is not none %}<div class="figure">{{ '%+.1f' % day.fitness_line }} <span class="text-label">%</span></div>
-      <div class="figure-sub">watts at set HR {{ day.watts_at_set_hr | figure }} W, set HR {{ day.set_hr | figure }} bpm</div>
-      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</a>
-    <a class="card gcard" href="/history/durability"><div class="figure-sub">Durability</div>
-      {% if figures.durability %}<div class="figure">{{ figures.durability.min20 | figure }} <span class="text-label">W</span></div>
-      <div class="figure-sub">best 20 min after 10 kJ/kg, {{ figures.durability.date | day }}</div>
-      {% else %}<div class="muted">Needs a long ride with power</div>{% endif %}</a>
-    <div class="card gcard"><div class="figure-sub">Cycling VO2 max</div>
-      {% if figures.vo2max %}<div class="figure">{{ figures.vo2max.ml_kg_min | figure(1) }}</div><div class="figure-sub">ml/kg/min, from the best 5 minutes in 6 weeks</div>
-      {% else %}<div class="muted">Needs power and weight</div>{% endif %}</div>
-    <a class="card gcard" href="/history/ef"><div class="figure-sub">Efficiency factor</div>
-      {% if figures.ef %}<div class="figure">{{ figures.ef | figure(2) }}</div><div class="figure-sub">median of {{ figures.ef_n }} endurance rides, 6 weeks</div>
-      {% else %}<div class="muted">Needs steady endurance rides</div>{% endif %}</a>
+    <a class="gcard" href="/history/ftp"><span class="gcard-title">{{ card_icon('power') }}FTP</span>
+      <span class="figure-lg">{{ figures.ftp | figure }}</span><span class="figure-sub">watts</span>
+      {% if day and day.estimated_ftp %}<span class="card-foot">Estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</span>{% endif %}</a>
+    <a class="gcard" href="/history/cp"><span class="gcard-title">{{ card_icon('power') }}CP and W′</span>
+      {% if figures.cp %}<span class="figure-lg">{{ figures.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.w_prime | figure(1) }} kJ, tested</span>
+      {% elif figures.cp_from_rides %}<span class="figure-lg">{{ figures.cp_from_rides.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ, from rides</span>
+      {% else %}{{ dash_or('Not enough rides yet') }}{% endif %}</a>
+    <a class="gcard" href="/history/max_hr"><span class="gcard-title">{{ card_icon('hr') }}Max HR</span>
+      <span class="figure-lg">{{ figures.max_hr | figure }}</span><span class="figure-sub">bpm</span></a>
+    <a class="gcard" href="/history/weight"><span class="gcard-title">{{ card_icon('weight') }}Weight</span>
+      {% if figures.weight %}<span class="figure-lg">{{ figures.weight.value | figure(1) }}</span><span class="figure-sub">kg</span><span class="card-foot">{{ figures.weight.valid_from | day }}</span>
+      {% else %}{{ dash_or('No weight from Garmin') }}{% endif %}</a>
+    <a class="gcard" href="/history/fitness"><span class="gcard-title">{{ card_icon('load') }}Fitness, fatigue, form</span>
+      {% if day and day.fitness is not none %}<span class="figure-lg">{{ day.fitness | figure }} / {{ day.fatigue | figure }} / {{ day.form | figure }}</span>
+      {% if day.settling %}<span class="card-foot">Still settling: under 6 weeks of history</span>{% endif %}
+      {% else %}{{ dash_or('No load yet') }}{% endif %}</a>
+    <a class="gcard" href="/history/load_7d"><span class="gcard-title">{{ card_icon('load') }}7-day load</span>
+      {% if day and day.load_7d is not none %}<span class="figure-lg">{{ day.load_7d | figure }}</span>
+      <span class="card-foot">{% if day.usual_load %}Usual {{ day.usual_load | figure }}{% else %}No usual load yet{% endif %}</span>
+      {% else %}{{ dash_or('No load yet') }}{% endif %}</a>
+    <a class="gcard" href="/history/fitness_line"><span class="gcard-title">{{ card_icon('aero') }}Fitness line</span>
+      {% if day and day.fitness_line is not none %}<span class="figure-lg">{{ '%+.1f' % day.fitness_line }}%</span>
+      <span class="card-foot">Watts at set HR {{ day.watts_at_set_hr | figure }} W, set HR {{ day.set_hr | figure }} bpm</span>
+      {% else %}{{ dash_or('Needs steady endurance rides') }}{% endif %}</a>
+    <a class="gcard" href="/history/durability"><span class="gcard-title">{{ card_icon('power') }}Durability</span>
+      {% if figures.durability %}<span class="figure-lg">{{ figures.durability.min20 | figure }}</span><span class="figure-sub">watts</span>
+      <span class="card-foot">Best 20 min after 10 kJ/kg, {{ figures.durability.date | day }}</span>
+      {% else %}{{ dash_or('Needs a long ride with power') }}{% endif %}</a>
+    <div class="gcard"><span class="gcard-title">{{ card_icon('vo2') }}Cycling VO2 max</span>
+      {% if figures.vo2max %}<span class="figure-lg">{{ figures.vo2max.ml_kg_min | figure(1) }}</span><span class="figure-sub">ml/kg/min</span><span class="card-foot">From the best 5 minutes in 6 weeks</span>
+      {% else %}{{ dash_or('Needs power and weight') }}{% endif %}</div>
+    <a class="gcard" href="/history/ef"><span class="gcard-title">{{ card_icon('aero') }}Efficiency factor</span>
+      {% if figures.ef %}<span class="figure-lg">{{ figures.ef | figure(2) }}</span><span class="card-foot">Median of {{ figures.ef_n }} endurance rides, 6 weeks</span>
+      {% else %}{{ dash_or('Needs steady endurance rides') }}{% endif %}</a>
   </div>
 </section>
 
 <section aria-labelledby="mix">
-  <h2 id="mix">Intensity mix</h2>
-  <div class="panel">
-    <div class="button-row">{% for key, name in mix_windows.items() %}<a class="chip no-dot" aria-pressed="{{ 'true' if key == mix_window else 'false' }}" href="/?mix={{ key }}#mix">{{ name }}</a>{% endfor %}</div>
-    {% if not chosen_mix %}<p class="text-label">No mix chosen yet: the coach can help you pick one.</p>{% endif %}
+  <div class="section-head"><h2 id="mix">Intensity mix</h2>
+    <nav class="segmented periods" aria-label="Weeks">{% for key, name in mix_windows.items() %}<a href="/?mix={{ key }}#mix"{% if key == mix_window %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav></div>
+  <div class="gcard">
+    <span class="gcard-title">{{ card_icon('mix') }}Intensity mix</span>
     <ul class="mix">{% for b in mix %}
-      <li class="mix-row {{ b.zone }}"><span class="mix-name">{{ b.name }}{% if b.target %} · aim {{ b.target[0] }}-{{ b.target[1] }}%{% endif %}</span>
-        <span class="mix-value">{{ (b.share | figure) ~ '%' if b.share is not none else 'No rides' }}</span>
-        <span class="mix-bar"><span class="mix-fill" style="width: {{ b.share or 0 }}%"></span>
-          {% if b.target %}<span class="mix-target" style="left: {{ b.target[0] }}%; width: {{ b.target[1] - b.target[0] }}%"></span>{% endif %}</span></li>
+      <li class="mix-row {{ b.zone }}"><span class="mix-name">{{ b.name }}</span>
+        <span class="mix-value">{{ (b.share | figure) ~ '%' if b.share is not none else 'No rides' }}{% if b.target %}<span class="visually-hidden">, target {{ b.target[0] }} to {{ b.target[1] }}%</span>{% endif %}</span>
+        <span class="mix-shift" aria-hidden="true"></span>
+        <span class="mix-bar" aria-hidden="true">{% if b.target %}<span class="mix-target" style="left: {{ b.target[0] }}%; width: {{ b.target[1] - b.target[0] }}%"></span>{% endif %}
+          <span class="mix-fill" style="width: {{ b.share or 0 }}%"></span></span></li>
     {% endfor %}</ul>
+    <span class="card-note">{% if not chosen_mix %}No mix chosen yet: the coach can help you pick one. {% else %}Dotted: the mix you aim for. {% endif %}{{ mix_windows[mix_window] }}.</span>
   </div>
 </section>
 
 <section aria-labelledby="latest">
-  <h2 id="latest">Latest activities</h2>
-  <ul class="act-list">{% for a in latest %}
-    <li class="panel"><a href="/activities/{{ a.id }}"><strong>{{ a.name or a.sport | capitalize }}</strong></a>
-      <span class="text-label">{{ a.local_date | day }} · {{ a.timer_s | duration }}{% if a.distance_m %} · {{ a.distance_m | km }}{% endif %}</span><br>
-      <a class="text-label" href="https://connect.garmin.com/modern/activity/{{ a.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></li>
-  {% else %}<li class="muted">No activities yet.</li>{% endfor %}</ul>
+  <div class="section-head"><h2 id="latest">Latest activities</h2><a href="/activities">See All</a></div>
+  <div class="gcard">
+    {% for a in latest %}
+    <div class="activity-row">{{ sport_icon(a.sport) }}
+      <span class="grow"><a href="/activities/{{ a.id }}">{{ a.name or a.sport | capitalize }}</a><br><span class="figure-sub">{{ a.local_date | short_day }}{% if a.distance_m %} · {{ a.distance_m | km }}{% endif %} · <a href="https://connect.garmin.com/modern/activity/{{ a.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></span></span>
+      <span>{{ a.timer_s | duration }}</span></div>
+    {% else %}
+    <p class="figure-sub">No activities yet.</p>
+    {% endfor %}
+  </div>
 </section>
 {% endblock %}

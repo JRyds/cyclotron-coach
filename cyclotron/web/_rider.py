@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, Request
 
 from cyclotron.athletes import api as athletes
 from cyclotron.dataprofile import api as dataprofile
-from cyclotron.web._common import need_user, render, verify_csrf
+from cyclotron.web import _sections
+from cyclotron.web._common import need_user, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
 
@@ -25,5 +26,5 @@ def duration(seconds: int) -> str:
 def rider_page(request: Request):
     me = need_user(request)
     today = datetime.now(athletes.zone(me["id"])).date()
-    return render(request, "rider.html", me=me, dp=dataprofile.get(me["id"], today) or dataprofile.refresh(me["id"]),
+    return _sections.page(request, me, "rider", dp=dataprofile.get(me["id"], today) or dataprofile.refresh(me["id"]),
                   dur=duration)  # fmt: skip

@@ -63,9 +63,11 @@ def test_coach_paused_shows_its_reason(signed_in, monkeypatch):
 
 
 def test_settings_and_coach_pages_open(signed_in):
-    page = signed_in.get("/settings").text
-    assert "Coach model and Anthropic key" in page  # the first account is admin
-    assert "Garmin key saved" in page and "Event log" in page
+    page = signed_in.get("/settings").text  # v1's section list beside Your numbers
+    assert "Anthropic key and model" in page and "Event log" in page  # the first account is admin
+    assert "Garmin key saved" in signed_in.get("/settings/garmin").text
+    for slug in ("coach", "profile", "rider", "log", "anthropic", "numbers"):
+        assert signed_in.get(f"/settings/{slug}").status_code == 200
     assert signed_in.get("/coach").status_code == 200
     assert signed_in.get("/healthz").json() == {"ok": True, "data_dir_writable": True}
 

@@ -1,0 +1,11 @@
+{# One form row on Connect's Settings layout: label beside the field on a laptop, above it on a phone; a unit joined
+   to the field (named in the label for screen readers); help under the field, linked by aria-describedby. #}
+{% macro row(fid, label, help='', unit='') -%}
+<div class="form-row"><label for="{{ fid }}">{{ label }}{% if unit %}<span class="visually-hidden"> ({{ unit }})</span>{% endif %}</label><div class="form-field">
+{%- if unit %}<span class="with-unit">{{ caller() }}<span class="unit" aria-hidden="true">{{ unit }}</span></span>{% else %}{{ caller() }}{% endif %}
+{%- if help %}<p class="field-help" id="{{ fid }}-help">{{ help }}</p>{% endif %}</div></div>
+{%- endmacro %}
+{% macro actions(label='Save', cls='') -%}
+<div class="form-actions"><button{% if cls %} class="{{ cls }}"{% endif %} type="submit">{{ label }}</button></div>
+{%- endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}

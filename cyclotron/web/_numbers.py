@@ -10,7 +10,8 @@ from cyclotron.athletes import api as athletes
 from cyclotron.science import api as science
 from cyclotron.sync import api as sync
 from cyclotron.trends import api as trends
-from cyclotron.web._common import flash, go, need_user, render, verify_csrf
+from cyclotron.web import _sections
+from cyclotron.web._common import flash, go, need_user, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
 SOURCES = {"settings": "set by you here", "onboarding": "set by you at setup", "manual": "set by you here",
@@ -46,17 +47,22 @@ def _entry(entry: dict | None) -> dict | None:
     return {**entry, "how": entry.get("method") or SOURCES.get(entry.get("source"), entry.get("source"))}
 
 
-@router.get("/settings/numbers")
-def numbers_page(request: Request):
-    me = need_user(request)
+def context(me: dict) -> dict:
+    """What the Your numbers section shows (also the section Settings opens on)."""
     today = datetime.now(athletes.zone(me["id"])).date()
     values = athletes.values_on(me["id"], today)
     ftp, max_hr, cp = (_entry(values.get(k)) for k in ("ftp", "max_hr", "cp"))
     day = trends.day(me["id"], today) or {}
     override = athletes.settings_on(me["id"], today).get("set_hr")
-    return render(request, "numbers.html", me=me, ftp=ftp, max_hr=max_hr, cp=cp, w_prime=values.get("w_prime"),
-                  set_hr=day.get("set_hr"), override=override, suggested_hr=trends.suggested_hr(me["id"]),
-                  zones=_zones(ftp and ftp["value"], max_hr and max_hr["value"]))  # fmt: skip
+    return {"ftp": ftp, "max_hr": max_hr, "cp": cp, "w_prime": values.get("w_prime"), "set_hr": day.get("set_hr"),
+            "override": override, "suggested_hr": trends.suggested_hr(me["id"]),
+            "zones": _zones(ftp and ftp["value"], max_hr and max_hr["value"])}  # fmt: skip
+
+
+@router.get("/settings/numbers")
+def numbers_page(request: Request):
+    me = need_user(request)
+    return _sections.page(request, me, "numbers", **context(me))
 
 
 @router.post("/settings/numbers")

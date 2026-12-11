@@ -1110,7 +1110,8 @@ body { position: relative; min-height: 100vh; }
 .intent-row { display: flex; flex-wrap: nowrap; width: 100%; } /* one row of five, also on a phone */
 .intent-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .intent-row label { margin: 0; display: inline-flex; align-items: center; min-height: calc(var(--control-height) - 2 * var(--line-width));
-  flex: 1 1 auto; justify-content: center; min-width: 0; padding: 0 var(--space-2); cursor: pointer; }
+  flex: 1 1 auto; justify-content: center; min-width: 0; padding: 0 var(--space-2); cursor: pointer;
+  font-size: var(--fs-control); font-weight: var(--fw-regular); white-space: nowrap; } /* as v1 .segmented button */
 .intent-row label + input + label { border-left: var(--line-width) solid var(--field-line); }
 .intent-row input:checked + label { background: var(--control-on); color: var(--text); }
 .intent-row input:focus-visible + label { outline: 2px solid var(--tron-cyan); outline-offset: -2px; }
@@ -1121,3 +1122,8 @@ body { position: relative; min-height: 100vh; }
 /* Figure history points: a dot per dated point on the line (up to 60), placed over the stretched SVG. */
 .chart-dot { position: absolute; width: 0.4rem; height: 0.4rem; margin: -0.2rem 0 0 -0.2rem; border-radius: 50%;
   background: var(--accent); pointer-events: none; }
+/* Power zone swatches in Your numbers: the seven power zone colours (--pz1 to --pz7 above). */
+.zone-dot.pz1 { --zc: var(--pz1); } .zone-dot.pz2 { --zc: var(--pz2); } .zone-dot.pz3 { --zc: var(--pz3); } .zone-dot.pz4 { --zc: var(--pz4); }
+.zone-dot.pz5 { --zc: var(--pz5); } .zone-dot.pz6 { --zc: var(--pz6); } .zone-dot.pz7 { --zc: var(--pz7); }
+/* Activity page on a phone: the log card first while the ride still needs it (v2's order), v1's columns otherwise. */
+@media (max-width: 47.99em) { .page-cols.log-first .page-side { order: -1; } }

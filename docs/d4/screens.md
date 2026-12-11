@@ -59,6 +59,11 @@ new FTP, max HR or CP (2.1; saved from its date, rides reprocessed from then, re
 
 ## Settings
 
+Layout (JP 11 Dec): every page takes its layout and styles from the equivalent page in v1's final version (1.1.1):
+Settings uses v1's section list (Your numbers, Coach settings, Coach profile, What your rides show, Garmin key, Event
+log; Admin: Anthropic key and model), Home v1's cards, Activities v1's list rows, the activity page v1's columns and
+figure history v1's card page.
+
 Your numbers (FTP, max HR, set HR; dated, with method); zones as % with watts and bpm, prompt to copy into Garmin; intensity mix choice;
 coach settings (default: suggestions, standard, measured; JP); **What the coach knows** (editable coach profile from the first-login chat, read-only rider profile: records, coverage, typical rides, aerobic trend, capacity, load, recovery norms, pedalling); Garmin status; hidden activities; account; admin-only Anthropic key and model.
 

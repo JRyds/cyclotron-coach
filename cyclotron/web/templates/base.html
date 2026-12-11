@@ -35,7 +35,7 @@
       <button class="drawer-link" type="submit">Log out <span class="muted">{{ me.username }}</span></button></form>
   </nav>
   {% endif %}
-  <main id="main">
+  <main id="main"{% block main_class %}{% endblock %}>
     {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
     {% if coach_paused %}<div class="panel error">{{ coach_paused }}</div>{% endif %}
     {% block content %}{% endblock %}

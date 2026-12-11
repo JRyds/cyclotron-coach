@@ -1,0 +1,8 @@
+{# v1's sync log table (app/templates/log.html). #}
+{% set results = {'ok': 'Done', 'warning': 'Warning', 'error': 'Failed'} %}
+<p class="settings-help">What the app did for you lately, newest first: syncs, coach calls and anything that failed.</p>
+{% if not events and not shared_events %}<p class="muted">Nothing logged yet.</p>{% else %}
+<table class="log-table"><thead><tr><th scope="col">When (UTC)</th><th scope="col">What</th><th scope="col">Result</th><th scope="col">Detail</th></tr></thead>
+<tbody>{% for e in events + shared_events %}<tr><td>{{ e.utc[:16] | replace('T', ' ') }}</td><td>{{ e.kind | capitalize }}</td>
+<td><span class="{{ e.level }}">{{ results.get(e.level, e.level | capitalize) }}</span></td><td>{{ e.text }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
