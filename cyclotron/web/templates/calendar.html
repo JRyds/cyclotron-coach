@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Calendar · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{# Milestone 1 diary calendar: ported from v1 calendar.html. Month and Week views, Filter by Category,
+   stored activities (distance, time, ride power), morning health & weigh-ins, and Week/Month Totals. #}
+{% macro icon_for(style) %}{{ sport_icon('training' if style == 'strength_training' else style) }}{% endmacro %}
+{% block content %}
+<div class="cal-bar">
+  <a class="button-link primary" href="{{ links.today }}">Today</a>
+  <nav class="cal-steps" aria-label="Calendar dates">
+    {% if links.prev %}<a class="cal-step" href="{{ links.prev }}" aria-label="Previous {{ view }}">{{ ui('prev') }}</a>
+    {% else %}<span class="cal-step cal-step-off" aria-disabled="true" aria-label="Previous {{ view }}">{{ ui('prev') }}</span>{% endif %}
+    {% if links.next %}<a class="cal-step" href="{{ links.next }}" aria-label="Next {{ view }}">{{ ui('next') }}</a>
+    {% else %}<span class="cal-step cal-step-off" aria-disabled="true" aria-label="Next {{ view }}">{{ ui('next') }}</span>{% endif %}
+  </nav>
+  <h1>{{ heading }}</h1>
+  <nav class="segmented cal-views" aria-label="Calendar view">
+    <a href="{{ links.week }}"{% if view == 'week' %} aria-current="page"{% endif %}>Week</a>
+    <a href="{{ links.month }}"{% if view == 'month' %} aria-current="page"{% endif %}>Month</a>
+  </nav>
+</div>
+
+<details class="cal-filter">
+  <summary>{{ ui('caret') }}Filter by Category <span class="badge">{{ ticked }}<span class="visually-hidden"> ticked</span></span></summary>
+  <form method="get" action="/calendar">
+    <input type="hidden" name="view" value="{{ view }}">
+    <input type="hidden" name="date" value="{{ anchor.isoformat() }}">
+    <input type="hidden" name="filter" value="1">
+    {% if totals_sport %}<input type="hidden" name="totals" value="{{ totals_sport }}">{% endif %}
+    <fieldset>
+      <legend>Calendar</legend>
+      {% for key, name in categories %}
+      <label class="check"><input type="checkbox" name="show" value="{{ key }}"{% if key not in hidden %} checked{% endif %}> {{ name }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Activities</legend>
+      {% for key, name in shown_sports %}
+      <label class="check"><input type="checkbox" name="show" value="sport:{{ key }}"{% if key not in hidden %} checked{% endif %}> {{ name }}</label>
+      {% else %}
+      <p class="muted">No activities in this {{ view }}.</p>
+      {% endfor %}
+    </fieldset>
+    <button class="secondary" type="submit">Apply</button>
+  </form>
+</details>
+<h2 class="visually-hidden">Days</h2>
+
+<div class="cal cal-{{ view }}{% if weekly %} cal-weekly{% endif %}">
+  <div class="cal-weekdays" aria-hidden="true">
+    {% for name in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}<span><span class="wd-long">{{ name }}</span><span class="wd-short">{{ name[:2] | upper }}</span></span>{% endfor %}
+    {% if weekly %}<span class="wd-total">Weekly Totals</span>{% endif %}
+  </div>
+  <ol class="cal-weeks">
+    {% for week in weeks %}
+    <li class="cal-week-row">
+      <ol class="cal-days">
+        {% for d in week.days %}
+        {% set day_href = '/calendar/day/' ~ d.day.isoformat() ~ '?back=' ~ (back | urlencode) %}
+        <li class="cal-day{% if not d.in_period %} cal-out{% endif %}{% if d.today %} cal-today{% endif %}">
+          <h3 class="cal-date"{% if d.today %} aria-current="date"{% endif %}>
+            <a href="{{ day_href }}" data-pop><span aria-hidden="true">{{ d.day.day }}</span><span class="visually-hidden">{{ d.sr_label }}</span></a>
+          </h3>
+          {% set show_health = 'health' not in hidden %}
+          {% set has_weight = show_health and d.weight_kg is not none %}
+          {% set has_morning = show_health and d.health and d.health.has_summary %}
+          {% set items = d.activities | rejectattr('sport', 'in', hidden) | list %}
+          {% if has_weight or has_morning or items %}
+          <ul class="cal-items">
+            {% if has_weight %}
+            <li class="cal-item cal-weigh"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ ui('weigh', 'card-icon') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ d.weight_text }}</span><span class="cal-detail">Weigh-in</span></span><span class="visually-hidden">Weigh-in: {{ d.weight_text }}</span></a></li>
+            {% endif %}
+            {% if has_morning %}
+            <li class="cal-item cal-health"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ card_icon('hr') }}<span class="cal-text" aria-hidden="true">{% if view == 'week' %}{% for line in d.health.week_lines %}<span class="cal-detail">{{ line }}</span>{% endfor %}{% else %}<span class="cal-detail">{{ d.health.compact }}</span>{% endif %}</span><span class="visually-hidden">Morning health: {{ d.health.compact }}</span></a></li>
+            {% endif %}
+            {% for a in items %}
+            <li class="cal-item sport-{{ a.style }}"><a class="cal-entry" href="/activities/{{ a.id }}">{{ icon_for(a.style) }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ a.title }}</span>{% if a.detail %}<span class="cal-detail">{{ a.detail }}</span>{% endif %}{% if a.power_line %}<span class="cal-detail cal-power">{{ a.power_line }}</span>{% elif view == 'week' and a.hr_line %}<span class="cal-detail">{{ a.hr_line }}</span>{% endif %}</span><span class="visually-hidden">{{ a.title }}{% if a.detail %}, {{ a.detail }}{% endif %}{% if a.power_line %}, {{ a.power_line }}{% endif %}</span></a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% if weekly %}
+      <h4 class="visually-hidden">Totals for the week of {{ week.heading }}</h4>
+      <dl class="cal-week-totals">
+        <div><dt>Distance:</dt><dd>{{ week.totals.distance }}</dd></div>
+        <div><dt>Time:</dt><dd>{{ week.totals.time }}</dd></div>
+      </dl>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+
+<section class="cal-totals" aria-labelledby="totals-heading">
+  <h2 class="text-title" id="totals-heading">{{ totals_label }}</h2>
+  <form class="cal-pick" id="cal-pick" method="get" action="/calendar">
+    <input type="hidden" name="view" value="{{ view }}">
+    <input type="hidden" name="date" value="{{ anchor.isoformat() }}">
+    <input type="hidden" name="pick" value="1">
+    <label class="visually-hidden" for="totals-sport">Sport</label>
+    <select id="totals-sport" name="totals">
+      <option value="">All Activities</option>
+      {% for key, name in counted_sports %}<option value="{{ key }}"{% if key == totals_sport %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <button class="secondary" type="submit">Show</button>
+  </form>
+  <dl class="cal-figures">
+    <div><dt>Activities:</dt><dd>{{ totals.activities }}</dd></div>
+    <div><dt>Distance:</dt><dd>{{ totals_text.distance }}</dd></div>
+    <div><dt>Time:</dt><dd>{{ totals_text.time }}</dd></div>
+  </dl>
+  {% if view == 'month' %}<label class="check"><input type="checkbox" form="cal-pick" name="weekly" value="1"{% if weekly_ticked %} checked{% endif %}> Weekly Totals</label>{% endif %}
+</section>
+{% endblock %}

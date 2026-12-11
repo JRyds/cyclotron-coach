@@ -29,6 +29,7 @@
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
     {{ navlink('/', 'Home', path == '/') }}
     {{ navlink('/activities', 'Activities', path.startswith('/activities')) }}
+    {{ navlink('/calendar', 'Calendar', path.startswith('/calendar')) }}
     {{ navlink('/coach', 'Coach', path.startswith('/coach')) }}
     {{ navlink('/settings', 'Settings', path.startswith('/settings')) }}
     <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
