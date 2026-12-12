@@ -47,7 +47,7 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - Task a (`docs/drafts/m1-diary-screens.md`): finalized with JP's choices (`7cd5c8e`).
 - Task b (`gemini/m1-diary`): built, tested, clicked through at laptop & phone widths, pushed to origin, and running locally on JP's laptop at `http://localhost:8750/`; report in `docs/reports/m1-diary.md`. Held for Claude's Tuesday review.
 - Task c (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`): discussed with JP, written, and pushed to live branch (`f0092e1`, `3a257aa`); report in `docs/reports/m2-m3-drafts.md` (includes 7 D2 planning gaps and JP's Tuesday proposals for a Progress page and one-stop Activity page).
-- Task d (`gemini/display-fixes`, version 2.0.5): side-by-side audit vs v1 (`docs/gemini/display-issues.md`), all 20 fixes and 4 JP-approved proposals built, tested (`248 passed`), clicked through at laptop & phone widths, and pushed to origin; report in `docs/reports/display-fixes.md`. Held for Claude's Tuesday review.
+- Task d (`gemini/display-fixes`, version 2.0.5): side-by-side audit vs v1 (`docs/gemini/display-issues.md`), all 20 fixes + 8 JP-approved refinements (#21–#28, including 4+8 Home grid, inline units, Breathing rate card, multi-line FFF & trend-line charts, and 4a Dated points) built, tested (`250 passed`), verified at laptop & phone widths, and pushed to origin; live local preview at `http://localhost:8755/`; report in `docs/reports/display-fixes.md`. Held for Claude's Tuesday review.
 - Open Gemini branches: `gemini/m1-diary`, `gemini/display-fixes`.
 
 ## 6. Gotchas

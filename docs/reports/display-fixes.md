@@ -33,16 +33,26 @@ Ran a live side-by-side comparison of every v2 page (`2.0.4`) against v1 (`Cyclo
 - `6786439` Highlight Home on figure history pages and align form-row checkboxes
 - `bba0bd6` Add tests for 2.0.5 display fixes and approved proposals
 - `435cbb5` Bump version to 2.0.5
+- `1f52a8b` Combine Home Your figures into an 8-card 4x2 grid
+- `fc9ae19` Shorten Home FTP and CP card footers to eFTP and W' figures only
+- `1b21151` Drop Latest date from Home Last night cards
+- `9fb5437` Standardise Home cards with inline units, 4-card Last night, and 8-card Your figures
+- `26b09bc` Add Breathing history, trend lines, multi-line Fitness/Fatigue/Form, and remove continuous Dated points
+- `579fd8c` Add tests for Home 4+8 layout, Breathing rate, chart overlays, and 4a Dated points
 
 ## Checks run and results
 
-- `ruff format --check .`: passed (`215 files already formatted`)
+- `ruff format --check .`: passed (`216 files already formatted`)
 - `ruff check .`: passed (`All checks passed!`)
 - `lint-imports`: passed (`Contracts: 6 kept, 0 broken.`)
-- `pytest -q`: passed (`248 passed, 0 failed`, including `tests/test_file_sizes.py` and 8 new tests in `cyclotron/web/tests/test_display_fixes.py`)
-- Local click-through verification (rule 16): tested fresh sign-up + first-login setup on an empty `CYCLOTRON_DATA_DIR`, plus every changed page on populated test data at `1440×900` (laptop) and `390×844` (phone) in headless Chrome with visual screenshot inspection. Result: 0 console errors, 0 page errors, 0 error pages, 0 horizontal overflow; verified VO2 max pop-out opens on both widths and direct `/history/ftp` navigates without opening a modal over itself.
+- `pytest -q`: passed (`250 passed, 0 failed`, including `tests/test_file_sizes.py`, `cyclotron/web/tests/test_display_fixes.py`, and `cyclotron/web/tests/test_home_charts.py`)
+- Local click-through verification (rule 16): tested fresh sign-up + first-login setup on an empty `CYCLOTRON_DATA_DIR`, plus every changed page and the new multi-line/trend charts on populated + seeded preview data at `1440×900` (laptop) and `390×844` (phone) in headless Chrome with visual screenshot inspection. Result: 0 console errors, 0 page errors, 0 error pages, 0 horizontal overflow.
 
 ## Open items / notes for review
 
-- **Scope note on D4:** Proposals #21–#24 were explicitly approved by JP (`21) yes`, `22) yes`, `23) yes`, `24) yes`). Proposal #23 changes `Last night` from showing `"No data from Garmin"` whenever today hasn't synced yet to falling back to the latest available night labelled `"Latest, <date>"` (still showing `"No data from Garmin"` when no health data exists); Claude may want to update that line in `docs/d4/screens.md` on merge.
+- **Scope notes on D4 (JP-approved):** JP approved items #21–#28 during local laptop review at `http://localhost:8755/`:
+  - `Last night` adds `Breathing rate` (`brpm`, D2 §9) as a 4th card in a 4×1 / 2×2 grid, falls back to the latest available night with a single heading date (`Last night · 10 Dec`) when today hasn't synced yet, and shows inline units.
+  - `Your figures` combines `Fitness line` + `Efficiency factor` into `Aerobic fitness` (v1 grouping) and removes `Max HR` from Home (kept in `Settings > Your numbers` with its history link) so Home has 8 dynamic cards (4×2 laptop, 2×4 phone).
+  - Figure history removes `Dated points` from continuous/ride charts (kept on step figures `FTP`, `CP`, `Max HR`), plots `Fitness`/`Fatigue`/`Form` on one chart, adds dashed `Usual load` on `7-day load`, and adds dashed `7-day average` trend lines on morning readings and `Weight`.
+  - Claude may want to align those lines in `docs/d4/screens.md` on merge.
 - **Not checked locally (for JP after merge):** live Garmin Personal API sync status dot transitions, live Anthropic key test + real multi-turn coach replies with action cards, real `fitness_colour` green/amber/red transitions after 5+ steady endurance rides, and Safari/iOS touch scrolling on the wide tables and pop-out.
