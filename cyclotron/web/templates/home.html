@@ -71,9 +71,9 @@
       {% if figures.durability %}<span class="figure-lg">{{ figures.durability.min20 | figure }}</span><span class="figure-sub">watts</span>
       <span class="card-foot">Best 20 min after 10 kJ/kg, {{ figures.durability.date | day }}</span>
       {% else %}{{ dash_or('Needs a long ride with power') }}{% endif %}</a>
-    <div class="gcard"><span class="gcard-title">{{ card_icon('vo2') }}Cycling VO2 max</span>
+    <a class="gcard" data-pop href="/history/vo2max"><span class="gcard-title">{{ card_icon('vo2') }}Cycling VO2 max</span>
       {% if figures.vo2max %}<span class="figure-lg">{{ figures.vo2max.ml_kg_min | figure(1) }}</span><span class="figure-sub">ml/kg/min</span><span class="card-foot">From the best 5 minutes in 6 weeks</span>
-      {% else %}{{ dash_or('Needs power and weight') }}{% endif %}</div>
+      {% else %}{{ dash_or('Needs power and weight') }}{% endif %}</a>
     <a class="gcard" data-pop href="/history/ef"><span class="gcard-title">{{ card_icon('aero') }}Efficiency factor</span>
       {% if figures.ef %}<span class="figure-lg">{{ figures.ef | figure(2) }}</span><span class="card-foot">Median of {{ figures.ef_n }} endurance rides, 6 weeks</span>
       {% else %}{{ dash_or('Needs steady endurance rides') }}{% endif %}</a>

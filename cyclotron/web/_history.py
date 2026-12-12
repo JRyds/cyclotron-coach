@@ -36,6 +36,11 @@ def _durability(a: int, start):
             date.today()) if r.get("min20")]  # fmt: skip
 
 
+def _vo2max(a: int, start):
+    today = datetime.now(athletes.zone(a)).date()
+    return [(date.fromisoformat(r["date"]), r["value"]) for r in trends.vo2max_series(a, today)]
+
+
 def _morning(column: str, scale: float):
     def read(a: int, start):
         today = datetime.now(athletes.zone(a)).date()
@@ -70,6 +75,8 @@ FIGURES = {
            "median of your steady rides over 6 weeks."),
     "durability": ("Durability", "W", False, _durability, "Your best 20 minutes after 10 kJ/kg of work, on each long "
                    "ride with power."),
+    "vo2max": ("Cycling VO2 max", "ml/kg/min", False, _vo2max, "Estimated from your best 5-minute power per kg in the "
+               "last 6 weeks (Sitko et al. 2021). Garmin's estimate is never used."),
     "resting_hr": ("Resting HR", "bpm", False, _morning("resting_hr", 1), "Garmin's resting heart rate for each day. "
                    "A missing day is missing, never estimated."),
     "hrv": ("HRV overnight", "ms", False, _morning("hrv_overnight_ms", 1), "Garmin's overnight HRV average for each "
