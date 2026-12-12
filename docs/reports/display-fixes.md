@@ -39,20 +39,24 @@ Ran a live side-by-side comparison of every v2 page (`2.0.4`) against v1 (`Cyclo
 - `9fb5437` Standardise Home cards with inline units, 4-card Last night, and 8-card Your figures
 - `26b09bc` Add Breathing history, trend lines, multi-line Fitness/Fatigue/Form, and remove continuous Dated points
 - `579fd8c` Add tests for Home 4+8 layout, Breathing rate, chart overlays, and 4a Dated points
+- `e1155bd` Add plain-English figure guides and refine Home Fitness, Aerobic, and Durability cards
 
 ## Checks run and results
 
-- `ruff format --check .`: passed (`216 files already formatted`)
+- `ruff format --check .`: passed (`217 files already formatted`)
 - `ruff check .`: passed (`All checks passed!`)
 - `lint-imports`: passed (`Contracts: 6 kept, 0 broken.`)
-- `pytest -q`: passed (`250 passed, 0 failed`, including `tests/test_file_sizes.py`, `cyclotron/web/tests/test_display_fixes.py`, and `cyclotron/web/tests/test_home_charts.py`)
+- `pytest -q`: passed (`252 passed, 0 failed`, including `tests/test_file_sizes.py`, `cyclotron/web/tests/test_display_fixes.py`, and `cyclotron/web/tests/test_home_charts.py`)
 - Local click-through verification (rule 16): tested fresh sign-up + first-login setup on an empty `CYCLOTRON_DATA_DIR`, plus every changed page and the new multi-line/trend charts on populated + seeded preview data at `1440×900` (laptop) and `390×844` (phone) in headless Chrome with visual screenshot inspection. Result: 0 console errors, 0 page errors, 0 error pages, 0 horizontal overflow.
 
 ## Open items / notes for review
 
-- **Scope notes on D4 (JP-approved):** JP approved items #21–#28 during local laptop review at `http://localhost:8755/`:
+- **Scope notes on D4 (JP-approved):** JP approved items #21–#29 during local laptop review at `http://localhost:8755/`:
   - `Last night` adds `Breathing rate` (`brpm`, D2 §9) as a 4th card in a 4×1 / 2×2 grid, falls back to the latest available night with a single heading date (`Last night · 10 Dec`) when today hasn't synced yet, and shows inline units.
-  - `Your figures` combines `Fitness line` + `Efficiency factor` into `Aerobic fitness` (v1 grouping) and removes `Max HR` from Home (kept in `Settings > Your numbers` with its history link) so Home has 8 dynamic cards (4×2 laptop, 2×4 phone).
-  - Figure history removes `Dated points` from continuous/ride charts (kept on step figures `FTP`, `CP`, `Max HR`), plots `Fitness`/`Fatigue`/`Form` on one chart, adds dashed `Usual load` on `7-day load`, and adds dashed `7-day average` trend lines on morning readings and `Weight`.
+  - `Your figures` combines `Fitness line` + `Efficiency factor` into `Aerobic fitness` (`+X.X% vs baseline`), removes `Max HR` from Home (kept in `Settings > Your numbers` with its history link) so Home has 8 dynamic cards (4×2 laptop, 2×4 phone), displays `Fitness, fatigue, form` as big headline Fitness + `Fatigue X · Form +Y` footer, and drops the date from `Durability`'s Home card (`20 min after 10 kJ/kg`).
+  - Figure history removes `Dated points` from continuous/ride charts (kept on step figures `FTP`, `CP`, `Max HR`), plots `Fitness`/`Fatigue`/`Form` on one chart, adds dashed `Usual load` on `7-day load`, adds dashed `7-day average` trend lines on morning readings and `Weight`, and adds plain-English 3-part guides (`summary` under heading + `What to look for` & `How it's worked out` below the chart) across all 17 figure pop-outs.
   - Claude may want to align those lines in `docs/d4/screens.md` on merge.
+- **JP's Tuesday proposals for Claude (science / onboarding — not built on this display branch):**
+  - **Aerobic fitness baseline window (D2 §16):** Currently `trends/_aerobic.py` locks the baseline only after 42 calendar days AND ≥5 steady endurance rides. JP noted that a new/returning athlete makes rapid gains during their first 6 weeks of structured training, so averaging all 6 weeks inflates the baseline and hides early gains. Proposal: consider locking the baseline once the athlete completes **5 steady endurance rides over at least 14 days** (preventing 5 back-to-back fatigued days while avoiding a forced 42-day wait).
+  - **Onboarding "What next" recommendation:** After setup/details are filled in, guide new athletes (e.g. Sofia) on what gives the strongest starting baseline for ongoing training: **5 steady ~1 h Z2 endurance rides (over 2–3 weeks) + an FTP test + a CP test**, with a brief explanation of why each unlocks better coaching and trends early.
 - **Not checked locally (for JP after merge):** live Garmin Personal API sync status dot transitions, live Anthropic key test + real multi-turn coach replies with action cards, real `fitness_colour` green/amber/red transitions after 5+ steady endurance rides, and Safari/iOS touch scrolling on the wide tables and pop-out.
