@@ -36,15 +36,21 @@ def _value(entry: dict | None):
 
 
 def morning(athlete_id: int, today, profile: dict) -> list[dict]:
-    found = health.days(athlete_id, today, today)
-    row = found[0] if found else {}
+    rows = list(reversed(health.days(athlete_id, today - timedelta(days=365), today)))
     usual = profile.get("recovery") or {}
     out = []
     for key, name, column, unit, scale in MORNING:
-        value = row.get(column)
+        hit = next((r for r in rows if r.get(column) is not None), None)
+        value = hit[column] if hit else None
         norm = usual.get(key)
-        out.append({"key": HISTORY_KEYS[key], "name": name, "unit": unit, "value": None if value is None else round(value / scale, 1),
-                    "usual": f"{norm['usual_low']:g}-{norm['usual_high']:g}" if norm else None})  # fmt: skip
+        usual_text = None
+        if norm:
+            low, high = (round(norm["usual_low"]), round(norm["usual_high"])) if scale == 1 else (norm["usual_low"], norm["usual_high"])
+            usual_text = f"{low:g}-{high:g}"
+        out.append({"key": HISTORY_KEYS[key], "name": name, "unit": unit,
+                    "value": None if value is None else (round(value) if scale == 1 else round(value / scale, 1)),
+                    "today": bool(hit and hit["date"] == today.isoformat()),
+                    "date": hit["date"] if hit else None, "usual": usual_text})  # fmt: skip
     return out
 
 
