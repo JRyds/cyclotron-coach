@@ -148,9 +148,11 @@ def decide(request: Request, action_id: int, accept: int = Form(...), back: str 
 
 
 @router.get("/saw/{package_id}")
-def saw(request: Request, package_id: int):
+def saw(request: Request, package_id: int, back: str = ""):
     me = need_user(request)
     found = coach.what_the_coach_saw(me["id"], package_id)
     if found is None:
         raise HTTPException(status_code=404, detail="Not found.")
-    return render(request, "saw.html", me=me, package=found)
+    safe_back = back if back.startswith("/") and not back.startswith("//") else "/activities"
+    back_label = "Coach" if safe_back.startswith("/coach") else "Activity" if safe_back.startswith("/activities/") else "Activities"
+    return render(request, "saw.html", me=me, package=found, back=safe_back, back_label=back_label)
