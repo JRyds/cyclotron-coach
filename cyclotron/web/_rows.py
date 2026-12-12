@@ -65,4 +65,5 @@ def row(a: dict) -> dict:
         figures.append({"label": label, "text": text} if text else None)
     return {"id": a["id"], "sport": a.get("sport"), "title": a.get("name") or (a.get("sport") or "Activity").capitalize(),
             "sub": " · ".join(x for x in (a.get("status"), "Hidden" if a.get("hidden") else "") if x),
-            "day": a.get("local_date"), "figures": figures, "time": clock(a["timer_s"]) if a.get("timer_s") else ""}  # fmt: skip
+            "hidden": bool(a.get("hidden")), "day": a.get("local_date"), "figures": figures,
+            "time": clock(a["timer_s"]) if a.get("timer_s") else ""}  # fmt: skip

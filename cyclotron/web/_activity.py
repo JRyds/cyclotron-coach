@@ -99,9 +99,11 @@ def answer_check(request: Request, activity_id: int, note: str = Form("")):
 
 
 @router.post("/activities/{activity_id}/hide")
-def hide(request: Request, activity_id: int, hidden: int = Form(1)):
+def hide(request: Request, activity_id: int, hidden: int = Form(1), back: str = Form("")):
     me = need_user(request)
     activities.hide(me["id"], activity_id, bool(hidden))
+    if back.startswith("/") and not back.startswith("//"):
+        return go(back)
     return go("/activities" if hidden else f"/activities/{activity_id}")
 
 
