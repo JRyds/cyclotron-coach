@@ -52,7 +52,13 @@ def test_home_last_night_integers_latest_fallback_and_phone_grid(signed_in, monk
         health,
         "days",
         lambda a, start, end: [
-            {"date": yesterday.isoformat(), "resting_hr": 58, "hrv_overnight_ms": 42, "sleep_s": 28800}
+            {
+                "date": yesterday.isoformat(),
+                "resting_hr": 58,
+                "hrv_overnight_ms": 42,
+                "sleep_s": 28800,
+                "breathing_brpm": 18.0,
+            }
         ],
     )
     monkeypatch.setattr(
@@ -63,9 +69,11 @@ def test_home_last_night_integers_latest_fallback_and_phone_grid(signed_in, monk
         },
     )
     home = signed_in.get("/").text
-    assert 'class="focus-cols morning-cols"' in home
-    assert ">58<" in home and "58.0" not in home
-    assert ">42<" in home and "42.0" not in home
+    assert 'id="sec-morning" class="card-grid"' in home
+    assert f"· {yesterday.day} {yesterday:%b}" in home
+    assert '58 <span class="text-unit">bpm</span>' in home and "58.0" not in home
+    assert '42 <span class="text-unit">ms</span>' in home and "42.0" not in home
+    assert '18 <span class="text-unit">brpm</span>' in home and 'href="/history/breathing"' in home
     assert "Usual 55-60" in home and "Usual 38-46" in home
     assert "Latest," not in home
 
@@ -101,7 +109,8 @@ def test_home_card_polish_intensity_mix_and_readable_break_dates(signed_in, monk
     assert "fit-green" in home and "Aerobic fitness" in home and "EF 1.12" in home
     assert "eFTP 240 W" in home and "Estimated from rides" not in home
     assert "W′ 15.4 kJ</span>" in home and ", from rides" not in home
-    assert "7-day load 33 · usual 14" in home
+    assert 'href="/history/load_7d"' in home and "Usual 14" in home
+    assert 'href="/history/max_hr"' not in home
     assert 'class="gcard mix-card"' in home and home.count("Intensity mix") == 1
     assert "–" in home
     assert 'href="/history/load_7d?range=3m">7-day load</a>' in signed_in.get("/history/fitness").text
