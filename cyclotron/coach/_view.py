@@ -116,5 +116,7 @@ def needs_you(athlete_id: int) -> list[dict]:
             s, e = date.fromisoformat(b["start_date"]), date.fromisoformat(b["end_date"])
             start_text = f"{s.day} {s:%b %Y}" if s.year != e.year else f"{s.day} {s:%b}"
             end_text = f"{e.day} {e:%b %Y}" if e.year != today.year else f"{e.day} {e:%b}"
-            out.append({"kind": "break", "break_id": b["id"], "text": f"What was the break from {start_text} to {end_text}?"})
+            out.append(
+                {"kind": "break", "break_id": b["id"], "text": f"What was the break from {start_text} to {end_text}?"}
+            )
     return out

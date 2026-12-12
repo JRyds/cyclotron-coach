@@ -45,7 +45,11 @@ def morning(athlete_id: int, today, profile: dict) -> list[dict]:
         norm = usual.get(key)
         usual_text = None
         if norm:
-            low, high = (round(norm["usual_low"]), round(norm["usual_high"])) if scale == 1 else (norm["usual_low"], norm["usual_high"])
+            low, high = (
+                (round(norm["usual_low"]), round(norm["usual_high"]))
+                if scale == 1
+                else (norm["usual_low"], norm["usual_high"])
+            )
             usual_text = f"{low:g}-{high:g}"
         out.append({"key": HISTORY_KEYS[key], "name": name, "unit": unit,
                     "value": None if value is None else (round(value) if scale == 1 else round(value / scale, 1)),

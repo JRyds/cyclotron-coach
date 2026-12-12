@@ -55,7 +55,9 @@ def value_text(value: float, unit: str, places: int = 1) -> str:
     return f"{shown} {unit}".strip()
 
 
-def build(points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str, places: int = 1) -> dict | None:
+def build(
+    points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str, places: int = 1
+) -> dict | None:
     """The chart for points dated from start to end: SVG path and grid, axis labels, a dot per point (so a figure
     set once, or set today, still shows), and the cursor's points.
     Steps: a value set by someone holds until the next one, drawn flat then straight up or down."""
