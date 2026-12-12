@@ -1144,8 +1144,6 @@ body.pop-open { overflow: hidden; }
 .saw-dl dt { color: var(--muted); } .saw-dl dd { margin: 0; overflow-wrap: anywhere; }
 .saw-list { margin: 0; padding-left: var(--space-4); } .saw-list > li + li { margin-top: var(--space-2); }
 .break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }
-/* Display fixes (2.0.5): Home Last night uses a 2-column grid on a phone (matching Your figures), 3 columns on a laptop. */
-@media (max-width: 47.99em) { .focus-cols.morning-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Home Intensity mix on a laptop: three bands side by side instead of stretching full width. */
 @media (min-width: 48em) { .mix-card ul.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }
 /* Activities list: inline Unhide button beside a hidden row (D4, proposal #24). */
@@ -1177,3 +1175,7 @@ main > section.gcard { margin-bottom: var(--space-4); }
 }
 /* Bare checkboxes in Settings and Setup form rows: align vertically with the row label on laptop. */
 @media (min-width: 48em) { .form-row > .form-field > input[type="checkbox"] { margin-top: 0.45rem; } }
+/* Home cards: crisp footer divider and stale date in Last night heading; keep inline units tidy beside big figures. */
+.head-date { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--muted); }
+.gcard .figure-lg .text-unit { font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
+.gcard .card-foot { border-top: var(--line-width) solid var(--line); padding-top: var(--space-2); color: var(--muted); }

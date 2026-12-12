@@ -25,24 +25,39 @@ LATEST = 5
 SYNC_KINDS = ("activities", "health", "history", "processing", "background")  # event kinds a sync writes
 ERROR_LOOKBACK = 100  # newest events read for the last day's sync errors
 MORNING = (("rhr", "Resting HR", "resting_hr", "bpm", 1), ("hrv", "HRV overnight", "hrv_overnight_ms", "ms", 1),
-           ("sleep_hours", "Sleep", "sleep_s", "h", 3600))  # fmt: skip
+           ("sleep_hours", "Sleep", "sleep_s", "h", 3600), ("breathing", "Breathing rate", "breathing_brpm", "brpm", 1))  # fmt: skip
 
 
-HISTORY_KEYS = {"rhr": "resting_hr", "hrv": "hrv", "sleep_hours": "sleep"}  # each morning reading's history page
+HISTORY_KEYS = {
+    "rhr": "resting_hr",
+    "hrv": "hrv",
+    "sleep_hours": "sleep",
+    "breathing": "breathing",
+}  # each morning reading's history page
 
 
 def _value(entry: dict | None):
     return entry["value"] if entry else None
 
 
-def morning(athlete_id: int, today, profile: dict) -> list[dict]:
+def morning(athlete_id: int, today, profile: dict) -> tuple[list[dict], str | None]:
     rows = list(reversed(health.days(athlete_id, today - timedelta(days=365), today)))
+    since_60 = (today - timedelta(days=59)).isoformat()
     usual = profile.get("recovery") or {}
-    out = []
+    out, latest_dates = [], []
     for key, name, column, unit, scale in MORNING:
         hit = next((r for r in rows if r.get(column) is not None), None)
         value = hit[column] if hit else None
+        if hit:
+            latest_dates.append(hit["date"])
         norm = usual.get(key)
+        if not norm:
+            vals = [r[column] / scale for r in rows if r["date"] >= since_60 and r.get(column) is not None]
+            if vals:
+                norm = {
+                    "usual_low": round(science.percentile(vals, 0.2), 1),
+                    "usual_high": round(science.percentile(vals, 0.8), 1),
+                }
         usual_text = None
         if norm:
             low, high = (
@@ -53,9 +68,10 @@ def morning(athlete_id: int, today, profile: dict) -> list[dict]:
             usual_text = f"{low:g}-{high:g}"
         out.append({"key": HISTORY_KEYS[key], "name": name, "unit": unit,
                     "value": None if value is None else (round(value) if scale == 1 else round(value / scale, 1)),
-                    "today": bool(hit and hit["date"] == today.isoformat()),
-                    "date": hit["date"] if hit else None, "usual": usual_text})  # fmt: skip
-    return out
+                    "usual": usual_text})  # fmt: skip
+    newest = max(latest_dates) if latest_dates else None
+    stale_date = newest if newest and newest < today.isoformat() else None
+    return out, stale_date
 
 
 def warnings(athlete_id: int, values: dict, garmin_status: dict) -> dict:
@@ -109,10 +125,11 @@ def home(request: Request, mix_window: str = Query("28", alias="mix")):
         "weight": values.get("weight"), "vo2max": capacity.get("vo2max"),
         "durability": aerobic.get("durability_latest"), "ef": aerobic.get("ef_6w"), "ef_n": aerobic.get("ef_6w_n"),
     }  # fmt: skip
+    morning_rows, morning_stale = morning(athlete_id, today, profile)
     return render(
         request, "home.html", me=me, today=today, day=day, figures=figures,
         for_you=coach.needs_you(athlete_id), break_answers=BREAK_ANSWERS, needs_profile=athletes.coach_profile(athlete_id) is None or not athlete.get("intensity_mix"),
-        morning=morning(athlete_id, today, profile), mix=mix(day, athlete.get("intensity_mix"), window),
+        morning=morning_rows, morning_stale=morning_stale, mix=mix(day, athlete.get("intensity_mix"), window),
         mix_window=window, mix_windows=MIX_WINDOWS, chosen_mix=athlete.get("intensity_mix"),
         latest=[_rows.row(a) for a in with_state(athlete_id, activities.list(athlete_id)[:LATEST])], sync=status, synced_ago=ago(status["last_open_sync_utc"]),
         warn=warnings(athlete_id, values, status["garmin"]),
