@@ -1154,3 +1154,9 @@ body.pop-open { overflow: hidden; }
 .act-unhide { flex: 0 0 auto; margin: 0; }
 /* Activity page: spacing above the Hide/Unhide action below the columns. */
 .act-hide { margin-top: var(--space-4); }
+/* Coach chat bubbles: keep pre-wrap on message text only so action cards don't inherit template newlines. */
+.bubble:has(.bubble-text) { white-space: normal; }
+.bubble-text { white-space: pre-wrap; }
+.bubble-cards { margin-top: var(--space-3); }
+/* Standalone gcard sections (Coach conversations list) keep standard spacing before the following panel. */
+main > section.gcard { margin-bottom: var(--space-4); }

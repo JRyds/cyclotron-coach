@@ -28,8 +28,7 @@
     {% include "_cards.html" %}
   </article>
   {% else %}
-  <div class="bubble {{ m.role }}">{{ m.text }}
-    {% if m.role == 'coach' %}{% include "_cards.html" %}{% endif %}</div>
+  <div class="bubble {{ m.role }}"><div class="bubble-text">{{ m.text }}</div>{% if m.role == 'coach' and (m.actions or m.package_id) %}<div class="bubble-cards">{% include "_cards.html" %}</div>{% endif %}</div>
   {% endif %}
 {% endfor %}
 <span id="end"></span>
