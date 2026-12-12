@@ -46,6 +46,7 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - Live: `claude/project-thread-rtr81y`, version 2.0.4. Claude back Tuesday 15 Dec, 4pm Berlin.
 - Task a (`docs/drafts/m1-diary-screens.md`): finalized with JP's choices (`7cd5c8e`).
 - Task b (`gemini/m1-diary`): built, tested, clicked through at laptop & phone widths, pushed to origin, and running locally on JP's laptop at `http://localhost:8750/`; report in `docs/reports/m1-diary.md`. Held for Claude's Tuesday review.
+- Task c (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`): discussed with JP, written, and pushed to live branch (`f0092e1`, `3a257aa`); report in `docs/reports/m2-m3-drafts.md` (includes 7 D2 planning gaps and JP's Tuesday proposals for a Progress page and one-stop Activity page).
 - Open Gemini branches: `gemini/m1-diary`.
 
 ## 6. Gotchas
@@ -59,6 +60,7 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - No AI calls in milestone 1. Never commit a key, password or JP's data.
 
 ## 7. Recent handoffs (last 5)
+- 12 Dec, Gemini: Task c done — Milestones 2 and 3 drafts (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`) and report (`docs/reports/m2-m3-drafts.md`) pushed to `claude/project-thread-rtr81y`.
 - 11 Dec, Gemini: Task b done — Milestone 1 diary built on `gemini/m1-diary` (`docs/reports/m1-diary.md`), running locally at `http://localhost:8750/`.
 - 11 Dec, Gemini: Task a done — Milestone 1 diary screens draft (`docs/drafts/m1-diary-screens.md`).
 - 11 Dec, Claude: milestones set by JP; old nine-task list dropped; briefs a to d.
