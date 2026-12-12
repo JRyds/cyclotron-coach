@@ -1,0 +1,20 @@
+{# "What did you set out to do?" (JP 11 Dec): one tap; Test opens the tests. The button matching the ride data is
+   outlined as a hint. Plain radios, styled as segment buttons, so it works without scripts. #}
+{% set chosen_test = given.label if given.label in test_keys else None %}
+<fieldset class="form-field intent">
+  <legend>What did you set out to do? <span class="muted">(optional)</span></legend>
+  <div class="segmented intent-row">
+    {% for key, name, line in intents %}
+    <input type="radio" id="intent-{{ key }}" name="intent" value="{{ key }}"{% if given.label == key %} checked{% endif %}>
+    <label for="intent-{{ key }}" title="{{ line }}"{% if hint == key %} class="hint"{% endif %}>{{ name }}</label>
+    {% endfor %}
+    <input type="radio" id="intent-test" name="intent" value="test"{% if chosen_test %} checked{% endif %}>
+    <label for="intent-test">Test</label>
+  </div>
+  {% if hint %}<p class="text-label">The ride data looks {{ hint_name }}.</p>{% endif %}
+  <div class="form-field intent-tests"><label for="test">Which test?</label>
+    <select id="test" name="test">{% for key, name, line in tests %}
+      <option value="{{ key }}"{% if chosen_test == key %} selected{% endif %}>{{ name }}: {{ line }}</option>{% endfor %}
+    </select>
+    <p class="text-label">The coach reads the ride as a test, and its best efforts count as real ones.</p></div>
+</fieldset>

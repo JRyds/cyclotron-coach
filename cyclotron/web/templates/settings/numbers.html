@@ -1,0 +1,41 @@
+{# Your numbers, in v1's settings layout (settings/figures.html, ftp.html, set-hr.html): current figure, help, form rows
+   with the unit joined to the field, and the zone tables with each zone's colour. #}
+{% from "_form.html" import row, actions, csrf with context %}
+<p class="settings-help">CycloTron keeps these itself and never takes them from Garmin. Every figure, zone and load is
+  worked out from them. A change applies from today; earlier rides keep the figures they had.</p>
+<form method="post" action="/settings/numbers">{{ csrf() }}
+  <h3 class="settings-sub">FTP</h3>
+  <p>{% if ftp %}CycloTron uses <b>{{ ftp.value }} W</b> since {{ ftp.valid_from | day }}, {{ ftp.how }}.{% else %}No FTP set yet, so no zones or intervals are worked out from power.{% endif %}</p>
+  <p class="settings-help">Garmin's estimate is never used. A test ride or a suggestion you accept can replace it. <a data-pop href="/history/ftp">History</a></p>
+  {% call row('ftp', 'New FTP', '', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric">{% endcall %}
+  {% call row('ftp_method', 'How is it known?', 'Optional, for example a 20-minute test today.') %}<input id="ftp_method" name="ftp_method" type="text" aria-describedby="ftp_method-help">{% endcall %}
+
+  <h3 class="settings-sub">Max heart rate</h3>
+  <p>{% if max_hr %}<b>{{ max_hr.value }} bpm</b> since {{ max_hr.valid_from | day }}, {{ max_hr.how }}.{% else %}Not set yet.{% endif %}</p>
+  <p class="settings-help">Measured, never from age. Your heart rate zones follow it. <a data-pop href="/history/max_hr">History</a></p>
+  {% call row('max_hr', 'New max HR', '', 'bpm') %}<input id="max_hr" name="max_hr" type="text" class="field-short" inputmode="numeric">{% endcall %}
+  {% call row('max_hr_method', 'How is it known?', 'Optional, for example the highest seen on a hard climb.') %}<input id="max_hr_method" name="max_hr_method" type="text" aria-describedby="max_hr_method-help">{% endcall %}
+
+  <h3 class="settings-sub">Set heart rate</h3>
+  <p>{% if set_hr %}<b>{{ set_hr }} bpm</b>{% if override %}, your own choice{% else %}, the middle of your Z2{% endif %}.{% else %}Set your max HR first.{% endif %}</p>
+  <p class="settings-help">The watts you hold at this heart rate on steady rides is your fitness line. Keep it fixed so the trend compares like with like.{% if suggested_hr %} Your riding centres on {{ suggested_hr }} bpm.{% endif %}</p>
+  {% call row('set_hr', 'Your own set HR', 'Optional; leave empty to use the middle of Z2.', 'bpm') %}<input id="set_hr" name="set_hr" type="text" class="field-short" inputmode="numeric" value="{{ override | int if override else '' }}" aria-describedby="set_hr-help">{% endcall %}
+  {{ actions() }}
+</form>
+
+{% if cp %}<h3 class="settings-sub">Critical power</h3>
+<p>Critical power <b>{{ cp.value }} W</b>{% if w_prime %}, W′ {{ w_prime.value }} kJ{% endif %}, since {{ cp.valid_from | day }}, {{ cp.how }}. <a data-pop href="/history/cp">History</a></p>{% endif %}
+
+<p class="settings-help">Copy your FTP and max HR into Garmin Connect, with power zones set to % of FTP and heart rate
+  zones to % of max HR, so your Edge shows the same zones as CycloTron.</p>
+{% if zones.power %}
+<h3 class="settings-sub">Power zones</h3>
+<table class="zone-table"><thead><tr><th scope="col">Zone</th><th scope="col">% of FTP</th><th scope="col">Watts</th></tr></thead>
+<tbody>{% for z, name, pct, watts in zones.power %}<tr><td><span class="zone-dot pz{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label">{{ name }}</span></td><td>{{ pct }}</td><td>{{ watts }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% if zones.hr %}
+<h3 class="settings-sub">Heart rate zones</h3>
+<table class="zone-table"><thead><tr><th scope="col">Zone</th><th scope="col">% of max HR</th><th scope="col">Heart rate</th></tr></thead>
+<tbody>{% for z, name, pct, bpm in zones.hr %}<tr><td><span class="zone-dot z{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label">{{ name }}</span></td><td>{{ pct }}</td><td>{{ bpm }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+{% if not zones.power and not zones.hr %}<p class="muted">Set your FTP and max HR to see your zones.</p>{% endif %}

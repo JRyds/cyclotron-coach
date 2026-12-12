@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{# Settings in v1's final section layout (app/templates/sections.html): the list of sections beside the open section on
+   a laptop; on a phone the list is its own page (list_only) and a section opens with a back link. #}
+{% block title %}{{ section.name if not list_only else 'Settings' }} · Settings · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<div class="settings-page {{ 'list-only' if list_only else 'section-open' }}">
+<h1 class="settings-title">Settings</h1>
+<p class="settings-version">CycloTron Coach {{ version }}</p>
+<div class="settings-layout">
+  <nav class="settings-nav" aria-label="Settings sections">
+    {%- for group, items in nav %}
+    {% if group %}<h2 class="settings-group">{{ group }}</h2>{% endif %}
+    <ul>{% for slug, name in items %}<li><a href="/settings/{{ slug }}"{% if slug == section.slug %} aria-current="{{ 'true' if list_only else 'page' }}"{% endif %}>{{ name }}</a></li>{% endfor %}</ul>
+    {%- endfor %}
+  </nav>
+  <section class="settings-section" aria-labelledby="section-heading">
+    <a class="back-link settings-back" href="/settings">{{ ui('prev', 'icon') }}Settings</a>
+    <h2 id="section-heading" class="settings-heading">{{ section.name }}</h2>
+    {% include "settings/" ~ section.slug ~ ".html" %}
+  </section>
+</div>
+</div>
+{% endblock %}

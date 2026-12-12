@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{# Coach chat, in v1's final layout (coach_messages.html for the list, the coach card _coach_notes.html for one
+   conversation): page intro, then a card with an icon title. #}
+{% block title %}Coach · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>Coach</h1>
+<p class="figure-sub">Anything not about one ride: illness, a goal change, a question about your figures.</p>
+{% if thread %}
+<a class="back-link" href="/coach">{{ ui('prev', 'icon') }}All conversations</a>
+<section class="panel coach-notes" aria-labelledby="chat-h">
+  <h2 id="chat-h" class="gcard-title">{{ card_icon('coach') }}Conversation</h2>
+  {% set back = '/coach?thread=' ~ thread.id %}
+  {% include "_thread.html" %}
+  <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="thread" value="{{ thread.id }}">
+    <label for="text">Reply</label><textarea id="text" name="text" rows="3"></textarea>
+    <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
+  </form>
+</section>
+{% else %}
+{% if chats %}
+<section aria-labelledby="h-chats" class="gcard">
+  <h2 id="h-chats" class="gcard-title">{{ card_icon('coach') }}Conversations</h2>
+  {% for c in chats %}<a class="activity-row" href="/coach?thread={{ c.id }}"><span class="grow">{{ c.first[:120] }}<br><span class="figure-sub">{{ c.created_utc | day }} · {{ c.count }} messages</span></span>{{ ui('next', 'icon') }}</a>{% endfor %}
+</section>
+{% endif %}
+<section class="panel" aria-labelledby="new-h">
+  <h2 id="new-h" class="gcard-title">{{ card_icon('note') }}Start a new conversation</h2>
+  <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="text" class="visually-hidden">Message to the coach</label><textarea id="text" name="text" rows="3"></textarea>
+    <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

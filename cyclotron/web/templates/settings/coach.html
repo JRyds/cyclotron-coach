@@ -1,0 +1,9 @@
+{% from "_form.html" import row, actions, csrf with context %}
+<p class="settings-help">How your coach talks to you. Change these any time; the next note follows them.</p>
+<form method="post" action="/settings/coach">{{ csrf() }}
+  {% for key, words in (('input_level', 'Input level'), ('detail', 'Detail'), ('encouragement', 'Encouragement')) %}
+  {% call row(key, words, help[key]) %}<select id="{{ key }}" name="{{ key }}" aria-describedby="{{ key }}-help">
+    {% for o in options[key] %}<option{% if coach_settings[key] == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>{% endcall %}
+  {% endfor %}
+  {{ actions() }}
+</form>

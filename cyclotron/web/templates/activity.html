@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name or item.sport | capitalize }} · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+{# v1's final activity page layout (app/templates/activity_page.html): back link, type line, icon and title, headline
+   figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
+   right; one column on a phone. #}
+<a class="back-link" href="/activities">{{ ui('prev', 'icon') }}Activities</a>
+<p class="act-type">{{ item.sport }} · {{ item.local_date | day }}</p>
+<div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or item.sport | capitalize }}</h1>
+  {%- if given.label %}<a class="chip" href="#log">{{ intent_name }}</a>{% endif %}</div>
+<dl class="act-figures">
+  <div><dt>Time</dt><dd class="figure-lg">{{ item.timer_s | duration }}</dd></div>
+  {% if item.distance_m %}<div><dt>Distance</dt><dd class="figure-lg">{{ '%.2f' % (item.distance_m / 1000) }} <span class="text-unit">km</span></dd></div>{% endif %}
+  {% if item.ascent_m %}<div><dt>Total Ascent</dt><dd class="figure-lg">{{ item.ascent_m | figure }} <span class="text-unit">m</span></dd></div>{% endif %}
+</dl>
+<p class="small"><a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
+
+{% set due = not why_not and not (thread and thread.questions) and (not thread or not thread.has_note or thread.note_stale or thread.note_due) %}
+{% set folded = thread and thread.has_note and not thread.note_stale and not thread.note_due %}
+{% set ride_form %}<form method="post" action="/activities/{{ item.id }}/input" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if item.sport == 'cycling' %}{% include "_intent.html" %}{% endif %}
+  {% if given.rpe_source != 'device' %}
+  <div class="form-field"><label for="rpe">RPE (1 to 10, optional)</label>
+    <select id="rpe" name="rpe"><option value="">-</option>{% for n in range(1, 11) %}<option{% if given.rpe == n %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  {% else %}<p class="text-label">RPE {{ given.rpe }}, from your Edge.</p>{% endif %}
+  {% if given.feel_source != 'device' %}
+  <div class="form-field"><label for="feel">Feel (optional)</label>
+    <select id="feel" name="feel"><option value="">-</option>{% for v, name in feel_choices %}<option value="{{ v }}"{% if given.feel == v %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+  {% else %}<p class="text-label">Feel {{ dict(feel_choices).get(given.feel, given.feel) }}, from your Edge.</p>{% endif %}
+  <div class="form-field"><label for="notes">Notes for the coach (optional)</label><textarea id="notes" name="notes" rows="2">{{ given.notes or '' }}</textarea></div>
+  {% if due %}
+  <div class="choices"><button type="submit" name="then" value="coach">{{ 'Save and write the note' if thread and thread.note_due else 'Save and get coaching again' if thread and thread.note_stale else 'Save and get coaching' }}</button>
+  <button type="submit" class="link">Save without coaching</button></div>
+  <p class="working muted" hidden>The coach is reading the ride. This usually takes one to three minutes; keep this page open.</p>
+  {% else %}
+  <div class="choices"><button type="submit">Save</button></div>
+  {% endif %}
+</form>
+{% endset %}
+{% set ride %}
+<section class="panel" id="log" aria-labelledby="log-heading">
+  <h2 id="log-heading" class="gcard-title"><svg class="card-icon ic-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Your log</h2>
+  {% if hr_check and hr_check.open %}
+  <div class="tag-check" id="tag-check" role="group" aria-labelledby="hr-check-heading">
+    <h3 id="hr-check-heading">Heart rate ran high for the power</h3>
+    <p>{{ (hr_check.hr_share * 100) | figure }}% of your heart-rate time was in Z3 or above, against {{ (hr_check.power_share * 100) | figure }}% of your power time. Anything going on? Poor sleep, getting ill, heat, stress? Your answer goes to the coach.</p>
+    <form method="post" action="/activities/{{ item.id }}/check"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="check-note">Anything going on? (blank is fine)</label>
+      <textarea id="check-note" name="note" rows="2" maxlength="{{ note_max }}"></textarea>
+      <div class="choices"><button type="submit">Send to the coach</button></div></form>
+  </div>
+  {% elif hr_check %}
+  <p class="text-label">Heart rate ran high for the power on this ride. You told the coach: {{ (hr_check.note or 'nothing to add') | trim('.') }}.</p>
+  {% endif %}
+  {% if folded %}
+  <p class="text-label">{{ intent_name }}{% if given.rpe %} · RPE {{ given.rpe }}{% endif %}{% if given.feel %} · Feel {{ dict(feel_choices).get(given.feel, given.feel) | lower }}{% endif %}{% if given.notes %} · one note{% endif %}</p>
+  <details class="log-edit" id="log-edit"><summary>Edit</summary>{{ ride_form }}</details>
+  {% else %}{{ ride_form }}{% endif %}
+  {% if why_not %}<p class="muted">{{ why_not }}</p>{% endif %}
+</section>
+{% endset %}
+{% set coach_card %}
+<section id="coach" class="panel coach-notes" aria-labelledby="coach-h">
+  <h2 id="coach-h" class="gcard-title">{{ card_icon('coach') }}Coach notes</h2>
+  {% set back = '/activities/' ~ item.id ~ '#coach' %}
+  {% if thread %}{% include "_thread.html" %}{% endif %}
+  {% if thread and thread.questions %}
+  <form method="post" action="/activities/{{ item.id }}/answers" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h3>Before the note</h3>
+    <p class="text-body">{{ 'The coach has a question' if thread.questions | length == 1 else 'The coach has ' ~ thread.questions | length ~ ' questions' }} about this ride. Answer what you can; a blank answer is skipped.</p>
+    {% for q in thread.questions %}<div class="form-field coach-question"><label for="q-{{ q.id }}">{{ q.text }}</label>
+      {% if q.body and q.body.changes %}<p class="text-label" id="why-{{ q.id }}">Why I'm asking: {{ q.body.changes }}</p>{% endif %}
+      <textarea id="q-{{ q.id }}" name="q-{{ q.id }}" rows="3" maxlength="2000"{% if q.body and q.body.changes %} aria-describedby="why-{{ q.id }}"{% endif %}></textarea></div>{% endfor %}
+    <div class="button-row"><button type="submit">Send answers</button>
+      <button type="submit" name="send" value="anyway" class="secondary">Write the note anyway</button></div>
+    <p class="working muted" hidden>The coach is writing the note. This usually takes one to three minutes; keep this page open.</p>
+  </form>
+  {% elif thread and thread.note_due %}<p class="muted">Your answers are saved but the note wasn't written. Press Save and write the note above.</p>
+  {% elif not thread %}<p class="muted">No notes yet for this ride.</p>
+  {% endif %}
+  {% if thread and thread.has_note and not thread.questions %}
+  <form method="post" action="/activities/{{ item.id }}/reply" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="reply">Reply to the coach</label><textarea id="reply" name="text" rows="3"></textarea>
+    <button type="submit">Send</button><p class="working muted" hidden>The coach is answering…</p></form>
+  {% endif %}
+</section>
+{% endset %}
+{# v1's columns: coach card on the left, your log on the right on a laptop. On a phone the log comes first while the
+   ride still needs it (log-first); once a note is written the coach card leads. #}
+<div class="page-cols{{ '' if folded else ' log-first' }}">
+<div class="page-main">{{ coach_card }}</div>
+<div class="page-side">{{ ride }}</div>
+</div>
+<form method="post" action="/activities/{{ item.id }}/hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">
+  <button type="submit" class="link">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
+{% endblock %}

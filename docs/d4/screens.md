@@ -24,7 +24,7 @@ Home, Activities, Coach, Settings. Plan joins in 2.2. First-login setup is not i
 1. **For you** (notifications). Each line only routes into the agreed flow; none spends tokens:
    - "<ride>: ready for coaching" opens the activity page, where the athlete presses Get coaching.
    - "Coach note ready" / "Coach replied" opens that activity's conversation.
-   - Open checks that hold back coaching (tag check, "what was this break?").
+   - Open checks that hold back coaching (tag check, "what was this break?"). Breaks are asked about only once they have ended and only if they end after sign-up; one tap answers (Easy week, Training break, Illness, Other), no coach call (JP 11 Dec).
    - Flags and suggestions (D2 sections 10 and 15), up and down: FTP looks low, test suggested, max HR above set, fitness line green or red, FTP retest signs, recovery, load before past breaks, intensity mix off, sleep, weight, test after a break.
    - New records: any of the 21 power durations. Also best block EF and best durability (JP).
    - "Weekly summary ready" (2.1).
@@ -45,7 +45,7 @@ Every activity newest first: date, sport, name, duration, NP for rides, coaching
 ## Activity (coaching page)
 
 Where the athlete presses **Get coaching** and is coached. Not a ride display (JP: needs more thought; current content):
-Open in Garmin Connect; ride label; RPE and feel boxes only when the Edge didn't record them; the coach's questions, then the note, then the conversation; only the figures the coach quotes; What the coach saw under each coach message; menu: hide, label as test (2.1).
+Open in Garmin Connect; "What did you set out to do?" (Unstructured, Easy, Steady, Hard, Test with the six tests; JP 11 Dec, replaces the ride label); RPE and feel boxes only when the Edge didn't record them; the coach's questions, then the note, then the conversation; only the figures the coach quotes; What the coach saw under each coach message; menu: hide. A ride marked as a test gets its result card in 2.1.
 
 ## Coach chat
 
@@ -58,6 +58,11 @@ new FTP, max HR or CP (2.1; saved from its date, rides reprocessed from then, re
 (on the plan in 2.2, on the Edge in 2.3, copied by hand before); next session or plan change (2.2); coach profile update; intensity mix choice; marking days as a break or illness.
 
 ## Settings
+
+Layout (JP 11 Dec): every page takes its layout and styles from the equivalent page in v1's final version (1.1.1):
+Settings uses v1's section list (Your numbers, Coach settings, Coach profile, What your rides show, Garmin key, Event
+log; Admin: Anthropic key and model), Home v1's cards, Activities v1's list rows, the activity page v1's columns and
+figure history v1's card page.
 
 Your numbers (FTP, max HR, set HR; dated, with method); zones as % with watts and bpm, prompt to copy into Garmin; intensity mix choice;
 coach settings (default: suggestions, standard, measured; JP); **What the coach knows** (editable coach profile from the first-login chat, read-only rider profile: records, coverage, typical rides, aerobic trend, capacity, load, recovery norms, pedalling); Garmin status; hidden activities; account; admin-only Anthropic key and model.

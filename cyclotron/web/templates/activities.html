@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# Activities list, v1's final layout (app/templates/activities.html): the sport filter as one row of icons, then a slim
+   card per activity (_act_rows.html). #}
+{% block title %}Activities · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<h1>Activities</h1>
+<nav class="segmented full list-filter" aria-label="Sport">
+  {% for key, name, icon_key in filters %}
+  <a href="/activities{{ '?sport=' ~ key if key }}"{% if key == sport %} aria-current="page"{% endif %}{% if icon_key %} aria-label="{{ name }}" title="{{ name }}"{% endif %}>
+    {%- if icon_key %}{{ sport_icon('training' if icon_key == 'strength' else icon_key) }}{% else %}{{ name }}{% endif -%}
+  </a>
+  {% endfor %}
+</nav>
+{% if not rows %}
+  <p class="muted">{{ 'No activities yet.' if not sport else 'No activities of this sport yet.' }}</p>
+{% else %}{% include "_act_rows.html" %}{% endif %}
+<p class="small"><a href="/activities?hidden={{ 0 if hidden else 1 }}">{{ 'Hide hidden activities' if hidden else 'Show hidden activities' }}</a></p>
+{% endblock %}

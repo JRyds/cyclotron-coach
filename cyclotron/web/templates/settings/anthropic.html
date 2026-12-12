@@ -1,0 +1,16 @@
+{% from "_form.html" import row, actions, csrf with context %}
+<p class="{{ '' if has_anthropic_key else 'missing' }}">{{ 'An Anthropic key is saved.' if has_anthropic_key else 'No Anthropic key yet: the coach can\'t run until one is added.' }}</p>
+<p class="settings-help">One key for both of you: it runs the coach. Create it in the Claude Console; it starts with
+  sk-ant-. Credit and spending limits are managed there. When the credit runs out, coaching pauses until you top up.</p>
+<form method="post" action="/settings/anthropic" data-busy>{{ csrf() }}
+  {% call row('akey', 'New key', 'Tested before it is saved. Leave empty to keep the saved key.') %}<input id="akey" name="key" type="password" autocomplete="off" aria-describedby="akey-help">{% endcall %}
+  {% call row('model', 'Coach model') %}<select id="model" name="model">{% for m in models %}<option{% if m == model %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>{% endcall %}
+  {% call row('signup', 'Sign-up open', 'Closes by itself once a second account is made. Tick it to let another person sign up.') %}<input id="signup" type="checkbox" name="signup" value="1"{% if signup_open == '1' %} checked{% endif %} aria-describedby="signup-help">{% endcall %}
+  {{ actions() }}
+  <p class="working muted" hidden>Testing the key…</p>
+</form>
+{% if has_anthropic_key %}
+<div class="form-actions">
+  <form class="inline" method="post" action="/settings/anthropic/test" data-busy>{{ csrf() }}<button class="secondary" type="submit">Test key</button><span class="working muted" hidden> Testing the key…</span></form>
+</div>
+{% endif %}

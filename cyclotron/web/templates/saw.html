@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# What the coach saw (D3 7.2): the stored package in readable sections, the token counts of the calls that sent it,
+   and the raw text exactly as sent behind a toggle. Laid out as v1's card pages (back link, title, panels). #}
+{% macro show(v) %}{% if v is mapping %}<dl class="saw-dl">{% for k, x in v.items() %}<dt>{{ k | replace('_', ' ') }}</dt><dd>{{ show(x) }}</dd>{% endfor %}</dl>
+{%- elif v is iterable and v is not string %}{% if v and v[0] is mapping %}<ol class="saw-list">{% for x in v %}<li>{{ show(x) }}</li>{% endfor %}</ol>{% else %}{{ v | join(', ') if v else '–' }}{% endif %}
+{%- elif v is none %}–{% else %}{{ v }}{% endif %}{% endmacro %}
+{% block title %}What the coach saw · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>What the coach saw</h1>
+<p class="text-label">Built {{ package.built_utc[:16] | replace('T', ' ') }} UTC. Everything below was sent.</p>
+<section class="panel" aria-labelledby="calls-h">
+  <h2 id="calls-h" class="gcard-title">{{ card_icon('coach') }}Calls and tokens</h2>
+  {% if package.calls %}<div class="table-scroll" role="region" aria-labelledby="calls-h" tabindex="0"><table>
+    <thead><tr><th scope="col">When (UTC)</th><th scope="col">Kind</th><th scope="col">Model</th><th scope="col">Input</th><th scope="col">From cache</th><th scope="col">Written to cache</th><th scope="col">Output</th></tr></thead>
+    <tbody>{% for c in package.calls %}<tr><td>{{ c.started_utc[:16] | replace('T', ' ') }}</td><td>{{ c.kind }}</td><td>{{ c.model }}</td><td>{{ c.input_tokens or '–' }}</td><td>{{ c.cache_read_tokens or '–' }}</td><td>{{ c.cache_write_tokens or '–' }}</td><td>{{ c.output_tokens or '–' }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="card-empty">No call recorded for this package.</p>{% endif %}
+</section>
+{% for name, value in package.sections.items() %}{% for part, inner in (value.items() if value is mapping else [(name, value)]) %}
+<details class="panel saw-section"><summary>{{ part | replace('_', ' ') | capitalize }}</summary>{{ show(inner) }}</details>
+{% endfor %}{% endfor %}
+<details class="panel"><summary>Raw text, exactly as sent</summary><pre class="pre">{{ package.text }}</pre></details>
+{% endblock %}

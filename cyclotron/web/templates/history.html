@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{# Figure history, in v1's final card page layout (app/templates/card.html): back link, icon and title, the period
+   switch, a panel with the line and how it is worked out, a panel with the dated points. #}
+{% set icons = {'ftp': 'power', 'estimated_ftp': 'power', 'cp': 'power', 'durability': 'power', 'max_hr': 'hr',
+                'resting_hr': 'hr', 'weight': 'weight', 'fitness': 'load', 'fatigue': 'load', 'form': 'load',
+                'load_7d': 'load', 'fitness_line': 'aero', 'ef': 'aero', 'hrv': 'hrv', 'sleep': 'sleep'} %}
+{% set icon = card_icon(icons.get(key, 'load')) %}
+{% block title %}{{ figure_name }} · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<a class="back-link" href="/">{{ ui('prev', 'icon') }}Home</a>
+<div class="act-title"><span class="act-icon">{{ icon }}</span><h1>{{ figure_name }}</h1></div>
+{% include "_history_body.html" %}
+{% endblock %}

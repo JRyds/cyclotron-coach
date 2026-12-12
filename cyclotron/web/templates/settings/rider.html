@@ -1,0 +1,62 @@
+{# What your rides show: the data profile the coach reads, read-only (v1 _card_coach_data.html), as a Settings section. #}
+{% if not dp %}<p class="card-empty">Nothing yet. This is worked out after the first sync.</p>{% else %}
+<p class="settings-help">What the coach reads with every ride, worked out after every sync{% if dp.history_starts %}; history starts {{ dp.history_starts | day }}{% endif %}. You can't edit it: it comes from your rides.</p>
+
+<h3 class="settings-sub" id="records">Records</h3>
+  <div class="table-scroll" role="region" aria-labelledby="records" tabindex="0"><table>
+    <thead><tr><th scope="col">Duration</th><th scope="col">All time</th><th scope="col">90 days</th><th scope="col">6 weeks</th><th scope="col">Real effort?</th></tr></thead>
+    <tbody>{% for c in dp.coverage %}{% set k = c.seconds | string %}
+    <tr><td>{{ dur(c.seconds) }}</td>
+      {% for w in ('all', '90d', '6w') %}<td>{% if dp.records[w][k] %}{{ dp.records[w][k].watts }} W <span class="muted small">{{ dp.records[w][k].date | day }}</span>{% else %}–{% endif %}</td>{% endfor %}
+      <td>{% if c.real_effort %}yes{% if c.best_real and c.best_real.watts != c.record %} <span class="muted small">({{ c.best_real.watts }} W)</span>{% endif %}{% else %}<span class="muted">no</span>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  <p class="field-help">A record counts as a real effort when most of it falls inside an effort the app found, or the ride was a test of that length.</p>
+
+
+<h3 class="settings-sub" id="typical">Typical rides, last 6 weeks</h3>
+  {% if dp.typical %}<div class="table-scroll" role="region" aria-labelledby="typical" tabindex="0"><table>
+    <thead><tr><th scope="col">Kind (from the data)</th><th scope="col">Rides</th><th scope="col">Time</th><th scope="col">NP</th><th scope="col">IF</th><th scope="col">HR</th></tr></thead>
+    <tbody>{% for t in dp.typical %}
+    <tr><td>{{ t.kind_name }} <span class="muted small">{{ 'indoor' if t.indoor else 'outdoor' }}</span></td>
+      <td>{{ t.rides }}</td><td>{{ t.duration_min }} min</td><td>{{ t.np or '–' }}</td><td>{{ t.if or '–' }}</td><td>{{ t.avg_hr or '–' }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted small">No rides in the last 6 weeks.</p>{% endif %}
+
+
+<h3 class="settings-sub">Aerobic</h3>{% set a = dp.aerobic %}
+  <p>{{ a.endurance_rides_6w or 0 }} steady ride{{ 's' if a.endurance_rides_6w != 1 }} in 6 weeks
+    · {% if a.watts_at_set_hr %}{{ a.watts_at_set_hr.value if a.watts_at_set_hr is mapping else a.watts_at_set_hr }} W at {{ a.set_hr }} bpm{% else %}no watts at set HR yet{% endif %}
+    {% if a.ef_6w %} · EF {{ a.ef_6w }}{% if a.ef_prev_6w %} (6 weeks before: {{ a.ef_prev_6w }}){% endif %}{% endif %}{% if a.drift_6w is not none %} · drift {{ a.drift_6w }}%{% endif %}</p>
+
+
+<h3 class="settings-sub">Capacity</h3>{% set c = dp.capacity %}
+  <p>FTP: {% if c.ftp %}{{ c.ftp.value }} W since {{ c.ftp.valid_from | day }}{% else %}not set{% endif %}</p>
+  <p>Critical power: {% if c.cp %}{{ c.cp.value }} W{% if c.w_prime_kj %}, W′ {{ c.w_prime_kj.value }} kJ{% endif %}{% else %}not tested yet{% endif %}
+    {% if c.cp_from_rides %}<span class="muted small">· from rides: {{ c.cp_from_rides.cp }} W, W′ {{ c.cp_from_rides.w_prime_kj }} kJ</span>{% endif %}</p>
+  <p>Cycling VO2 max: {% if c.vo2max %}{{ c.vo2max.ml_kg_min | figure }} ml/kg/min <span class="muted small">({{ c.vo2max_note }})</span>{% else %}<span class="muted">{{ c.vo2max_note }}</span>{% endif %}</p>
+
+
+<h3 class="settings-sub" id="load">Load by week</h3>
+  <div class="table-scroll" role="region" aria-labelledby="load" tabindex="0"><table>
+    <thead><tr><th scope="col">Week of</th><th scope="col">Hours</th><th scope="col">Load</th><th scope="col">By type</th></tr></thead>
+    <tbody>{% for w in dp.load.weeks %}
+    <tr><td>{{ w.week_of | day }}</td><td>{{ w.hours }}</td><td>{{ w.load }}</td>
+      <td class="small">{% for k, v in w.by_type.items() %}{{ k }} {{ v.hours }} h{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    {% endfor %}</tbody></table></div>
+
+
+<h3 class="settings-sub">Your usual recovery range, 60 days</h3>
+  {% for key, name in (('rhr', 'Resting HR'), ('hrv', 'HRV'), ('sleep_hours', 'Sleep hours')) %}{% set r = dp.recovery.get(key) %}
+  <p>{{ name }}: {% if r %}{{ r.usual_low }}-{{ r.usual_high }} <span class="muted small">(latest {{ r.latest }}, {{ r.days }} days)</span>{% else %}–{% endif %}</p>
+  {% endfor %}
+
+
+<h3 class="settings-sub">Technique (Rally rides)</h3>{% set t = dp.technique %}
+  {% if t.rides %}
+  {% for key, name in (('cadence', 'Cadence'), ('left_balance', 'Left balance %'), ('left_pco_mm', 'Left PCO mm'), ('right_pco_mm', 'Right PCO mm'), ('standing_pct', 'Standing %')) %}
+  {% if t[key] %}<p>{{ name }}: {{ t[key].median }} <span class="muted small">({{ t[key].low }} to {{ t[key].high }})</span></p>{% endif %}
+  {% endfor %}
+  <p class="muted small">{{ t.rides }} Rally ride{{ 's' if t.rides != 1 }}.{% if not t.ready_to_compare %} The coach starts comparing technique after 5.{% endif %}</p>
+  {% else %}<p class="muted small">No Rally rides yet.</p>{% endif %}
+
+{% endif %}

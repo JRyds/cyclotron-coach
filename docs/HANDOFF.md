@@ -1,0 +1,75 @@
+# Handoff: Claude (Lead) and Gemini (Senior)
+
+Rewritten by Claude, 11 Dec 2026, after JP set the milestones. Gemini keeps sections 3, 5 and 7 up to date.
+Rules for all work: `docs/gemini/rules.md`. Where this file and a brief disagree, this file wins.
+
+## 1. Roles
+- **JP, owner:** priorities; says yes to any change to what a page shows or does, any scope cut, and every
+  milestone's screens before it is built into the real app.
+- **Claude, Lead:** architecture (D2, D3, D4), milestone order, briefs, reviews and merges.
+- **Gemini, Senior:** builds what a brief hands over, drafts, checks. Pushes back with reasons; never changes
+  architecture or scope alone; never drops or narrows a feature (list it as a scope cut for JP).
+
+## 2. Milestones (JP, 11 Dec)
+1. **Calendar as a diary.** Per day: rides, other activities and health, back through history; tap a ride to open
+   its activity page. Stored data only, no AI.
+2. **Planned sessions.** Add, move and edit future sessions; planned vs done per day.
+3. **The coach writes the month** and edits it after rides, through Accept/Decline cards.
+4. **Push to the Edge through Intervals.icu.** JP first checks the targets himself: he builds a workout in
+   Intervals.icu with absolute watts and bpm and looks at what reaches his Edge.
+5. **Flags, FTP and test suggestions, weekly summary.**
+
+## 3. Branches and commits (Lead's call)
+`claude/project-thread-rtr81y` is **live**: every push builds `:preview`, which JP runs on his server.
+1. **Nothing but docs goes to the live branch until Claude reviews on Tuesday 15 Dec.** Docs-only commits (drafts,
+   reports, this file) are fine there.
+2. **All code goes on `gemini/<task>` branches**, pushed to origin, never merged by Gemini. Start each from the
+   latest live branch; bring in later live changes with `git merge origin/claude/project-thread-rtr81y`; never
+   rebase or force-push a pushed branch.
+3. **One change per commit**, with a message that says what and why. No mixed commits.
+4. **Every task ends with a short report file** in `docs/reports/<task>.md`: what was done, the commits, the
+   checks run and their results, anything unsure or left open. Push it to the live branch.
+5. A branch is ready only when `ruff format .`, `ruff check .`, `lint-imports` (contracts kept) and `pytest -q` all
+   pass on it.
+6. The real server app (http://192.168.1.30:8743/) is never touched. Test copies run on JP's laptop only.
+
+## 4. Gemini's work this weekend, in order
+| # | Task | Brief | Where | Goes live? |
+|---|---|---|---|---|
+| a | Milestone 1 screens as a short plain list, ported from v1's calendar | `docs/gemini/task-m1-diary.md` part A | `docs/drafts/m1-diary-screens.md` | Doc only; Claude passes it to JP |
+| b | Build milestone 1 and run a test copy on JP's laptop, with a link for him | `docs/gemini/task-m1-diary.md` part B | `gemini/m1-diary` | No: Claude's review Tuesday |
+| c | Draft milestones 2 and 3 as plain lists for JP to correct | `docs/gemini/task-m2-m3-drafts.md` | `docs/drafts/` | Doc only |
+| d | Keep collecting JP's display issues; fix them for one bundled release | `docs/gemini/task-display-fixes.md` | `gemini/display-fixes` | No: Claude's review Tuesday |
+Do b only after a is written; JP's corrections to a, when they come, win over the draft.
+
+## 5. Current state
+- Live: `claude/project-thread-rtr81y`, version 2.0.4. Claude back Tuesday 15 Dec, 4pm Berlin.
+- Task a (`docs/drafts/m1-diary-screens.md`): finalized with JP's choices (`7cd5c8e`).
+- Task b (`gemini/m1-diary`): built, tested, clicked through at laptop & phone widths, pushed to origin, and running locally on JP's laptop at `http://localhost:8750/`; report in `docs/reports/m1-diary.md`. Held for Claude's Tuesday review.
+- Task c (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`): discussed with JP, written, and pushed to live branch (`f0092e1`, `3a257aa`); report in `docs/reports/m2-m3-drafts.md` (includes 7 D2 planning gaps and JP's Tuesday proposals for a Progress page and one-stop Activity page).
+- Task d (`gemini/display-fixes`, version 2.0.5): side-by-side audit vs v1 (`docs/gemini/display-issues.md`), all 20 fixes + 9 JP-approved refinements (#21–#29, including 4+8 Home grid, inline units, Breathing rate card, single-headline Fitness card, multi-line FFF & trend-line charts, 4a Dated points, and plain-English 3-part figure guides) built, tested (`252 passed`), verified at laptop & phone widths, reviewed live by JP, and pushed to origin (`e1155bd`); report in `docs/reports/display-fixes.md` (includes JP's Tuesday proposals for a 14-day/5-ride aerobic baseline and onboarding "What next" baseline guide). Held for Claude's Tuesday review.
+- Open Gemini branches: `gemini/m1-diary`, `gemini/display-fixes`.
+
+### Pre-Tuesday Gemini queue (one fresh chat window per item)
+Each item below runs in its own fresh chat window. When a window finishes its item, tick it `[x]` here (commit with `[skip ci]`) and tell JP to open a fresh window for the next unchecked item:
+- [x] **1. Display audit (Task d):** Done on `gemini/display-fixes` (`e1155bd`), report in `docs/reports/display-fixes.md`.
+- [x] **2. Real-ride 5-ride check (D3 §11):** Done (read-only check on 5 files in `m1-diary-test-data/fit/athlete_1/` + 5 rich rides & 20-ride sweep from v1 archive); report in `docs/reports/real-ride-check.md` (100% carried-rule parity; flagged indoor `moving()` NP bug, `find_climbs` 8/12 vs 12/12 ClimbPro recall fix, and `15 kJ/kg` durability step gap).
+- [ ] **3. Progress & One-stop Activity mockups:** Read `docs/reports/m2-m3-drafts.md`, draft `docs/drafts/progress-page.md` and `docs/drafts/one-stop-activity-page.md`, and build clickable HTML mockups using v2's `cyclotron/web/static/style.css` (with laptop/phone toggle) for JP to review visually before Tuesday.
+- [ ] **4. Build Milestone 2 (`gemini/m2-planned-sessions`):** Read `docs/drafts/m2-planned-sessions.md`, build Milestone 2 (`calendar` module + planned sessions + workout library & builder) on `gemini/m2-planned-sessions` branched from `gemini/m1-diary`, verify all checks and browser click-through, and start a local laptop preview for JP.
+
+## 6. Gotchas
+- Only `api.py` is importable; tables are `<module>_<name>`, STRICT, with `athlete_id`; migrations live in the
+  module; files at most 300 lines (150 for `api.py`). The size test covers templates, tests and tools too.
+- The layers reserved in `.importlinter` are `calendar` (planned sessions, milestone 2) and `dispatch` (push,
+  milestone 4). The milestone 1 diary only reads what is stored: it is a page in `web` that asks `activities`,
+  `health`, `trends` and `analysis` through their `api.py`. It needs no new tables. If you think it does, stop and
+  write why in your report.
+- Layout and styles come from v1's final calendar (rule 11). Never design a page from scratch.
+- No AI calls in milestone 1. Never commit a key, password or JP's data.
+
+## 7. Recent handoffs (last 5)
+- 12 Dec, Gemini: Real-ride check (D3 §1.5 & §11) done — read-only parity, durability steps, own climbs vs ClimbPro, and W′ refill report pushed to `claude/project-thread-rtr81y` in `docs/reports/real-ride-check.md` (no personal data; 3 actionable findings for Claude's Tuesday review).
+- 12 Dec, Gemini: Task d done — Display fixes (2.0.5, 20 fixes + 4 JP-approved proposals) built on `gemini/display-fixes`, report in `docs/reports/display-fixes.md`, audit in `docs/gemini/display-issues.md`. Held for Claude's Tuesday review.
+- 12 Dec, Gemini: Task c done — Milestones 2 and 3 drafts (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`) and report (`docs/reports/m2-m3-drafts.md`) pushed to `claude/project-thread-rtr81y`.
+- 11 Dec, Gemini: Task b done — Milestone 1 diary built on `gemini/m1-diary` (`docs/reports/m1-diary.md`), running locally at `http://localhost:8750/`.
+- 11 Dec, Gemini: Task a done — Milestone 1 diary screens draft (`docs/drafts/m1-diary-screens.md`).

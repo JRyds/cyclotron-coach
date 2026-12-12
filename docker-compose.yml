@@ -1,0 +1,32 @@
+name: cyclotron-coach
+services:
+  cyclotron-coach:
+    # preview until 2.0 is merged into main, then latest
+    image: ghcr.io/jryds/cyclotron-coach:preview
+    container_name: cyclotron-coach
+    restart: unless-stopped
+    ports:
+      - "8743:8743"
+    volumes:
+      - /DATA/AppData/cyclotron-coach:/data
+    environment:
+      TZ: Europe/Berlin
+    x-casaos:
+      title:
+        en_us: CycloTron Coach
+      port_map: "8743"
+
+x-casaos:
+  architectures:
+    - amd64
+  main: cyclotron-coach
+  category: Utilities
+  title:
+    en_us: CycloTron Coach
+  tagline:
+    en_us: Self-hosted cycling coach
+  description:
+    en_us: Ride coaching from your Garmin data, with a coach you talk to after each ride.
+  port_map: "8743"
+  scheme: http
+  index: /

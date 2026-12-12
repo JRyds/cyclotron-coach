@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{# First-login setup, last step: the coach profile form on its own page (the same form as Settings > Coach profile). #}
+{% block title %}About your riding · CycloTron Coach{% endblock %}
+{% block content %}
+<h1>About your riding</h1>
+<section class="settings-section">{% include "settings/profile.html" %}</section>
+{% endblock %}
