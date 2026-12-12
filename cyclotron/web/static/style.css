@@ -1175,3 +1175,5 @@ main > section.gcard { margin-bottom: var(--space-4); }
   .zone-table td:not(:first-child), .zone-table th:not(:first-child) { padding-left: var(--space-3); }
   .zone-table .zone-name { display: block; margin-left: 1.25rem; }
 }
+/* Bare checkboxes in Settings and Setup form rows: align vertically with the row label on laptop. */
+@media (min-width: 48em) { .form-row > .form-field > input[type="checkbox"] { margin-top: 0.45rem; } }
