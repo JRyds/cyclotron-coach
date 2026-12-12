@@ -1146,3 +1146,5 @@ body.pop-open { overflow: hidden; }
 .break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }
 /* Display fixes (2.0.5): Home Last night uses a 2-column grid on a phone (matching Your figures), 3 columns on a laptop. */
 @media (max-width: 47.99em) { .focus-cols.morning-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Home Intensity mix on a laptop: three bands side by side instead of stretching full width. */
+@media (min-width: 48em) { .mix-card ul.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }

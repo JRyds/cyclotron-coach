@@ -1,6 +1,6 @@
 """Reading threads for the pages, out-of-date notes, and what Home lists under "For you" (D3 7.1 step 7, D4)."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
@@ -113,6 +113,8 @@ def needs_you(athlete_id: int) -> list[dict]:
     for b in trends.breaks(athlete_id):  # JP 11 Dec: only breaks since sign-up, and only once they have ended
         if (b["found_by"] == "cyclotron" and not b["answered_utc"] and b["end_date"] >= since
                 and b["end_date"] < today.isoformat()):  # fmt: skip
-            out.append({"kind": "break", "break_id": b["id"], "text": f"What was the break from {b['start_date']} "
-                        f"to {b['end_date']}?"})  # fmt: skip
+            s, e = date.fromisoformat(b["start_date"]), date.fromisoformat(b["end_date"])
+            start_text = f"{s.day} {s:%b %Y}" if s.year != e.year else f"{s.day} {s:%b}"
+            end_text = f"{e.day} {e:%b %Y}" if e.year != today.year else f"{e.day} {e:%b}"
+            out.append({"kind": "break", "break_id": b["id"], "text": f"What was the break from {start_text} to {end_text}?"})
     return out

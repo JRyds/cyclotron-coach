@@ -113,7 +113,7 @@ def duration(seconds) -> str:
 
 def figure(value, places: int = 0) -> str:
     if value is None:
-        return "-"
+        return "–"
     return f"{value:.{places}f}" if places else str(round(value))
 
 

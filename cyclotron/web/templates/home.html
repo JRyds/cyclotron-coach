@@ -64,7 +64,7 @@
       <span class="card-foot">{% if day.usual_load %}Usual {{ day.usual_load | figure }}{% else %}No usual load yet{% endif %}</span>
       {% else %}{{ dash_or('No load yet') }}{% endif %}</a>
     <a class="gcard" data-pop href="/history/fitness_line"><span class="gcard-title">{{ card_icon('aero') }}Fitness line</span>
-      {% if day and day.fitness_line is not none %}<span class="figure-lg">{{ '%+.1f' % day.fitness_line }}%</span>
+      {% if day and day.fitness_line is not none %}<span class="figure-lg{{ ' fit-' ~ day.fitness_colour if day.fitness_colour else '' }}">{{ '%+.1f' % day.fitness_line }}%</span>
       <span class="card-foot">Watts at set HR {{ day.watts_at_set_hr | figure }} W, set HR {{ day.set_hr | figure }} bpm</span>
       {% else %}{{ dash_or('Needs steady endurance rides') }}{% endif %}</a>
     <a class="gcard" data-pop href="/history/durability"><span class="gcard-title">{{ card_icon('power') }}Durability</span>
@@ -75,7 +75,7 @@
       {% if figures.vo2max %}<span class="figure-lg">{{ figures.vo2max.ml_kg_min | figure(1) }}</span><span class="figure-sub">ml/kg/min</span><span class="card-foot">From the best 5 minutes in 6 weeks</span>
       {% else %}{{ dash_or('Needs power and weight') }}{% endif %}</a>
     <a class="gcard" data-pop href="/history/ef"><span class="gcard-title">{{ card_icon('aero') }}Efficiency factor</span>
-      {% if figures.ef %}<span class="figure-lg">{{ figures.ef | figure(2) }}</span><span class="card-foot">Median of {{ figures.ef_n }} endurance rides, 6 weeks</span>
+      {% if figures.ef %}<span class="figure-lg">{{ figures.ef | figure(2) }}</span><span class="card-foot">Median of {{ figures.ef_n }} endurance ride{{ 's' if figures.ef_n != 1 }}, 6 weeks</span>
       {% else %}{{ dash_or('Needs steady endurance rides') }}{% endif %}</a>
   </div>
 </section>
@@ -83,8 +83,8 @@
 <section aria-labelledby="mix">
   <div class="section-head head-periods"><h2 id="mix">Intensity mix</h2>
     <nav class="segmented periods" aria-label="Weeks">{% for key, name in mix_windows.items() %}<a href="/?mix={{ key }}#mix"{% if key == mix_window %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav></div>
-  <div class="gcard">
-    <span class="gcard-title">{{ card_icon('mix') }}Intensity mix</span>
+  <div class="gcard mix-card">
+    <span class="gcard-title">{{ card_icon('mix') }}{{ mix_windows[mix_window] }}</span>
     <ul class="mix">{% for b in mix %}
       <li class="mix-row {{ b.zone }}"><span class="mix-name">{{ b.name }}</span>
         <span class="mix-value">{{ (b.share | figure) ~ '%' if b.share is not none else 'No rides' }}{% if b.target %}<span class="visually-hidden">, target {{ b.target[0] }} to {{ b.target[1] }}%</span>{% endif %}</span>
@@ -92,7 +92,7 @@
         <span class="mix-bar" aria-hidden="true">{% if b.target %}<span class="mix-target" style="left: {{ b.target[0] }}%; width: {{ b.target[1] - b.target[0] }}%"></span>{% endif %}
           <span class="mix-fill" style="width: {{ b.share or 0 }}%"></span></span></li>
     {% endfor %}</ul>
-    <span class="card-note">{% if not chosen_mix %}No mix chosen yet: the coach can help you pick one. {% else %}Dotted: the mix you aim for. {% endif %}{{ mix_windows[mix_window] }}.</span>
+    <span class="card-note">{% if not chosen_mix %}No mix chosen yet: the coach can help you pick one.{% else %}Dotted: the mix you aim for.{% endif %}</span>
   </div>
 </section>
 
