@@ -47,7 +47,8 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - Task a (`docs/drafts/m1-diary-screens.md`): finalized with JP's choices (`7cd5c8e`).
 - Task b (`gemini/m1-diary`): built, tested, clicked through at laptop & phone widths, pushed to origin, and running locally on JP's laptop at `http://localhost:8750/`; report in `docs/reports/m1-diary.md`. Held for Claude's Tuesday review.
 - Task c (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`): discussed with JP, written, and pushed to live branch (`f0092e1`, `3a257aa`); report in `docs/reports/m2-m3-drafts.md` (includes 7 D2 planning gaps and JP's Tuesday proposals for a Progress page and one-stop Activity page).
-- Open Gemini branches: `gemini/m1-diary`.
+- Task d (`gemini/display-fixes`, version 2.0.5): side-by-side audit vs v1 (`docs/gemini/display-issues.md`), all 20 fixes and 4 JP-approved proposals built, tested (`248 passed`), clicked through at laptop & phone widths, and pushed to origin; report in `docs/reports/display-fixes.md`. Held for Claude's Tuesday review.
+- Open Gemini branches: `gemini/m1-diary`, `gemini/display-fixes`.
 
 ## 6. Gotchas
 - Only `api.py` is importable; tables are `<module>_<name>`, STRICT, with `athlete_id`; migrations live in the
@@ -60,8 +61,8 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 - No AI calls in milestone 1. Never commit a key, password or JP's data.
 
 ## 7. Recent handoffs (last 5)
+- 12 Dec, Gemini: Task d done — Display fixes (2.0.5, 20 fixes + 4 JP-approved proposals) built on `gemini/display-fixes`, report in `docs/reports/display-fixes.md`, audit in `docs/gemini/display-issues.md`. Held for Claude's Tuesday review.
 - 12 Dec, Gemini: Task c done — Milestones 2 and 3 drafts (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`) and report (`docs/reports/m2-m3-drafts.md`) pushed to `claude/project-thread-rtr81y`.
 - 11 Dec, Gemini: Task b done — Milestone 1 diary built on `gemini/m1-diary` (`docs/reports/m1-diary.md`), running locally at `http://localhost:8750/`.
 - 11 Dec, Gemini: Task a done — Milestone 1 diary screens draft (`docs/drafts/m1-diary-screens.md`).
 - 11 Dec, Claude: milestones set by JP; old nine-task list dropped; briefs a to d.
-- 11 Dec, Gemini: workout push research (`docs/reviews/workout-push-research.md`).
