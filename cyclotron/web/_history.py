@@ -118,8 +118,8 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range"), 
         found = [p for p in found if p[0] >= start]
     chart = _chart.build(found, start or (found[0][0] if found else today), last, steps, unit)
     return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
-                  now=found[-1] if found else None, chart=chart,
+                  now=found[-1] if found else None, chart=chart, in_pop=bool(part),
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED],
                   related=[(k, FIGURES[k][0]) for k in RELATED.get(key, ())], nav=steps_nav,
-                  range_text=f"{start:%-d %b %Y} – {last:%-d %b %Y}" if start else RANGES[span][0])  # fmt: skip
+                  range_text=f"{start.day} {start:%b %Y} – {last.day} {last:%b %Y}" if start else RANGES[span][0])  # fmt: skip
