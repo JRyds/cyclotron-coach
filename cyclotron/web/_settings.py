@@ -45,8 +45,9 @@ def garmin_section(request: Request):
 def log_section(request: Request):
     me = need_user(request)
     admin = accounts.is_admin(me["id"])
-    return _sections.page(request, me, "log", events=platform.recent(me["id"], EVENTS),
-                          shared_events=platform.recent(None, EVENTS) if admin else [])  # fmt: skip
+    events = platform.recent(me["id"], EVENTS) + (platform.recent(None, EVENTS) if admin else [])
+    events.sort(key=lambda e: (e["utc"], e["id"]), reverse=True)
+    return _sections.page(request, me, "log", events=events[:EVENTS])
 
 
 @router.get("/settings/anthropic")

@@ -1160,3 +1160,10 @@ body.pop-open { overflow: hidden; }
 .bubble-cards { margin-top: var(--space-3); }
 /* Standalone gcard sections (Coach conversations list) keep standard spacing before the following panel. */
 main > section.gcard { margin-bottom: var(--space-4); }
+/* Settings > Event log (5 columns with Module): keep Result nowrap on desktop and span Detail across both phone columns. */
+.log-table td:nth-child(4) { white-space: nowrap; }
+@media (max-width: 40em) {
+  .log-table td:nth-child(3) { grid-column: 1; color: var(--muted); }
+  .log-table td:nth-child(4) { grid-column: 2; }
+  .log-table td:nth-child(5) { grid-column: 1 / -1; padding-top: var(--space-1); overflow-wrap: anywhere; }
+}
