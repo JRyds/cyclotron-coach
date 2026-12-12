@@ -1152,3 +1152,5 @@ body.pop-open { overflow: hidden; }
 .act-item-hidden { display: flex; align-items: center; gap: var(--space-2); }
 .act-item-hidden > .act-row { flex: 1 1 auto; min-width: 0; }
 .act-unhide { flex: 0 0 auto; margin: 0; }
+/* Activity page: spacing above the Hide/Unhide action below the columns. */
+.act-hide { margin-top: var(--space-4); }

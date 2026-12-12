@@ -61,7 +61,8 @@ def activity_page(request: Request, activity_id: int):
     given = activities.get_input(me["id"], activity_id)
     kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
     hint = HINTS.get(kind)
-    return render(request, "activity.html", me=me, item=item, given=given,
+    sport_label, noun = _rows.sport_words(item.get("sport"))
+    return render(request, "activity.html", me=me, item=item, given=given, sport_label=sport_label, noun=noun,
                   intent_name=activities.LABEL_NAMES.get(given.get("label"), "Not said"), thread=t,
                   why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
                   intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],

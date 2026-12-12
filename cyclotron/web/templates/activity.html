@@ -6,9 +6,9 @@
    figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
    right; one column on a phone. #}
 <a class="back-link" href="/activities">{{ ui('prev', 'icon') }}Activities</a>
-<p class="act-type">{{ item.sport }} · {{ item.local_date | day }}</p>
-<div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or item.sport | capitalize }}</h1>
-  {%- if given.label %}<a class="chip" href="#log">{{ intent_name }}</a>{% endif %}</div>
+<p class="act-type">{{ sport_label }} · {{ item.local_date | day }}</p>
+<div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or sport_label }}</h1>
+  {%- if given.label %}<a class="chip" href="#log" data-opens-log>{{ intent_name }}</a>{% endif %}</div>
 <dl class="act-figures">
   <div><dt>Time</dt><dd class="figure-lg">{{ item.timer_s | duration }}</dd></div>
   {% if item.distance_m %}<div><dt>Distance</dt><dd class="figure-lg">{{ '%.2f' % (item.distance_m / 1000) }} <span class="text-unit">km</span></dd></div>{% endif %}
@@ -31,8 +31,8 @@
   <div class="form-field"><label for="notes">Notes for the coach (optional)</label><textarea id="notes" name="notes" rows="2">{{ given.notes or '' }}</textarea></div>
   {% if due %}
   <div class="choices"><button type="submit" name="then" value="coach">{{ 'Save and write the note' if thread and thread.note_due else 'Save and get coaching again' if thread and thread.note_stale else 'Save and get coaching' }}</button>
-  <button type="submit" class="link">Save without coaching</button></div>
-  <p class="working muted" hidden>The coach is reading the ride. This usually takes one to three minutes; keep this page open.</p>
+  <button type="submit" class="secondary">Save without coaching</button></div>
+  <p class="working muted" hidden>The coach is reading the {{ noun }}. This usually takes one to three minutes; keep this page open.</p>
   {% else %}
   <div class="choices"><button type="submit">Save</button></div>
   {% endif %}
@@ -76,13 +76,13 @@
       <button type="submit" name="send" value="anyway" class="secondary">Write the note anyway</button></div>
     <p class="working muted" hidden>The coach is writing the note. This usually takes one to three minutes; keep this page open.</p>
   </form>
-  {% elif thread and thread.note_due %}<p class="muted">Your answers are saved but the note wasn't written. Press Save and write the note above.</p>
-  {% elif not thread %}<p class="muted">No notes yet for this ride.</p>
+  {% elif thread and thread.note_due %}<p class="muted">Your answers are saved but the note wasn't written. Press Save and write the note in Your log.</p>
+  {% elif not thread %}<p class="muted">No notes yet for this {{ noun }}.</p>
   {% endif %}
   {% if thread and thread.has_note and not thread.questions %}
   <form method="post" action="/activities/{{ item.id }}/reply" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="reply">Reply to the coach</label><textarea id="reply" name="text" rows="3"></textarea>
-    <button type="submit">Send</button><p class="working muted" hidden>The coach is answering…</p></form>
+    <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p></form>
   {% endif %}
 </section>
 {% endset %}
@@ -92,7 +92,8 @@
 <div class="page-main">{{ coach_card }}</div>
 <div class="page-side">{{ ride }}</div>
 </div>
-<form method="post" action="/activities/{{ item.id }}/hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<form method="post" action="/activities/{{ item.id }}/hide" class="act-hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">
-  <button type="submit" class="link">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
+  <button type="submit" class="secondary">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
+<script>document.querySelectorAll('[data-opens-log]').forEach(a => a.addEventListener('click', () => { const d = document.getElementById('log-edit'); if (d) d.open = true; }));</script>
 {% endblock %}

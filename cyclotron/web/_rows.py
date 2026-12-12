@@ -20,6 +20,21 @@ HEADERS = {"cycling": ("Distance", "Time", "Avg Speed", "Total Ascent", "Normali
            "walking": FOOT, "running": FOOT, "hiking": FOOT,
            "training": ("Time", "Work Time", "Avg HR")}  # fmt: skip
 OTHER = ("Time", "Distance", "Avg HR")
+SPORT_WORDS = {
+    "cycling": ("Cycling", "ride"),
+    "running": ("Running", "run"),
+    "walking": ("Walking", "walk"),
+    "hiking": ("Hiking", "hike"),
+    "training": ("Strength", "session"),
+}
+
+
+def sport_words(sport: str | None) -> tuple[str, str]:
+    """Human-readable sport label and activity noun (v1 sport_display)."""
+    if sport in SPORT_WORDS:
+        return SPORT_WORDS[sport]
+    label = (sport or "Activity").replace("_", " ").capitalize()
+    return label, "activity"
 
 
 def dec(value: float, places: int) -> str:
