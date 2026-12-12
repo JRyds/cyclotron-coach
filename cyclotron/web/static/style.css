@@ -1167,3 +1167,11 @@ main > section.gcard { margin-bottom: var(--space-4); }
   .log-table td:nth-child(4) { grid-column: 2; }
   .log-table td:nth-child(5) { grid-column: 1 / -1; padding-top: var(--space-1); overflow-wrap: anywhere; }
 }
+/* Settings > Your numbers: spacing above the zones reminder and single-line zone values on a phone. */
+.zone-intro { margin-top: var(--space-4); }
+.zone-table td:not(:first-child) { white-space: nowrap; }
+@media (max-width: 40em) {
+  .zone-table { width: 100%; }
+  .zone-table td:not(:first-child), .zone-table th:not(:first-child) { padding-left: var(--space-3); }
+  .zone-table .zone-name { display: block; margin-left: 1.25rem; }
+}

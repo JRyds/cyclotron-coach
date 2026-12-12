@@ -47,6 +47,13 @@ def _entry(entry: dict | None) -> dict | None:
     return {**entry, "how": entry.get("method") or SOURCES.get(entry.get("source"), entry.get("source"))}
 
 
+def _default_set_hr(max_hr: int | None) -> int | None:
+    if not max_hr:
+        return None
+    floors = science.hr_floors(max_hr)
+    return (floors[1] + floors[2] + 1) // 2
+
+
 def context(me: dict) -> dict:
     """What the Your numbers section shows (also the section Settings opens on)."""
     today = datetime.now(athletes.zone(me["id"])).date()
@@ -54,7 +61,8 @@ def context(me: dict) -> dict:
     ftp, max_hr, cp = (_entry(values.get(k)) for k in ("ftp", "max_hr", "cp"))
     day = trends.day(me["id"], today) or {}
     override = athletes.settings_on(me["id"], today).get("set_hr")
-    return {"ftp": ftp, "max_hr": max_hr, "cp": cp, "w_prime": values.get("w_prime"), "set_hr": day.get("set_hr"),
+    set_hr = int(override) if override else (day.get("set_hr") or _default_set_hr(max_hr and max_hr["value"]))
+    return {"ftp": ftp, "max_hr": max_hr, "cp": cp, "w_prime": values.get("w_prime"), "set_hr": set_hr,
             "override": override, "suggested_hr": trends.suggested_hr(me["id"]),
             "zones": _zones(ftp and ftp["value"], max_hr and max_hr["value"])}  # fmt: skip
 
