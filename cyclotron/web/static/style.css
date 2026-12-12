@@ -1179,3 +1179,7 @@ main > section.gcard { margin-bottom: var(--space-4); }
 .head-date { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--muted); }
 .gcard .figure-lg .text-unit { font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
 .gcard .card-foot { border-top: var(--line-width) solid var(--line); padding-top: var(--space-2); color: var(--muted); }
+/* Figure history overlays: dashed trend/usual lines and multi-series key. */
+.chart-svg .ln-dash { stroke-dasharray: 4 3; opacity: 0.85; }
+.chart-key li::before { height: 2px; align-self: center; }
+.chart-key li.k-dash::before { background: none; border-top: 2px dashed var(--kc); height: 0; }

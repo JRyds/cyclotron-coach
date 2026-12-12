@@ -16,6 +16,7 @@
       pop.replaceChildren();
       const head = document.createElement('b'); head.textContent = p.date; pop.appendChild(head);
       const row = document.createElement('span'); row.textContent = p.value; pop.appendChild(row);
+      (p.extra || []).forEach(t => { const s = document.createElement('span'); s.textContent = t; pop.appendChild(s); });
       marker.style.left = (p.x * 100).toFixed(2) + '%';
       marker.hidden = false;
       pop.hidden = false;

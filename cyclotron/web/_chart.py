@@ -55,17 +55,38 @@ def value_text(value: float, unit: str, places: int = 1) -> str:
     return f"{shown} {unit}".strip()
 
 
+def _path(points: list[tuple[date, float]], x, y, steps: bool, last: date) -> str:
+    parts = []
+    for n, (day, value) in enumerate(points):
+        if n == 0:
+            parts.append(f"M{x(day)},{y(value)}")
+        else:
+            parts.append(f"H{x(day)}V{y(value)}" if steps else f"L{x(day)},{y(value)}")
+    if steps and points:
+        parts.append(f"H{x(last)}")
+    return " ".join(parts)
+
+
 def build(
-    points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str, places: int = 1
+    points: list[tuple[date, float]],
+    start: date,
+    end: date,
+    steps: bool,
+    unit: str,
+    places: int = 1,
+    extra: list[tuple[str, str, bool, list[tuple[date, float]]]] | None = None,
+    main_label: str = "",
 ) -> dict | None:
-    """The chart for points dated from start to end: SVG path and grid, axis labels, a dot per point (so a figure
-    set once, or set today, still shows), and the cursor's points.
+    """The chart for points dated from start to end: SVG path and grid, optional overlay lines (trend / usual /
+    multi-series), a dot per point when sparse, and the cursor's points.
     Steps: a value set by someone holds until the next one, drawn flat then straight up or down."""
     if not points:
         return None
-    first, last = min(start, points[0][0]), max(end, points[-1][0])
+    overlays = [(lbl, col, dash, pts) for lbl, col, dash, pts in (extra or []) if pts]
+    all_pts = points + [p for _, _, _, pts in overlays for p in pts]
+    first, last = min(start, min(d for d, _ in all_pts)), max(end, max(d for d, _ in all_pts))
     span = max((last - first).days, 1)
-    low, high = min(v for _, v in points), max(v for _, v in points)
+    low, high = min(v for _, v in all_pts), max(v for _, v in all_pts)
     least = max(abs(high) * MIN_SPAN_SHARE, SMALL_MIN_SPAN if places >= 2 else MIN_SPAN)
     if high - low < least:  # one value, or values a hair apart: centre them in a readable axis
         middle = (low + high) / 2
@@ -79,21 +100,26 @@ def build(
     def y(value: float) -> float:
         return round(HEIGHT - HEIGHT * (value - low) / ((high - low) or 1), 1)
 
-    parts = []
-    for n, (day, value) in enumerate(points):
-        if n == 0:
-            parts.append(f"M{x(day)},{y(value)}")
-        else:
-            parts.append(f"H{x(day)}V{y(value)}" if steps else f"L{x(day)},{y(value)}")
-    if steps:
-        parts.append(f"H{x(last)}")
+    main_path = _path(points, x, y, steps, last)
+    lines = [{"path": _path(pts, x, y, False, last), "stroke": col, "dashed": dash} for _, col, dash, pts in overlays]
+    key = ([{"label": main_label or "Value", "color": "var(--accent)", "dashed": False}]
+           + [{"label": lbl, "color": col, "dashed": dash} for lbl, col, dash, _ in overlays]) if overlays else []  # fmt: skip
     grid = " ".join(f"M0,{y(t)}H{WIDTH}" for t in ticks)
     long = span > LONG_PERIOD_DAYS
     days = (last - first).days  # 0 when every point is today: one label, never a date past the end
     picks = sorted({round(i * days / (X_LABELS - 1)) for i in range(X_LABELS)})
     xs = [date_text(date.fromordinal(first.toordinal() + d), long) for d in picks]
-    cursor = [{"x": round(x(day) / WIDTH, 4), "date": date_text(day, False) + (f" {day.year}" if long else ""),
-               "value": value_text(value, unit, places)} for day, value in points]  # fmt: skip
-    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": " ".join(parts), "grid": grid, "dots": [] if len(points) > MAX_DOTS else
-            [(round(100 * x(d) / WIDTH, 2), round(100 * y(v) / HEIGHT, 2)) for d, v in points],
+    by_day = [(lbl, dict(pts)) for lbl, _, _, pts in overlays]
+    cursor = []
+    for day, value in points:
+        item = {"x": round(x(day) / WIDTH, 4), "date": date_text(day, False) + (f" {day.year}" if long else ""),
+                "value": f"{main_label} {value_text(value, unit, places)}".strip() if overlays and main_label else value_text(value, unit, places)}  # fmt: skip
+        extras = [f"{lbl} {value_text(m[day], unit, places)}" for lbl, m in by_day if day in m]
+        if extras:
+            item["extra"] = extras
+        cursor.append(item)
+    multi_solid = any(not dash for _, _, dash, _ in overlays)
+    show_dots = len(points) <= MAX_DOTS and not (multi_solid and len(points) > 15)
+    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": main_path, "lines": lines, "key": key, "grid": grid,
+            "dots": [(round(100 * x(d) / WIDTH, 2), round(100 * y(v) / HEIGHT, 2)) for d, v in points] if show_dots else [],
             "ys": [tick_text(t) for t in reversed(ticks)], "xs": xs, "cursor": cursor}  # fmt: skip

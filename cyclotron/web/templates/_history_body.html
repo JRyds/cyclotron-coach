@@ -24,6 +24,7 @@
     <div class="rchart-plot" tabindex="0" aria-label="Cursor: use the left and right arrow keys to move it" data-cursor='{{ chart.cursor | tojson }}'>
       <svg class="chart-svg trail" viewBox="{{ chart.viewbox }}" preserveAspectRatio="none" aria-hidden="true">
         <path class="grid" d="{{ chart.grid }}" vector-effect="non-scaling-stroke"></path>
+        {% for ln in chart.lines %}<path class="ln{{ ' ln-dash' if ln.dashed }}" d="{{ ln.path }}" stroke="{{ ln.stroke }}" vector-effect="non-scaling-stroke"></path>{% endfor %}
         <path class="ln" d="{{ chart.path }}" stroke="var(--accent)" vector-effect="non-scaling-stroke"></path>
       </svg>
       {% for x, y in chart.dots %}<span class="chart-dot" style="left: {{ x }}%; top: {{ y }}%"></span>{% endfor %}
@@ -31,6 +32,7 @@
     </div>
     <div class="rchart-x" aria-hidden="true">{% for d in chart.xs %}<span>{{ d }}</span>{% endfor %}</div>
   </div>
+  {% if chart.key %}<ul class="key chart-key" aria-label="Key">{% for k in chart.key %}<li class="{{ 'k-dash' if k.dashed }}" style="--kc: {{ k.color }}">{{ k.label }}</li>{% endfor %}</ul>{% endif %}
   {% endif %}
   {% else %}<p class="card-empty">Nothing in these dates.</p>{% endif %}
   <p class="small chart-text">{{ how }}</p>
