@@ -35,7 +35,7 @@
     <a class="gcard" data-pop href="/history/{{ r.key }}"><span class="gcard-title">{{ card_icon(morning_icons.get(r.key, 'hr')) }}{{ r.name }}</span>
       {% if r.value is none %}{{ dash_or('No data from Garmin') }}
       {% else %}<span class="figure-lg">{{ r.value }}</span><span class="figure-sub">{{ r.unit }}</span>
-      {% if not r.today or r.usual %}<span class="card-foot">{% if not r.today %}Latest, {{ r.date | list_day }}{% if r.usual %} · {% endif %}{% endif %}{% if r.usual %}Usual {{ r.usual }}{% endif %}</span>{% endif %}{% endif %}</a>
+      {% if r.usual %}<span class="card-foot">Usual {{ r.usual }}</span>{% endif %}{% endif %}</a>
     {% endfor %}
   </div>
 </section>

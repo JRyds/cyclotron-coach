@@ -67,7 +67,7 @@ def test_home_last_night_integers_latest_fallback_and_phone_grid(signed_in, monk
     assert ">58<" in home and "58.0" not in home
     assert ">42<" in home and "42.0" not in home
     assert "Usual 55-60" in home and "Usual 38-46" in home
-    assert f"Latest, {yesterday.day} {yesterday:%b}" in home
+    assert "Latest," not in home
 
 
 def test_home_card_polish_intensity_mix_and_readable_break_dates(signed_in, monkeypatch):
