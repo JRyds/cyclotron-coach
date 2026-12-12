@@ -89,9 +89,10 @@ RELATED = {
     "ftp": ("estimated_ftp", "cp"),
     "estimated_ftp": ("ftp",),
     "cp": ("ftp",),
-    "fitness": ("fatigue", "form"),
-    "fatigue": ("fitness", "form"),
-    "form": ("fitness", "fatigue"),
+    "fitness": ("fatigue", "form", "load_7d"),
+    "fatigue": ("fitness", "form", "load_7d"),
+    "form": ("fitness", "fatigue", "load_7d"),
+    "load_7d": ("fitness", "fatigue", "form"),
     "fitness_line": ("ef",),
     "ef": ("fitness_line",),
 }

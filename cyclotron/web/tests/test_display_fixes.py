@@ -75,8 +75,12 @@ def test_home_card_polish_intensity_mix_and_readable_break_dates(signed_in, monk
         trends,
         "day",
         lambda a, d: {
-            "fitness": None,
-            "load_7d": None,
+            "fitness": 12.0,
+            "fatigue": 15.0,
+            "form": -3.0,
+            "settling": 0,
+            "load_7d": 33.0,
+            "usual_load": 14.0,
             "fitness_line": 3.4,
             "fitness_colour": "green",
             "watts_at_set_hr": 150,
@@ -86,9 +90,16 @@ def test_home_card_polish_intensity_mix_and_readable_break_dates(signed_in, monk
     )
     monkeypatch.setattr(dataprofile, "get", lambda a, d: {"aerobic": {"ef_6w": 1.12, "ef_6w_n": 1}, "capacity": {}})
     home = signed_in.get("/").text
-    assert "fit-green" in home and "Median of 1 endurance ride, 6 weeks" in home
+    assert "fit-green" in home and "Aerobic fitness" in home and "EF 1.12" in home
+    assert "7-day load 33 · usual 14" in home
     assert 'class="gcard mix-card"' in home and home.count("Intensity mix") == 1
     assert "–" in home
+    assert 'href="/history/load_7d?range=3m">7-day load</a>' in signed_in.get("/history/fitness").text
+
+    # Before a 5-ride baseline exists, Aerobic fitness shows EF and singular/plural ride count
+    monkeypatch.setattr(trends, "day", lambda a, d: {"fitness": None, "load_7d": None, "fitness_line": None})
+    home_ef = signed_in.get("/").text
+    assert 'href="/history/ef"' in home_ef and "Median of 1 endurance ride, 6 weeks" in home_ef
 
     b_start, b_end = (date.today() - timedelta(days=5)).isoformat(), (date.today() - timedelta(days=1)).isoformat()
     monkeypatch.setattr(
