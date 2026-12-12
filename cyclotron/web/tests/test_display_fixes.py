@@ -85,12 +85,22 @@ def test_home_card_polish_intensity_mix_and_readable_break_dates(signed_in, monk
             "fitness_colour": "green",
             "watts_at_set_hr": 150,
             "set_hr": 130,
+            "estimated_ftp": {"value": 240, "from": "2026-12-01"},
             "intensity": {"28": {"low": 3000, "high": 600, "above": 100}},
         },
     )
-    monkeypatch.setattr(dataprofile, "get", lambda a, d: {"aerobic": {"ef_6w": 1.12, "ef_6w_n": 1}, "capacity": {}})
+    monkeypatch.setattr(
+        dataprofile,
+        "get",
+        lambda a, d: {
+            "aerobic": {"ef_6w": 1.12, "ef_6w_n": 1},
+            "capacity": {"cp_from_rides": {"cp": 230, "w_prime_kj": 15.4}},
+        },
+    )
     home = signed_in.get("/").text
     assert "fit-green" in home and "Aerobic fitness" in home and "EF 1.12" in home
+    assert "eFTP 240 W" in home and "Estimated from rides" not in home
+    assert "W′ 15.4 kJ</span>" in home and ", from rides" not in home
     assert "7-day load 33 · usual 14" in home
     assert 'class="gcard mix-card"' in home and home.count("Intensity mix") == 1
     assert "–" in home

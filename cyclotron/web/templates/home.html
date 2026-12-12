@@ -45,10 +45,10 @@
   <div id="sec-figures" class="card-grid">
     <a class="gcard" data-pop href="/history/ftp"><span class="gcard-title">{{ card_icon('power') }}FTP</span>
       <span class="figure-lg">{{ figures.ftp | figure }}</span><span class="figure-sub">watts</span>
-      {% if day and day.estimated_ftp %}<span class="card-foot">Estimated from rides {{ day.estimated_ftp.value }} W ({{ day.estimated_ftp.from | day }})</span>{% endif %}</a>
+      {% if day and day.estimated_ftp %}<span class="card-foot">eFTP {{ day.estimated_ftp.value }} W</span>{% endif %}</a>
     <a class="gcard" data-pop href="/history/cp"><span class="gcard-title">{{ card_icon('power') }}CP and W′</span>
-      {% if figures.cp %}<span class="figure-lg">{{ figures.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.w_prime | figure(1) }} kJ, tested</span>
-      {% elif figures.cp_from_rides %}<span class="figure-lg">{{ figures.cp_from_rides.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ, from rides</span>
+      {% if figures.cp %}<span class="figure-lg">{{ figures.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.w_prime | figure(1) }} kJ</span>
+      {% elif figures.cp_from_rides %}<span class="figure-lg">{{ figures.cp_from_rides.cp | figure }}</span><span class="figure-sub">watts</span><span class="card-foot">W′ {{ figures.cp_from_rides.w_prime_kj | figure(1) }} kJ</span>
       {% else %}{{ dash_or('Not enough rides yet') }}{% endif %}</a>
     <a class="gcard" data-pop href="/history/max_hr"><span class="gcard-title">{{ card_icon('hr') }}Max HR</span>
       <span class="figure-lg">{{ figures.max_hr | figure }}</span><span class="figure-sub">bpm</span></a>
