@@ -2,6 +2,7 @@
    (history.html) and the pop-out (_history_pop.html); links carry data-pop so the pop-out swaps them in place. #}
 {% set here = '/history/' ~ key %}
 {% set pop = ' data-pop' if in_pop else '' %}
+{% if guide and guide.summary %}<p class="figure-lead">{{ guide.summary }}</p>{% endif %}
 <div class="period-bar">
   {% if nav %}<nav class="period-steps" aria-label="Dates">
     <a class="cal-step"{{ pop }} href="{{ here }}?range={{ span }}&amp;end={{ nav.prev.isoformat() }}" aria-label="Previous {{ ranges[span][0] }}">{{ ui('prev') }}</a>
@@ -35,7 +36,12 @@
   {% if chart.key %}<ul class="key chart-key" aria-label="Key">{% for k in chart.key %}<li class="{{ 'k-dash' if k.dashed }}" style="--kc: {{ k.color }}">{{ k.label }}</li>{% endfor %}</ul>{% endif %}
   {% endif %}
   {% else %}<p class="card-empty">Nothing in these dates.</p>{% endif %}
-  <p class="small chart-text">{{ how }}</p>
+  {% if guide and guide.look_for %}
+  <dl class="figure-guide">
+    <div><dt>What to look for</dt><dd>{{ guide.look_for }}</dd></div>
+    <div><dt>How it's worked out</dt><dd>{{ guide.how }}</dd></div>
+  </dl>
+  {% else %}<p class="small chart-text">{{ how }}</p>{% endif %}
   {% if related %}<p class="text-label">See also: {% for k, n in related %}<a{{ pop }} href="/history/{{ k }}?range={{ span }}">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
 </section>
 {% if listed %}

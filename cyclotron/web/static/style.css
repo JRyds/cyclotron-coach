@@ -1183,3 +1183,10 @@ main > section.gcard { margin-bottom: var(--space-4); }
 .chart-svg .ln-dash { stroke-dasharray: 4 3; opacity: 0.85; }
 .chart-key li::before { height: 2px; align-self: center; }
 .chart-key li.k-dash::before { background: none; border-top: 2px dashed var(--kc); height: 0; }
+/* Figure history guides: one-line plain-English lead under the heading and structured guidance below the chart. */
+.figure-lead { margin: 0 0 var(--space-3); color: var(--muted); max-width: var(--text-measure); }
+.figure-guide { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding-top: var(--space-3);
+  border-top: var(--line-width) solid var(--line); font-size: var(--fs-label); max-width: var(--text-measure); }
+.figure-guide div { display: grid; gap: 0.15rem; }
+.figure-guide dt { color: var(--text); font-weight: var(--fw-semibold); }
+.figure-guide dd { margin: 0; color: var(--muted); }

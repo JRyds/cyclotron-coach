@@ -11,6 +11,7 @@ from cyclotron.health import api as health
 from cyclotron.trends import api as trends
 from cyclotron.web import _chart
 from cyclotron.web._common import need_user, render, verify_csrf
+from cyclotron.web._history_guides import guide_for
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
 RANGES = {"6w": ("6 weeks", 42), "3m": ("3 months", 91), "1y": ("1 year", 365), "all": ("All", None)}
@@ -165,7 +166,8 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range"), 
     chart = _chart.build(
         found, start or (found[0][0] if found else today), last, steps, unit, places, extra, main_label
     )
-    return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
+    guide = guide_for(key, how)
+    return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=guide["how"], guide=guide, span=span, ranges=RANGES,
                   now=found[-1] if found else None, chart=chart, in_pop=bool(part), places=places,
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED] if steps else [],

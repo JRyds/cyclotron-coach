@@ -3,9 +3,11 @@
 from datetime import date, timedelta
 
 from cyclotron.athletes import api as athletes
+from cyclotron.dataprofile import api as dataprofile
 from cyclotron.health import api as health
 from cyclotron.trends import api as trends
-from cyclotron.web import _chart
+from cyclotron.web import _chart, _history
+from cyclotron.web._history_guides import GUIDES
 
 
 def test_chart_overlays_and_multi_value_cursor():
@@ -100,3 +102,47 @@ def test_history_trend_lines_fff_multi_series_and_dated_points_only_on_steps(sig
     for key in ("resting_hr", "hrv", "sleep", "breathing", "weight"):
         page = signed_in.get(f"/history/{key}?range=6w").text
         assert "7-day average" in page and "ln-dash" in page and "Dated points" not in page
+
+
+def test_every_figure_has_plain_english_guide_in_popout(signed_in):
+    assert set(_history.FIGURES).issubset(set(GUIDES))
+    for key in ("durability", "fitness", "fitness_line", "resting_hr"):
+        pop = signed_in.get(f"/history/{key}?part=1").text
+        assert "figure-lead" in pop
+        assert "What to look for" in pop
+        assert "How it's worked out" in pop
+
+
+def test_home_fitness_aerobic_and_durability_wording(signed_in, monkeypatch):
+    monkeypatch.setattr(
+        trends,
+        "day",
+        lambda a, d: {
+            "fitness": 29.0,
+            "fatigue": 14.0,
+            "form": 15.0,
+            "settling": False,
+            "load_7d": 210.0,
+            "usual_load": 180.0,
+            "fitness_line": 4.2,
+            "fitness_colour": "green",
+            "watts_at_set_hr": 78,
+            "set_hr": 121,
+            "intensity": {},
+        },
+    )
+    monkeypatch.setattr(
+        dataprofile,
+        "get",
+        lambda a, d: {
+            "recovery": {},
+            "capacity": {},
+            "aerobic": {"ef_6w": 0.62, "ef_6w_n": 6, "durability_latest": {"min20": 84, "date": "2026-12-01"}},
+        },
+    )
+    page = signed_in.get("/").text
+    assert "Fatigue 14 · Form +15" in page
+    assert "42d · 7d · form" not in page
+    assert '+4.2% <span class="text-unit">vs baseline</span>' in page
+    assert "20 min after 10 kJ/kg</span>" in page
+    assert "20 min after 10 kJ/kg · 1 Dec" not in page
