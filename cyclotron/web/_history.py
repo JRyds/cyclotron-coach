@@ -40,7 +40,8 @@ def _morning(column: str, scale: float):
     def read(a: int, start):
         today = datetime.now(athletes.zone(a)).date()
         rows = health.days(a, start or today - timedelta(days=3650), today)
-        return [(date.fromisoformat(r["date"]) if isinstance(r["date"], str) else r["date"], round(r[column] / scale, 1))
+        return [(date.fromisoformat(r["date"]) if isinstance(r["date"], str) else r["date"],
+                 round(r[column]) if scale == 1 else round(r[column] / scale, 1))
                 for r in rows if r.get(column) is not None]  # fmt: skip
 
     return read
@@ -87,6 +88,8 @@ RELATED = {
     "fitness_line": ("ef",),
     "ef": ("fitness_line",),
 }
+PLACES = {"ef": 2, "ftp": 0, "estimated_ftp": 0, "cp": 0, "max_hr": 0, "durability": 0, "load_7d": 0,
+          "resting_hr": 0, "hrv": 0}  # fmt: skip
 
 
 def _end(text: str, today: date) -> date:
@@ -116,9 +119,10 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range"), 
         found = ([(start, before[-1][1])] if before else []) + [p for p in found if p[0] >= start]
     elif start:
         found = [p for p in found if p[0] >= start]
-    chart = _chart.build(found, start or (found[0][0] if found else today), last, steps, unit)
+    places = PLACES.get(key, 1)
+    chart = _chart.build(found, start or (found[0][0] if found else today), last, steps, unit, places)
     return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=how, span=span, ranges=RANGES,
-                  now=found[-1] if found else None, chart=chart, in_pop=bool(part),
+                  now=found[-1] if found else None, chart=chart, in_pop=bool(part), places=places,
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED],
                   related=[(k, FIGURES[k][0]) for k in RELATED.get(key, ())], nav=steps_nav,

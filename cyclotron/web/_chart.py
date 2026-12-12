@@ -19,6 +19,7 @@ X_LABELS = 5
 LONG_PERIOD_DAYS = 183  # past this the x labels show month and year
 MAX_DOTS = 60  # more points than this and the line alone reads better
 MIN_SPAN = 4  # and at least 4 units, so a line at 0 gets whole-number ticks
+SMALL_MIN_SPAN = 0.2  # small-scale figures (efficiency factor ~0.5-2.0) need a tighter minimum axis span
 MIN_SPAN_SHARE = 0.05  # a flat or nearly flat line gets an axis at least 5% of its value tall (Choice: readable ticks)
 
 
@@ -44,12 +45,17 @@ def date_text(day: date, long: bool) -> str:
     return day.strftime("%b %y") if long else f"{day.day} {day.strftime('%b')}"
 
 
-def value_text(value: float, unit: str) -> str:
-    shown = f"{value:.1f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
+def value_text(value: float, unit: str, places: int = 1) -> str:
+    if places == 0:
+        shown = str(round(value))
+    elif places >= 2:
+        shown = f"{value:.{places}f}"
+    else:
+        shown = f"{value:.1f}".rstrip("0").rstrip(".") if isinstance(value, float) else str(value)
     return f"{shown} {unit}".strip()
 
 
-def build(points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str) -> dict | None:
+def build(points: list[tuple[date, float]], start: date, end: date, steps: bool, unit: str, places: int = 1) -> dict | None:
     """The chart for points dated from start to end: SVG path and grid, axis labels, a dot per point (so a figure
     set once, or set today, still shows), and the cursor's points.
     Steps: a value set by someone holds until the next one, drawn flat then straight up or down."""
@@ -58,7 +64,7 @@ def build(points: list[tuple[date, float]], start: date, end: date, steps: bool,
     first, last = min(start, points[0][0]), max(end, points[-1][0])
     span = max((last - first).days, 1)
     low, high = min(v for _, v in points), max(v for _, v in points)
-    least = max(abs(high) * MIN_SPAN_SHARE, MIN_SPAN)
+    least = max(abs(high) * MIN_SPAN_SHARE, SMALL_MIN_SPAN if places >= 2 else MIN_SPAN)
     if high - low < least:  # one value, or values a hair apart: centre them in a readable axis
         middle = (low + high) / 2
         low, high = middle - least / 2, middle + least / 2
@@ -85,7 +91,7 @@ def build(points: list[tuple[date, float]], start: date, end: date, steps: bool,
     picks = sorted({round(i * days / (X_LABELS - 1)) for i in range(X_LABELS)})
     xs = [date_text(date.fromordinal(first.toordinal() + d), long) for d in picks]
     cursor = [{"x": round(x(day) / WIDTH, 4), "date": date_text(day, False) + (f" {day.year}" if long else ""),
-               "value": value_text(value, unit)} for day, value in points]  # fmt: skip
+               "value": value_text(value, unit, places)} for day, value in points]  # fmt: skip
     return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": " ".join(parts), "grid": grid, "dots": [] if len(points) > MAX_DOTS else
             [(round(100 * x(d) / WIDTH, 2), round(100 * y(v) / HEIGHT, 2)) for d, v in points],
             "ys": [tick_text(t) for t in reversed(ticks)], "xs": xs, "cursor": cursor}  # fmt: skip
