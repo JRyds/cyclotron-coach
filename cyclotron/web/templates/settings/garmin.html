@@ -1,11 +1,12 @@
 {% from "_form.html" import row, actions, csrf with context %}
-<p class="{{ 'error' if status.garmin.level == 'error' else '' }}">{{ status.garmin.text }}{% if status.garmin.last_ok_utc %} Last good contact {{ status.garmin.last_ok_utc[:16] | replace('T', ' ') }} UTC.{% endif %}</p>
+{% set missing = status.garmin.level == 'missing' %}
+<p class="{{ status.garmin.level }}">{{ 'No Garmin key yet. Paste one below to start syncing.' if missing else status.garmin.text }}{% if status.garmin.last_ok_utc %} Last good contact {{ status.garmin.last_ok_utc[:16] | replace('T', ' ') }} UTC.{% endif %}</p>
 {% if status.garmin.last_error %}<p class="muted">Last problem: {{ status.garmin.last_error }}</p>{% endif %}
 <p>{{ 'History is in.' if status.history_done else 'Garmin is still sending your last 90 days.' }}{% if status.syncing %} A sync is running.{% endif %}</p>
 <p class="settings-help">Yours alone: it brings your activities and health data in from Garmin. Create a personal API key
   in Garmin Connect on the web (Personal API Key page). Choose one year. Copy it straight away, as Garmin only shows it once.</p>
 <form method="post" action="/settings/garmin">{{ csrf() }}
-  {% call row('gkey', 'Replace key') %}<input id="gkey" name="key" type="password" autocomplete="off" required>{% endcall %}
+  {% call row('gkey', 'Paste your key' if missing else 'Replace key') %}<input id="gkey" name="key" type="password" autocomplete="off" required>{% endcall %}
   {% call row('gexp', 'Expiry date', 'Optional: the date you chose in Garmin.') %}<input id="gexp" name="expires" type="date" class="field-date" aria-describedby="gexp-help">{% endcall %}
   {{ actions('Save key') }}
 </form>
