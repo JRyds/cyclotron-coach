@@ -54,7 +54,7 @@ Do b only after a is written; JP's corrections to a, when they come, win over th
 Each item below runs in its own fresh chat window. When a window finishes its item, tick it `[x]` here (commit with `[skip ci]`) and tell JP to open a fresh window for the next unchecked item:
 - [x] **1. Display audit (Task d):** Done on `gemini/display-fixes` (`e1155bd`), report in `docs/reports/display-fixes.md`.
 - [x] **2. Real-ride 5-ride check (D3 §11):** Done (read-only check on 5 files in `m1-diary-test-data/fit/athlete_1/` + 5 rich rides & 20-ride sweep from v1 archive); report in `docs/reports/real-ride-check.md` (100% carried-rule parity; flagged indoor `moving()` NP bug, `find_climbs` 8/12 vs 12/12 ClimbPro recall fix, and `15 kJ/kg` durability step gap).
-- [ ] **3. Progress & One-stop Activity mockups:** Read `docs/reports/m2-m3-drafts.md`, draft `docs/drafts/progress-page.md` and `docs/drafts/one-stop-activity-page.md`, and build clickable HTML mockups using v2's `cyclotron/web/static/style.css` (with laptop/phone toggle) for JP to review visually before Tuesday.
+- [x] **3. Progress & One-stop Activity mockups:** Done (`docs/drafts/progress-page.md` `5a72214`, `docs/drafts/one-stop-activity-page.md` `a91e3bd`, report in `docs/reports/progress-and-activity-mockups.md`); clickable HTML mockups visually reviewed by JP at laptop & phone widths (`http://localhost:8752/`).
 - [ ] **4. Build Milestone 2 (`gemini/m2-planned-sessions`):** Read `docs/drafts/m2-planned-sessions.md`, build Milestone 2 (`calendar` module + planned sessions + workout library & builder) on `gemini/m2-planned-sessions` branched from `gemini/m1-diary`, verify all checks and browser click-through, and start a local laptop preview for JP.
 
 ## 6. Gotchas
@@ -68,8 +68,8 @@ Each item below runs in its own fresh chat window. When a window finishes its it
 - No AI calls in milestone 1. Never commit a key, password or JP's data.
 
 ## 7. Recent handoffs (last 5)
+- 12 Dec, Gemini: Pre-Tuesday queue item 3 done — `docs/drafts/progress-page.md` (`5a72214`), `docs/drafts/one-stop-activity-page.md` (`a91e3bd`), and `docs/reports/progress-and-activity-mockups.md` pushed to `claude/project-thread-rtr81y` after JP's visual review of the clickable laptop/phone mockups.
 - 12 Dec, Gemini: Real-ride check (D3 §1.5 & §11) done — read-only parity, durability steps, own climbs vs ClimbPro, and W′ refill report pushed to `claude/project-thread-rtr81y` in `docs/reports/real-ride-check.md` (no personal data; 3 actionable findings for Claude's Tuesday review).
 - 12 Dec, Gemini: Task d done — Display fixes (2.0.5, 20 fixes + 4 JP-approved proposals) built on `gemini/display-fixes`, report in `docs/reports/display-fixes.md`, audit in `docs/gemini/display-issues.md`. Held for Claude's Tuesday review.
 - 12 Dec, Gemini: Task c done — Milestones 2 and 3 drafts (`docs/drafts/m2-planned-sessions.md`, `docs/drafts/m3-coach-month.md`) and report (`docs/reports/m2-m3-drafts.md`) pushed to `claude/project-thread-rtr81y`.
 - 11 Dec, Gemini: Task b done — Milestone 1 diary built on `gemini/m1-diary` (`docs/reports/m1-diary.md`), running locally at `http://localhost:8750/`.
-- 11 Dec, Gemini: Task a done — Milestone 1 diary screens draft (`docs/drafts/m1-diary-screens.md`).
