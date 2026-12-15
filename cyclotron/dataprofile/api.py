@@ -10,7 +10,9 @@ from cyclotron.dataprofile import _more, _parts, _rides
 from cyclotron.platform import api as platform
 from cyclotron.trends import api as trends
 
-__all__ = ["as_of", "build", "get", "refresh"]
+__all__ = ["as_of", "build", "get", "lr_balance", "refresh"]
+
+lr_balance = _rides.lr_balance  # Garmin's left/right pedal balance field as {"left", "right"} percentages
 
 
 def build(athlete_id: int, day: date) -> dict:

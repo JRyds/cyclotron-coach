@@ -2,6 +2,7 @@
 templates. Display only: every figure is read from the stored bundle and the stored FIT parts, never worked out
 again here, and none is a Garmin estimate (no calories, Training Effect, Body Battery)."""
 
+from cyclotron.dataprofile import api as dataprofile
 from cyclotron.science import api as science
 
 dec, clock = science.dec, science.clock
@@ -54,6 +55,7 @@ def stats(item: dict, bundle: dict | None) -> tuple[list, list]:
     s, c, hr = bundle["session"], bundle.get("cycling") or {}, bundle["hr"]
     best = {b["duration_s"]: b["watts"] for b in c.get("best_power", [])}
     energy = c.get("energy") or {}
+    balance = dataprofile.lr_balance(s.get("left_right_balance")) if c else None  # blank when not recorded (v1)
     main = [
         _group(
             "Power",
@@ -61,6 +63,9 @@ def stats(item: dict, bundle: dict | None) -> tuple[list, list]:
                 _fig("Avg Power", s.get("avg_power_w"), "W"),
                 _fig("Max Power", s.get("max_power_w"), "W"),
                 _fig("Best 20 min", best.get(1200), "W"),
+                _fig(
+                    "L/R Balance", f"{dec(balance['left'], 0)}% L / {dec(balance['right'], 0)}% R" if balance else None
+                ),
                 _fig("Normalised Power", c.get("np_w"), "W"),
                 _fig("Intensity Factor", c.get("intensity_factor"), "", 2),
                 _fig("TSS", c.get("tss")),

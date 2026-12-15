@@ -29,3 +29,12 @@ def test_back_link_says_calendar_when_opened_from_the_calendar(signed_in):
     href, label = _back(signed_in.get(f"/activities/{aid}?from=calendar").text)
     assert label == "Calendar" and href.startswith("/calendar?view=month&date=")
     assert _back(signed_in.get(f"/activities/{aid}?from=elsewhere").text) == ("/activities", "Activities")
+
+
+# (d) Left/right pedal balance
+def test_lr_balance_shows_when_recorded_and_is_blank_when_not(signed_in):
+    aid = _add("d1", fit_samples.ride())  # recorded as 51 % right
+    assert "L/R Balance" in signed_in.get(f"/activities/{aid}").text
+    assert "49% L / 51% R" in signed_in.get(f"/activities/{aid}").text
+    plain = _add("d2", fit_samples.ride_from([150] * 600, [120] * 600))  # no balance in this file
+    assert "L/R Balance" not in signed_in.get(f"/activities/{plain}").text
