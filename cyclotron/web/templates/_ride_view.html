@@ -134,7 +134,7 @@
       <div class="table-scroll wide" role="region" aria-labelledby="exercises-heading" tabindex="0"><table>
         <thead><tr><th scope="col">Exercise</th><th scope="col">Time</th><th scope="col">Reps</th><th scope="col">Weight</th></tr></thead>
         <tbody>{% for x in ride.sets.exercises %}<tr><th scope="row">{{ x.exercise }}</th><td>{{ x.time }}</td><td>{{ x.reps }}</td><td>{{ x.weight }}</td></tr>{% endfor %}</tbody></table></div>
-      <p class="text-label">Exercises as the watch named them. "Not identified" is a set the watch couldn't name. The Exercises table shows the heaviest weight of each exercise.</p>
+      <p class="text-label">Exercises as the watch named them. "Not identified" is a set the watch couldn't name. Bodyweight is a set with no load on an exercise Garmin Connect lists as bodyweight. The Exercises table shows the heaviest weight of each exercise.</p>
 
     {% elif key == 'laps' %}
       <div class="table-scroll wide" role="region" aria-labelledby="tab-laps" tabindex="0"><table>

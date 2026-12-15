@@ -47,14 +47,25 @@ def test_lr_balance_shows_when_recorded_and_is_blank_when_not(signed_in):
 def test_strength_activity_has_a_sets_tab_with_exercises_and_no_rest_or_volume(signed_in):
     page = signed_in.get(f"/activities/{_add('c1', fit_samples.strength_session())}").text
     assert 'id="tab-sets"' in page
-    for words in ("Bench Press", "Sit-up", "Push-up", "Not identified", "40 kg", "Exercises as the watch named them"):
+    for words in (
+        "Bench Press",
+        "Sit-up",
+        "Push-up",
+        "Not identified",
+        "40 kg",
+        "Bodyweight",
+        "Exercises as the watch named them",
+    ):
         assert words in page, words
     assert ">Rest<" not in page and ">Volume<" not in page
 
 
-def test_sets_use_the_subtype_name_and_a_dash_for_no_weight(signed_in):
+def test_sets_use_the_subtype_name_bodyweight_and_a_dash(signed_in):
     page = signed_in.get(f"/activities/{_add('c2', fit_samples.strength_named_exercises())}").text
-    assert "Barbell Deadlift" in page and "60 kg" in page and "–" in page
+    assert "Barbell Deadlift" in page and "60 kg" in page
+    assert (
+        "Bodyweight" in page and "–" in page
+    )  # squat is a bodyweight exercise at 0 kg; row and the first deadlift are not
 
 
 def test_rides_and_sessions_without_sets_have_no_sets_tab(signed_in):
@@ -174,3 +185,12 @@ def test_no_zones_option_without_an_ftp_or_max_hr():
         "no_weight": "No weight from Garmin",
     }
     assert with_both["switches"]["hr"]["zones"] is True
+
+
+def test_bodyweight_is_only_for_catalogue_exercises_with_no_load():
+    from cyclotron.web import _ride_sets
+
+    assert _ride_sets.is_bodyweight("push_up", None) and _ride_sets.is_bodyweight("sit_up", None)
+    assert not _ride_sets.is_bodyweight(None, None) and not _ride_sets.is_bodyweight("bench_press", None)
+    part = {"sets_json": [{"set_type": 1, "category": 0, "weight_kg": 0.0, "repetitions": 5, "duration_s": 30}]}
+    assert _ride_sets.build(part)["sets"][0]["weight"] == "–"  # bench press with no load is not bodyweight
