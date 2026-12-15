@@ -7,6 +7,8 @@
 - [ ] Content check done: every label, number and explanation checked against the draft, stored data and code; anything unsourced removed.
 - [ ] Tests pass (ruff, lint-imports, pytest).
 - [ ] Clicked through every changed page at desktop and phone width.
+- [ ] Layout taken from v1 page: <v1 template file, or write: no page changed>. Compared side by side.
+- [ ] Visible changes agreed by JP: <where he agreed, or write: none>.
 - [ ] docs/TRACKER.md updated (every draft, report and branch with its state).
 
 ## Only JP can judge

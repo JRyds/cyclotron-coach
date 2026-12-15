@@ -14,6 +14,8 @@ GOOD = """## Handover files read
 - [x] Content check done
 - [x] Tests pass
 - [x] Clicked through
+- [x] Layout taken from v1 page: activity_page.html. Compared side by side.
+- [x] Visible changes agreed by JP: Home, 12 Dec.
 - [x] docs/TRACKER.md updated
 ## Only JP can judge
 1. The Home layout. Why only JP: it is his taste.
@@ -33,7 +35,11 @@ CASES = [
     ("empty body", "", CODE, ["Handover", "Checks", "Only JP"]),
     ("none body", None, CODE, ["Handover", "Checks", "Only JP"]),
     ("unticked box", edit("[x] Tests pass", "[ ] Tests pass"), CODE, ["Box not ticked"]),
-    ("box missing", edit("- [x] Tests pass\n", ""), CODE, ["four boxes"]),
+    ("box missing", edit("- [x] Tests pass\n", ""), CODE, ["six boxes"]),
+    ("layout not filled", edit("activity_page.html", "<v1 template file>"), CODE, ["Fill in: Layout"]),
+    ("layout empty", edit("activity_page.html", ""), CODE, ["Fill in: Layout"]),
+    ("agreed not filled", edit("Home, 12 Dec", "<where>"), CODE, ["Fill in: Visible"]),
+    ("no page changed ok", edit("activity_page.html", "no page changed"), CODE, []),
     ("placeholder only", edit("- `docs/HANDOFF.md`: roles and milestones\n", ""), CODE, ["Handover"]),
     ("no summary", edit("roles and milestones", ""), CODE, ["summary"]),
     ("no why", edit(" Why only JP: it is his taste.", ""), CODE, ["no 'Why'"]),

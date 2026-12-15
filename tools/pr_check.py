@@ -39,8 +39,12 @@ def check(body, changed):
         if len(line.split(":", 1)[-1].strip()) < 5 or ":" not in line:
             problems.append(f"Handover line has no one-line summary: {line.strip()}")
     boxes = [x for x in found.get("Checks", []) if re.match(r"\s*[-*] \[[ xX]\]", x)]
-    if "Checks" in found and len(boxes) < 4:
-        problems.append("The four boxes under 'Checks' are missing.")
+    if "Checks" in found and len(boxes) < 6:
+        problems.append("The six boxes under 'Checks' are missing.")
+    for line in boxes:
+        m = re.search(r"(Layout taken from v1 page|Visible changes agreed by JP):\s*(.*?)(\.|$)", line)
+        if m and (not m.group(2).strip() or m.group(2).lstrip().startswith("<")):
+            problems.append(f"Fill in: {m.group(1)}")
     problems += [f"Box not ticked: {re.sub(r'^\s*[-*] \[ \] ', '', x)}" for x in boxes if "[ ]" in x]
     items = [x for x in found.get("Only JP can judge", []) if re.match(r"\s*(\d+\.|[-*]) ", x)]
     if "Only JP can judge" in found:
