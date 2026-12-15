@@ -175,17 +175,20 @@ def curve(bundle: dict | None, weight: float | None, earlier: dict) -> list[dict
 
 def efforts(bundle: dict | None) -> dict:
     c = (bundle or {}).get("cycling") or {}
+    weight = c.get("weight_used_kg")  # the dated weight in force on the ride day; blank kJ/kg without a weigh-in
+    temps = {b["start_s"]: b.get("temperature_c") for b in c.get("steady_blocks", [])}  # a Z2 block is a steady block
     rows = [{"start_s": e["start_s"], "start": clock(e["start_s"]), "kind": e.get("kind", "CP effort").replace("_", " "), "duration_s": e["duration_s"],
              "duration": clock(e["duration_s"]), "power": round(e.get("avg_power_w") or e.get("avg_power") or 0),
              "pct_ftp": e.get("pct_ftp") if e.get("pct_ftp") is not None else "", "hr": e.get("avg_hr_bpm") or e.get("avg_hr"),
-             "kj": round(e["kj_before"]) if e.get("kj_before") is not None else ""}
+             "kj": round(e["kj_before"]) if e.get("kj_before") is not None else "",
+             "kj_kg": dec(e["kj_before"] / weight, 2) if e.get("kj_before") is not None and weight else ""}
             for e in [*c.get("efforts", []), *c.get("cp_efforts", []), *c.get("matches", [])]
             if e.get("start_s") is not None and e.get("duration_s")]  # fmt: skip
     rows.sort(key=lambda r: r["start_s"])
     blocks = [{"start": clock(z["start_s"]), "time": clock(z["duration_s"]), "power": round(z["avg_power_w"]),
                "hr": round(z["avg_hr_bpm"]) if z.get("avg_hr_bpm") else "", "ef": z.get("ef") or "",
                "decoupling": z.get("decoupling_pct") if z.get("decoupling_pct") is not None else "",
-               "temp": round(z["temperature_c"]) if z.get("temperature_c") is not None else ""}
+               "temp": round(temps[z["start_s"]]) if temps.get(z["start_s"]) is not None else ""}
               for z in c.get("z2_blocks", [])]  # fmt: skip
     climbs = [{"start": clock(x["start_s"]), "time": clock(x["end_s"] - x["start_s"]), "gain": round(x["gain_m"]),
                "grade": x["grade_pct"], "length": dec(x["length_m"] / 1000, 1), "category": x.get("category") or "",
