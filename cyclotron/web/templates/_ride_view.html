@@ -112,6 +112,17 @@
         <thead><tr><th scope="col">After<span class="th-unit">kJ/kg</span></th><th scope="col">5 min<span class="th-unit">W</span></th><th scope="col">20 min<span class="th-unit">W</span></th></tr></thead>
         <tbody>{% for kj, b in ef.durability.items() %}<tr><th scope="row">{{ kj }}</th><td>{{ b.get(300, '') }}</td><td>{{ b.get(1200, '') }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 
+    {% elif key == 'sets' %}
+      <h3 id="sets-heading">Sets</h3>
+      <div class="table-scroll wide" role="region" aria-labelledby="sets-heading" tabindex="0"><table>
+        <thead><tr><th scope="col">Set</th><th scope="col">Exercise</th><th scope="col">Time</th><th scope="col">Reps</th><th scope="col">Weight</th></tr></thead>
+        <tbody>{% for x in ride.sets.sets %}<tr><th scope="row">{{ loop.index }}</th><td>{{ x.exercise }}</td><td>{{ x.time }}</td><td>{{ x.reps }}</td><td>{{ x.weight }}</td></tr>{% endfor %}</tbody></table></div>
+      <h3 id="exercises-heading">Exercises</h3>
+      <div class="table-scroll wide" role="region" aria-labelledby="exercises-heading" tabindex="0"><table>
+        <thead><tr><th scope="col">Exercise</th><th scope="col">Time</th><th scope="col">Reps</th><th scope="col">Weight</th></tr></thead>
+        <tbody>{% for x in ride.sets.exercises %}<tr><th scope="row">{{ x.exercise }}</th><td>{{ x.time }}</td><td>{{ x.reps }}</td><td>{{ x.weight }}</td></tr>{% endfor %}</tbody></table></div>
+      <p class="text-label">Exercises as the watch named them. "Not identified" is a set the watch couldn't name. The Exercises table shows the heaviest weight of each exercise.</p>
+
     {% elif key == 'laps' %}
       <div class="table-scroll wide" role="region" aria-labelledby="tab-laps" tabindex="0"><table>
         <thead><tr><th scope="col">{{ ride.laps.kind }}</th>{% for label, unit in ride.laps.columns %}<th scope="col">{{ label }}{% if unit %}<span class="th-unit">{{ unit }}</span>{% endif %}</th>{% endfor %}</tr></thead>

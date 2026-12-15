@@ -10,7 +10,7 @@ from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.coach import api as coach
 from cyclotron.dataprofile import api as dataprofile
-from cyclotron.web import _ride_chart, _ride_tables, _rows
+from cyclotron.web import _ride_chart, _ride_sets, _ride_tables, _rows
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -78,16 +78,18 @@ def ride_view(athlete_id: int, item: dict) -> dict:
     curve = _ride_tables.curve(bundle, weight, earlier)
     efforts = _ride_tables.efforts(bundle)
     laps = _ride_tables.laps(part, item, bundle)
+    sets = _ride_sets.build(part)
     has_efforts = bool(
         efforts["list"] or efforts["z2"] or efforts["climbs"] or efforts["durability"] or efforts["breakdown"]
     )
     tabs = [(k, name) for k, name, show in (
         ("stats", "Stats", bool(main)), ("zones", "Zones", bool(hr_zones or power_zones)),
         ("curve", "Power curve", bool(curve)), ("efforts", "Efforts", has_efforts),
-        ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"]))) if show]  # fmt: skip
+        ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"])),
+        ("sets", "Sets", bool(sets))) if show]  # fmt: skip
     return {"header": _ride_tables.header(item, bundle), "chart": chart, "tabs": tabs, "stats": main, "more_stats": more,
             "hr_zones": hr_zones, "power_zones": power_zones, "curve": curve, "compare": {k: COMPARE[k] for k in earlier},
-            "efforts": efforts, "laps": laps, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
+            "efforts": efforts, "laps": laps, "sets": sets, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
             "used": (bundle or {}).get("values_used") or {}, "zone_note": bundle is not None}  # fmt: skip
 
 

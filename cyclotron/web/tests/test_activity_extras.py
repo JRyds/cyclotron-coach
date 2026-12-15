@@ -38,3 +38,21 @@ def test_lr_balance_shows_when_recorded_and_is_blank_when_not(signed_in):
     assert "49% L / 51% R" in signed_in.get(f"/activities/{aid}").text
     plain = _add("d2", fit_samples.ride_from([150] * 600, [120] * 600))  # no balance in this file
     assert "L/R Balance" not in signed_in.get(f"/activities/{plain}").text
+
+
+# (c) Strength Sets tab
+def test_strength_activity_has_a_sets_tab_with_exercises_and_no_rest_or_volume(signed_in):
+    page = signed_in.get(f"/activities/{_add('c1', fit_samples.strength_session())}").text
+    assert 'id="tab-sets"' in page
+    for words in ("Bench Press", "Sit-up", "Push-up", "Not identified", "40 kg", "Exercises as the watch named them"):
+        assert words in page, words
+    assert ">Rest<" not in page and ">Volume<" not in page
+
+
+def test_sets_use_the_subtype_name_and_a_dash_for_no_weight(signed_in):
+    page = signed_in.get(f"/activities/{_add('c2', fit_samples.strength_named_exercises())}").text
+    assert "Barbell Deadlift" in page and "60 kg" in page and "–" in page
+
+
+def test_rides_and_sessions_without_sets_have_no_sets_tab(signed_in):
+    assert 'id="tab-sets"' not in signed_in.get(f"/activities/{_add('c3', fit_samples.ride())}").text
