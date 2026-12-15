@@ -59,6 +59,7 @@ def figures(sd: SessionData, ftp_w: int | None, max_hr: int | None, cp: dict | N
     line, power, hr = sd.line, sd.line.get("power"), sd.line.get("hr") or [None] * len(sd.line)
     has_power = bool(power) and any(power)
     out, np_w, timer_s = _summary(sd, power, hr, has_power, ftp_w, cp, trainer_mode, weight_kg)
+    out["climbs"] = _efforts.climb_load(out["climbs"], line.series, ftp_w)
     found_if = science.intensity(np_w, timer_s, ftp_w)
     if found_if:
         out["tss"], out["intensity_factor"] = found_if
