@@ -230,3 +230,21 @@ def test_laps_hr_column_switches_to_percent_of_max():
     )
     assert 'data-alt="% of max">bpm</span>' in str(laps["columns"][-1][1])
     assert 'data-alt="75"' in str(laps["rows"][0][-1])
+
+
+# The Calendar back link survives a save
+def _save(client, aid: int, referer: str):
+    token = re.search(r'name="csrf_token" value="([^"]+)"', client.get(f"/activities/{aid}").text).group(1)
+    return client.post(f"/activities/{aid}/input", data={"csrf_token": token, "notes": "ok"},
+                       headers={"referer": referer}, follow_redirects=False)  # fmt: skip
+
+
+def test_saving_keeps_the_calendar_back_link(signed_in):
+    aid = _add("k1", fit_samples.ride())
+    assert (
+        _save(signed_in, aid, f"http://testserver/activities/{aid}?from=calendar").headers["location"]
+        == f"/activities/{aid}?from=calendar"
+    )
+    assert _save(signed_in, aid, f"http://testserver/activities/{aid}").headers["location"] == f"/activities/{aid}"
+    assert _save(signed_in, aid, "").headers["location"] == f"/activities/{aid}"
+    assert _save(signed_in, aid, "http://x/activities/1?from=other").headers["location"] == f"/activities/{aid}"

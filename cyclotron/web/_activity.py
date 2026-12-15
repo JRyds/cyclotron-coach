@@ -3,6 +3,7 @@ Edge didn't record them,
 notes, Get coaching, the coach's questions, the note and the conversation, with What the coach saw."""
 
 from datetime import date
+from urllib.parse import parse_qs, urlparse
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
@@ -45,6 +46,14 @@ def with_state(athlete_id: int, items: list[dict]) -> list[dict]:
         out.append({**item, "np": _np(athlete_id, item["id"]) if item["sport"] == "cycling" else None,
                     "status": status})  # fmt: skip
     return out
+
+
+def _here(request: Request, activity_id: int, anchor: str = "") -> str:
+    """The activity page after a save. A page opened from the Calendar (?from=calendar) keeps its Calendar back link:
+    the form's page is the request's Referer, which still carries it."""
+    query = urlparse(request.headers.get("referer", "")).query
+    keep = "?from=calendar" if parse_qs(query).get("from") == ["calendar"] else ""
+    return f"/activities/{activity_id}{keep}{anchor}"
 
 
 def _item(me: dict, activity_id: int) -> dict:
@@ -138,10 +147,10 @@ async def save_input(request: Request, activity_id: int):
         activities.set_input(me["id"], activity_id, **fields)
     except (ValueError, LookupError) as exc:
         flash(request, str(exc))
-        return go(f"/activities/{activity_id}")
+        return go(_here(request, activity_id))
     if form.get("then") == "coach":  # one step: save, then coach (JP, 10 Dec)
         return get_coaching(request, activity_id)
-    return go(f"/activities/{activity_id}")
+    return go(_here(request, activity_id))
 
 
 @router.post("/activities/{activity_id}/check")
@@ -149,7 +158,7 @@ def answer_check(request: Request, activity_id: int, note: str = Form("")):
     me = need_user(request)
     _item(me, activity_id)
     activities.answer_check(me["id"], activity_id, note)
-    return go(f"/activities/{activity_id}")
+    return go(_here(request, activity_id))
 
 
 @router.post("/activities/{activity_id}/hide")
@@ -158,7 +167,7 @@ def hide(request: Request, activity_id: int, hidden: int = Form(1), back: str = 
     activities.hide(me["id"], activity_id, bool(hidden))
     if back.startswith("/") and not back.startswith("//"):
         return go(back)
-    return go("/activities" if hidden else f"/activities/{activity_id}")
+    return go("/activities" if hidden else _here(request, activity_id))
 
 
 def _coach(request: Request, activity_id: int, work) -> object:
@@ -166,7 +175,7 @@ def _coach(request: Request, activity_id: int, work) -> object:
         work()
     except (coach.CoachError, coach.CoachPaused) as exc:
         flash(request, str(exc))
-    return go(f"/activities/{activity_id}#coach")
+    return go(_here(request, activity_id, "#coach"))
 
 
 @router.post("/activities/{activity_id}/coach")
