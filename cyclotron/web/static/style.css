@@ -1209,3 +1209,7 @@ main > section.gcard { margin-bottom: var(--space-4); }
 .cal-pop .cal-text { display: flex; }
 .cal-pop .cal-entry { justify-content: flex-start; padding: var(--space-1) var(--space-2); }
 @media (max-width: 40em) { .cal-trimp { display: none; } }
+/* Route map: the dark field shows until the tiles load, or when they can't (Leaflet's own light grey otherwise). */
+.route-map.leaflet-container { background: var(--field-bg); font: inherit; }
+.route-map .leaflet-control-attribution { background: rgba(25, 25, 25, 0.75); color: var(--muted); }
+.route-map .leaflet-control-attribution a { color: var(--tron-cyan); }

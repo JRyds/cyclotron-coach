@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name or item.sport | capitalize }} · CycloTron Coach{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
+{% block head %}{% if ride.chart and ride.chart.has_map %}<link rel="stylesheet" href="/static/leaflet/leaflet.css?v={{ version }}">{% endif %}{% endblock %}
 {% block content %}
 {# v1's final activity page layout (app/templates/activity_page.html): back link, type line, icon and title, headline
    figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
    right; one column on a phone. #}
 <a class="back-link" href="/activities">{{ ui('prev', 'icon') }}Activities</a>
-<p class="act-type">{{ sport_label }} · {{ item.local_date | day }}</p>
+<p class="act-type">{{ sport_label }} · {{ item.local_date | day }}{% if ride.devices %} · {{ ride.devices[0].name }}{% endif %}</p>
 <div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or sport_label }}</h1>
   {%- if given.label %}<a class="chip" href="#log" data-opens-log>{{ intent_name }}</a>{% endif %}</div>
 <dl class="act-figures">
-  <div><dt>Time</dt><dd class="figure-lg">{{ item.timer_s | duration }}</dd></div>
-  {% if item.distance_m %}<div><dt>Distance</dt><dd class="figure-lg">{{ '%.2f' % (item.distance_m / 1000) }} <span class="text-unit">km</span></dd></div>{% endif %}
-  {% if item.ascent_m %}<div><dt>Total Ascent</dt><dd class="figure-lg">{{ item.ascent_m | figure }} <span class="text-unit">m</span></dd></div>{% endif %}
+  {% for label, number, unit in ride.header %}<div><dt>{{ label }}</dt><dd class="figure-lg">{{ number }}{% if unit %} <span class="text-unit">{{ unit }}</span>{% endif %}</dd></div>{% endfor %}
 </dl>
 <p class="small"><a href="{{ connect }}{{ item.garmin_activity_id }}" target="_blank" rel="noopener">Open in Garmin Connect</a></p>
 
@@ -38,7 +37,7 @@
   {% endif %}
 </form>
 {% endset %}
-{% set ride %}
+{% set ride_log %}
 <section class="panel" id="log" aria-labelledby="log-heading">
   <h2 id="log-heading" class="gcard-title"><svg class="card-icon ic-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Your log</h2>
   {% if hr_check and hr_check.open %}
@@ -89,11 +88,17 @@
 {# v1's columns: coach card on the left, your log on the right on a laptop. On a phone the log comes first while the
    ride still needs it (log-first); once a note is written the coach card leads. #}
 <div class="page-cols{{ '' if folded else ' log-first' }}">
-<div class="page-main">{{ coach_card }}</div>
-<div class="page-side">{{ ride }}</div>
+<div class="page-main">{{ coach_card }}{% include "_ride_view.html" %}</div>
+<div class="page-side">{{ ride_log }}{% if ride.devices %}
+  <section class="panel" aria-labelledby="devices-heading"><h2 id="devices-heading" class="gcard-title">Devices</h2>
+    <ul class="device-list">{% for d in ride.devices %}<li><span class="text-body">{{ d.name }}</span> <span class="text-label">({{ d.role }})</span></li>{% endfor %}</ul></section>{% endif %}</div>
 </div>
 <form method="post" action="/activities/{{ item.id }}/hide" class="act-hide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <input type="hidden" name="hidden" value="{{ 0 if item.hidden else 1 }}">
   <button type="submit" class="secondary">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
 <script>document.querySelectorAll('[data-opens-log]').forEach(a => a.addEventListener('click', () => { const d = document.getElementById('log-edit'); if (d) d.open = true; }));</script>
+<script type="application/json" id="ride-data">{{ (ride.chart.data if ride.chart else {}) | tojson }}</script>
+{% if ride.chart and ride.chart.has_map %}<script src="/static/leaflet/leaflet.js?v={{ version }}"></script>{% endif %}
+<script src="/static/sortable.js?v={{ version }}"></script>
+<script src="/static/ride.js?v={{ version }}"></script>
 {% endblock %}
