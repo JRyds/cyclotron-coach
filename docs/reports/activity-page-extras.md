@@ -17,7 +17,7 @@ Date: 15 Dec 2026. Built by Claude (Gemini had no credit left) from `docs/gemini
 | (g) Climb power, % FTP, HR | yes | `analysis/_efforts.climb_load`, `PROCESSING_VERSION` 5 to 6 |
 
 ## What I found where the task said unknown
-- Re-running stored rides: `refresh_after` in `sync/_work.py:25` calls `analysis.catch_up()`, which reworks every bundle whose `processing_version` is below the constant. It runs only after a sync that brings new activities (line 50) or new health readings (line 79), and on the path at `sync/api.py:108`, not on every sync. So the version bump re-runs stored rides at the next such sync. The release version number (2.0.5) is not bumped; that is JP's release decision.
+- Re-running stored rides: `refresh_after` in `sync/_work.py:25` calls `analysis.catch_up()`, which reworks every bundle whose `processing_version` is below the constant. It runs only after a sync that brings new activities (line 50) or new health readings (line 79), and when FTP, max HR or set HR is changed (`sync/api.py:108`), not on every sync. So the version bump re-runs stored rides at the next such sync. The release version number (2.0.5) is not bumped; that is JP's release decision.
 - Z2 temperature: `z2_blocks` does not store it (as PR #3 said) but the matching `steady_blocks` entry does; it is read from there.
 
 ## Four follow-ups (JP said "do it", 15 Dec), one commit each

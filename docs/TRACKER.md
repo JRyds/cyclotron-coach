@@ -7,7 +7,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | File | State | Note |
 |---|---|---|
 | m1-diary-screens.md | built | Calendar as a diary; live in 2.0.5 |
-| one-stop-activity-page.md | built; Activity page merged (PR #3); the 7 extras are built on claude/project-thread-754ybx in a draft PR, waiting for Claude's review and JP's test, not merged | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
+| one-stop-activity-page.md | built; Activity page merged (PR #3); the 7 extras are built on claude/project-thread-754ybx in a draft PR, with four follow-ups (Bodyweight, % max, Calendar link after save, remembered units); JP approved merging it 15 Dec | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
 | progress-page.md | waiting | Review 15 Dec: fix 4 points (see reports/drafts-review-15-dec.md) then JP's yes; build after M2 |
 | m2-planned-sessions.md | waiting | Review 15 Dec: sound, 2 small fixes; needs JP's yes before Gemini builds 4a/4b |
 | m3-coach-month.md | waiting | Review 15 Dec: fix (coach package scope, unchecked outside numbers); build after M2 is live |
