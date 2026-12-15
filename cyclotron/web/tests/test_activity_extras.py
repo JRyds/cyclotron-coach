@@ -1,5 +1,6 @@
 """The seven Activity page extras (docs/gemini/task-activity-page-extras.md), one test group per item."""
 
+import json
 import re
 from datetime import date
 
@@ -146,3 +147,30 @@ def test_w_per_kg_follows_the_weight_on_the_ride_day(signed_in):
     page = signed_in.get(f"/activities/{_add('a3', fit_samples.ride())}").text
     best20 = re.search(r'data-alt="([\d.]+) W/kg">(\d+) W</span></dd>', page)
     assert best20 and abs(float(best20.group(1)) - int(best20.group(2)) / 80.0) < 0.006
+
+
+# (b) Zones on the chart and route
+def test_zone_limits_and_the_zones_buttons_reach_the_page(signed_in):
+    page = signed_in.get(f"/activities/{_add('b1', fit_samples.ride())}").text
+    assert page.count('data-value="zones">Zones</button>') == 4  # chart settings and Stats, power and heart rate
+    data = json.loads(re.search(r'id="ride-data">(.*?)</script>', page, re.S).group(1))
+    assert data["power_starts"] == [138, 188, 225, 263, 300, 375]  # 55, 75, 90, 105, 120, 150 % of the FTP of 250
+    assert data["hr_floors"] == [93, 111, 130, 148, 167, 185]  # 50-90 % of the max HR of 185, then the max
+    assert 'id="map-legend"' in page
+
+
+def test_no_zones_option_without_an_ftp_or_max_hr():
+    from cyclotron.web import _ride_chart
+
+    streams = {"power_w": [150] * 60, "heart_rate_bpm": [120] * 60}
+    chart = _ride_chart.build(streams, None, True, None, None)
+    assert chart["switches"]["power"]["zones"] is False and chart["switches"]["hr"] is None
+    assert chart["data"]["power_starts"] is None and chart["data"]["hr_floors"] is None
+    with_both = _ride_chart.build(streams, 70.0, True, 200, 180)
+    assert with_both["switches"]["power"] == {
+        "kind": "power",
+        "weight": True,
+        "zones": True,
+        "no_weight": "No weight from Garmin",
+    }
+    assert with_both["switches"]["hr"]["zones"] is True

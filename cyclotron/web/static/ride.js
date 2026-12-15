@@ -1,5 +1,6 @@
 // Activity page: the ride chart (self-drawn SVG, as the Home charts are), the route map (Leaflet on free dark tiles,
-// no key), the power curve, the tabs and More stats, and the unit switch (Power W | W/kg, as v1's activity.js). Data comes from #ride-data and #curve-data, already worked out
+// no key), the power curve, the tabs and More stats, and the unit switches (Power W | W/kg | Zones, heart rate
+// bpm | Zones: Zones colours the line and the route by zone, as v1's activity.js does). Data comes from #ride-data and #curve-data, already worked out
 // on the server. Without this script the Chart figures table and every tab's table still read.
 (function () {
   'use strict';
@@ -12,7 +13,8 @@
   const COLOUR = { elevation: 'var(--chart-elevation)', power: 'var(--chart-power)', hr: 'var(--chart-hr)', cadence: 'var(--chart-cadence)', speed: 'var(--chart-speed)' };
   const UNIT = { elevation: ['Elevation', 'm', 0], power: ['Power', 'W', 0], hr: ['Heart Rate', 'bpm', 0], cadence: ['Cadence', 'rpm', 0], speed: ['Speed', 'km/h', 1] };
 
-  // Unit switch (v1 activity.js): one state for the chart, Stats and Laps. W/kg swaps the figures that carry data-alt and the chart's pop-out.
+  // Unit switches (v1 activity.js): one state for the chart, Stats and Laps. Zones colour a line by its own zones; its
+  // values stay in the main unit. W/kg swaps the figures that carry data-alt and the chart's pop-out.
   const unit = { power: 'w', hr: 'bpm' };
   function applySwitches() {
     document.querySelectorAll('.sw[data-switch=power]').forEach(e => {
@@ -22,6 +24,20 @@
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.value === unit[g.dataset.unitSwitch]))));
   }
+  // Zone colour variable of a raw reading, from the limits in force on the ride day (science zones.py): heart rate
+  // floors [Z1..Z5, max], power starts of Z2..Z7. Below Z1 and coasting are grey; above max HR is Z5's colour.
+  function zoneVar(key, v, data) {
+    if (v === null || v === undefined) return null;
+    if (key === 'hr') {
+      const f = data.hr_floors; if (!f) return null;
+      if (v < f[0]) return '--z0';
+      for (let z = 4; z >= 0; z--) if (v >= f[z]) return '--z' + (z + 1);
+      return '--z1';
+    }
+    const s = data.power_starts; if (!s) return null;
+    return v <= 0 ? '--z0' : '--pz' + (1 + s.filter(x => v >= x).length);
+  }
+
   // ---------- tabs and More stats ----------
   function tabs() {
     const root = $('ride-tabs'); if (!root) return;
@@ -76,6 +92,8 @@
     const wkg = () => unit.power === 'wkg' && data.weight;
     const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : key === 'power' && wkg() ? v / data.weight : v); };
     const unitOf = k => k === 'power' && wkg() ? ['Power', 'W/kg', 2] : UNIT[k];
+    const zoned = k => (k === 'power' || k === 'hr') && unit[k] === 'zones' && !!(k === 'power' ? data.power_starts : data.hr_floors);
+    const routeKey = () => (zoned('power') && lines.power && shown.has('power') ? 'power' : zoned('hr') && lines.hr && shown.has('hr') ? 'hr' : null);
 
     function draw() {
       svg.replaceChildren(); X = xs(); lines = {};
@@ -89,7 +107,8 @@
         let d = '', pen = false, first = null, last = null;
         lines[k].forEach((x, i) => { if (x === null || X[i] === null) { pen = false; return; } d += (pen ? 'L' : 'M') + X[i].toFixed(1) + ' ' + y(x).toFixed(1); pen = true; if (first === null) first = X[i]; last = X[i]; });
         if (k === 'elevation') { el('path', { d: d + `L${last} ${H}L${first} ${H}Z`, fill: 'var(--chart-elevation-behind)', stroke: 'none' }, bg); return; }
-        el('path', { d, fill: 'none', stroke: COLOUR[k], 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, fg);
+        if (zoned(k)) zonePaths(k, y, fg);
+        else el('path', { d, fill: 'none', stroke: COLOUR[k], 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, fg);
         const av = k === 'cadence' ? v.filter(x => x > 0) : v; if (!av.length) return;
         const avg = av.reduce((a, b) => a + b, 0) / av.length;
         el('line', { x1: 0, x2: W, y1: y(avg), y2: y(avg), stroke: COLOUR[k], 'stroke-width': 1, 'stroke-dasharray': '4 3', opacity: 0.6, 'vector-effect': 'non-scaling-stroke' }, fg);
@@ -97,6 +116,20 @@
       data.stops.forEach(s => { if (X[s.at] !== null && X[s.at] !== undefined) el('line', { x1: X[s.at], x2: X[s.at], y1: 0, y2: H, stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-dasharray': '2 3', 'vector-effect': 'non-scaling-stroke' }, bg); });
       cursor = el('line', { x1: 0, x2: 0, y1: 0, y2: H, stroke: 'var(--text)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', visibility: 'hidden' }, svg);
       axis();
+      if (window.rideMapZones) { const k = routeKey(); window.rideMapZones(k ? lines[k].map(v => zoneVar(k, v, data)) : null, k); }
+    }
+    // A line drawn in the colour of the zone each point falls in: one path per run of the same zone, each run
+    // starting at the last point of the one before so the line has no gaps.
+    function zonePaths(k, y, parent) {
+      let run = null, name = null, prev = null;
+      const flush = () => { if (run) el('path', { d: run, fill: 'none', stroke: 'var(' + name + ')', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, parent); run = null; };
+      lines[k].forEach((v, i) => {
+        if (v === null || X[i] === null) { flush(); prev = null; return; }
+        const z = zoneVar(k, v, data), pt = X[i].toFixed(1) + ' ' + y(v).toFixed(1);
+        if (z !== name) { flush(); name = z; run = (prev ? 'M' + prev + 'L' : 'M') + pt; } else run += 'L' + pt;
+        prev = pt;
+      });
+      flush();
     }
     let cursor = null;
     function axis() {
@@ -162,10 +195,34 @@
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18, subdomains: 'abcd',
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
     const line = L.polyline(pts.map(x => x.p), { color: '#5cd6ff', weight: 4, opacity: 0.95 }).addTo(m);
+    const zoneLayer = L.layerGroup().addTo(m);
     m.fitBounds(line.getBounds(), { padding: [20, 20] });
     L.circleMarker(pts[0].p, { radius: 7, color: '#fff', weight: 2, fillColor: '#3ecf6e', fillOpacity: 1 }).addTo(m).bindTooltip('Start');
     L.circleMarker(pts[pts.length - 1].p, { radius: 7, color: '#fff', weight: 2, fillColor: '#ff7a4d', fillOpacity: 1 }).addTo(m).bindTooltip('Finish');
     data.stops.forEach(s => { const p = data.route[s.at]; if (p) L.circleMarker(p, { radius: 5, color: '#191919', weight: 1, fillColor: '#f2b134', fillOpacity: 1 }).addTo(m).bindTooltip('Stopped ' + Math.round(s.seconds / 60) + ' min'); });
+    // The route by zone (Zones switch on power or heart rate), with v1's legend bar; `vars` is one zone colour variable
+    // per chart point, null for the plain route. A run of one zone ends where the next begins, so there are no gaps.
+    const legend = $('map-legend');
+    window.rideMapZones = (vars, key) => {
+      zoneLayer.clearLayers(); line.setStyle({ opacity: vars ? 0 : 0.95 });
+      if (!vars) { if (legend) legend.hidden = true; return; }
+      const css = getComputedStyle(document.documentElement);
+      let run = [], name = null, last = null;
+      const flush = () => { if (run.length > 1) L.polyline(run, { color: css.getPropertyValue(name || '--accent').trim(), weight: 4, opacity: 0.95, interactive: false }).addTo(zoneLayer); };
+      data.route.forEach((p, i) => {
+        if (!p) return;
+        const z = vars[i] || name;
+        if (z !== name) { flush(); run = last ? [last] : []; name = z; }
+        run.push(p); last = p;
+      });
+      flush();
+      if (!legend) return;
+      const words = key === 'power' ? ['Less power', 'More power', ['pz1', 'pz2', 'pz3', 'pz4', 'pz5', 'pz6', 'pz7']] : ['Lower heart rate', 'Higher heart rate', ['z1', 'z2', 'z3', 'z4', 'z5']];
+      const bar = document.createElement('span'); bar.className = 'legend-bar'; bar.setAttribute('aria-hidden', 'true');
+      words[2].forEach(c => { const x = document.createElement('span'); x.className = c; bar.appendChild(x); });
+      const lo = document.createElement('span'), hi = document.createElement('span'); lo.textContent = words[0]; hi.textContent = words[1];
+      legend.replaceChildren(document.createTextNode('Route colour: '), lo, bar, hi); legend.hidden = false;
+    };
     let dot = null;
     window.rideMapDot = i => {
       const p = i === null ? null : data.route[i];

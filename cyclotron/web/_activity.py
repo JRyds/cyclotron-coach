@@ -65,7 +65,14 @@ def ride_view(athlete_id: int, item: dict) -> dict:
     part = (item.get("parts") or [None])[0]
     indoor = bool(item.get("indoor"))
     weight = ((bundle or {}).get("cycling") or {}).get("weight_used_kg")
-    chart = _ride_chart.build(activities.streams(athlete_id, item["id"]), weight, indoor) if bundle else None
+    used = (bundle or {}).get("values_used") or {}
+    chart = (
+        _ride_chart.build(
+            activities.streams(athlete_id, item["id"]), weight, indoor, used.get("ftp"), used.get("max_hr")
+        )
+        if bundle
+        else None
+    )
     given = item.get("input") or {}
     shown = {**item, "food_kj": activities.food_kj(item.get("food_kcal")),
              "input": {**given, "feel_name": dict(activities.FEEL_CHOICES).get(given.get("feel"))}}  # fmt: skip
@@ -90,7 +97,7 @@ def ride_view(athlete_id: int, item: dict) -> dict:
     return {"header": _ride_tables.header(item, bundle), "chart": chart, "tabs": tabs, "stats": main, "more_stats": more,
             "hr_zones": hr_zones, "power_zones": power_zones, "curve": curve, "compare": {k: COMPARE[k] for k in earlier},
             "efforts": efforts, "laps": laps, "sets": sets, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
-            "used": (bundle or {}).get("values_used") or {}, "zone_note": bundle is not None}  # fmt: skip
+            "used": used, "zone_note": bundle is not None}  # fmt: skip
 
 
 @router.get("/activities/{activity_id}")

@@ -3,16 +3,18 @@
    table and the tabs' tables still read. Everything here is already stored, nothing is worked out in the page. #}
 {% set ch = ride.chart %}
 {% macro unit_switch(sw, name) -%}
-{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W and W/kg (off, with its reason, until Garmin has a weight). -#}
+{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W, W/kg (off, with its reason, until Garmin has a weight) and Zones; heart rate is bpm and Zones. -#}
 <div class="segmented" role="group" {% if name.startswith('c-') %}aria-labelledby="{{ name }}"{% else %}aria-label="{{ name }}"{% endif %} data-unit-switch="{{ sw.kind }}">
 {%- if sw.kind == 'power' -%}<button type="button" aria-pressed="true" data-value="w">W</button><button type="button" aria-pressed="false" data-value="wkg"{% if not sw.weight %} disabled{% endif %}>W/kg</button>
 {%- else -%}<button type="button" aria-pressed="true" data-value="bpm">bpm</button>{%- endif -%}
+{%- if sw.zones %}<button type="button" aria-pressed="false" data-value="zones">Zones</button>{% endif -%}
 </div>{% if sw.kind == 'power' and not sw.weight %}<span class="text-label">{{ sw.no_weight }}</span>{% endif %}
 {%- endmacro %}
 {% if ch and ch.has_map %}
 <section class="panel map-panel" aria-labelledby="map-heading">
   <h2 id="map-heading" class="visually-hidden">Map</h2>
   <div id="route-map" class="route-map" role="region" aria-label="Map of the route"></div>
+  <div class="map-legend text-label" id="map-legend" hidden></div>
   <p class="text-label map-key"><span aria-hidden="true">Start green · finish red-orange · white dot: chart cursor{% if ch.stops %} · gold: stops{% endif %}</span>
     <span class="visually-hidden">The route from the {{ noun }}'s GPS: start green, finish red-orange. The white dot follows the chart's cursor.{% if ch.stops %} Gold dots mark stops of {{ ch.stop_minutes }} minutes or more.{% endif %}</span></p>
 </section>
