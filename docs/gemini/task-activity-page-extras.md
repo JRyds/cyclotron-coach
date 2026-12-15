@@ -32,9 +32,9 @@ Page layout and style come from v1's `activity_page.html` and `style.css`, adapt
 from stored data (`analysis_bundles`, `activities_*`, `athletes`); if something is not stored, show blank, never invent.
 
 **(a) Watts-per-kg switch.** v1 has it (`activity_page.html:20`, `activity.js` `.sw` pattern). Add the `W | W/kg` Power
-unit switch on the Activity page so the headline, Stats, Efforts and Laps power figures and the chart follow it.
+unit switch on the Activity page so the headline, Stats and Laps power figures and the chart follow it (the draft, section 3, lists these).
 Weight is the dated weight in force on the ride day (`athletes.values_on`, as `_ride_tables.py` already does for the
-power curve). No weigh-in on file: hide the switch (W/kg unavailable), do not guess.
+power curve). No weigh-in on file: the review and draft do not say what to show. Claude's proposal, for JP to confirm: hide the switch. Never guess a weight.
 
 **(b) Chart and route coloured by power zone.** v1 has it (`activity.js` ~157-260, `activity_page.html:47,69`). Add the
 `Zones` option to the chart Power and Heart rate unit switches: lines coloured by the zone each sample falls in, and the
@@ -49,20 +49,18 @@ and rest per set (JP kept those out, draft section 1 item 4).
 the ride recorded it. The decoder exists (`dataprofile/_rides.py:9`); the value is a session field. Blank when not
 recorded.
 
-**(e) Calendar back link.** When the page is opened from the Calendar, the back link reads `← Calendar` and returns to
-that month/day; otherwise `← Activities`. (v1 had only `← Activities`; this is in the agreed draft, section 2 item 5.)
+**(e) Calendar back link.** When the page is opened from the Calendar, the back link reads `← Calendar`; otherwise `← Activities`. (v1 had only `← Activities`; this is in the agreed draft, section 2 item 5.)
 
 **(f) kJ/kg in Efforts and temperature on Z2 blocks.** PR #3 left both out saying they were not stored; the review found
 they are. kJ/kg: `kj_before` per effort (`analysis/_efforts.py:74`) divided by the dated weight; blank when no weigh-in.
-It replaces PR #3's "Work before (kJ)" column or sits beside it; say which in your report. Temperature: `steady_blocks`
+Add it as the `kJ/kg before` column the draft lists (section 4 item 13) and keep PR #3's "Work before (kJ)" column; do not remove a figure PR #3 shows. If the table gets too wide, report it to JP instead of cutting a column. Temperature: `steady_blocks`
 store `temperature_c` for the same blocks (`analysis/_cycling.py:96-101`); show `Temp °C` on Steady Z2 blocks.
 Confirm both in the code first; if either is not actually stored, stop and report.
 
 **(g) Power, % FTP and heart rate columns on each climb.** The bundle's climbs hold only length, gain and grade
 (`analysis/_efforts.py:22-38`). This needs a **small change in `analysis`**: compute average power and average HR over
 each climb's span from the streams, and store them in the climb record; % FTP uses the FTP used that day. Keep it in
-proportion: one small function, a table test, bundle version bumped so stored rides are re-analysed, the existing
-re-run path used for old rides. Blank for a climb where no power or HR was recorded. Do not touch climb detection or the
+proportion: one small function with a test, and stored rides re-run so old climbs get the new columns (the review says "plus re-run of stored rides"). How bundles are re-run today, and whether a version bump is needed, is unknown to Claude: read the code and say what you found in your report. Blank for a climb where no power or HR was recorded. Do not touch climb detection or the
 flat-end trimming (Gemini's separate unchecked item).
 
 ## Rules that apply (project rules 7 to 14)
