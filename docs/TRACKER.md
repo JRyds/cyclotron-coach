@@ -7,7 +7,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | File | State | Note |
 |---|---|---|
 | m1-diary-screens.md | built | Calendar as a diary; live in 2.0.5 |
-| one-stop-activity-page.md | agreed, being built | Called the Activity page. JP agreed 12 Dec, said go 15 Dec |
+| one-stop-activity-page.md | built, in draft PR #3, not live | Called the Activity page. JP agreed 12 Dec, said go 15 Dec. Waiting for JP to judge it |
 | progress-page.md | waiting | Not picked |
 | m2-planned-sessions.md | waiting | Not picked |
 | m3-coach-month.md | waiting | Not picked |
@@ -23,10 +23,20 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m2-m3-drafts.md | Source of the M2, M3, Progress and Activity page drafts | reference |
 | progress-and-activity-mockups.md | Mockup report for Progress and Activity page | reference |
 
+| activity-page.md | Claude's build report for the Activity page (checks, what differs from the draft) | waiting for JP |
+
+## Queue in docs/HANDOFF.md (section 5)
+
+| Item | State |
+|---|---|
+| 4a. Milestone 2 part 1 (calendar module and Workout Builder) | waiting |
+| 4b. Milestone 2 part 2 (planned-session screens) | waiting |
+
 ## Branches
 
 | Branch | State |
 |---|---|
+| claude/project-thread-qro3b7 | Activity page, draft PR #3 into rtr81y, not merged |
 | claude/project-thread-rtr81y | live branch (:preview), has 2.0.5 + diary (PR #2 merged) |
 | claude/project-thread-qf24xv | same commit as rtr81y (release thread) |
 | gemini/display-fixes | built, merged into rtr81y |
