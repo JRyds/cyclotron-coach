@@ -2,9 +2,9 @@
    figures in fixed columns; a phone shows the name, coaching state and date, and the time on the right. Needs rows. #}
 <ul class="act-list">
   {% for a in rows %}
-  <li><a class="act-row" href="/activities/{{ a.id }}"><span class="act-icon">{{ sport_icon(a.sport) }}</span><span class="act-date">{{ a.day | list_day }}</span>
+  <li{% if a.hidden %} class="act-item-hidden"{% endif %}><a class="act-row" href="/activities/{{ a.id }}"><span class="act-icon">{{ sport_icon(a.sport) }}</span><span class="act-date">{{ a.day | list_day }}</span>
     <span class="act-name"><span class="val">{{ a.title }}</span><span class="act-sub">{{ a.sub }}<span class="act-when">{{ ' · ' if a.sub }}{{ a.day | list_day }}</span></span></span>
     <span class="act-figs">{% for f in a.figures %}{% if f %}<span class="act-fig"><span class="val">{{ f.text }}</span><span class="lbl">{{ f.label }}</span></span>{% else %}<span class="act-fig"></span>{% endif %}{% endfor %}</span>
-    <span class="act-time">{{ a.time }}</span></a></li>
+    <span class="act-time">{{ a.time }}</span></a>{% if a.hidden %}<form method="post" action="/activities/{{ a.id }}/hide" class="act-unhide"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="hidden" value="0">{% if list_back %}<input type="hidden" name="back" value="{{ list_back }}">{% endif %}<button type="submit" class="secondary compact">Unhide</button></form>{% endif %}</li>
   {% endfor %}
 </ul>

@@ -20,6 +20,21 @@ HEADERS = {"cycling": ("Distance", "Time", "Avg Speed", "Total Ascent", "Normali
            "walking": FOOT, "running": FOOT, "hiking": FOOT,
            "training": ("Time", "Work Time", "Avg HR")}  # fmt: skip
 OTHER = ("Time", "Distance", "Avg HR")
+SPORT_WORDS = {
+    "cycling": ("Cycling", "ride"),
+    "running": ("Running", "run"),
+    "walking": ("Walking", "walk"),
+    "hiking": ("Hiking", "hike"),
+    "training": ("Strength", "session"),
+}
+
+
+def sport_words(sport: str | None) -> tuple[str, str]:
+    """Human-readable sport label and activity noun (v1 sport_display)."""
+    if sport in SPORT_WORDS:
+        return SPORT_WORDS[sport]
+    label = (sport or "Activity").replace("_", " ").capitalize()
+    return label, "activity"
 
 
 def dec(value: float, places: int) -> str:
@@ -65,4 +80,5 @@ def row(a: dict) -> dict:
         figures.append({"label": label, "text": text} if text else None)
     return {"id": a["id"], "sport": a.get("sport"), "title": a.get("name") or (a.get("sport") or "Activity").capitalize(),
             "sub": " · ".join(x for x in (a.get("status"), "Hidden" if a.get("hidden") else "") if x),
-            "day": a.get("local_date"), "figures": figures, "time": clock(a["timer_s"]) if a.get("timer_s") else ""}  # fmt: skip
+            "hidden": bool(a.get("hidden")), "day": a.get("local_date"), "figures": figures,
+            "time": clock(a["timer_s"]) if a.get("timer_s") else ""}  # fmt: skip

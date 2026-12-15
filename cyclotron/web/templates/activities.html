@@ -7,13 +7,15 @@
 <h1>Activities</h1>
 <nav class="segmented full list-filter" aria-label="Sport">
   {% for key, name, icon_key in filters %}
-  <a href="/activities{{ '?sport=' ~ key if key }}"{% if key == sport %} aria-current="page"{% endif %}{% if icon_key %} aria-label="{{ name }}" title="{{ name }}"{% endif %}>
+  {% set q = ('sport=' ~ key if key else '') ~ ('&hidden=1' if key and hidden else 'hidden=1' if hidden else '') %}
+  <a href="/activities{{ '?' ~ q if q }}"{% if key == sport %} aria-current="page"{% endif %}{% if icon_key %} aria-label="{{ name }}" title="{{ name }}"{% endif %}>
     {%- if icon_key %}{{ sport_icon('training' if icon_key == 'strength' else icon_key) }}{% else %}{{ name }}{% endif -%}
   </a>
   {% endfor %}
 </nav>
 {% if not rows %}
   <p class="muted">{{ 'No activities yet.' if not sport else 'No activities of this sport yet.' }}</p>
-{% else %}{% include "_act_rows.html" %}{% endif %}
-<p class="small"><a href="/activities?hidden={{ 0 if hidden else 1 }}">{{ 'Hide hidden activities' if hidden else 'Show hidden activities' }}</a></p>
+{% else %}{% with list_back = '/activities' ~ ('?sport=' ~ sport ~ '&hidden=1' if sport else '?hidden=1') if hidden else '' %}{% include "_act_rows.html" %}{% endwith %}{% endif %}
+{% set tq = ('sport=' ~ sport if sport else '') ~ ('&hidden=1' if sport and not hidden else 'hidden=1' if not hidden else '') %}
+<p class="small"><a href="/activities{{ '?' ~ tq if tq }}">{{ 'Hide hidden activities' if hidden else 'Show hidden activities' }}</a></p>
 {% endblock %}

@@ -61,7 +61,8 @@ def activity_page(request: Request, activity_id: int):
     given = activities.get_input(me["id"], activity_id)
     kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
     hint = HINTS.get(kind)
-    return render(request, "activity.html", me=me, item=item, given=given,
+    sport_label, noun = _rows.sport_words(item.get("sport"))
+    return render(request, "activity.html", me=me, item=item, given=given, sport_label=sport_label, noun=noun,
                   intent_name=activities.LABEL_NAMES.get(given.get("label"), "Not said"), thread=t,
                   why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
                   intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],
@@ -99,9 +100,11 @@ def answer_check(request: Request, activity_id: int, note: str = Form("")):
 
 
 @router.post("/activities/{activity_id}/hide")
-def hide(request: Request, activity_id: int, hidden: int = Form(1)):
+def hide(request: Request, activity_id: int, hidden: int = Form(1), back: str = Form("")):
     me = need_user(request)
     activities.hide(me["id"], activity_id, bool(hidden))
+    if back.startswith("/") and not back.startswith("//"):
+        return go(back)
     return go("/activities" if hidden else f"/activities/{activity_id}")
 
 
@@ -145,9 +148,17 @@ def decide(request: Request, action_id: int, accept: int = Form(...), back: str 
 
 
 @router.get("/saw/{package_id}")
-def saw(request: Request, package_id: int):
+def saw(request: Request, package_id: int, back: str = ""):
     me = need_user(request)
     found = coach.what_the_coach_saw(me["id"], package_id)
     if found is None:
         raise HTTPException(status_code=404, detail="Not found.")
-    return render(request, "saw.html", me=me, package=found)
+    safe_back = back if back.startswith("/") and not back.startswith("//") else "/activities"
+    back_label = (
+        "Coach"
+        if safe_back.startswith("/coach")
+        else "Activity"
+        if safe_back.startswith("/activities/")
+        else "Activities"
+    )
+    return render(request, "saw.html", me=me, package=found, back=safe_back, back_label=back_label)

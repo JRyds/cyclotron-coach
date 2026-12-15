@@ -26,16 +26,16 @@
 {% if cp %}<h3 class="settings-sub">Critical power</h3>
 <p>Critical power <b>{{ cp.value }} W</b>{% if w_prime %}, W′ {{ w_prime.value }} kJ{% endif %}, since {{ cp.valid_from | day }}, {{ cp.how }}. <a data-pop href="/history/cp">History</a></p>{% endif %}
 
-<p class="settings-help">Copy your FTP and max HR into Garmin Connect, with power zones set to % of FTP and heart rate
+<p class="settings-help zone-intro">Copy your FTP and max HR into Garmin Connect, with power zones set to % of FTP and heart rate
   zones to % of max HR, so your Edge shows the same zones as CycloTron.</p>
 {% if zones.power %}
 <h3 class="settings-sub">Power zones</h3>
 <table class="zone-table"><thead><tr><th scope="col">Zone</th><th scope="col">% of FTP</th><th scope="col">Watts</th></tr></thead>
-<tbody>{% for z, name, pct, watts in zones.power %}<tr><td><span class="zone-dot pz{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label">{{ name }}</span></td><td>{{ pct }}</td><td>{{ watts }}</td></tr>{% endfor %}</tbody></table>
+<tbody>{% for z, name, pct, watts in zones.power %}<tr><td><span class="zone-dot pz{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label zone-name">{{ name }}</span></td><td>{{ pct }}</td><td>{{ watts }}</td></tr>{% endfor %}</tbody></table>
 {% endif %}
 {% if zones.hr %}
 <h3 class="settings-sub">Heart rate zones</h3>
 <table class="zone-table"><thead><tr><th scope="col">Zone</th><th scope="col">% of max HR</th><th scope="col">Heart rate</th></tr></thead>
-<tbody>{% for z, name, pct, bpm in zones.hr %}<tr><td><span class="zone-dot z{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label">{{ name }}</span></td><td>{{ pct }}</td><td>{{ bpm }}</td></tr>{% endfor %}</tbody></table>
+<tbody>{% for z, name, pct, bpm in zones.hr %}<tr><td><span class="zone-dot z{{ z }}" aria-hidden="true"></span>Zone {{ z }} <span class="text-label zone-name">{{ name }}</span></td><td>{{ pct }}</td><td>{{ bpm }}</td></tr>{% endfor %}</tbody></table>
 {% endif %}
 {% if not zones.power and not zones.hr %}<p class="muted">Set your FTP and max HR to see your zones.</p>{% endif %}

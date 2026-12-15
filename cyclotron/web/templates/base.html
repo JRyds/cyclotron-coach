@@ -27,7 +27,7 @@
   {% set path = request.url.path %}
   {% macro navlink(href, name, here) %}<a href="{{ href }}"{% if here %} class="here" aria-current="page"{% endif %}>{{ name }}</a>{% endmacro %}
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
-    {{ navlink('/', 'Home', path == '/') }}
+    {{ navlink('/', 'Home', path == '/' or path.startswith('/history/')) }}
     {{ navlink('/activities', 'Activities', path.startswith('/activities')) }}
     {{ navlink('/coach', 'Coach', path.startswith('/coach')) }}
     {{ navlink('/settings', 'Settings', path.startswith('/settings')) }}
