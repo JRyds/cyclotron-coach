@@ -6,13 +6,14 @@
 {%- elif v is none %}–{% else %}{{ v }}{% endif %}{% endmacro %}
 {% block title %}What the coach saw · CycloTron Coach{% endblock %}
 {% block content %}
+<a class="back-link" href="{{ back }}">{{ ui('prev', 'icon') }}{{ back_label }}</a>
 <h1>What the coach saw</h1>
 <p class="text-label">Built {{ package.built_utc[:16] | replace('T', ' ') }} UTC. Everything below was sent.</p>
 <section class="panel" aria-labelledby="calls-h">
   <h2 id="calls-h" class="gcard-title">{{ card_icon('coach') }}Calls and tokens</h2>
-  {% if package.calls %}<div class="table-scroll" role="region" aria-labelledby="calls-h" tabindex="0"><table>
+  {% if package.calls %}<div class="table-scroll wide" role="region" aria-labelledby="calls-h" tabindex="0"><table>
     <thead><tr><th scope="col">When (UTC)</th><th scope="col">Kind</th><th scope="col">Model</th><th scope="col">Input</th><th scope="col">From cache</th><th scope="col">Written to cache</th><th scope="col">Output</th></tr></thead>
-    <tbody>{% for c in package.calls %}<tr><td>{{ c.started_utc[:16] | replace('T', ' ') }}</td><td>{{ c.kind }}</td><td>{{ c.model }}</td><td>{{ c.input_tokens or '–' }}</td><td>{{ c.cache_read_tokens or '–' }}</td><td>{{ c.cache_write_tokens or '–' }}</td><td>{{ c.output_tokens or '–' }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for c in package.calls %}<tr><td>{{ c.started_utc[:16] | replace('T', ' ') }}</td><td>{{ c.kind }}</td><td>{{ c.model }}</td><td>{{ '{:,}'.format(c.input_tokens) if c.input_tokens else '–' }}</td><td>{{ '{:,}'.format(c.cache_read_tokens) if c.cache_read_tokens else '–' }}</td><td>{{ '{:,}'.format(c.cache_write_tokens) if c.cache_write_tokens else '–' }}</td><td>{{ '{:,}'.format(c.output_tokens) if c.output_tokens else '–' }}</td></tr>{% endfor %}</tbody>
   </table></div>{% else %}<p class="card-empty">No call recorded for this package.</p>{% endif %}
 </section>
 {% for name, value in package.sections.items() %}{% for part, inner in (value.items() if value is mapping else [(name, value)]) %}

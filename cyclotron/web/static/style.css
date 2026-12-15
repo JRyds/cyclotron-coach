@@ -1144,3 +1144,68 @@ body.pop-open { overflow: hidden; }
 .saw-dl dt { color: var(--muted); } .saw-dl dd { margin: 0; overflow-wrap: anywhere; }
 .saw-list { margin: 0; padding-left: var(--space-4); } .saw-list > li + li { margin-top: var(--space-2); }
 .break-row { flex-wrap: wrap; } .break-row .choices { flex-basis: 100%; }
+/* Home Intensity mix on a laptop: three bands side by side instead of stretching full width. */
+@media (min-width: 48em) { .mix-card ul.mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }
+/* Activities list: inline Unhide button beside a hidden row (D4, proposal #24). */
+.act-item-hidden { display: flex; align-items: center; gap: var(--space-2); }
+.act-item-hidden > .act-row { flex: 1 1 auto; min-width: 0; }
+.act-unhide { flex: 0 0 auto; margin: 0; }
+/* Activity page: spacing above the Hide/Unhide action below the columns. */
+.act-hide { margin-top: var(--space-4); }
+/* Coach chat bubbles: keep pre-wrap on message text only so action cards don't inherit template newlines. */
+.bubble:has(.bubble-text) { white-space: normal; }
+.bubble-text { white-space: pre-wrap; }
+.bubble-cards { margin-top: var(--space-3); }
+/* Standalone gcard sections (Coach conversations list) keep standard spacing before the following panel. */
+main > section.gcard { margin-bottom: var(--space-4); }
+/* Settings > Event log (5 columns with Module): keep Result nowrap on desktop and span Detail across both phone columns. */
+.log-table td:nth-child(4) { white-space: nowrap; }
+@media (max-width: 40em) {
+  .log-table td:nth-child(3) { grid-column: 1; color: var(--muted); }
+  .log-table td:nth-child(4) { grid-column: 2; }
+  .log-table td:nth-child(5) { grid-column: 1 / -1; padding-top: var(--space-1); overflow-wrap: anywhere; }
+}
+/* Settings > Your numbers: spacing above the zones reminder and single-line zone values on a phone. */
+.zone-intro { margin-top: var(--space-4); }
+.zone-table td:not(:first-child) { white-space: nowrap; }
+@media (max-width: 40em) {
+  .zone-table { width: 100%; }
+  .zone-table td:not(:first-child), .zone-table th:not(:first-child) { padding-left: var(--space-3); }
+  .zone-table .zone-name { display: block; margin-left: 1.25rem; }
+}
+/* Bare checkboxes in Settings and Setup form rows: align vertically with the row label on laptop. */
+@media (min-width: 48em) { .form-row > .form-field > input[type="checkbox"] { margin-top: 0.45rem; } }
+/* Home cards: crisp footer divider and stale date in Last night heading; keep inline units tidy beside big figures. */
+.head-date { font-size: var(--fs-body); font-weight: var(--fw-regular); color: var(--muted); }
+.gcard .figure-lg .text-unit { font-size: var(--fs-label); color: var(--muted); white-space: nowrap; }
+.gcard .card-foot { border-top: var(--line-width) solid var(--line); padding-top: var(--space-2); color: var(--muted); }
+/* Figure history overlays: dashed trend/usual lines and multi-series key. */
+.chart-svg .ln-dash { stroke-dasharray: 4 3; opacity: 0.85; }
+.chart-key li::before { height: 2px; align-self: center; }
+.chart-key li.k-dash::before { background: none; border-top: 2px dashed var(--kc); height: 0; }
+/* Figure history guides: one-line plain-English lead under the heading and structured guidance below the chart. */
+.figure-lead { margin: 0 0 var(--space-3); color: var(--muted); max-width: var(--text-measure); }
+.figure-guide { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding-top: var(--space-3);
+  border-top: var(--line-width) solid var(--line); font-size: var(--fs-label); max-width: var(--text-measure); }
+.figure-guide div { display: grid; gap: 0.15rem; }
+.figure-guide dt { color: var(--text); font-weight: var(--fw-semibold); }
+.figure-guide dd { margin: 0; color: var(--muted); }
+/* Milestone 1 diary calendar: disabled date bounds, same-line TRIMP header, clean cards, Day pop-up. */
+.cal-step-off { color: var(--muted); opacity: 0.35; cursor: default; }
+.cal-date a.cal-date-link { width: 100%; justify-content: space-between; gap: var(--space-1); padding-right: 0; }
+.cal-date a.cal-date-link:hover { text-decoration: none; }
+.cal-date a.cal-date-link:hover > span:first-child { text-decoration: underline; }
+.cal-trimp { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1); border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control); background: var(--raised); color: var(--text); font-size: var(--fs-label); font-weight: var(--fw-semibold); line-height: var(--lh-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cal-trimp .card-icon { width: var(--fs-body); height: var(--fs-body); flex: none; }
+.cal-date a.cal-date-link:hover .cal-trimp { border-color: var(--accent); }
+.cal-weigh .cal-entry { align-items: center; }
+.cal-detail { font-variant-numeric: tabular-nums; }
+.cal-detail.cal-power { color: var(--text); }
+.cal-parts { display: flex; flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; font-variant-numeric: tabular-nums; }
+.cal-part { white-space: nowrap; }
+.cal-pop.pop-day { --bar: var(--accent); }
+.pop-section { margin: 0 0 var(--space-1); font-size: var(--fs-body); }
+.pop-acts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.cal-pop .cal-text { display: flex; }
+.cal-pop .cal-entry { justify-content: flex-start; padding: var(--space-1) var(--space-2); }
+@media (max-width: 40em) { .cal-trimp { display: none; } }

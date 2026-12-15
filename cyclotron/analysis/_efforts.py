@@ -1,6 +1,6 @@
 """What each effort carries (D2 section 5, D3 section 6.7-6.8): time and distance into the ride, power, NP, % of
 FTP and CP, HR, cadence, gradient, metres climbed, the climb it is on, W' spent and kJ done before it. Climbs come
-from ClimbPro when the file has it, else the app's own by Garmin's rule."""
+from ClimbPro when the file has it, else the app's own by D2's climb rule."""
 
 from cyclotron.science import api as science
 

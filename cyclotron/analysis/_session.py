@@ -43,10 +43,16 @@ class SessionData:
 
     def moving(self) -> list[bool] | None:
         """Per timer second: moving unless slower than the standing-still line (NP's pauses rule, D2 section 2)."""
-        speed = self.line.get("speed")
-        if not speed:
-            return None
-        return [v is None or v * 3.6 >= science.STILL_KPH for v in speed]
+        return _moving(self.line.get("speed"), self.line.get("power"))
+
+
+def _moving(speed: list | None, power: list | None) -> list[bool] | None:
+    """Still only when slower than the standing-still line and not pedalling: a trainer or a watch often writes
+    speed 0 while the rider pedals (real-ride check, 15 Dec). Zeros while moving (coasting) still count (D2 2)."""
+    if not speed:
+        return None
+    power = power or [None] * len(speed)
+    return [v is None or v * 3.6 >= science.STILL_KPH or bool(p) for v, p in zip(speed, power, strict=False)]
 
 
 def _records(columns: dict[str, list]) -> list[dict]:
@@ -82,9 +88,9 @@ def load(athlete_id: int, activity_id: int) -> list[SessionData]:
         if start is None and line.utc:
             start = line.utc[0]
         spans = science.timer_spans(events, start or 0, (start or 0) + int(session.get("total_elapsed_time_s") or 0))
-        speed = line.get("speed")
-        speed_kph = [round(v * 3.6, 1) if v is not None else None for v in speed] if speed else None
-        stops = science.find_stops(spans, speed_kph, len(line)) if len(line) else []
+        moving = _moving(line.get("speed"), line.get("power"))
+        still_kph = [None if m else 0.0 for m in moving] if moving else None  # stops: the same still seconds as NP
+        stops = science.find_stops(spans, still_kph, len(line)) if len(line) else []
         laps = [lap for lap in part["laps_json"] if lap.get("utc") is not None or lap.get("start_time_utc")]
         lap_starts = [science.timer_offset(spans, science.parse_utc(lap["start_time_utc"]))
                       for lap in laps if lap.get("start_time_utc")]  # fmt: skip

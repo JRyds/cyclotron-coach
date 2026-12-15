@@ -5,10 +5,10 @@ from datetime import date
 
 from cyclotron.trends import _aerobic, _breaks, _history, _store
 from cyclotron.trends._breaks import BREAK_KINDS
-from cyclotron.trends._progress import direction, durability_series, power_curve
+from cyclotron.trends._progress import direction, durability_series, power_curve, vo2max_series
 
 __all__ = ["BREAK_KINDS", "answer_break", "breaks", "day", "direction", "durability_series", "mark_break", "power_curve",
-           "refresh_from", "series", "suggested_hr"]  # fmt: skip
+           "refresh_from", "series", "suggested_hr", "vo2max_series"]  # fmt: skip
 
 
 def refresh_from(athlete_id: int, day: date | None, today: date | None = None) -> int:

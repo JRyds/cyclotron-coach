@@ -10,7 +10,7 @@ from cyclotron.analysis._process import PROCESSING_VERSION
 from cyclotron.analysis._store import best_efforts, cp_from_rides, hr_minutes
 from cyclotron.platform import api as platform
 
-__all__ = ["KIND_NAMES", "PROCESSING_VERSION", "best_efforts", "bundle", "cp_from_rides", "fill_waiting", "hr_minutes", "process",
+__all__ = ["KIND_NAMES", "PROCESSING_VERSION", "best_efforts", "bundle", "catch_up", "cp_from_rides", "fill_waiting", "hr_minutes", "process",
            "reprocess_from", "hr_check", "kind"]  # fmt: skip
 
 
@@ -41,6 +41,15 @@ def reprocess_from(athlete_id: int, day: date | None) -> int:
     ids |= set(_store.activity_ids_from(athlete_id, None, PROCESSING_VERSION))
     items = sorted((activities.get(athlete_id, i) for i in ids), key=lambda a: a["start_utc"])
     return sum(process(athlete_id, a["id"]) for a in items)
+
+
+def catch_up(athlete_id: int) -> date | None:
+    """Work out again only the activities stored on an older PROCESSING_VERSION. Returns the earliest day redone."""
+    ids = _store.activity_ids_from(athlete_id, None, PROCESSING_VERSION)
+    items = sorted((a for i in ids if (a := activities.get(athlete_id, i))), key=lambda a: a["start_utc"])
+    for a in items:
+        process(athlete_id, a["id"])
+    return date.fromisoformat(items[0]["local_date"]) if items else None
 
 
 def hr_check(athlete_id: int, activity_id: int):

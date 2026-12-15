@@ -3,7 +3,7 @@
 <form method="post" action="/settings/coach">{{ csrf() }}
   {% for key, words in (('input_level', 'Input level'), ('detail', 'Detail'), ('encouragement', 'Encouragement')) %}
   {% call row(key, words, help[key]) %}<select id="{{ key }}" name="{{ key }}" aria-describedby="{{ key }}-help">
-    {% for o in options[key] %}<option{% if coach_settings[key] == o %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>{% endcall %}
+    {% for o in options[key] %}<option value="{{ o }}"{% if coach_settings[key] == o %} selected{% endif %}>{{ o | capitalize }}</option>{% endfor %}</select>{% endcall %}
   {% endfor %}
   {{ actions() }}
 </form>

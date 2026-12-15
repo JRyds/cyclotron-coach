@@ -23,9 +23,9 @@ def today_for(athlete_id: int) -> date:
 
 
 def refresh_after(athlete_id: int, since: date | None) -> None:
-    filled = analysis.fill_waiting(athlete_id)
-    if filled and (since is None or filled < since):
-        since = filled
+    for redone in (analysis.catch_up(athlete_id), analysis.fill_waiting(athlete_id)):  # a new version, then waiting
+        if redone and (since is None or redone < since):
+            since = redone
     trends.refresh_from(athlete_id, since)
     dataprofile.refresh(athlete_id)
 

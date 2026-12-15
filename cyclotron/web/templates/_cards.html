@@ -13,4 +13,4 @@
   {% endif %}
 </div>
 {% endfor %}
-{% if m.package_id %}<p class="text-label"><a href="/saw/{{ m.package_id }}">What the coach saw</a></p>{% endif %}
+{% if m.package_id %}<p class="text-label"><a href="/saw/{{ m.package_id }}{% if back %}?back={{ back | urlencode }}{% endif %}">What the coach saw</a></p>{% endif %}

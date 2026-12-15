@@ -1,5 +1,5 @@
 {% from "_form.html" import row, actions, csrf with context %}
-<p class="{{ '' if has_anthropic_key else 'missing' }}">{{ 'An Anthropic key is saved.' if has_anthropic_key else 'No Anthropic key yet: the coach can\'t run until one is added.' }}</p>
+<p class="{{ 'ok' if has_anthropic_key else 'missing' }}">{{ 'An Anthropic key is saved.' if has_anthropic_key else 'No Anthropic key yet: the coach can\'t run until one is added.' }}</p>
 <p class="settings-help">One key for both of you: it runs the coach. Create it in the Claude Console; it starts with
   sk-ant-. Credit and spending limits are managed there. When the credit runs out, coaching pauses until you top up.</p>
 <form method="post" action="/settings/anthropic" data-busy>{{ csrf() }}

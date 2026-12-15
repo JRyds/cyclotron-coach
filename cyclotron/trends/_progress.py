@@ -2,6 +2,7 @@
 direction a figure moved over about four weeks."""
 
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
@@ -50,3 +51,13 @@ def durability_series(athlete_id: int, start: date, end: date) -> list[dict]:
             if found.get(1200) or found.get(300):
                 out.append({"date": item["local_date"], "min20": found.get(1200), "min5": found.get(300)})
     return out
+
+
+def vo2max_series(athlete_id: int, until: date) -> list[dict]:
+    """Cycling VO2 max estimate over time, from each ride's stored best 5 minutes and weight (science.vo2max_series)."""
+    shown = {a["id"] for a in activities.list(athlete_id, end=until.isoformat())}  # hidden activities stay out
+    rows = [r for r in analysis.best_efforts(athlete_id, 300, date(1970, 1, 1), until) if r["activity_id"] in shown]
+    points = [SimpleNamespace(day=date.fromisoformat(r["local_date"]),
+                              extras={"best_efforts": {"300": r["watts"]}, "weight_used_kg": r["weight_kg"]})
+              for r in rows if r["weight_kg"]]  # fmt: skip
+    return [row for row in science.vo2max_series(points, until) if row["value"] is not None]

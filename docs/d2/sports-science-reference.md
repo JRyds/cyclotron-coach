@@ -116,7 +116,7 @@ The app finds efforts from power and heart rate, not from terrain. Terrain is th
 **Climbs.** Kept alongside efforts, because a named climb is useful to the athlete:
 
 - From the Edge's ClimbPro record when the file has one. ClimbPro runs on every ride only with Mode set to Always on both Edges.
-- Otherwise the app finds them itself with Garmin's published rule: at least 500 m, average at least 3%, climb score (grade × length) over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000, HC 80,000; Strava uses the same).
+- Otherwise the app finds them itself with D2's rule (500 m, 3%, score 1,500; the Garmin source is not yet checked): at least 500 m, average at least 3%, climb score (grade × length) over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000, HC 80,000; Strava uses the same).
 - Altitude is smoothed with a 3 m hysteresis before detection. **Choice:** GoldenCheetah uses 3 m for elevation gain; no published climb-smoothing method was found. D3 checks own climbs against ClimbPro on rides that have both.
 
 **Ride timeline.** As v1 did, the whole ride is also cut into sections, so the coach can walk through it in order:
