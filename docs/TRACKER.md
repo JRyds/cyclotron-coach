@@ -1,20 +1,49 @@
-# Tracker
+# Tracker: every draft, report and branch (15 Dec 2026)
 
-Every draft, report and branch with its state: agreed / built / waiting / dropped. Kept current after every handover,
-merge and release (project rule 11). CI fails a pull request that changes code without changing this file.
+One place to check. States: **agreed** (JP said yes, not built), **built** (in the live branch), **waiting** (drafted, JP has not picked it up), **dropped**. Updated by Claude whenever something changes.
 
-Started 15 Dec 2026 from `docs/HANDOFF.md` (sections 2 and 5) and the merged PR #2. Claude: check each line against
-GitHub before relying on it; it is a first cut.
+## Drafts (docs/drafts/)
 
-| Item | Where | State |
+| File | State | Note |
 |---|---|---|
-| Release 2.0.5 (display fixes, indoor NP, sourced guides) | PR #2 merged into `claude/project-thread-rtr81y` | built, merged |
-| Milestone 1 diary calendar | `docs/drafts/m1-diary-screens.md`, `docs/reports/m1-diary.md` | built, merged with 2.0.5 |
-| Milestone 2 planned sessions | `docs/drafts/m2-planned-sessions.md`, branch `gemini/m2-planned-sessions` | agreed, not started |
-| Milestone 3 coach writes the month | `docs/drafts/m3-coach-month.md` | waiting for JP's corrections |
-| Progress page | `docs/drafts/progress-page.md` | waiting for JP |
-| One-stop activity page | `docs/drafts/one-stop-activity-page.md` | waiting for JP |
-| Milestone 4 push via Intervals.icu | `docs/gemini/task-workout-push.md` | waiting (JP tests Edge targets first) |
-| Milestone 5 flags, FTP/test cards, weekly summary | HANDOFF section 2 | agreed, not started |
-| Activity page PR #3 | GitHub PR #3 | paused, awaiting JP |
-| PR rules check in CI | this PR | built, waiting for JP's merge |
+| m1-diary-screens.md | built | Calendar as a diary; live in 2.0.5 |
+| one-stop-activity-page.md | agreed; Activity page merged (PR #3); 7 extras being built (draft PR, not merged) | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
+| progress-page.md | waiting | Review 15 Dec: fix 4 points (see reports/drafts-review-15-dec.md) then JP's yes; build after M2 |
+| m2-planned-sessions.md | waiting | Review 15 Dec: sound, 2 small fixes; needs JP's yes before Gemini builds 4a/4b |
+| m3-coach-month.md | waiting | Review 15 Dec: fix (coach package scope, unchecked outside numbers); build after M2 is live |
+
+## Reports (docs/reports/)
+
+| File | What it is | State |
+|---|---|---|
+| display-fixes.md | Gemini's 2.0.5 display tidy-up | built (merged in PR #2) |
+| m1-diary.md | Gemini's diary calendar build | built (merged in PR #2) |
+| figure-guides-check.md | 11 unsourced claims and 9 mismatches in the figure guides | fixes applied in 2.0.5 |
+| real-ride-check.md | v2 figures checked against v1 on real rides | indoor NP bug fixed in 2.0.5; Gemini's climb flat-end trimming (ClimbPro recall 12/12) is waiting, unchecked against Garmin |
+| m2-m3-drafts.md | Source of the M2, M3, Progress and Activity page drafts | reference |
+| progress-and-activity-mockups.md | Mockup report for Progress and Activity page | reference |
+| drafts-review-15-dec.md | Claude's review of the 4 weekend drafts | Activity part agreed; Progress, M2, M3 waiting for JP |
+| activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
+
+## Queue in docs/HANDOFF.md (section 5)
+
+| Item | State |
+|---|---|
+| 4a. Milestone 2 part 1 (calendar module and Workout Builder) | waiting |
+| 4b. Milestone 2 part 2 (planned-session screens) | waiting |
+
+## Branches
+
+| Branch | State |
+|---|---|
+| claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
+| claude/project-thread-fj5yvg | PR rules check in CI, PR #4, merged into rtr81y |
+| claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
+| claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |
+| claude/project-thread-rtr81y | live branch (:preview), has 2.0.5 + diary (PR #2), Activity page (PR #3), PR rules check (PR #4) |
+| claude/project-thread-qf24xv | same commit as rtr81y (release thread) |
+| gemini/display-fixes | built, merged into rtr81y |
+| gemini/m1-diary | built, merged into rtr81y |
+| claude/project-thread-h5ssol | old design docs (D3 review), not live |
+| claude/project-thread-jkmdvi | old (10 Dec), not live |
+| claude/project-thread-s9esd3 | old D2 docs, not live |
