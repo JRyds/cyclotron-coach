@@ -16,6 +16,18 @@
   // Unit switches (v1 activity.js): one state for the chart, Stats and Laps. Zones colour a line by its own zones; its
   // values stay in the main unit. W/kg swaps the figures that carry data-alt and the chart's pop-out.
   const unit = { power: 'w', hr: 'bpm' };
+  // The chosen units are remembered between rides in this browser (v1 kept them in the same place). A saved choice the
+  // ride can't show (W/kg without a weight, Zones without zone limits, % max without a max HR) is left out.
+  const STORE = 'cyclotron.rideChart';
+  const saved = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { return {}; } };
+  const remember = () => { try { localStorage.setItem(STORE, JSON.stringify({ ...saved(), power: unit.power, hr: unit.hr })); } catch (e) { /* storage off: lasts for this page only */ } };
+  function restoreUnits(data) {
+    const was = saved();
+    if (was.power === 'wkg' && data.weight) unit.power = 'wkg';
+    if (was.power === 'zones' && data.power_starts) unit.power = 'zones';
+    if (was.hr === 'pct' && data.max_hr) unit.hr = 'pct';
+    if (was.hr === 'zones' && data.hr_floors) unit.hr = 'zones';
+  }
   function applySwitches() {
     document.querySelectorAll('.sw[data-switch]').forEach(e => {
       if (e.dataset.main === undefined) e.dataset.main = e.textContent;
@@ -183,9 +195,9 @@
     seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { smooth = Number(b.dataset.value); press(); draw(); }));
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.addEventListener('click', e => {
       const b = e.target.closest('button[data-value]'); if (!b || b.disabled) return;
-      unit[g.dataset.unitSwitch] = b.dataset.value; applySwitches(); draw();
+      unit[g.dataset.unitSwitch] = b.dataset.value; remember(); applySwitches(); draw();
     }));
-    applySwitches();
+    restoreUnits(data); applySwitches();
     draw();
   }
 
