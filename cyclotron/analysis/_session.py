@@ -46,6 +46,9 @@ class SessionData:
         speed = self.line.get("speed")
         if not speed:
             return None
+        if self.indoor:  # a trainer often sends speed 0 while the rider pedals: still only if the power is off too
+            power = self.line.get("power") or [None] * len(speed)
+            return [v is None or v * 3.6 >= science.STILL_KPH or bool(p) for v, p in zip(speed, power, strict=False)]
         return [v is None or v * 3.6 >= science.STILL_KPH for v in speed]
 
 
@@ -84,7 +87,8 @@ def load(athlete_id: int, activity_id: int) -> list[SessionData]:
         spans = science.timer_spans(events, start or 0, (start or 0) + int(session.get("total_elapsed_time_s") or 0))
         speed = line.get("speed")
         speed_kph = [round(v * 3.6, 1) if v is not None else None for v in speed] if speed else None
-        stops = science.find_stops(spans, speed_kph, len(line)) if len(line) else []
+        indoor = session.get("sub_sport") in INDOOR_SUB_SPORT_CODES
+        stops = science.find_stops(spans, None if indoor else speed_kph, len(line)) if len(line) else []
         laps = [lap for lap in part["laps_json"] if lap.get("utc") is not None or lap.get("start_time_utc")]
         lap_starts = [science.timer_offset(spans, science.parse_utc(lap["start_time_utc"]))
                       for lap in laps if lap.get("start_time_utc")]  # fmt: skip

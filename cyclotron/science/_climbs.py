@@ -1,8 +1,9 @@
 """Climbs the app finds itself when the file has no ClimbPro (D2 section 5).
 
-Garmin's published rule: at least 500 m long, average at least 3%, climb score (grade % x length m)
-over 1,500, categorised on Garmin's scale (Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000, Cat 1 64,000,
-HC 80,000). Altitude is smoothed first with a 3 m hysteresis (D2 Choice, GoldenCheetah's elevation
+D2's climb rule (not checked against Garmin's own documentation): at least 500 m long, average at least 3%,
+climb score (grade % x length m) over 1,500, categorised Cat 4 over 8,000, Cat 3 16,000, Cat 2 32,000,
+Cat 1 64,000, HC 80,000. It only names climbs when the file has no ClimbPro; short rises of 10 m or more at
+3% or steeper still get their own terrain sections. Altitude is smoothed first with a 3 m hysteresis (D2 Choice, GoldenCheetah's elevation
 smoothing): a climb is a rise between two turning points of the smoothed profile.
 """
 
@@ -54,7 +55,7 @@ def category(score: float) -> str | None:
 
 
 def find(distance: list, altitude: list) -> list[dict]:
-    """Climbs by Garmin's rule from per-second distance (m) and altitude (m); seconds without either are skipped."""
+    """Climbs by D2's rule from per-second distance (m) and altitude (m); seconds without either are skipped."""
     pts = [
         (i, d, a) for i, (d, a) in enumerate(zip(distance, altitude, strict=False)) if d is not None and a is not None
     ]

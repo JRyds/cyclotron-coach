@@ -58,25 +58,23 @@ def _morning(column: str, scale: float):
 
 # key: (name, unit, steps, read, how it is worked out). The sentences say what the modules do (D2, D3).
 FIGURES = {
-    "ftp": ("FTP", "W", True, _values("ftp"), "Set by you at setup or in Settings, by a test ride, or by a suggestion "
-            "you accepted. Garmin's estimate is never used. Each change shows as a step."),
+    "ftp": ("FTP", "W", True, _values("ftp"), "Set by you at setup or in Settings. Garmin's estimate is never used. Each change shows as a step."),
     "estimated_ftp": ("Estimated FTP from rides", "W", False, _estimated, "95% of your best 20 minutes in the 42 days "
                       "up to each day. Shown beside your FTP; it never replaces it."),
-    "cp": ("Critical power", "W", True, _values("cp"), "Critical power from your tests, set by you "
-           "or by a result you accepted. Each change shows as a step."),
+    "cp": ("Critical power", "W", True, _values("cp"), "Your saved Critical Power values, each change shown as a step."),
     "max_hr": ("Max HR", "bpm", True, _values("max_hr"), "Set by you at setup or in Settings. Your heart rate zones "
                "follow it. Each change shows as a step."),
     "weight": ("Weight", "kg", False, _values("weight"), "Your weigh-ins from Garmin. Never typed in here."),
-    "fitness": ("Fitness, fatigue, form", "", False, _daily("fitness"), "Fitness (42-day average load), fatigue (7-day "
-                "average load), and form (yesterday's fitness minus fatigue), from your first activity."),
-    "fatigue": ("Fatigue", "", False, _daily("fatigue"), "Your daily load averaged over about 7 days."),
+    "fitness": ("Fitness, fatigue, form", "", False, _daily("fitness"), "Fitness (42-day weighted average of daily TRIMP), fatigue (7-day weighted "
+                "average), and form (yesterday's fitness minus fatigue), from your first activity."),
+    "fatigue": ("Fatigue", "", False, _daily("fatigue"), "A 7-day weighted average of your daily TRIMP."),
     "form": ("Form", "", False, _daily("form"), "Yesterday's fitness minus yesterday's fatigue."),
     "load_7d": ("7-day load", "", False, _daily("load_7d"), "The load of the last 7 days, against your usual week "
                 "(the 6 weeks before)."),
     "fitness_line": ("Fitness line", "%", False, _daily("fitness_line"), "Watts at your set heart rate against your "
                      "baseline, from rides the data shows were steady. Needs 5 such rides."),
     "ef": ("Efficiency factor", "", False, _daily("ef_6"), "Normalised Power divided by average heart rate, the "
-           "median of your steady rides over 6 weeks."),
+           "median of your last 6 steady rides."),
     "durability": ("Durability", "W", False, _durability, "Your best 20 minutes after 10 kJ/kg of work, on each long "
                    "ride with power."),
     "vo2max": ("Cycling VO2 max", "ml/kg/min", False, _vo2max, "Estimated from your best 5-minute power per kg in the "

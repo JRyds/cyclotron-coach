@@ -86,3 +86,15 @@ def test_kind_comes_from_the_data():
     assert _hr_check.kind(mixed) == "mixed"
     mixed["cycling"]["base"] = None
     assert _hr_check.kind(mixed) is None and _hr_check.kind({}) is None
+
+
+def test_indoor_zero_speed_with_power_still_counts_as_moving():
+    from cyclotron.analysis._session import SessionData
+    from cyclotron.science import api as science
+
+    line = science.Timeline(utc=list(range(6)), series={"speed": [0.0] * 6, "power": [200, 200, 200, 0, 0, None]})
+    base = dict(no=0, line=line, spans=[], laps=[], lap_starts=[], climbpro=[], stops=[], pauses=[], devices=set())
+    indoor = SessionData(session={"sub_sport": 6}, **base)
+    outdoor = SessionData(session={"sub_sport": 0}, **base)
+    assert indoor.moving() == [True, True, True, False, False, False]
+    assert outdoor.moving() == [False] * 6

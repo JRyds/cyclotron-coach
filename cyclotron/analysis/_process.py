@@ -13,7 +13,7 @@ from cyclotron.health import api as health
 from cyclotron.science import api as science
 
 # 1-3 were v1's; 4: v2's first (own NP, 21 durations, CP efforts, Skiba W', 7-day resting HR).
-PROCESSING_VERSION = 4
+PROCESSING_VERSION = 5
 RESTING_HR_DAYS = 7
 
 

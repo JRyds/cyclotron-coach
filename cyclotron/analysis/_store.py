@@ -33,9 +33,11 @@ def save(athlete_id: int, activity_id: int, local_date: str, version: int, used:
              platform.utc_now()),
         )  # fmt: skip
         conn.executemany(
-            "INSERT INTO analysis_best_efforts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO analysis_best_efforts (activity_id, athlete_id, session_no, local_date, duration_s, start_s, "
+            "watts, after_kj_per_kg, kj_per_kg_above_cp, weight_kg) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(activity_id, athlete_id, no, local_date, b["duration_s"], b["start_s"], b["watts"],
-              b["kj_per_kg_before"], b["above_cp_kj_per_kg_before"]) for b in cycling.get("best_power", [])],
+              b["kj_per_kg_before"], b["above_cp_kj_per_kg_before"], cycling.get("weight_used_kg"))
+             for b in cycling.get("best_power", [])],
         )  # fmt: skip
         conn.executemany(
             "INSERT INTO analysis_steady_blocks (activity_id, athlete_id, session_no, local_date, band, start_s, "

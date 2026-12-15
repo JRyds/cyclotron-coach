@@ -167,3 +167,18 @@ def test_suggested_hr_after_five_rides():
     assert _aerobic.suggested_hr(h) is None
     h.endurance.append(EnduranceRide(day(5), 1.0, [[132, 150]]))
     assert _aerobic.suggested_hr(h) == 132
+
+
+def test_vo2max_series_reads_stored_best_efforts_not_bundles(monkeypatch):
+    from cyclotron.trends import _progress
+
+    rows = [
+        {"local_date": "2026-11-01", "watts": 300, "weight_kg": 75.0},
+        {"local_date": "2026-11-02", "watts": 250, "weight_kg": None},
+    ]
+    monkeypatch.setattr(
+        _progress.analysis, "best_efforts", lambda a, seconds, start, end: rows if seconds == 300 else []
+    )
+    monkeypatch.setattr(_progress.analysis, "bundle", lambda *a: (_ for _ in ()).throw(AssertionError("bundle read")))
+    out = _progress.vo2max_series(1, date(2026, 11, 5))
+    assert out[0]["value"] == round(16.6 + 8.87 * 4.0, 1) and out[0]["date"] == "2026-11-01"

@@ -336,7 +336,7 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
       the label), CP-model sustained and maximal efforts, matches, steady blocks with watts per beat, laps and steps;
       repeats into sets; base and suggested label; the breakdown line.
    8. **Climbs, terrain and timeline** (D2 5, annex C.7): climbs from ClimbPro when the file has it, else the app's own
-      by Garmin's rule (at least 500 m, average 3% or more, score over 1,500, Cat 4 to HC) on 3 m-smoothed altitude;
+      by D2's rule (at least 500 m, average 3% or more, score over 1,500, Cat 4 to HC) on 3 m-smoothed altitude;
       the timeline sections by v1's rules (20 m climbs, 10 m rises) with ClimbPro first; gradient, metres climbed and
       climb membership on each effort; power and HR by third (or by hour from 3 hours).
    9. **Aerobic efficiency and durability** (D2 6, 8): whole-ride EF and drift (v1) plus EF and decoupling per Power

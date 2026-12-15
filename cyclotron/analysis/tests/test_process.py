@@ -91,7 +91,7 @@ def test_a_new_ftp_in_the_past_reprocesses_from_its_day(add, athlete):
 def test_cp_from_rides_needs_all_three_durations(add, athlete):
     for seconds, watts in ((180, 400), (420, 330), (720, 300)):
         with platform.connect() as conn:
-            conn.execute("INSERT INTO analysis_best_efforts VALUES (9, 1, 0, '2026-01-01', ?, 0, ?, NULL, NULL)",
+            conn.execute("INSERT INTO analysis_best_efforts VALUES (9, 1, 0, '2026-01-01', ?, 0, ?, NULL, NULL, NULL)",
                          (seconds, watts))  # fmt: skip
     found = api.cp_from_rides(1, DAY)
     assert found["cp"] > 0 and [p["duration_s"] for p in found["points"]] == [180, 420, 720]
