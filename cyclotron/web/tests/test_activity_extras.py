@@ -56,3 +56,21 @@ def test_sets_use_the_subtype_name_and_a_dash_for_no_weight(signed_in):
 
 def test_rides_and_sessions_without_sets_have_no_sets_tab(signed_in):
     assert 'id="tab-sets"' not in signed_in.get(f"/activities/{_add('c3', fit_samples.ride())}").text
+
+
+# (g) Power, % FTP and heart rate on each climb
+def test_climbs_table_shows_power_ftp_and_hr(signed_in):
+    page = signed_in.get(f"/activities/{_add('g1', fit_samples.hilly_ride())}").text
+    assert "<td>160</td><td>64</td><td>146</td>" in page
+    assert (
+        '<th scope="col">Power<span class="th-unit">W</span></th><th scope="col">FTP<span class="th-unit">%</span></th>'
+        in page
+    )
+
+
+def test_a_climb_with_no_power_or_hr_has_blank_cells():
+    from cyclotron.web import _ride_tables
+
+    bundle = {"cycling": {"climbs": [{"start_s": 0, "end_s": 60, "gain_m": 10, "grade_pct": 5.0, "length_m": 200}]}}
+    (row,) = _ride_tables.efforts(bundle)["climbs"]
+    assert (row["power"], row["pct_ftp"], row["hr"]) == ("", "", "")

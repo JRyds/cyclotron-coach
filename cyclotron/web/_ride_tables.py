@@ -189,7 +189,9 @@ def efforts(bundle: dict | None) -> dict:
               for z in c.get("z2_blocks", [])]  # fmt: skip
     climbs = [{"start": clock(x["start_s"]), "time": clock(x["end_s"] - x["start_s"]), "gain": round(x["gain_m"]),
                "grade": x["grade_pct"], "length": dec(x["length_m"] / 1000, 1), "category": x.get("category") or "",
-               "source": x.get("source", "")} for x in c.get("climbs", [])]  # fmt: skip
+               "source": x.get("source", ""), "power": x.get("avg_power_w") or "",
+               "pct_ftp": x["pct_ftp"] if x.get("pct_ftp") is not None else "", "hr": x.get("avg_hr_bpm") or ""}
+              for x in c.get("climbs", [])]  # fmt: skip
     durability: dict = {}
     for d in c.get("durability", []):
         durability.setdefault(d["after_kj_per_kg"], {})[d["duration_s"]] = d["watts"]

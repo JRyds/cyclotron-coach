@@ -104,8 +104,8 @@
         <tbody>{% for z in ef.z2 %}<tr><th scope="row">{{ z.start }}</th><td>{{ z.time }}</td><td>{{ z.power }}</td><td>{{ z.hr }}</td><td>{{ z.ef }}</td><td>{{ z.decoupling }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
       {% if ef.climbs %}<h3>Climbs</h3>
       <div class="table-scroll wide" role="region" aria-label="Climbs" tabindex="0"><table>
-        <thead><tr><th scope="col">Start</th><th scope="col">Time</th><th scope="col">Length<span class="th-unit">km</span></th><th scope="col">Gain<span class="th-unit">m</span></th><th scope="col">Grade<span class="th-unit">%</span></th><th scope="col">Category</th><th scope="col">Found by</th></tr></thead>
-        <tbody>{% for x in ef.climbs %}<tr><th scope="row">{{ x.start }}</th><td>{{ x.time }}</td><td>{{ x.length }}</td><td>{{ x.gain }}</td><td>{{ x.grade }}</td><td>{{ x.category }}</td><td>{{ x.source }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+        <thead><tr><th scope="col">Start</th><th scope="col">Time</th><th scope="col">Length<span class="th-unit">km</span></th><th scope="col">Gain<span class="th-unit">m</span></th><th scope="col">Grade<span class="th-unit">%</span></th><th scope="col">Power<span class="th-unit">W</span></th><th scope="col">FTP<span class="th-unit">%</span></th><th scope="col">HR<span class="th-unit">bpm</span></th><th scope="col">Category</th><th scope="col">Found by</th></tr></thead>
+        <tbody>{% for x in ef.climbs %}<tr><th scope="row">{{ x.start }}</th><td>{{ x.time }}</td><td>{{ x.length }}</td><td>{{ x.gain }}</td><td>{{ x.grade }}</td><td>{{ x.power }}</td><td>{{ x.pct_ftp }}</td><td>{{ x.hr }}</td><td>{{ x.category }}</td><td>{{ x.source }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
       {% if ef.durability %}<h3 id="durability-heading">Durability</h3>
       <p class="text-label">Best 5 and 20 minute power after each amount of work per kg of body weight.</p>
       <div class="table-scroll wide" role="region" aria-labelledby="durability-heading" tabindex="0"><table>
