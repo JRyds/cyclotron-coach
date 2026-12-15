@@ -8,6 +8,7 @@ the project instructions and from how JP has asked the work to be run. When a ru
 2. End every reply with a clear next step: what JP does next, or that nothing is needed until X.
 3. Give feedback on JP's ideas rather than building them literally: say where an idea has a flaw and propose better.
 4. Never hand JP files to download or copy. Reports go in `docs/` and are committed and pushed; tell JP the path.
+5. Check the active model against the task: if JP is on a heavier or lighter tier than needed (Hydrogen for chat/quick checks, Neon Medium for normal builds/drafts, Carbon only if stuck or on complex audits), flag it in one line before starting so he can switch.
 
 ## Research and facts
 5. Research before writing. Every claim gets a source (v1 code, Garmin docs, a sports science source, a web page with
