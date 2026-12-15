@@ -8,6 +8,7 @@ from every second.
 import math
 
 from cyclotron.science import api as science
+from cyclotron.web import _ride_units as ride_units
 
 MAX_POINTS = 1500
 STOP_S = (
@@ -99,5 +100,6 @@ def build(streams: dict, weight_kg: float | None, indoor: bool) -> dict | None:
         )
         if fig:
             table.append(fig)
-    return {"data": data, "chips": chips, "figures": table, "has_distance": bool(dist), "has_map": data["route"] is not None,
+    switches = {"power": ride_units.switch("power", weight_kg, False) if "power" in raw else None, "hr": None}
+    return {"data": data, "chips": chips, "figures": table, "switches": switches, "has_distance": bool(dist), "has_map": data["route"] is not None,
             "stops": data["stops"], "stop_minutes": STOP_S // 60}  # fmt: skip

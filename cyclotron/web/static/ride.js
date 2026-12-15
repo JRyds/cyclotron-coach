@@ -1,5 +1,5 @@
 // Activity page: the ride chart (self-drawn SVG, as the Home charts are), the route map (Leaflet on free dark tiles,
-// no key), the power curve, the tabs and More stats. Data comes from #ride-data and #curve-data, already worked out
+// no key), the power curve, the tabs and More stats, and the unit switch (Power W | W/kg, as v1's activity.js). Data comes from #ride-data and #curve-data, already worked out
 // on the server. Without this script the Chart figures table and every tab's table still read.
 (function () {
   'use strict';
@@ -12,6 +12,16 @@
   const COLOUR = { elevation: 'var(--chart-elevation)', power: 'var(--chart-power)', hr: 'var(--chart-hr)', cadence: 'var(--chart-cadence)', speed: 'var(--chart-speed)' };
   const UNIT = { elevation: ['Elevation', 'm', 0], power: ['Power', 'W', 0], hr: ['Heart Rate', 'bpm', 0], cadence: ['Cadence', 'rpm', 0], speed: ['Speed', 'km/h', 1] };
 
+  // Unit switch (v1 activity.js): one state for the chart, Stats and Laps. W/kg swaps the figures that carry data-alt and the chart's pop-out.
+  const unit = { power: 'w', hr: 'bpm' };
+  function applySwitches() {
+    document.querySelectorAll('.sw[data-switch=power]').forEach(e => {
+      if (e.dataset.main === undefined) e.dataset.main = e.textContent;
+      e.textContent = unit.power === 'wkg' ? e.dataset.alt : e.dataset.main;
+    });
+    document.querySelectorAll('[data-unit-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.value === unit[g.dataset.unitSwitch]))));
+  }
   // ---------- tabs and More stats ----------
   function tabs() {
     const root = $('ride-tabs'); if (!root) return;
@@ -63,7 +73,9 @@
       return Array.from({ length: n }, (_, i) => i / Math.max(1, n - 1) * W);
     };
     let X = xs(), lines = {};
-    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : v); };
+    const wkg = () => unit.power === 'wkg' && data.weight;
+    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : key === 'power' && wkg() ? v / data.weight : v); };
+    const unitOf = k => k === 'power' && wkg() ? ['Power', 'W/kg', 2] : UNIT[k];
 
     function draw() {
       svg.replaceChildren(); X = xs(); lines = {};
@@ -103,7 +115,7 @@
       const head = document.createElement('b'); head.textContent = clock(i * data.step) + (data.km && data.km[i] !== null ? ' · ' + data.km[i].toFixed(1) + ' km' : ''); pop.appendChild(head);
       keys.filter(k => shown.has(k)).forEach(k => {
         const v = value(k, i); if (v === null) return;
-        const s = document.createElement('span'); s.textContent = UNIT[k][0] + ' ' + v.toFixed(UNIT[k][2]) + ' ' + UNIT[k][1]; pop.appendChild(s);
+        const s = document.createElement('span'); const u = unitOf(k); s.textContent = u[0] + ' ' + v.toFixed(u[2]) + ' ' + u[1]; pop.appendChild(s);
       });
       const stop = data.stops.find(s => i >= s.at && i * data.step <= s.at * data.step + s.seconds);
       if (stop) { const s = document.createElement('span'); s.className = 'stop'; s.textContent = 'Stopped ' + Math.round(stop.seconds / 60) + ' min'; pop.appendChild(s); }
@@ -134,6 +146,11 @@
     const ax = chips.querySelector('[data-axis]');
     if (ax) ax.addEventListener('click', () => { byDistance = ax.getAttribute('aria-pressed') !== 'true'; ax.setAttribute('aria-pressed', String(byDistance)); draw(); });
     seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { smooth = Number(b.dataset.value); press(); draw(); }));
+    document.querySelectorAll('[data-unit-switch]').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button[data-value]'); if (!b || b.disabled) return;
+      unit[g.dataset.unitSwitch] = b.dataset.value; applySwitches(); draw();
+    }));
+    applySwitches();
     draw();
   }
 

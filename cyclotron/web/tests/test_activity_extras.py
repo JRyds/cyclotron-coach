@@ -1,9 +1,11 @@
 """The seven Activity page extras (docs/gemini/task-activity-page-extras.md), one test group per item."""
 
 import re
+from datetime import date
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
+from cyclotron.athletes import api as athletes
 from cyclotron.platform import api as platform
 from tests import fit_samples
 
@@ -116,3 +118,31 @@ def test_efforts_page_has_the_new_columns(signed_in):
     power = [120] * 600 + [280] * 600 + [120] * 600  # a 10 minute effort above the FTP of 250 W
     page = signed_in.get(f"/activities/{_add('f1', fit_samples.ride_from(power, [140] * 1800))}").text
     assert 'aria-label="Efforts"' in page and "kJ/kg before" in page and "Work before" in page
+
+
+# (a) Watts-per-kg switch
+def test_w_per_kg_is_on_when_there_is_a_weight_and_figures_carry_both_units(signed_in):
+    athletes.add_value(1, "weight", 72.0, "weigh_in", date(2026, 1, 1))
+    page = signed_in.get(f"/activities/{_add('a1', fit_samples.ride())}").text
+    assert 'data-value="wkg">W/kg</button>' in page and "No weight from Garmin" not in page
+    assert re.search(
+        r'<span class="sw" data-switch="power" data-alt="\d\.\d\d W/kg">\d+ W</span>', page
+    )  # a Stats figure
+    assert re.search(r'<span class="sw" data-switch="power" data-alt="\d\.\d\d">\d+</span>', page)  # the headline NP
+    assert 'data-switch="power" data-alt="W/kg">W</span>' in page  # its unit
+
+
+def test_before_the_first_weigh_in_the_switch_stays_and_says_no_weight(signed_in):
+    page = signed_in.get(f"/activities/{_add('a2', fit_samples.ride())}").text
+    assert 'data-value="wkg" disabled>W/kg</button>' in page and "No weight from Garmin" in page
+    assert 'data-switch="power"' not in page.split('id="ride-tabs"')[0].replace(
+        'data-unit-switch="power"', ""
+    )  # no W/kg figures
+
+
+def test_w_per_kg_follows_the_weight_on_the_ride_day(signed_in):
+    athletes.add_value(1, "weight", 80.0, "weigh_in", date(2026, 1, 1))
+    athletes.add_value(1, "weight", 70.0, "weigh_in", date(2026, 2, 1))  # after the ride: not used
+    page = signed_in.get(f"/activities/{_add('a3', fit_samples.ride())}").text
+    best20 = re.search(r'data-alt="([\d.]+) W/kg">(\d+) W</span></dd>', page)
+    assert best20 and abs(float(best20.group(1)) - int(best20.group(2)) / 80.0) < 0.006

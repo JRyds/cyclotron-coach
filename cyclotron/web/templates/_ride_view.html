@@ -2,6 +2,13 @@
    Power curve, Efforts and Laps tabs. ride.js draws the map and chart from #ride-data; without it the Chart figures
    table and the tabs' tables still read. Everything here is already stored, nothing is worked out in the page. #}
 {% set ch = ride.chart %}
+{% macro unit_switch(sw, name) -%}
+{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W and W/kg (off, with its reason, until Garmin has a weight). -#}
+<div class="segmented" role="group" {% if name.startswith('c-') %}aria-labelledby="{{ name }}"{% else %}aria-label="{{ name }}"{% endif %} data-unit-switch="{{ sw.kind }}">
+{%- if sw.kind == 'power' -%}<button type="button" aria-pressed="true" data-value="w">W</button><button type="button" aria-pressed="false" data-value="wkg"{% if not sw.weight %} disabled{% endif %}>W/kg</button>
+{%- else -%}<button type="button" aria-pressed="true" data-value="bpm">bpm</button>{%- endif -%}
+</div>{% if sw.kind == 'power' and not sw.weight %}<span class="text-label">{{ sw.no_weight }}</span>{% endif %}
+{%- endmacro %}
 {% if ch and ch.has_map %}
 <section class="panel map-panel" aria-labelledby="map-heading">
   <h2 id="map-heading" class="visually-hidden">Map</h2>
@@ -27,7 +34,10 @@
     <span class="visually-hidden">Dashed lines are each line's average. Move along the chart, or focus it and use the left and right arrow keys, to see the values at each point.</span></p>
   <details class="chart-settings" id="chart-controls" hidden>
     <summary class="text-body">Chart settings</summary>
-    <div class="controls"><div class="control wide"><span class="text-title" id="c-smoothing">Smoothing</span>
+    <div class="controls">
+      {% if ch.switches.power %}<div class="control"><span class="text-title" id="c-power">Power</span>{{ unit_switch(ch.switches.power, 'c-power') }}</div>{% endif %}
+      {% if ch.switches.hr %}<div class="control"><span class="text-title" id="c-hr">Heart rate</span>{{ unit_switch(ch.switches.hr, 'c-hr') }}</div>{% endif %}
+      <div class="control wide"><span class="text-title" id="c-smoothing">Smoothing</span>
       <div class="segmented" role="group" aria-labelledby="c-smoothing" data-smoothing>
         {%- for value, name in [(3, '3 s'), (10, '10 s'), (30, '30 s'), (60, '1 min'), (300, '5 min')] -%}
         <button type="button" aria-pressed="false" data-value="{{ value }}">{{ name }}</button>
@@ -57,6 +67,7 @@
     <h2 class="tab-heading">{{ name }}</h2>
     {% if key == 'stats' %}
       {% macro block(g) %}<section class="stat-block"><h3>{{ g.title }}</h3>
+        {% if g.title == 'Power' and ch and ch.switches.power %}{{ unit_switch(ch.switches.power, 'Power units') }}{% elif g.title == 'Heart Rate' and ch and ch.switches.hr %}{{ unit_switch(ch.switches.hr, 'Heart rate units') }}{% endif %}
         <dl class="stat-figs">{% for label, text in g.figures %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl></section>{% endmacro %}
       {% if ride.execution %}<div class="stat-cols"><section class="stat-block"><h3>{{ ride.execution.title }}</h3><dl class="stat-figs"><div><dt>{{ ride.execution.label }}</dt><dd>{{ ride.execution.text }}</dd></div></dl></section></div>{% endif %}
       <div class="stat-cols">{% for g in ride.stats %}{{ block(g) }}{% endfor %}</div>
