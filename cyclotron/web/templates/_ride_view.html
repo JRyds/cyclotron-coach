@@ -1,0 +1,121 @@
+{# The Activity page below the coach notes (v1's activity_page.html, adapted): route map, chart, then the Stats, Zones,
+   Power curve, Efforts and Laps tabs. ride.js draws the map and chart from #ride-data; without it the Chart figures
+   table and the tabs' tables still read. Everything here is already stored, nothing is worked out in the page. #}
+{% set ch = ride.chart %}
+{% if ch and ch.has_map %}
+<section class="panel map-panel" aria-labelledby="map-heading">
+  <h2 id="map-heading" class="visually-hidden">Map</h2>
+  <div id="route-map" class="route-map" role="region" aria-label="Map of the route"></div>
+  <p class="text-label map-key"><span aria-hidden="true">Start green · finish red-orange · white dot: chart cursor{% if ch.stops %} · gold: stops{% endif %}</span>
+    <span class="visually-hidden">The route from the ride's GPS: start green, finish red-orange. The white dot follows the chart's cursor.{% if ch.stops %} Gold dots mark stops of {{ ch.stop_minutes }} minutes or more.{% endif %}</span></p>
+</section>
+{% endif %}
+{% if ch %}
+<section class="panel ride-view" aria-labelledby="chart-heading">
+  <h2 id="chart-heading" class="gcard-title">{{ card_icon('load') }}Chart</h2>
+  <div class="chips" role="group" aria-label="Lines shown" id="chart-lines" hidden>
+    {% for c in ch.chips %}<button type="button" class="chip {{ c.css }}" aria-pressed="{{ 'true' if c.on else 'false' }}" data-line="{{ c.key }}">{{ c.label }}</button>{% endfor %}
+    {%- if ch.has_distance %}<button type="button" class="chip axis" aria-pressed="false" data-axis>By distance</button>{% endif %}
+  </div>
+  <div class="ride-chart-box" id="ride-chart-box" style="position: relative">
+    <svg class="chart-svg" id="ride-chart" role="img" preserveAspectRatio="none" viewBox="0 0 600 200" style="height: 100%"
+         aria-label="Chart of {{ ch.chips | map(attribute='label') | join(', ') | lower }} through the ride. The figures are in Chart figures."></svg>
+    <div class="chart-popout" id="chart-popout" hidden></div>
+  </div>
+  <div class="axis-labels" id="chart-axis" aria-hidden="true"></div>
+  <p class="text-label" id="chart-help" hidden><span aria-hidden="true">Dashed: average</span>
+    <span class="visually-hidden">Dashed lines are each line's average. Move along the chart, or focus it and use the left and right arrow keys, to see the values at each point.</span></p>
+  <details class="chart-settings" id="chart-controls" hidden>
+    <summary class="text-body">Chart settings</summary>
+    <div class="controls"><div class="control wide"><span class="text-title" id="c-smoothing">Smoothing</span>
+      <div class="segmented" role="group" aria-labelledby="c-smoothing" data-smoothing>
+        {%- for value, name in [(3, '3 s'), (10, '10 s'), (30, '30 s'), (60, '1 min'), (300, '5 min')] -%}
+        <button type="button" aria-pressed="false" data-value="{{ value }}">{{ name }}</button>
+        {%- endfor -%}
+      </div></div></div>
+  </details>
+  <details class="chart-words">
+    <summary class="text-body">Chart figures</summary>
+    <div class="table-scroll" role="region" aria-label="Chart figures" tabindex="0">
+    <table class="chart-figures">
+      <thead><tr><th scope="col">Line</th><th scope="col">Average</th><th scope="col">Lowest</th><th scope="col">Highest</th><th scope="col">At</th></tr></thead>
+      <tbody>{% for f in ch.figures %}<tr><th scope="row">{{ f.label }}</th><td>{{ f.average }}</td><td>{{ f.lowest or '' }}</td><td>{{ f.highest }}</td><td>{{ f.at }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% if ch.stops %}<p class="text-label">Stops of {{ ch.stop_minutes }} minutes or more: {% for s in ch.stops %}{{ (s.at * ch.data.step) | duration }} ({{ (s.seconds // 60) }} min){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  </details>
+</section>
+{% endif %}
+
+{% if ride.tabs %}
+<div class="tabs" id="ride-tabs">
+  <div class="tablist" role="tablist" aria-label="Ride details" hidden>
+    {% for key, name in ride.tabs %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}">{{ name }}</button>{% endfor %}
+  </div>
+  {% for key, name in ride.tabs %}
+  <section class="tabpanel" id="panel-{{ key }}" role="tabpanel" aria-labelledby="tab-{{ key }}" tabindex="0">
+    <h2 class="tab-heading">{{ name }}</h2>
+    {% if key == 'stats' %}
+      {% macro block(g) %}<section class="stat-block"><h3>{{ g.title }}</h3>
+        <dl class="stat-figs">{% for label, text in g.figures %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl></section>{% endmacro %}
+      <div class="stat-cols">{% for g in ride.stats %}{{ block(g) }}{% endfor %}</div>
+      {% if ride.more_stats %}
+      <div class="section-head stat-more"><button type="button" class="section-toggle" aria-expanded="false" aria-controls="more-stats" data-more>More stats</button></div>
+      <div class="stat-cols" id="more-stats" hidden>{% for g in ride.more_stats %}{{ block(g) }}{% endfor %}</div>
+      {% endif %}
+
+    {% elif key == 'zones' %}
+      {% macro zone_list(rows, label) %}<div class="zone-list" role="list" aria-label="{{ label }}">{% for z in rows %}
+        <div class="zone {{ z.css }}" role="listitem"><p class="zone-head"><span class="zone-name">{{ z.name }}</span> <span class="zone-range">{{ z.range }} · {{ z.band }}</span></p>
+          <span class="zone-bar" aria-hidden="true"><span style="width: {{ z.width }}%"></span></span>
+          <span class="zone-time">{{ z.time }}</span><span class="zone-pct">{{ z.pct }}%</span></div>{% endfor %}</div>{% endmacro %}
+      {% if ride.hr_zones %}<h3>Heart rate</h3>{{ zone_list(ride.hr_zones, 'Time in heart rate zones') }}
+        <p class="text-label">From your max HR of {{ ride.used.max_hr }} bpm on the day of the ride.</p>{% endif %}
+      {% if ride.power_zones %}<h3>Power</h3>{{ zone_list(ride.power_zones, 'Time in power zones') }}
+        <p class="text-label">From your FTP of {{ ride.used.ftp }} W on the day of the ride.</p>{% endif %}
+
+    {% elif key == 'curve' %}
+      {% if ride.compare %}<div class="controls"><div class="control"><label for="curve-compare">Compare with</label>
+        <select id="curve-compare"><option value="">This ride only</option>{% for k, label in ride.compare.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div></div>{% endif %}
+      <div class="curve-box" style="position: relative"><svg class="chart-svg" id="curve-chart" role="img" preserveAspectRatio="none" viewBox="0 0 600 200" style="height: 100%"
+        aria-label="Best power for each duration, from {{ ride.curve[0].duration }} to {{ ride.curve[-1].duration }}: {{ ride.curve[0].watts }} W down to {{ ride.curve[-1].watts }} W. The numbers are in the table below."></svg></div>
+      <div class="axis-labels" id="curve-axis" aria-hidden="true"></div>
+      <p class="text-label" id="curve-key" hidden></p>
+      <details><summary class="text-body">Best power as a table</summary>
+        <div class="table-scroll wide" role="region" aria-label="Best power for each duration" tabindex="0"><table>
+          <thead><tr><th scope="col">Duration</th><th scope="col">Best power<span class="th-unit">W</span></th>{% if ride.curve[0].wkg %}<th scope="col">Best power<span class="th-unit">W/kg</span></th>{% endif %}
+            {%- for k, label in ride.compare.items() %}<th scope="col">{{ label }}<span class="th-unit">W</span></th>{% endfor %}</tr></thead>
+          <tbody>{% for c in ride.curve %}<tr><th scope="row">{{ c.duration }}</th><td>{{ c.watts }}</td>{% if c.wkg %}<td>{{ c.wkg }}</td>{% endif %}
+            {%- for k in ride.compare %}<td>{{ c.compare[k] or '' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+      </details>
+      <script type="application/json" id="curve-data">{{ {'curve': ride.curve, 'compare': ride.compare} | tojson }}</script>
+
+    {% elif key == 'efforts' %}
+      {% set ef = ride.efforts %}
+      {% if ef.breakdown %}<p class="text-body">{{ ef.breakdown }}</p>{% endif %}
+      {% if ef.list %}<h3>Efforts</h3>
+      <div class="table-scroll wide" role="region" aria-label="Efforts" tabindex="0"><table data-sortable>
+        <thead><tr><th scope="col" data-sort-default>Start</th><th scope="col" data-sort-type="text">Effort</th><th scope="col">Time</th><th scope="col">Power<span class="th-unit">W</span></th><th scope="col">FTP<span class="th-unit">%</span></th><th scope="col">HR<span class="th-unit">bpm</span></th><th scope="col">Work before<span class="th-unit">kJ</span></th></tr></thead>
+        <tbody>{% for e in ef.list %}<tr><th scope="row" data-sort="{{ e.start_s }}">{{ e.start }}</th><td data-sort="{{ e.kind }}">{{ e.kind }}</td><td data-sort="{{ e.duration_s }}">{{ e.duration }}</td><td data-sort="{{ e.power }}">{{ e.power }}</td><td data-sort="{{ e.pct_ftp }}">{{ e.pct_ftp }}</td><td data-sort="{{ e.hr or '' }}">{{ e.hr or '' }}</td><td data-sort="{{ e.kj }}">{{ e.kj }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      {% if ef.z2 %}<h3>Steady Z2 blocks</h3>
+      <div class="table-scroll wide" role="region" aria-label="Steady Z2 blocks" tabindex="0"><table>
+        <thead><tr><th scope="col">Start</th><th scope="col">Time</th><th scope="col">Power<span class="th-unit">W</span></th><th scope="col">HR<span class="th-unit">bpm</span></th><th scope="col">EF</th><th scope="col">Decoupling<span class="th-unit">%</span></th></tr></thead>
+        <tbody>{% for z in ef.z2 %}<tr><th scope="row">{{ z.start }}</th><td>{{ z.time }}</td><td>{{ z.power }}</td><td>{{ z.hr }}</td><td>{{ z.ef }}</td><td>{{ z.decoupling }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      {% if ef.climbs %}<h3>Climbs</h3>
+      <div class="table-scroll wide" role="region" aria-label="Climbs" tabindex="0"><table>
+        <thead><tr><th scope="col">Start</th><th scope="col">Time</th><th scope="col">Length<span class="th-unit">km</span></th><th scope="col">Gain<span class="th-unit">m</span></th><th scope="col">Grade<span class="th-unit">%</span></th><th scope="col">Category</th><th scope="col">Found by</th></tr></thead>
+        <tbody>{% for x in ef.climbs %}<tr><th scope="row">{{ x.start }}</th><td>{{ x.time }}</td><td>{{ x.length }}</td><td>{{ x.gain }}</td><td>{{ x.grade }}</td><td>{{ x.category }}</td><td>{{ x.source }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+      {% if ef.durability %}<h3 id="durability-heading">Durability</h3>
+      <p class="text-label">Best 5 and 20 minute power after each amount of work per kg of body weight.</p>
+      <div class="table-scroll wide" role="region" aria-labelledby="durability-heading" tabindex="0"><table>
+        <thead><tr><th scope="col">After<span class="th-unit">kJ/kg</span></th><th scope="col">5 min<span class="th-unit">W</span></th><th scope="col">20 min<span class="th-unit">W</span></th></tr></thead>
+        <tbody>{% for kj, b in ef.durability.items() %}<tr><th scope="row">{{ kj }}</th><td>{{ b.get(300, '') }}</td><td>{{ b.get(1200, '') }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+
+    {% elif key == 'laps' %}
+      <div class="table-scroll wide" role="region" aria-labelledby="tab-laps" tabindex="0"><table>
+        <thead><tr><th scope="col">{{ ride.laps.kind }}</th>{% for label, unit in ride.laps.columns %}<th scope="col">{{ label }}{% if unit %}<span class="th-unit">{{ unit }}</span>{% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in ride.laps.rows %}<tr><th scope="row">{{ loop.index }}</th>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endif %}

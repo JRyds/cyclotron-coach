@@ -2,12 +2,15 @@
 Edge didn't record them,
 notes, Get coaching, the coach's questions, the note and the conversation, with What the coach saw."""
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.coach import api as coach
-from cyclotron.web import _rows
+from cyclotron.dataprofile import api as dataprofile
+from cyclotron.web import _ride_chart, _ride_tables, _rows
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -51,6 +54,43 @@ def _item(me: dict, activity_id: int) -> dict:
     return item
 
 
+COMPARE = {"6w": "6 weeks", "90d": "90 days", "all": "All time"}
+
+
+def ride_view(athlete_id: int, item: dict) -> dict:
+    """What the page shows besides coaching: header figures, map and chart, and the Stats, Zones, Power curve,
+    Efforts and Laps tabs. Only what is already stored; a tab with nothing to show is left out."""
+    found = analysis.bundle(athlete_id, item["id"])
+    bundle = found[0] if found else None
+    part = (item.get("parts") or [None])[0]
+    indoor = bool(item.get("indoor"))
+    weight = ((bundle or {}).get("cycling") or {}).get("weight_used_kg")
+    chart = _ride_chart.build(activities.streams(athlete_id, item["id"]), weight, indoor) if bundle else None
+    given = item.get("input") or {}
+    shown = {**item, "food_kj": activities.food_kj(item.get("food_kcal")),
+             "input": {**given, "feel_name": dict(activities.FEEL_CHOICES).get(given.get("feel"))}}  # fmt: skip
+    main, more = _ride_tables.stats(shown, bundle)
+    hr_zones, power_zones = _ride_tables.zones(bundle)
+    earlier = {}
+    if bundle and bundle.get("cycling") and bundle["cycling"].get("best_power"):
+        records = dataprofile.as_of(athlete_id, date.fromisoformat(item["local_date"])).get("records") or {}
+        earlier = {k: records[k] for k in COMPARE if records.get(k)}
+    curve = _ride_tables.curve(bundle, weight, earlier)
+    efforts = _ride_tables.efforts(bundle)
+    laps = _ride_tables.laps(part)
+    has_efforts = bool(
+        efforts["list"] or efforts["z2"] or efforts["climbs"] or efforts["durability"] or efforts["breakdown"]
+    )
+    tabs = [(k, name) for k, name, show in (
+        ("stats", "Stats", bool(main)), ("zones", "Zones", bool(hr_zones or power_zones)),
+        ("curve", "Power curve", bool(curve)), ("efforts", "Efforts", has_efforts),
+        ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"]))) if show]  # fmt: skip
+    return {"header": _ride_tables.header(item, bundle), "chart": chart, "tabs": tabs, "stats": main, "more_stats": more,
+            "hr_zones": hr_zones, "power_zones": power_zones, "curve": curve, "compare": {k: COMPARE[k] for k in earlier},
+            "efforts": efforts, "laps": laps, "devices": _ride_tables.devices(bundle),
+            "used": (bundle or {}).get("values_used") or {}, "zone_note": bundle is not None}  # fmt: skip
+
+
 @router.get("/activities/{activity_id}")
 def activity_page(request: Request, activity_id: int):
     me = need_user(request)
@@ -67,7 +107,7 @@ def activity_page(request: Request, activity_id: int):
                   why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
                   intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],
                   hint=hint, hint_name=dict((k, n) for k, n, _ in activities.INTENTS).get(hint, "").lower(),
-                  feel_choices=activities.FEEL_CHOICES, connect=CONNECT, note_max=activities.CHECK_NOTE_MAX)  # fmt: skip
+                  feel_choices=activities.FEEL_CHOICES, ride=ride_view(me["id"], item), connect=CONNECT, note_max=activities.CHECK_NOTE_MAX)  # fmt: skip
 
 
 @router.post("/activities/{activity_id}/input")
