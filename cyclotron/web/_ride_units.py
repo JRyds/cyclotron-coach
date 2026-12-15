@@ -38,6 +38,26 @@ def unit(weight: float | None):
     return swap("W", "W/kg" if weight else None)
 
 
-def switch(kind: str, weight: float | None, zones: bool) -> dict:
-    """What a unit switch offers: W/kg only when there is a weight, Zones when the zone limits are known."""
-    return {"kind": kind, "weight": bool(weight), "zones": zones, "no_weight": NO_WEIGHT}
+def pct_max(bpm, max_hr: int | None) -> str | None:
+    return science.dec(bpm / max_hr * 100, 0) if bpm is not None and max_hr else None
+
+
+def hr_text(bpm, max_hr: int | None):
+    """ "140 bpm", switchable to "76% of max" (the max HR in force on the ride day)."""
+    if bpm is None:
+        return None
+    return swap(f"{science.dec(bpm, 0)} bpm", f"{pct_max(bpm, max_hr)}% of max" if max_hr else None, "hr")
+
+
+def hr_number(bpm, max_hr: int | None, text: str):
+    return swap(text, pct_max(bpm, max_hr), "hr")
+
+
+def hr_unit(max_hr: int | None):
+    return swap("bpm", "% of max" if max_hr else None, "hr")
+
+
+def switch(kind: str, weight: float | None, zones: bool, pct: bool = False) -> dict:
+    """What a unit switch offers: W/kg only when there is a weight, % max when there is a max HR, Zones when the
+    zone limits are known."""
+    return {"kind": kind, "weight": bool(weight), "zones": zones, "pct": pct, "no_weight": NO_WEIGHT}

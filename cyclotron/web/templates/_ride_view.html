@@ -3,10 +3,10 @@
    table and the tabs' tables still read. Everything here is already stored, nothing is worked out in the page. #}
 {% set ch = ride.chart %}
 {% macro unit_switch(sw, name) -%}
-{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W, W/kg (off, with its reason, until Garmin has a weight) and Zones; heart rate is bpm and Zones. -#}
+{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W, W/kg (off, with its reason, until Garmin has a weight) and Zones; heart rate is bpm, % max and Zones. -#}
 <div class="segmented" role="group" {% if name.startswith('c-') %}aria-labelledby="{{ name }}"{% else %}aria-label="{{ name }}"{% endif %} data-unit-switch="{{ sw.kind }}">
 {%- if sw.kind == 'power' -%}<button type="button" aria-pressed="true" data-value="w">W</button><button type="button" aria-pressed="false" data-value="wkg"{% if not sw.weight %} disabled{% endif %}>W/kg</button>
-{%- else -%}<button type="button" aria-pressed="true" data-value="bpm">bpm</button>{%- endif -%}
+{%- else -%}<button type="button" aria-pressed="true" data-value="bpm">bpm</button>{% if sw.pct %}<button type="button" aria-pressed="false" data-value="pct">% max</button>{% endif %}{%- endif -%}
 {%- if sw.zones %}<button type="button" aria-pressed="false" data-value="zones">Zones</button>{% endif -%}
 </div>{% if sw.kind == 'power' and not sw.weight %}<span class="text-label">{{ sw.no_weight }}</span>{% endif %}
 {%- endmacro %}

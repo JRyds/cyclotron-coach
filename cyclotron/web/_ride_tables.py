@@ -42,7 +42,8 @@ def header(item: dict, bundle: dict | None) -> list[tuple[str, str, str]]:
         out.append(("Total Ascent", dec(item["ascent_m"], 0), "m"))
     avg_hr = ((bundle or {}).get("session") or {}).get("avg_heart_rate_bpm")
     if avg_hr and item["sport"] not in ("cycling", "running", "walking", "hiking"):
-        out.append(("Avg HR", str(round(avg_hr)), "bpm"))
+        max_hr = ((bundle or {}).get("hr") or {}).get("max_hr_used_bpm")
+        out.append(("Avg HR", units.hr_number(avg_hr, max_hr, str(round(avg_hr))), units.hr_unit(max_hr)))
     cycling = (bundle or {}).get("cycling") or {}
     np_w = cycling.get("np_w")
     if np_w:
@@ -59,6 +60,8 @@ def stats(item: dict, bundle: dict | None) -> tuple[list, list]:
     best = {b["duration_s"]: b["watts"] for b in c.get("best_power", [])}
     energy = c.get("energy") or {}
     weight = c.get("weight_used_kg")  # dated weight on the ride day: W/kg alternatives, none without a weigh-in
+    max_hr = hr.get("max_hr_used_bpm")  # the max HR in force on the ride day: the % of max alternative
+    bpm = lambda label, v: (label, units.hr_text(v, max_hr)) if v is not None else None  # noqa: E731
     watts = lambda label, w: (label, units.watts_text(w, weight)) if w is not None else None  # noqa: E731
     balance = dataprofile.lr_balance(s.get("left_right_balance")) if c else None  # blank when not recorded (v1)
     main = [
@@ -80,8 +83,8 @@ def stats(item: dict, bundle: dict | None) -> tuple[list, list]:
         _group(
             "Heart Rate",
             [
-                _fig("Avg HR", s.get("avg_heart_rate_bpm"), "bpm"),
-                _fig("Max HR", s.get("max_heart_rate_bpm"), "bpm"),
+                bpm("Avg HR", s.get("avg_heart_rate_bpm")),
+                bpm("Max HR", s.get("max_heart_rate_bpm")),
                 _fig("5 s Peak HR", hr.get("max_hr_5s_bpm"), "bpm"),
             ],
         ),
@@ -211,24 +214,25 @@ def laps(part: dict | None, item: dict, bundle: dict | None) -> dict:
     is only one lap, which it would repeat."""
     rows = []
     weight = ((bundle or {}).get("cycling") or {}).get("weight_used_kg")
+    max_hr = ((bundle or {}).get("hr") or {}).get("max_hr_used_bpm")
     for lap in (part or {}).get("laps_json") or []:
         t, d = lap.get("total_timer_time_s"), lap.get("total_distance_m")
         speed = lap.get("avg_speed_mps") or lap.get("enhanced_avg_speed_mps") or (d / t if d and t else None)
         rows.append([clock(t) if t else "", dec(d / 1000, 2) if d else "", dec(speed * 3.6, 1) if speed else "",
                      units.number(lap["avg_power_w"], weight, str(lap["avg_power_w"])) if lap.get("avg_power_w") else "",
-                     str(lap["avg_heart_rate_bpm"]) if lap.get("avg_heart_rate_bpm") else ""])  # fmt: skip
+                     units.hr_number(lap["avg_heart_rate_bpm"], max_hr, str(lap["avg_heart_rate_bpm"])) if lap.get("avg_heart_rate_bpm") else ""])  # fmt: skip
     s = (bundle or {}).get("session") or {}
     total = [clock(item["timer_s"]) if item.get("timer_s") else "",
              dec(item["distance_m"] / 1000, 2) if item.get("distance_m") else "",
              dec(item["distance_m"] / item["timer_s"] * 3.6, 1) if item.get("distance_m") and item.get("timer_s") else "",
              units.number(s["avg_power_w"], weight, str(s["avg_power_w"])) if s.get("avg_power_w") else "",
-             str(s["avg_heart_rate_bpm"]) if s.get("avg_heart_rate_bpm") else ""]  # fmt: skip
+             units.hr_number(s["avg_heart_rate_bpm"], max_hr, str(s["avg_heart_rate_bpm"])) if s.get("avg_heart_rate_bpm") else ""]  # fmt: skip
     cols = [
         ("Time", ""),
         ("Distance", "km"),
         ("Avg Speed", "km/h"),
         ("Avg Power", units.unit(weight)),
-        ("Avg HR", "bpm"),
+        ("Avg HR", units.hr_unit(max_hr)),
     ]
     keep = [i for i in range(len(cols)) if any(r[i] for r in rows)]
     return {"rows": [[r[i] for i in keep] for r in rows], "columns": [cols[i] for i in keep],

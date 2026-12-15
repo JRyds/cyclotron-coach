@@ -17,9 +17,10 @@
   // values stay in the main unit. W/kg swaps the figures that carry data-alt and the chart's pop-out.
   const unit = { power: 'w', hr: 'bpm' };
   function applySwitches() {
-    document.querySelectorAll('.sw[data-switch=power]').forEach(e => {
+    document.querySelectorAll('.sw[data-switch]').forEach(e => {
       if (e.dataset.main === undefined) e.dataset.main = e.textContent;
-      e.textContent = unit.power === 'wkg' ? e.dataset.alt : e.dataset.main;
+      const k = e.dataset.switch;
+      e.textContent = (k === 'power' && unit.power === 'wkg') || (k === 'hr' && unit.hr === 'pct') ? e.dataset.alt : e.dataset.main;
     });
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.value === unit[g.dataset.unitSwitch]))));
@@ -90,8 +91,9 @@
     };
     let X = xs(), lines = {};
     const wkg = () => unit.power === 'wkg' && data.weight;
-    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : key === 'power' && wkg() ? v / data.weight : v); };
-    const unitOf = k => k === 'power' && wkg() ? ['Power', 'W/kg', 2] : UNIT[k];
+    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : key === 'power' && wkg() ? v / data.weight : key === 'hr' && pct() ? v * 100 / data.max_hr : v); };
+    const pct = () => unit.hr === 'pct' && data.max_hr;
+    const unitOf = k => k === 'power' && wkg() ? ['Power', 'W/kg', 2] : k === 'hr' && pct() ? ['Heart Rate', '% of max', 0] : UNIT[k];
     const zoned = k => (k === 'power' || k === 'hr') && unit[k] === 'zones' && !!(k === 'power' ? data.power_starts : data.hr_floors);
     const routeKey = () => (zoned('power') && lines.power && shown.has('power') ? 'power' : zoned('hr') && lines.hr && shown.has('hr') ? 'hr' : null);
 

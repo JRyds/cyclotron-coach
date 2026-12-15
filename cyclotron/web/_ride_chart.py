@@ -88,7 +88,7 @@ def build(
                    for i in range(0, n, step)] if dist else None,
             "stops": _stops(raw.get("speed"), raw.get("power"), step), "route": None,
             "power_starts": science.power_starts(ftp) if ftp and "power" in raw else None,
-            "hr_floors": science.hr_floors(max_hr) if max_hr and "hr" in raw else None}  # fmt: skip
+            "hr_floors": science.hr_floors(max_hr) if max_hr and "hr" in raw else None, "max_hr": max_hr}  # fmt: skip
     lat, lon = _col(streams, "position_lat_semicircles"), _col(streams, "position_long_semicircles")
     if lat and lon and not indoor:
         route = [[round(a * SEMI, 5), round(b * SEMI, 5)] if a is not None and b is not None else None
@@ -107,7 +107,7 @@ def build(
             table.append(fig)
     switches = {
         "power": ride_units.switch("power", weight_kg, bool(data["power_starts"])) if "power" in raw else None,
-        "hr": ride_units.switch("hr", None, True) if data["hr_floors"] else None,
+        "hr": ride_units.switch("hr", None, True, True) if data["hr_floors"] else None,
     }
     return {"data": data, "chips": chips, "figures": table, "switches": switches, "has_distance": bool(dist), "has_map": data["route"] is not None,
             "stops": data["stops"], "stop_minutes": STOP_S // 60}  # fmt: skip

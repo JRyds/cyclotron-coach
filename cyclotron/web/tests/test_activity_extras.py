@@ -182,6 +182,7 @@ def test_no_zones_option_without_an_ftp_or_max_hr():
         "kind": "power",
         "weight": True,
         "zones": True,
+        "pct": False,
         "no_weight": "No weight from Garmin",
     }
     assert with_both["switches"]["hr"]["zones"] is True
@@ -194,3 +195,38 @@ def test_bodyweight_is_only_for_catalogue_exercises_with_no_load():
     assert not _ride_sets.is_bodyweight(None, None) and not _ride_sets.is_bodyweight("bench_press", None)
     part = {"sets_json": [{"set_type": 1, "category": 0, "weight_kg": 0.0, "repetitions": 5, "duration_s": 30}]}
     assert _ride_sets.build(part)["sets"][0]["weight"] == "–"  # bench press with no load is not bodyweight
+
+
+# Heart rate % of max switch (JP, 15 Dec: Gemini's draft section 3)
+def test_heart_rate_figures_carry_percent_of_the_max_hr_in_force(signed_in):
+    page = signed_in.get(f"/activities/{_add('h1', fit_samples.ride())}").text
+    assert 'data-value="pct">% max</button>' in page
+    assert re.search(r'<span class="sw" data-switch="hr" data-alt="\d+% of max">\d+ bpm</span>', page)  # Stats Avg HR
+    avg = re.search(r'data-alt="(\d+)% of max">(\d+) bpm</span>', page)
+    assert int(avg.group(1)) == round(int(avg.group(2)) / 185 * 100)  # the max HR of 185 set at sign-up
+
+
+def test_no_percent_option_or_alt_without_a_max_hr():
+    from cyclotron.web import _ride_tables, _ride_units
+
+    assert _ride_units.hr_text(140, None) == "140 bpm" and _ride_units.hr_unit(None) == "bpm"
+    assert _ride_units.hr_text(None, 185) is None
+    bundle = {"session": {"avg_heart_rate_bpm": 140}, "hr": {}, "cycling": {}}
+    (group,) = [g for g in _ride_tables.stats({"sport": "cycling"}, bundle)[0] if g["title"] == "Heart Rate"]
+    assert group["figures"][0] == ("Avg HR", "140 bpm")
+
+
+def test_laps_hr_column_switches_to_percent_of_max():
+    from cyclotron.web import _ride_tables
+
+    part = {
+        "laps_json": [
+            {"total_timer_time_s": 600, "avg_heart_rate_bpm": 150},
+            {"total_timer_time_s": 600, "avg_heart_rate_bpm": 160},
+        ]
+    }
+    laps = _ride_tables.laps(
+        part, {"timer_s": 1200, "distance_m": None}, {"hr": {"max_hr_used_bpm": 200}, "session": {}}
+    )
+    assert 'data-alt="% of max">bpm</span>' in str(laps["columns"][-1][1])
+    assert 'data-alt="75"' in str(laps["rows"][0][-1])
