@@ -35,7 +35,7 @@
       <ul class="pop-acts">
         {% for a in diary.activities %}
         <li class="cal-item sport-{{ a.style }}">
-          <a class="cal-entry" href="/activities/{{ a.id }}">
+          <a class="cal-entry" href="/activities/{{ a.id }}?from=calendar">
             {{ icon_for(a.style) }}
             <span class="cal-text">
               <span class="cal-name">{{ a.title }}</span>

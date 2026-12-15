@@ -67,7 +67,7 @@ def test_month_and_week_show_activities_power_health_weight_and_totals(signed_in
 
     month = signed_in.get(f"/calendar?view=month&date={ride_day.isoformat()}")
     assert month.status_code == 200
-    assert f'/activities/{ride_id}"' in month.text
+    assert f'/activities/{ride_id}?from=calendar"' in month.text
     assert 'title="Threshold Loop"' in month.text
     assert 'title="Evening Run"' in month.text
     assert "Secret Spin" not in month.text
@@ -146,7 +146,7 @@ def test_day_popup_full_page_overlay_and_empty_state(signed_in):
     assert "<!DOCTYPE html>" in full.text
     assert cv.long_day(ride_day) in full.text
     for expected in ("Morning health", "49 bpm", "72 ms", "7h 30m", "72.4 kg", "9,100", "Daily load", "Fitness",
-                     "Hill Repeats", "Normalised Power:", f'/activities/{ride_id}"'):  # fmt: skip
+                     "Hill Repeats", "Normalised Power:", f'/activities/{ride_id}?from=calendar"'):  # fmt: skip
         assert expected in full.text
 
     # Overlay fragment (part=1 for popout.js)

@@ -95,6 +95,10 @@ def ride_view(athlete_id: int, item: dict) -> dict:
 def activity_page(request: Request, activity_id: int):
     me = need_user(request)
     item = _item(me, activity_id)
+    # Opened from the Calendar: the back link goes to that month (from=calendar); otherwise to Activities.
+    from_calendar = request.query_params.get("from") == "calendar"
+    back_href = f"/calendar?view=month&date={item['local_date']}" if from_calendar else "/activities"
+    back_label = "Calendar" if from_calendar else "Activities"
     t = coach.thread(me["id"], activity_id=activity_id)
     if t:
         coach.seen(me["id"], t["id"])
@@ -102,7 +106,7 @@ def activity_page(request: Request, activity_id: int):
     kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
     hint = HINTS.get(kind)
     sport_label, noun = _rows.sport_words(item.get("sport"))
-    return render(request, "activity.html", me=me, item=item, given=given, sport_label=sport_label, noun=noun,
+    return render(request, "activity.html", me=me, item=item, given=given, back_href=back_href, back_label=back_label, sport_label=sport_label, noun=noun,
                   intent_name=activities.LABEL_NAMES.get(given.get("label"), "Not said"), thread=t,
                   why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
                   intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],
