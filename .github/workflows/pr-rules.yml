@@ -1,0 +1,24 @@
+name: PR rules
+
+# Fails a pull request whose description skips the working rules (handover read, content check, tests,
+# click-through, TRACKER.md, JP's list). Re-runs when the description is edited.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: List changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git diff --name-only "$BASE...$HEAD" > "$RUNNER_TEMP/changed.txt"
+      - run: python tools/pr_check.py "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/changed.txt"
