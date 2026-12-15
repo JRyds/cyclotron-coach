@@ -105,3 +105,13 @@ def test_an_older_processing_version_is_worked_out_again(add, athlete):
         conn.execute("UPDATE analysis_bundles SET processing_version = 1")
     assert api.reprocess_from(1, None) == 1
     assert api.bundle(1, aid)[0]["processing_version"] == api.PROCESSING_VERSION
+
+
+def test_catch_up_redoes_only_older_versions(add, athlete):
+    aid = add(fit_samples.ride())
+    api.process(1, aid)
+    assert api.catch_up(1) is None
+    with platform.connect() as conn:
+        conn.execute("UPDATE analysis_bundles SET processing_version = 1 WHERE activity_id = ?", (aid,))
+    assert api.catch_up(1) is not None
+    assert api.bundle(1, aid)[0]["processing_version"] == api.PROCESSING_VERSION

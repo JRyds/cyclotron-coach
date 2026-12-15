@@ -55,7 +55,8 @@ def durability_series(athlete_id: int, start: date, end: date) -> list[dict]:
 
 def vo2max_series(athlete_id: int, until: date) -> list[dict]:
     """Cycling VO2 max estimate over time, from each ride's stored best 5 minutes and weight (science.vo2max_series)."""
-    rows = analysis.best_efforts(athlete_id, 300, date(1970, 1, 1), until)
+    shown = {a["id"] for a in activities.list(athlete_id, end=until.isoformat())}  # hidden activities stay out
+    rows = [r for r in analysis.best_efforts(athlete_id, 300, date(1970, 1, 1), until) if r["activity_id"] in shown]
     points = [SimpleNamespace(day=date.fromisoformat(r["local_date"]),
                               extras={"best_efforts": {"300": r["watts"]}, "weight_used_kg": r["weight_kg"]})
               for r in rows if r["weight_kg"]]  # fmt: skip
