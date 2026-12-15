@@ -8,6 +8,7 @@ from every second.
 import math
 
 from cyclotron.science import api as science
+from cyclotron.web import _ride_units as ride_units
 
 MAX_POINTS = 1500
 STOP_S = (
@@ -68,8 +69,11 @@ def _figures(
             "lowest": shown(min(v for _, v in got)) if low else None, "at": science.clock(at)}  # fmt: skip
 
 
-def build(streams: dict, weight_kg: float | None, indoor: bool) -> dict | None:
-    """The chart's data and chips, the route and Chart figures; None when the ride has no streams to draw."""
+def build(
+    streams: dict, weight_kg: float | None, indoor: bool, ftp: int | None = None, max_hr: int | None = None
+) -> dict | None:
+    """The chart's data and chips, the route and Chart figures; None when the ride has no streams to draw. `ftp` and
+    `max_hr` are the values in force on the ride day: they give the zone limits for the Zones option."""
     raw = {key: _col(streams, col) for key, (col, _, _) in LINES.items()}
     raw = {k: v for k, v in raw.items() if v is not None}
     if indoor:
@@ -82,7 +86,9 @@ def build(streams: dict, weight_kg: float | None, indoor: bool) -> dict | None:
     data = {"step": step, "series": {k: _cut(v, step) for k, v in raw.items()}, "weight": weight_kg,
             "km": [round(dist[min(i + step - 1, n - 1)] / 1000, 3) if dist and dist[min(i + step - 1, n - 1)] is not None else None
                    for i in range(0, n, step)] if dist else None,
-            "stops": _stops(raw.get("speed"), raw.get("power"), step), "route": None}  # fmt: skip
+            "stops": _stops(raw.get("speed"), raw.get("power"), step), "route": None,
+            "power_starts": science.power_starts(ftp) if ftp and "power" in raw else None,
+            "hr_floors": science.hr_floors(max_hr) if max_hr and "hr" in raw else None, "max_hr": max_hr}  # fmt: skip
     lat, lon = _col(streams, "position_lat_semicircles"), _col(streams, "position_long_semicircles")
     if lat and lon and not indoor:
         route = [[round(a * SEMI, 5), round(b * SEMI, 5)] if a is not None and b is not None else None
@@ -99,5 +105,9 @@ def build(streams: dict, weight_kg: float | None, indoor: bool) -> dict | None:
         )
         if fig:
             table.append(fig)
-    return {"data": data, "chips": chips, "figures": table, "has_distance": bool(dist), "has_map": data["route"] is not None,
+    switches = {
+        "power": ride_units.switch("power", weight_kg, bool(data["power_starts"])) if "power" in raw else None,
+        "hr": ride_units.switch("hr", None, True, True) if data["hr_floors"] else None,
+    }
+    return {"data": data, "chips": chips, "figures": table, "switches": switches, "has_distance": bool(dist), "has_map": data["route"] is not None,
             "stops": data["stops"], "stop_minutes": STOP_S // 60}  # fmt: skip

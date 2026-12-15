@@ -3,6 +3,7 @@ Edge didn't record them,
 notes, Get coaching, the coach's questions, the note and the conversation, with What the coach saw."""
 
 from datetime import date
+from urllib.parse import parse_qs, urlparse
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
@@ -10,7 +11,7 @@ from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.coach import api as coach
 from cyclotron.dataprofile import api as dataprofile
-from cyclotron.web import _ride_chart, _ride_tables, _rows
+from cyclotron.web import _ride_chart, _ride_sets, _ride_tables, _rows
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -47,6 +48,14 @@ def with_state(athlete_id: int, items: list[dict]) -> list[dict]:
     return out
 
 
+def _here(request: Request, activity_id: int, anchor: str = "") -> str:
+    """The activity page after a save. A page opened from the Calendar (?from=calendar) keeps its Calendar back link:
+    the form's page is the request's Referer, which still carries it."""
+    query = urlparse(request.headers.get("referer", "")).query
+    keep = "?from=calendar" if parse_qs(query).get("from") == ["calendar"] else ""
+    return f"/activities/{activity_id}{keep}{anchor}"
+
+
 def _item(me: dict, activity_id: int) -> dict:
     item = activities.get(me["id"], activity_id)
     if item is None:
@@ -65,7 +74,14 @@ def ride_view(athlete_id: int, item: dict) -> dict:
     part = (item.get("parts") or [None])[0]
     indoor = bool(item.get("indoor"))
     weight = ((bundle or {}).get("cycling") or {}).get("weight_used_kg")
-    chart = _ride_chart.build(activities.streams(athlete_id, item["id"]), weight, indoor) if bundle else None
+    used = (bundle or {}).get("values_used") or {}
+    chart = (
+        _ride_chart.build(
+            activities.streams(athlete_id, item["id"]), weight, indoor, used.get("ftp"), used.get("max_hr")
+        )
+        if bundle
+        else None
+    )
     given = item.get("input") or {}
     shown = {**item, "food_kj": activities.food_kj(item.get("food_kcal")),
              "input": {**given, "feel_name": dict(activities.FEEL_CHOICES).get(given.get("feel"))}}  # fmt: skip
@@ -78,23 +94,29 @@ def ride_view(athlete_id: int, item: dict) -> dict:
     curve = _ride_tables.curve(bundle, weight, earlier)
     efforts = _ride_tables.efforts(bundle)
     laps = _ride_tables.laps(part, item, bundle)
+    sets = _ride_sets.build(part)
     has_efforts = bool(
         efforts["list"] or efforts["z2"] or efforts["climbs"] or efforts["durability"] or efforts["breakdown"]
     )
     tabs = [(k, name) for k, name, show in (
         ("stats", "Stats", bool(main)), ("zones", "Zones", bool(hr_zones or power_zones)),
         ("curve", "Power curve", bool(curve)), ("efforts", "Efforts", has_efforts),
-        ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"]))) if show]  # fmt: skip
+        ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"])),
+        ("sets", "Sets", bool(sets))) if show]  # fmt: skip
     return {"header": _ride_tables.header(item, bundle), "chart": chart, "tabs": tabs, "stats": main, "more_stats": more,
             "hr_zones": hr_zones, "power_zones": power_zones, "curve": curve, "compare": {k: COMPARE[k] for k in earlier},
-            "efforts": efforts, "laps": laps, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
-            "used": (bundle or {}).get("values_used") or {}, "zone_note": bundle is not None}  # fmt: skip
+            "efforts": efforts, "laps": laps, "sets": sets, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
+            "used": used, "zone_note": bundle is not None}  # fmt: skip
 
 
 @router.get("/activities/{activity_id}")
 def activity_page(request: Request, activity_id: int):
     me = need_user(request)
     item = _item(me, activity_id)
+    # Opened from the Calendar: the back link goes to that month (from=calendar); otherwise to Activities.
+    from_calendar = request.query_params.get("from") == "calendar"
+    back_href = f"/calendar?view=month&date={item['local_date']}" if from_calendar else "/activities"
+    back_label = "Calendar" if from_calendar else "Activities"
     t = coach.thread(me["id"], activity_id=activity_id)
     if t:
         coach.seen(me["id"], t["id"])
@@ -102,7 +124,7 @@ def activity_page(request: Request, activity_id: int):
     kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
     hint = HINTS.get(kind)
     sport_label, noun = _rows.sport_words(item.get("sport"))
-    return render(request, "activity.html", me=me, item=item, given=given, sport_label=sport_label, noun=noun,
+    return render(request, "activity.html", me=me, item=item, given=given, back_href=back_href, back_label=back_label, sport_label=sport_label, noun=noun,
                   intent_name=activities.LABEL_NAMES.get(given.get("label"), "Not said"), thread=t,
                   why_not=coach.why_not(me["id"], item), hr_check=analysis.hr_check(me["id"], activity_id),
                   intents=activities.INTENTS, tests=activities.TESTS, test_keys=[k for k, _, _ in activities.TESTS],
@@ -125,10 +147,10 @@ async def save_input(request: Request, activity_id: int):
         activities.set_input(me["id"], activity_id, **fields)
     except (ValueError, LookupError) as exc:
         flash(request, str(exc))
-        return go(f"/activities/{activity_id}")
+        return go(_here(request, activity_id))
     if form.get("then") == "coach":  # one step: save, then coach (JP, 10 Dec)
         return get_coaching(request, activity_id)
-    return go(f"/activities/{activity_id}")
+    return go(_here(request, activity_id))
 
 
 @router.post("/activities/{activity_id}/check")
@@ -136,7 +158,7 @@ def answer_check(request: Request, activity_id: int, note: str = Form("")):
     me = need_user(request)
     _item(me, activity_id)
     activities.answer_check(me["id"], activity_id, note)
-    return go(f"/activities/{activity_id}")
+    return go(_here(request, activity_id))
 
 
 @router.post("/activities/{activity_id}/hide")
@@ -145,7 +167,7 @@ def hide(request: Request, activity_id: int, hidden: int = Form(1), back: str = 
     activities.hide(me["id"], activity_id, bool(hidden))
     if back.startswith("/") and not back.startswith("//"):
         return go(back)
-    return go("/activities" if hidden else f"/activities/{activity_id}")
+    return go("/activities" if hidden else _here(request, activity_id))
 
 
 def _coach(request: Request, activity_id: int, work) -> object:
@@ -153,7 +175,7 @@ def _coach(request: Request, activity_id: int, work) -> object:
         work()
     except (coach.CoachError, coach.CoachPaused) as exc:
         flash(request, str(exc))
-    return go(f"/activities/{activity_id}#coach")
+    return go(_here(request, activity_id, "#coach"))
 
 
 @router.post("/activities/{activity_id}/coach")

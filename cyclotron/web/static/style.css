@@ -203,6 +203,7 @@ legend { padding: 0; }
 .chip[aria-pressed="false"] { color: var(--text); }
 .chip[aria-pressed="false"]::before { background: none; box-shadow: inset 0 0 0 var(--line-width) var(--muted); }
 /* Segment buttons: one choice from a few, aria-pressed on the chosen one. */
+.segmented + .text-label { margin-left: var(--space-2); } /* "No weight from Garmin" beside the Power switch */
 .segmented { display: inline-flex; border: var(--line-width) solid var(--field-line); border-radius: var(--radius-control); overflow: hidden; max-width: 100%; }
 .segmented button { margin: 0; min-height: calc(var(--control-height) - 2 * var(--line-width)); padding: 0 var(--space-3); border-radius: 0;
                     background: none; color: var(--text); font-size: var(--fs-control); font-weight: var(--fw-regular); white-space: nowrap; }

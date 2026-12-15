@@ -6,7 +6,7 @@
 {# v1's final activity page layout (app/templates/activity_page.html): back link, type line, icon and title, headline
    figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
    right; one column on a phone. #}
-<a class="back-link" href="/activities">{{ ui('prev', 'icon') }}Activities</a>
+<a class="back-link" href="{{ back_href }}">{{ ui('prev', 'icon') }}{{ back_label }}</a>
 <p class="act-type">{{ sport_label }} · {{ item.local_date | day }}{% if ride.devices %} · {{ ride.devices[0].name }}{% endif %}</p>
 <div class="act-title"><span class="act-icon">{{ sport_icon(item.sport) }}</span><h1>{{ item.name or sport_label }}</h1>
   {%- if given.label %}<a class="chip" href="#log" data-opens-log>{{ intent_name }}</a>{% endif %}</div>
