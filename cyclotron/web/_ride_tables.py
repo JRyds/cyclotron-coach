@@ -31,10 +31,16 @@ def header(item: dict, bundle: dict | None) -> list[tuple[str, str, str]]:
     if item.get("distance_m"):
         out.append(("Distance", dec(item["distance_m"] / 1000, 2), "km"))
     out.append(("Time", clock(item["timer_s"]) if item.get("timer_s") else "-", ""))
-    if item.get("distance_m") and item.get("timer_s") and item["sport"] in ("cycling", "other"):
-        out.append(("Avg Speed", dec(item["distance_m"] / item["timer_s"] * 3.6, 1), "km/h"))
+    if item.get("distance_m") and item.get("timer_s"):
+        if item["sport"] in ("running", "walking", "hiking"):
+            out.append(("Avg Pace", clock(item["timer_s"] / (item["distance_m"] / 1000)), "/km"))
+        else:
+            out.append(("Avg Speed", dec(item["distance_m"] / item["timer_s"] * 3.6, 1), "km/h"))
     if item.get("ascent_m") and not item.get("indoor"):
         out.append(("Total Ascent", dec(item["ascent_m"], 0), "m"))
+    avg_hr = ((bundle or {}).get("session") or {}).get("avg_heart_rate_bpm")
+    if avg_hr and item["sport"] not in ("cycling", "running", "walking", "hiking"):
+        out.append(("Avg HR", str(round(avg_hr)), "bpm"))
     np_w = ((bundle or {}).get("cycling") or {}).get("np_w")
     if np_w:
         out.append(("Normalised Power", str(round(np_w)), "W"))
@@ -164,10 +170,13 @@ def curve(bundle: dict | None, weight: float | None, earlier: dict) -> list[dict
 
 def efforts(bundle: dict | None) -> dict:
     c = (bundle or {}).get("cycling") or {}
-    rows = [{"start_s": e["start_s"], "start": clock(e["start_s"]), "kind": e["kind"].replace("_", " "), "duration_s": e["duration_s"],
+    rows = [{"start_s": e["start_s"], "start": clock(e["start_s"]), "kind": e.get("kind", "CP effort").replace("_", " "), "duration_s": e["duration_s"],
              "duration": clock(e["duration_s"]), "power": round(e.get("avg_power_w") or e.get("avg_power") or 0),
              "pct_ftp": e.get("pct_ftp") if e.get("pct_ftp") is not None else "", "hr": e.get("avg_hr_bpm") or e.get("avg_hr"),
-             "kj": round(e["kj_before"]) if e.get("kj_before") is not None else ""} for e in c.get("efforts", [])]  # fmt: skip
+             "kj": round(e["kj_before"]) if e.get("kj_before") is not None else ""}
+            for e in [*c.get("efforts", []), *c.get("cp_efforts", []), *c.get("matches", [])]
+            if e.get("start_s") is not None and e.get("duration_s")]  # fmt: skip
+    rows.sort(key=lambda r: r["start_s"])
     blocks = [{"start": clock(z["start_s"]), "time": clock(z["duration_s"]), "power": round(z["avg_power_w"]),
                "hr": round(z["avg_hr_bpm"]) if z.get("avg_hr_bpm") else "", "ef": z.get("ef") or "",
                "decoupling": z.get("decoupling_pct") if z.get("decoupling_pct") is not None else "",
@@ -182,24 +191,45 @@ def efforts(bundle: dict | None) -> dict:
     return {"breakdown": c.get("base"), "list": rows, "z2": blocks, "climbs": climbs, "durability": durability}
 
 
-def laps(part: dict | None) -> dict:
+def laps(part: dict | None, item: dict, bundle: dict | None) -> dict:
+    """Laps as stored. The Total row is the session's own figures (never added up here) and is left out when there
+    is only one lap, which it would repeat."""
     rows = []
     for lap in (part or {}).get("laps_json") or []:
         t, d = lap.get("total_timer_time_s"), lap.get("total_distance_m")
-        rows.append(
-            [
-                clock(t) if t else "",
-                dec(d / 1000, 2) if d else "",
-                dec(d / t * 3.6, 1) if d and t else "",
-                str(lap["avg_power_w"]) if lap.get("avg_power_w") else "",
-                str(lap["avg_heart_rate_bpm"]) if lap.get("avg_heart_rate_bpm") else "",
-            ]
-        )
+        speed = lap.get("avg_speed_mps") or lap.get("enhanced_avg_speed_mps") or (d / t if d and t else None)
+        rows.append([clock(t) if t else "", dec(d / 1000, 2) if d else "", dec(speed * 3.6, 1) if speed else "",
+                     str(lap["avg_power_w"]) if lap.get("avg_power_w") else "",
+                     str(lap["avg_heart_rate_bpm"]) if lap.get("avg_heart_rate_bpm") else ""])  # fmt: skip
+    s = (bundle or {}).get("session") or {}
+    total = [clock(item["timer_s"]) if item.get("timer_s") else "",
+             dec(item["distance_m"] / 1000, 2) if item.get("distance_m") else "",
+             dec(item["distance_m"] / item["timer_s"] * 3.6, 1) if item.get("distance_m") and item.get("timer_s") else "",
+             str(s["avg_power_w"]) if s.get("avg_power_w") else "",
+             str(s["avg_heart_rate_bpm"]) if s.get("avg_heart_rate_bpm") else ""]  # fmt: skip
     cols = [("Time", ""), ("Distance", "km"), ("Avg Speed", "km/h"), ("Avg Power", "W"), ("Avg HR", "bpm")]
     keep = [i for i in range(len(cols)) if any(r[i] for r in rows)]
     return {"rows": [[r[i] for i in keep] for r in rows], "columns": [cols[i] for i in keep],
+            "total": [total[i] for i in keep] if len(rows) > 1 else None,
             "kind": "Interval" if (part or {}).get("has_workout") else "Lap"}  # fmt: skip
 
 
 def devices(bundle: dict | None) -> list:
     return (bundle or {}).get("devices") or []
+
+
+def execution(bundle: dict | None) -> dict | None:
+    """How well a structured workout was followed: the stored score and its band, or ERG's completed share."""
+    e = (bundle or {}).get("execution")
+    if not e:
+        return None
+    if e.get("score_pct") is not None:
+        band = science.score_band(e["score_pct"])
+        return {
+            "title": "Execution",
+            "label": "Execution Score",
+            "text": f"{round(e['score_pct'])}%" + (f" · {band}" if band else ""),
+        }
+    if e.get("completed_pct") is not None:
+        return {"title": "Workout", "label": "Completed", "text": f"{round(e['completed_pct'])}%"}
+    return None

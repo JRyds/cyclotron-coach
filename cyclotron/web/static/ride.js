@@ -78,7 +78,8 @@
         lines[k].forEach((x, i) => { if (x === null || X[i] === null) { pen = false; return; } d += (pen ? 'L' : 'M') + X[i].toFixed(1) + ' ' + y(x).toFixed(1); pen = true; if (first === null) first = X[i]; last = X[i]; });
         if (k === 'elevation') { el('path', { d: d + `L${last} ${H}L${first} ${H}Z`, fill: 'var(--chart-elevation-behind)', stroke: 'none' }, bg); return; }
         el('path', { d, fill: 'none', stroke: COLOUR[k], 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, fg);
-        const avg = v.reduce((a, b) => a + b, 0) / v.length;
+        const av = k === 'cadence' ? v.filter(x => x > 0) : v; if (!av.length) return;
+        const avg = av.reduce((a, b) => a + b, 0) / av.length;
         el('line', { x1: 0, x2: W, y1: y(avg), y2: y(avg), stroke: COLOUR[k], 'stroke-width': 1, 'stroke-dasharray': '4 3', opacity: 0.6, 'vector-effect': 'non-scaling-stroke' }, fg);
       });
       data.stops.forEach(s => { if (X[s.at] !== null && X[s.at] !== undefined) el('line', { x1: X[s.at], x2: X[s.at], y1: 0, y2: H, stroke: 'var(--gold)', 'stroke-width': 2, 'stroke-dasharray': '2 3', 'vector-effect': 'non-scaling-stroke' }, bg); });
@@ -175,7 +176,7 @@
       if (key) {
         const records = d.curve.filter(c => c.compare[key] && c.watts >= c.compare[key]).map(c => c.duration);
         keyText.hidden = false;
-        keyText.textContent = 'Dashed: your best for each duration over ' + d.compare[key].toLowerCase() + (records.length ? '. Matches or sets the best at ' + records.join(', ') + '.' : '.');
+        keyText.textContent = 'Dashed: your best for each duration over ' + d.compare[key].toLowerCase() + ', including this ride' + (records.length ? '. Matches or sets the best at ' + records.join(', ') + '.' : '.');
       } else keyText.hidden = true;
     }
     axis.replaceChildren();

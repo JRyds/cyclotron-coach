@@ -7,7 +7,7 @@
   <h2 id="map-heading" class="visually-hidden">Map</h2>
   <div id="route-map" class="route-map" role="region" aria-label="Map of the route"></div>
   <p class="text-label map-key"><span aria-hidden="true">Start green · finish red-orange · white dot: chart cursor{% if ch.stops %} · gold: stops{% endif %}</span>
-    <span class="visually-hidden">The route from the ride's GPS: start green, finish red-orange. The white dot follows the chart's cursor.{% if ch.stops %} Gold dots mark stops of {{ ch.stop_minutes }} minutes or more.{% endif %}</span></p>
+    <span class="visually-hidden">The route from the {{ noun }}'s GPS: start green, finish red-orange. The white dot follows the chart's cursor.{% if ch.stops %} Gold dots mark stops of {{ ch.stop_minutes }} minutes or more.{% endif %}</span></p>
 </section>
 {% endif %}
 {% if ch %}
@@ -19,7 +19,7 @@
   </div>
   <div class="ride-chart-box" id="ride-chart-box" style="position: relative">
     <svg class="chart-svg" id="ride-chart" role="img" preserveAspectRatio="none" viewBox="0 0 600 200" style="height: 100%"
-         aria-label="Chart of {{ ch.chips | map(attribute='label') | join(', ') | lower }} through the ride. The figures are in Chart figures."></svg>
+         aria-label="Chart of {{ ch.chips | map(attribute='label') | join(', ') | lower }} through the {{ noun }}. The figures are in Chart figures."></svg>
     <div class="chart-popout" id="chart-popout" hidden></div>
   </div>
   <div class="axis-labels" id="chart-axis" aria-hidden="true"></div>
@@ -36,19 +36,20 @@
   </details>
   <details class="chart-words">
     <summary class="text-body">Chart figures</summary>
+    <p class="text-label">From every second, before smoothing. Cadence leaves out the seconds of not pedalling.</p>
     <div class="table-scroll" role="region" aria-label="Chart figures" tabindex="0">
     <table class="chart-figures">
       <thead><tr><th scope="col">Line</th><th scope="col">Average</th><th scope="col">Lowest</th><th scope="col">Highest</th><th scope="col">At</th></tr></thead>
       <tbody>{% for f in ch.figures %}<tr><th scope="row">{{ f.label }}</th><td>{{ f.average }}</td><td>{{ f.lowest or '' }}</td><td>{{ f.highest }}</td><td>{{ f.at }}</td></tr>{% endfor %}</tbody>
     </table></div>
-    {% if ch.stops %}<p class="text-label">Stops of {{ ch.stop_minutes }} minutes or more: {% for s in ch.stops %}{{ (s.at * ch.data.step) | duration }} ({{ (s.seconds // 60) }} min){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+    {% if ch.stops %}<p class="text-label">Stops of {{ ch.stop_minutes }} minutes or more, at: {% for s in ch.stops %}{{ (s.at * ch.data.step) | duration }} (for {{ (s.seconds // 60) }} min){{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
   </details>
 </section>
 {% endif %}
 
 {% if ride.tabs %}
 <div class="tabs" id="ride-tabs">
-  <div class="tablist" role="tablist" aria-label="Ride details" hidden>
+  <div class="tablist" role="tablist" aria-label="{{ noun | capitalize }} details" hidden>
     {% for key, name in ride.tabs %}<button type="button" role="tab" id="tab-{{ key }}" aria-controls="panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}">{{ name }}</button>{% endfor %}
   </div>
   {% for key, name in ride.tabs %}
@@ -57,6 +58,7 @@
     {% if key == 'stats' %}
       {% macro block(g) %}<section class="stat-block"><h3>{{ g.title }}</h3>
         <dl class="stat-figs">{% for label, text in g.figures %}<div><dt>{{ label }}</dt><dd>{{ text }}</dd></div>{% endfor %}</dl></section>{% endmacro %}
+      {% if ride.execution %}<div class="stat-cols"><section class="stat-block"><h3>{{ ride.execution.title }}</h3><dl class="stat-figs"><div><dt>{{ ride.execution.label }}</dt><dd>{{ ride.execution.text }}</dd></div></dl></section></div>{% endif %}
       <div class="stat-cols">{% for g in ride.stats %}{{ block(g) }}{% endfor %}</div>
       {% if ride.more_stats %}
       <div class="section-head stat-more"><button type="button" class="section-toggle" aria-expanded="false" aria-controls="more-stats" data-more>More stats</button></div>
@@ -69,13 +71,13 @@
           <span class="zone-bar" aria-hidden="true"><span style="width: {{ z.width }}%"></span></span>
           <span class="zone-time">{{ z.time }}</span><span class="zone-pct">{{ z.pct }}%</span></div>{% endfor %}</div>{% endmacro %}
       {% if ride.hr_zones %}<h3>Heart rate</h3>{{ zone_list(ride.hr_zones, 'Time in heart rate zones') }}
-        <p class="text-label">From your max HR of {{ ride.used.max_hr }} bpm on the day of the ride.</p>{% endif %}
+        <p class="text-label">From your max HR of {{ ride.used.max_hr }} bpm on the day of the {{ noun }}.</p>{% endif %}
       {% if ride.power_zones %}<h3>Power</h3>{{ zone_list(ride.power_zones, 'Time in power zones') }}
-        <p class="text-label">From your FTP of {{ ride.used.ftp }} W on the day of the ride.</p>{% endif %}
+        <p class="text-label">From your FTP of {{ ride.used.ftp }} W on the day of the {{ noun }}.</p>{% endif %}
 
     {% elif key == 'curve' %}
       {% if ride.compare %}<div class="controls"><div class="control"><label for="curve-compare">Compare with</label>
-        <select id="curve-compare"><option value="">This ride only</option>{% for k, label in ride.compare.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div></div>{% endif %}
+        <select id="curve-compare"><option value="">This {{ noun }} only</option>{% for k, label in ride.compare.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></div></div>{% endif %}
       <div class="curve-box" style="position: relative"><svg class="chart-svg" id="curve-chart" role="img" preserveAspectRatio="none" viewBox="0 0 600 200" style="height: 100%"
         aria-label="Best power for each duration, from {{ ride.curve[0].duration }} to {{ ride.curve[-1].duration }}: {{ ride.curve[0].watts }} W down to {{ ride.curve[-1].watts }} W. The numbers are in the table below."></svg></div>
       <div class="axis-labels" id="curve-axis" aria-hidden="true"></div>
@@ -113,7 +115,8 @@
     {% elif key == 'laps' %}
       <div class="table-scroll wide" role="region" aria-labelledby="tab-laps" tabindex="0"><table>
         <thead><tr><th scope="col">{{ ride.laps.kind }}</th>{% for label, unit in ride.laps.columns %}<th scope="col">{{ label }}{% if unit %}<span class="th-unit">{{ unit }}</span>{% endif %}</th>{% endfor %}</tr></thead>
-        <tbody>{% for row in ride.laps.rows %}<tr><th scope="row">{{ loop.index }}</th>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+        <tbody>{% for row in ride.laps.rows %}<tr><th scope="row">{{ loop.index }}</th>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+          {% if ride.laps.total %}<tr class="total-row"><th scope="row">Total</th>{% for cell in ride.laps.total %}<td>{{ cell }}</td>{% endfor %}</tr>{% endif %}</tbody></table></div>
     {% endif %}
   </section>
   {% endfor %}

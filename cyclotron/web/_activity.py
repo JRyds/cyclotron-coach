@@ -77,7 +77,7 @@ def ride_view(athlete_id: int, item: dict) -> dict:
         earlier = {k: records[k] for k in COMPARE if records.get(k)}
     curve = _ride_tables.curve(bundle, weight, earlier)
     efforts = _ride_tables.efforts(bundle)
-    laps = _ride_tables.laps(part)
+    laps = _ride_tables.laps(part, item, bundle)
     has_efforts = bool(
         efforts["list"] or efforts["z2"] or efforts["climbs"] or efforts["durability"] or efforts["breakdown"]
     )
@@ -87,7 +87,7 @@ def ride_view(athlete_id: int, item: dict) -> dict:
         ("laps", "Intervals" if (part or {}).get("has_workout") else "Laps", bool(laps["rows"]))) if show]  # fmt: skip
     return {"header": _ride_tables.header(item, bundle), "chart": chart, "tabs": tabs, "stats": main, "more_stats": more,
             "hr_zones": hr_zones, "power_zones": power_zones, "curve": curve, "compare": {k: COMPARE[k] for k in earlier},
-            "efforts": efforts, "laps": laps, "devices": _ride_tables.devices(bundle),
+            "efforts": efforts, "laps": laps, "execution": _ride_tables.execution(bundle), "devices": _ride_tables.devices(bundle),
             "used": (bundle or {}).get("values_used") or {}, "zone_note": bundle is not None}  # fmt: skip
 
 
