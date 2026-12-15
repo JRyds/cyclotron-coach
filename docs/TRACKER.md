@@ -7,10 +7,10 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | File | State | Note |
 |---|---|---|
 | m1-diary-screens.md | built | Calendar as a diary; live in 2.0.5 |
-| one-stop-activity-page.md | built, in draft PR #3, not live | Called the Activity page. JP agreed 12 Dec, said go 15 Dec. Waiting for JP to judge it |
-| progress-page.md | waiting | Not picked |
-| m2-planned-sessions.md | waiting | Not picked |
-| m3-coach-month.md | waiting | Not picked |
+| one-stop-activity-page.md | agreed; Activity page merged (PR #3); 7 extras being built (draft PR, not merged) | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
+| progress-page.md | waiting | Review 15 Dec: fix 4 points (see reports/drafts-review-15-dec.md) then JP's yes; build after M2 |
+| m2-planned-sessions.md | waiting | Review 15 Dec: sound, 2 small fixes; needs JP's yes before Gemini builds 4a/4b |
+| m3-coach-month.md | waiting | Review 15 Dec: fix (coach package scope, unchecked outside numbers); build after M2 is live |
 
 ## Reports (docs/reports/)
 
@@ -22,8 +22,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | real-ride-check.md | v2 figures checked against v1 on real rides | indoor NP bug fixed in 2.0.5; Gemini's climb flat-end trimming (ClimbPro recall 12/12) is waiting, unchecked against Garmin |
 | m2-m3-drafts.md | Source of the M2, M3, Progress and Activity page drafts | reference |
 | progress-and-activity-mockups.md | Mockup report for Progress and Activity page | reference |
-
-| activity-page.md | Claude's build report for the Activity page (checks, what differs from the draft) | waiting for JP |
+| drafts-review-15-dec.md | Claude's review of the 4 weekend drafts | Activity part agreed; Progress, M2, M3 waiting for JP |
+| activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -36,8 +36,11 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
-| claude/project-thread-qro3b7 | Activity page, draft PR #3 into rtr81y, not merged |
-| claude/project-thread-rtr81y | live branch (:preview), has 2.0.5 + diary (PR #2 merged) |
+| claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
+| claude/project-thread-fj5yvg | PR rules check in CI, PR #4, merged into rtr81y |
+| claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
+| claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |
+| claude/project-thread-rtr81y | live branch (:preview), has 2.0.5 + diary (PR #2), Activity page (PR #3), PR rules check (PR #4) |
 | claude/project-thread-qf24xv | same commit as rtr81y (release thread) |
 | gemini/display-fixes | built, merged into rtr81y |
 | gemini/m1-diary | built, merged into rtr81y |
