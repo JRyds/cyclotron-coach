@@ -75,7 +75,7 @@ async def schedule_session(request: Request):
         return go(_back_to(back) if back else "/workouts")
     calendar.match(me["id"], noted=coach.noted_activities(me["id"]))
     flash(request, f"Added to calendar on {day.day} {day:%b %Y}.")
-    return go(_back_to(back, day) if back else f"/workouts/{workout_id}")
+    return go(_back_to(back, day))
 
 
 @router.get("/calendar/sessions/{session_id}", response_class=HTMLResponse)

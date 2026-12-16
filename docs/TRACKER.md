@@ -50,7 +50,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/efforts-climbed | Efforts table on the Activity page gets a Climbed (m) column from the stored climbed_m (JP's yes 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-bisko8 | docs only: M2 draft revised with JP's four decisions of 16 Dec, D3 and traceability.md aligned, review copied in; PR into rtr81y, waiting for JP's merge |
 | gemini/m2-planned-sessions | Milestone 2 build (Gemini), 7a26b82; merged into rtr81y as PR #12 |
-| claude/project-thread-i90w15 (2nd PR) | Create a Workout from a day's + panel saves, schedules on that day and returns to the Calendar (JP's yes 16 Dec); PR into rtr81y |
+| claude/project-thread-i90w15 (3rd PR) | Add to Calendar on the workout page returns to the Calendar; version 2.1.0 in pyproject.toml and platform/api.py with a test that they agree (JP's yes 16 Dec); PR into rtr81y |
+| claude/project-thread-i90w15 (2nd PR, merged #13) | Create a Workout from a day's + panel saves, schedules on that day and returns to the Calendar (JP's yes 16 Dec); PR into rtr81y |
 | claude/project-thread-i90w15 | M2 build + TRACKER update + review file; PR into rtr81y |
 | claude/project-thread-754ybx | the 7 Activity page extras (draft PR into rtr81y), not merged |
 | claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |

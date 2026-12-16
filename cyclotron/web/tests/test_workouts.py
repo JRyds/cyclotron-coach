@@ -93,6 +93,7 @@ def test_library_builder_save_view_edit_duplicate_schedule_and_delete(signed_in)
         follow_redirects=False,
     )
     assert sched.status_code == 303
+    assert sched.headers["location"] == "/calendar?view=month&date=2026-12-20"  # JP 16 Dec: back to the Calendar
     assert len(calendar.sessions(1, date(2026, 12, 20), date(2026, 12, 20), date(2026, 12, 16))) == 1
 
     # Edit creates v2
