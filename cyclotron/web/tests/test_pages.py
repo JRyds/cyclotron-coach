@@ -144,6 +144,9 @@ def test_setup_weight_decimal_and_garmin_weigh_in_supersedes(client):
     assert rows[0]["source"] == "onboarding"
     assert rows[0]["valid_from"] == today.isoformat()
     assert athletes.values_on(1, today)["weight"]["value"] == 72.5
+    history = client.get("/history/weight").text
+    assert "72.5" in history and "any weight you entered at setup" in history
+    assert "Never typed in here" not in history
 
     # A Garmin weigh-in on the same day supersedes the onboarding weight
     ts_ms = int(datetime(today.year, today.month, today.day, 7, 30, tzinfo=UTC).timestamp() * 1000)

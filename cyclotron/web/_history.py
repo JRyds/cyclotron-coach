@@ -64,7 +64,7 @@ FIGURES = {
     "cp": ("Critical power", "W", True, _values("cp"), "Your saved Critical Power values, each change shown as a step."),
     "max_hr": ("Max HR", "bpm", True, _values("max_hr"), "Set by you at setup or in Settings. Your heart rate zones "
                "follow it. Each change shows as a step."),
-    "weight": ("Weight", "kg", False, _values("weight"), "Your weigh-ins from Garmin. Never typed in here."),
+    "weight": ("Weight", "kg", False, _values("weight"), "Your Garmin weigh-ins, and any weight you entered at setup."),
     "fitness": ("Fitness, fatigue, form", "", False, _daily("fitness"), "Fitness (42-day weighted average of daily TRIMP), fatigue (7-day weighted "
                 "average), and form (yesterday's fitness minus fatigue), from your first activity."),
     "fatigue": ("Fatigue", "", False, _daily("fatigue"), "A 7-day weighted average of your daily TRIMP."),

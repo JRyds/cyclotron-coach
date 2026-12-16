@@ -36,7 +36,7 @@ Built by Gemini on branch `gemini/m2-fixes` from `origin/claude/project-thread-r
 3. **Item 3 weight limits, backfill rule, and `weigh_in` grep:**
    - Limits: `WEIGHT_KG = (30, 200)` kg, sourced from v1 (`CycloTron/app/routes/settings.py:209-214`, `0002_new_data_model.py:109`) and confirmed by JP on 16 Dec.
    - Backfill: weight is never filled backwards (`athletes/_values.py:9-10`, piece A rule 3), so rides before setup day still show `"No weight from Garmin"` — left untouched as instructed.
-   - Grep for `weigh_in` across `cyclotron/`: Home, Activity page, and Settings read `values_on` and work with onboarding weight. Two places remain `weigh_in`-specific (left untouched as out of scope): `cyclotron/trends/_history.py:75` filters `if w.get("source") == "weigh_in":` for daily trend weight, and `cyclotron/web/_history.py:67` still describes Weight history as `"Your weigh-ins from Garmin. Never typed in here."`
+   - Grep for `weigh_in` across `cyclotron/`: Home, Activity page, and Settings read `values_on` and work with onboarding weight. Two places remain `weigh_in`-specific (left untouched as out of scope): `cyclotron/trends/_history.py:75` filters `if w.get("source") == "weigh_in":` for daily trend weight, and `cyclotron/web/_history.py:67` described Weight history as `"Your weigh-ins from Garmin. Never typed in here."` (changed after review, see section 8). The trend filter stays: a typed weight is not a measurement.
 
 ## 4. Commits on `gemini/m2-fixes`
 1. `baeea09` — Remember hand-unmatched rides so automatic matching skips them
@@ -63,3 +63,9 @@ Tested against an isolated empty `CYCLOTRON_DATA_DIR` on `http://127.0.0.1:8749/
 ## 7. Differences from task file & what could not be checked
 - **Differences:** None. All three items and tests match `docs/gemini/task-m2-fixes.md`.
 - **Could not check:** Real Garmin weigh-in sync against JP's live account/server (stubbed locally), and Unmatch against JP's real rides with FIT workout names on his server.
+
+## 8. Change after Claude's review (16 Dec, JP's yes)
+- Weight history now lists the setup weight, so its line "Never typed in here" was wrong. Changed to "Your Garmin weigh-ins, and any weight you entered at setup." in `cyclotron/web/_history.py:67`, and the guide line in `cyclotron/web/_history_guides.py:28` to "Your Garmin weigh-ins, and any weight you entered at setup, shown with a dashed 7-day average."
+- Test: `test_setup_weight_decimal_and_garmin_weigh_in_supersedes` in `cyclotron/web/tests/test_pages.py` now opens `/history/weight` after setup and checks the typed 72.5 and the new line are shown and "Never typed in here" is gone.
+- Review: `reviews/m2-fixes-review-16-dec.md` in the project files.
+
