@@ -264,3 +264,26 @@ def test_notes_dated_goals_and_category_filters(signed_in):
     )
     assert deleted.status_code == 303
     assert calendar.notes(1, today, today) == []
+
+
+def test_web_unmatch_sticks_after_scheduling_another_session(signed_in):
+    rel = "fit/1/named.fit"
+    path = platform.data_path() / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(fit_samples.workout_ride())
+    aid = activities.add_from_fit(1, "named", rel, {"activityName": "Ramp"})
+    ride_day = date.fromisoformat(activities.get(1, aid)["local_date"])
+    wid = _save_workout("Made-up ramp", duration_s=1800)
+    sid = calendar.schedule(1, wid, ride_day, ride_day)
+    assert calendar.match(1) == 1
+    pop = signed_in.get(f"/calendar/sessions/{sid}?part=1")
+    csrf = _csrf(pop.text)
+    un = signed_in.post(f"/calendar/sessions/{sid}/unmatch", data={"csrf_token": csrf}, follow_redirects=False)
+    assert un.status_code == 303
+    sched = signed_in.post(
+        "/calendar/sessions",
+        data={"csrf_token": csrf, "workout": str(wid), "date": ride_day.isoformat(), "back": "/calendar"},
+        follow_redirects=False,
+    )
+    assert sched.status_code == 303
+    assert all(s.activity_id is None for s in calendar.sessions(1, ride_day, ride_day, ride_day))

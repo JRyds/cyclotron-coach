@@ -93,3 +93,49 @@ def test_manual_match_today_and_past_plus_decision_3_unmatch():
     assert calendar.session(1, s_today, next_day).missed is True
     assert activities.get_input(1, r_today)["label"] == "hard"
     assert calendar.unmatch(1, s_today) is False
+
+
+def test_unmatch_sticks_across_auto_match_and_move():
+    r1 = _add_fit("r1", fit_samples.workout_ride(), {"activityName": "Ramp Ride"})
+    ride_day = date.fromisoformat(activities.get(1, r1)["local_date"])
+    next_day = date.fromordinal(ride_day.toordinal() + 1)
+    athletes.save_profile(1, time_zone="Europe/Madrid")
+    s1 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="hard")
+
+    assert calendar.match(1) == 1
+    assert calendar.unmatch(1, s1) is True
+    # Auto-match must not re-match the unmatched ride
+    assert calendar.match(1) == 0
+    assert calendar.session(1, s1, ride_day).activity_id is None
+
+    # Moving the session to another day and back creates a new session row; ride still stays unmatched
+    s_moved = calendar.move(1, s1, next_day, ride_day)
+    s_back = calendar.move(1, s_moved, ride_day, ride_day)
+    assert s_back != s1
+    assert calendar.match(1) == 0
+    assert calendar.session(1, s_back, ride_day).activity_id is None
+
+
+def test_unmatch_cleared_by_hand_match_and_other_ride_still_matches():
+    r1 = _add_fit("r1", fit_samples.workout_ride(), {"activityName": "First Ramp"})
+    r2 = _add_fit("r2", fit_samples.workout_ride(), {"activityName": "Second Ramp"})
+    ride_day = date.fromisoformat(activities.get(1, r1)["local_date"])
+    athletes.save_profile(1, time_zone="Europe/Madrid")
+    s1 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="hard")
+
+    assert calendar.match(1) == 1
+    assert calendar.session(1, s1, ride_day).activity_id == r1
+    assert calendar.unmatch(1, s1) is True
+
+    # Hand match still works for r1 and clears the unmatch memory; a second Unmatch is remembered again
+    calendar.match_by_hand(1, s1, r1)
+    assert calendar.session(1, s1, ride_day).activity_id == r1
+    assert calendar.unmatch(1, s1) is True
+
+    # Another unmatched ride with the same workout name on the same day still matches normally
+    assert calendar.match(1) == 1
+    assert calendar.session(1, s1, ride_day).activity_id == r2
+    # And if s2 is added for the same day, r1 is still skipped by auto-match
+    s2 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="steady")
+    assert calendar.match(1) == 0
+    assert calendar.session(1, s2, ride_day).activity_id is None
