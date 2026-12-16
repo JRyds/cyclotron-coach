@@ -1227,16 +1227,17 @@ main > section.gcard { margin-bottom: var(--space-4); }
 /* M2 bundled polish (JP 16 Dec): inline calendar card icon, interactive step chart axis & tooltip, compact builder. */
 .cal .cal-entry { display: block; }
 .cal .cal-entry::after { content: ""; display: block; clear: both; }
-.cal .cal-entry .card-icon { float: left; margin: 0 var(--space-1) 0 0; }
+.cal .cal-entry .card-icon { float: left; width: 1.15em; height: 1.15em; margin: 0.1em var(--space-1) 0 0; }
 .cal .cal-text { display: block; }
 .cal .cal-name, .cal .cal-detail { display: block; }
+.cal .cal-detail { clear: left; }
 .cal .cal-weigh .cal-entry { display: flex; align-items: center; }
 .cal .cal-weigh .cal-entry::after { display: none; }
-.cal .cal-weigh .card-icon { float: none; margin: 0; }
+.cal .cal-weigh .card-icon { float: none; width: var(--icon-size); height: var(--icon-size); margin: 0; }
 @media (max-width: 40em) {
   .cal .cal-entry { display: flex; }
   .cal .cal-entry::after { display: none; }
-  .cal .cal-entry .card-icon { float: none; margin: 0; }
+  .cal .cal-entry .card-icon { float: none; width: var(--icon-size); height: var(--icon-size); margin: 0; }
   .cal .cal-text { display: none; }
 }
 .step-chart-panel { overflow: visible; }
