@@ -6,7 +6,7 @@ Get coaching on an activity: start() asks the coach's questions or writes the no
 machinery without an activity. Nothing spends tokens without the athlete pressing a button (D4).
 """
 
-from cyclotron.coach._chat import chat, decide, onboarding
+from cyclotron.coach._chat import chat, decide, new_plan_thread, onboarding
 from cyclotron.coach._client import (
     DEFAULT_MODEL,
     EFFORTS,
@@ -28,6 +28,7 @@ __all__ = [
     "chats",
     "decide",
     "needs_you",
+    "new_plan_thread",
     "noted_activities",
     "onboarding",
     "open_plan",

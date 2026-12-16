@@ -48,6 +48,11 @@ def _talk(
     return message_id
 
 
+def new_plan_thread(athlete_id: int) -> int:
+    """Open a new empty planning thread for the athlete (no coach call, no cost)."""
+    return _store.new_thread(athlete_id, "plan")
+
+
 def chat(athlete_id: int, text: str, thread_id: int | None = None, kind: str = "general") -> int:
     """A message in Coach chat: anything not about one ride. A new conversation unless a thread is given.
     Returns the thread id."""

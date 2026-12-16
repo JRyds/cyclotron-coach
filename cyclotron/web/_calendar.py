@@ -163,6 +163,14 @@ def calendar_page(request: Request):
     return render_calendar(request, me)
 
 
+@router.post("/calendar/plan-ahead")
+def calendar_plan_ahead(request: Request):
+    """Open a new planning chat thread (no coach call until the athlete presses Send)."""
+    me = need_user(request)
+    tid = coach.new_plan_thread(me["id"])
+    return go(f"/coach?thread={tid}")
+
+
 def _safe_back(value: str | None) -> str:
     if value and value.startswith("/calendar") and not value.startswith("//"):
         return value
