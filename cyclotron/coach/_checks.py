@@ -13,7 +13,7 @@ from cyclotron.science import api as science
 from cyclotron.trends import api as trends
 
 LOOKING_AHEAD_LEVELS = ("questions", "suggestions")  # v1 coach_notes.LOOKING_AHEAD_LEVELS
-PLAN_ON = False  # flipped in M3 slice 5 when plan cards go live
+PLAN_ON = True  # switched on in M3 slice 5
 
 
 def paths(value, prefix: str = "") -> set[str]:
@@ -66,7 +66,13 @@ def _test_plan(raw_date: str | date, raw_workout: dict, today: date) -> dict:
     }
 
 
-def action(a: Action | None, athlete_id: int | None = None, today: date | None = None) -> list[str]:
+def action(
+    a: Action | None,
+    athlete_id: int | None = None,
+    today: date | None = None,
+    package: dict | None = None,
+    known: set[str] | None = None,
+) -> list[str]:
     if a is None:
         return []
     kind = _choice(a.kind, ACTION_KINDS)
@@ -103,8 +109,19 @@ def action(a: Action | None, athlete_id: int | None = None, today: date | None =
         elif kind == "break":
             if c.get("kind") not in trends.BREAK_KINDS or date.fromisoformat(c["end"]) < date.fromisoformat(c["start"]):
                 return ["a break needs a known kind and start on or before end"]
-        elif kind == "plan" and not PLAN_ON:
-            return ["plan cards are not switched on yet"]
+        elif kind == "plan":
+            if not PLAN_ON:
+                return ["plan cards are not switched on yet"]
+            if athlete_id is None or today is None or package is None or known is None:
+                return ["plan card cannot be checked without athlete, date and package"]
+            if "plan" not in package:
+                return ["a plan card can only be offered when the plan section was sent"]
+            from cyclotron.coach import _plan_checks
+
+            plan_today = date.fromisoformat(package["plan"]["window"]["from"])
+            _, probs = _plan_checks.check_plan(athlete_id, c, package, known, plan_today)
+            if probs:
+                return probs
     except (ValueError, KeyError, TypeError) as exc:
         return [f"{kind} action doesn't fit: {exc}"]
     return []
@@ -140,7 +157,7 @@ def note(
                 out.append(f"section '{s.title}' places a table that isn't there: {s.table}")
             s.table = table
         out += _figures(f"section '{s.title}'", s.figures, known)
-    return out + action(n.action, athlete_id, today)
+    return out + action(n.action, athlete_id, today, package, known)
 
 
 def check(
@@ -172,4 +189,4 @@ def reply(
             if stage == "reply"
             else ["a note only comes with a reply on an activity"]
         )
-    return out + action(r.action, athlete_id, today)
+    return out + action(r.action, athlete_id, today, package, known)

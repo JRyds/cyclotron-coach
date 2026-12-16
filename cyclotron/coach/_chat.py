@@ -5,7 +5,7 @@ from datetime import date
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import _checks, _package, _store
-from cyclotron.coach._flow import MAX_LENGTH, CoachError, ask
+from cyclotron.coach._flow import MAX_LENGTH, CoachError, ask, save_action
 from cyclotron.coach._schema import Reply
 from cyclotron.platform import api as platform
 from cyclotron.trends import api as trends
@@ -13,31 +13,59 @@ from cyclotron.trends import api as trends
 KICKOFF = "Start onboarding."  # v1 onboarding: the athlete's first turn that opens the chat
 
 
-def _talk(athlete_id: int, kind: str, thread_id: int, text: str) -> int:
+def _talk(
+    athlete_id: int,
+    call_kind: str,
+    stage: str,
+    thread_id: int,
+    text: str,
+    *,
+    allow_plan: bool = False,
+) -> int:
     day = _package.today(athlete_id)
     said = {"role": "athlete", "kind": "chat", "text": text, "body": None, "created_utc": platform.utc_now()}
     msgs = [*_store.messages(athlete_id, thread_id), said]
     package = _package.general_package(athlete_id, day)
-    reply, package_id, call_id = ask(athlete_id, kind, kind, day, package, msgs, Reply,
-                                     lambda r, pkg, known: _checks.reply(r, pkg, known, kind, athlete_id, day))  # fmt: skip
+    if allow_plan:
+        package["plan"] = _package.plan_part(athlete_id, day)
+    reply, package_id, call_id = ask(
+        athlete_id,
+        call_kind,
+        stage,
+        day,
+        package,
+        msgs,
+        Reply,
+        lambda r, pkg, known: _checks.reply(r, pkg, known, stage, athlete_id, day),
+        allow_plan=allow_plan,
+    )
     _store.add_message(athlete_id, thread_id, "athlete", "chat", text)  # kept only once the coach has answered
-    platform.log(athlete_id, "coach", "ok", f"Coach answered in the {kind} chat", "coach")
+    platform.log(athlete_id, "coach", "ok", f"Coach answered in the {call_kind} chat", "coach")
     message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, {"figures": reply.figures, "choices": reply.choices},
                                     package_id, call_id)  # fmt: skip
     if reply.action:
-        _store.add_action(athlete_id, message_id, reply.action.kind, reply.action.model_dump())
+        save_action(athlete_id, message_id, reply.action)
     return message_id
 
 
-def chat(athlete_id: int, text: str, thread_id: int | None = None) -> int:
+def chat(athlete_id: int, text: str, thread_id: int | None = None, kind: str = "general") -> int:
     """A message in Coach chat: anything not about one ride. A new conversation unless a thread is given.
     Returns the thread id."""
+    if kind not in ("general", "plan"):
+        raise ValueError(f"Unknown chat kind: {kind}")
     text = (text or "").strip()[:MAX_LENGTH]
     if not text:
         raise CoachError("Write something for the coach first.")
-    if thread_id is None or not _store.thread_row(athlete_id, thread_id):
-        thread_id = _store.new_thread(athlete_id, "general")
-    _talk(athlete_id, "chat", thread_id, text)
+    row = _store.thread_row(athlete_id, thread_id) if thread_id is not None else None
+    if row is None:
+        thread_id = _store.new_thread(athlete_id, kind)
+        thread_kind = kind
+    else:
+        thread_kind = row["kind"]
+    is_plan_thread = thread_kind == "plan"
+    call_kind = "plan" if is_plan_thread else "chat"
+    allow_plan = is_plan_thread or athletes.coach_settings(athlete_id)["input_level"] == "suggestions"
+    _talk(athlete_id, call_kind, "chat", thread_id, text, allow_plan=allow_plan)
     return thread_id
 
 
@@ -45,7 +73,7 @@ def onboarding(athlete_id: int, text: str | None = None) -> int:
     """The first-login goals chat, ending in the coach profile for the athlete to confirm (annex C.16, E.23).
     Returns the thread id."""
     thread_id = _store.thread_for(athlete_id, "onboarding")
-    _talk(athlete_id, "onboarding", thread_id, (text or "").strip()[:MAX_LENGTH] or KICKOFF)
+    _talk(athlete_id, "onboarding", "onboarding", thread_id, (text or "").strip()[:MAX_LENGTH] or KICKOFF)
     return thread_id
 
 
@@ -97,6 +125,10 @@ def _apply(athlete_id: int, kind: str, content: dict, action_id: int) -> None:
         base_change_id = calendar.latest_change_id(athlete_id)
         try:
             calendar.accept(athlete_id, one_add, today, action_id, base_change_id)
+        except calendar.Stale as exc:
+            _store.decide(athlete_id, action_id, "superseded")
+            platform.log(athlete_id, "coach", "ok", "Coach test card superseded (calendar changed)", "coach")
+            raise CoachError(str(exc)) from exc
         except calendar.Refused as exc:
             _store.decide(athlete_id, action_id, "superseded")
             detail = " ".join(exc.problems) if exc.problems else "This test can no longer be scheduled."

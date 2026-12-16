@@ -167,6 +167,7 @@ def build_view(athlete_id: int, action: dict, today: date) -> dict:
     if status == "open":
         if is_stale:
             notice = "Your calendar changed since the coach wrote this. Ask the coach again."
+            show_decline = True
         elif prev.problems:
             notice = f"This plan can no longer be applied: {' '.join(prev.problems)} Ask the coach again."
             show_decline = True

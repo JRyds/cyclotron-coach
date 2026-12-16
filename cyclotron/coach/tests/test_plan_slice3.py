@@ -227,9 +227,9 @@ def test_plan_part_above_threshold_count_with_vo2max_and_missing_figures(ride, m
 
 
 def test_reply_allowance_6000_only_when_plan_capable(fake, ride):  # noqa: F811
-    for kind in ("plan", "chat", "note", "reply"):
+    for kind in ("plan", "chat", "note", "reply", "check"):
         assert _client.plan_capable(kind) is True
-    for kind in ("check", "onboarding", "flag", "weekly", "key_test"):
+    for kind in ("onboarding", "flag", "weekly", "key_test"):
         assert _client.plan_capable(kind) is False
 
     ok = _schema.Reply(text="Done.", figures=[])
@@ -241,7 +241,7 @@ def test_reply_allowance_6000_only_when_plan_capable(fake, ride):  # noqa: F811
     # plan-capable kind with allow_plan=False -> 3000 + 12000 = 15000
     _flow.ask(1, "chat", "chat", MONDAY, pkg, [], _schema.Reply, lambda r, p, k: [], allow_plan=False)
     # non-plan-capable kind even with allow_plan=True -> 3000 + 12000 = 15000
-    _flow.ask(1, "check", "check", MONDAY, pkg, [], _schema.Reply, lambda r, p, k: [], allow_plan=True)
+    _flow.ask(1, "onboarding", "onboarding", MONDAY, pkg, [], _schema.Reply, lambda r, p, k: [], allow_plan=True)
 
     assert [s["max_tokens"] for s in fake.sent] == [
         _client.PLAN_REPLY_TOKENS + _client.THINKING_TOKENS,
