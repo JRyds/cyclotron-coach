@@ -30,6 +30,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
 | m2-fixes.md | Gemini's M2 fixes report (Unmatch sticks, sync new rides only, optional Weight on /setup, v2.1.1) | built, in draft PR into rtr81y |
 | progress-page.md | Gemini's Progress page build report (15 kJ/kg step, goal histories + target_value, calendar.consistency, Recent wins stripped from coach, /progress page, v2.2.0) | built, in draft PR into rtr81y |
+| ../reviews/coaching-wording-16-dec.md, ../reviews/coaching-proposals-16-dec.md | Approved coach wording and the reading behind it (copied from the project files) | agreed by JP 16 Dec; build is queue item 7 |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -39,6 +40,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 4b. Milestone 2 part 2 (planned-session screens) | built by Gemini (facbf08, a9aae21, 148bc86, 7a26b82); JP signed off the screens 16 Dec |
 | 5. M2 fixes | built by Gemini on gemini/m2-fixes (v2.1.1): Unmatch sticks, sync matches only newly stored rides, optional Weight (kg) on /setup; draft PR into rtr81y waiting for Claude's review |
 | 6. Progress page | built by Gemini on gemini/progress-page (v2.2.0): 15 kJ/kg step + PROCESSING_VERSION 7, goal histories + target_value, calendar.consistency(), Recent wins (stripped from coach), /progress page + menu + /settings/rider redirect; draft PR into rtr81y waiting for Claude's review |
+| 7. Coach wording (v2.2.1) | job file docs/gemini/task-coach-wording.md written 16 Dec; JP said yes to the five items and to Option A (all seven pieces sent with every call, about 764 tokens net); not started, waiting for Gemini |
 
 ## Branches
 
@@ -54,6 +56,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/project-thread-bisko8 | docs only: M2 draft revised with JP's four decisions of 16 Dec, D3 and traceability.md aligned, review copied in; PR into rtr81y, waiting for JP's merge |
 | gemini/m2-fixes | M2 fixes build (Gemini, v2.1.1): Unmatch sticks, sync new rides only, optional Weight on /setup; reviewed 16 Dec (sound); Weight history line fixed by Claude on JP's yes; PR #16 into rtr81y, waiting for JP's merge |
 | gemini/progress-page | Progress page build (Gemini, v2.2.0), reviewed 16 Dec by Claude (sound); merged into rtr81y as PR #19 on JP's "merge" |
+| claude/project-thread-mhyp3a | docs only: job file docs/gemini/task-coach-wording.md, wording and proposals copied into docs/reviews/, HANDOFF queue item 7 and this tracker; PR into rtr81y, waiting for JP's merge |
+| gemini/coach-wording | coach wording build (Gemini, v2.2.1), not started |
 | gemini/setup-weight | Make Weight required on /setup with no extra explanation text (JP confirmed 16 Dec); merged into rtr81y via claude/project-thread-v6zs7s (TRACKER clash and weight lines in screens.md and technical-design.md fixed) |
 | gemini/m2-planned-sessions | Milestone 2 build (Gemini), 7a26b82; merged into rtr81y as PR #12 |
 | claude/project-thread-i90w15 (3rd PR) | Add to Calendar on the workout page returns to the Calendar; version 2.1.0 in pyproject.toml and platform/api.py with a test that they agree (JP's yes 16 Dec); PR into rtr81y |
