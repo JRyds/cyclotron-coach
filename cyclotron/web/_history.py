@@ -45,6 +45,27 @@ def _vo2max(a: int, start):
     return [(date.fromisoformat(r["date"]), r["value"]) for r in trends.vo2max_series(a, today)]
 
 
+def _best_effort(seconds: int):
+    def read(a: int, start):
+        today = datetime.now(athletes.zone(a)).date()
+        return [
+            (date.fromisoformat(r["date"]), r["watts"]) for r in trends.best_effort_series(a, seconds, start, today)
+        ]
+
+    return read
+
+
+def _goal_target(athlete_id: int, key: str, unit: str, places: int) -> tuple[str, float] | None:
+    """First figure goal matching `key` that has a numeric target_value, for the dotted .ln-goal line."""
+    profile = athletes.coach_profile(athlete_id) or {}
+    goals = ((profile.get("sections") or {}).get("goals") or {}).get("goals") or []
+    for g in goals:
+        if g.get("type") == "metric" and g.get("measure") == key and g.get("target_value") is not None:
+            tv = g["target_value"]
+            return f"Goal target ({_chart.value_text(tv, unit, places)})", float(tv)
+    return None
+
+
 def _morning(column: str, scale: float):
     def read(a: int, start):
         today = datetime.now(athletes.zone(a)).date()
@@ -86,6 +107,9 @@ FIGURES = {
     "sleep": ("Sleep", "h", False, _morning("sleep_s", 3600), "Garmin's sleep time for each night."),
     "breathing": ("Breathing rate", "brpm", False, _morning("breathing_brpm", 1), "Garmin's overnight breathing rate "
                   "for each night."),
+    "watts_at_z2": ("Watts at the middle of Z2", "W", False, _daily("watts_at_set_hr"), ""),
+    "best_5min": ("Best 5-minute power", "W", False, _best_effort(300), ""),
+    "best_20min": ("Best 20-minute power", "W", False, _best_effort(1200), ""),
 }  # fmt: skip
 
 
@@ -101,7 +125,7 @@ RELATED = {
     "ef": ("fitness_line",),
 }
 PLACES = {"ef": 2, "ftp": 0, "estimated_ftp": 0, "cp": 0, "max_hr": 0, "durability": 0, "load_7d": 0,
-          "resting_hr": 0, "hrv": 0, "breathing": 0}  # fmt: skip
+          "resting_hr": 0, "hrv": 0, "breathing": 0, "watts_at_z2": 0, "best_5min": 0, "best_20min": 0}  # fmt: skip
 
 
 def _rolling_7d(points: list[tuple[date, float]]) -> list[tuple[date, float]]:
@@ -161,12 +185,25 @@ def history(request: Request, key: str, span: str = Query("3m", alias="range"), 
         found = [p for p in found if p[0] >= start]
     places = PLACES.get(key, 1)
     main_label, extra = _overlays(key, me["id"], start, last, found)
+    goal = _goal_target(me["id"], key, unit, places)
     chart = _chart.build(
-        found, start or (found[0][0] if found else today), last, steps, unit, places, extra, main_label
+        found, start or (found[0][0] if found else today), last, steps, unit, places, extra, main_label or name, goal
     )
     guide = guide_for(key, how)
+    z2_note = None
+    if key == "watts_at_z2":
+        z2 = trends.watts_at_z2_summary(me["id"], last)
+        parts = []
+        if z2["overridden"] and z2["set_hr"]:
+            parts.append(f"Using your set heart rate ({z2['set_hr']} bpm)")
+        elif z2["set_hr"]:
+            parts.append(f"At {z2['set_hr']} bpm (middle of HR Z2)")
+        if z2["change_pct"] is not None:
+            sign = "+" if z2["change_pct"] > 0 else ""
+            parts.append(f"{sign}{z2['change_pct']:.1f}% watts change vs baseline ({z2['baseline_watts']} W)")
+        z2_note = " · ".join(parts) if parts else None
     return render(request, "_history_pop.html" if part else "history.html", me=me, key=key, figure_name=name, unit=unit, how=guide["how"], guide=guide, span=span, ranges=RANGES,
-                  now=found[-1] if found else None, chart=chart, in_pop=bool(part), places=places,
+                  now=found[-1] if found else None, chart=chart, in_pop=bool(part), places=places, z2_note=z2_note,
                   low=min((v for _, v in found), default=None), high=max((v for _, v in found), default=None),
                   listed=list(reversed(found))[:POINTS_LISTED] if steps else [],
                   related=[(k, FIGURES[k][0]) for k in RELATED.get(key, ())], nav=steps_nav,

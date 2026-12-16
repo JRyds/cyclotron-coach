@@ -23,6 +23,7 @@ MEASURES = {
     "weight": "Weight",
     "other": "Other",
 }
+MEASURE_UNITS = {"watts_at_z2": "W", "ftp": "W", "best_5min": "W", "best_20min": "W", "weight": "kg"}
 
 # Fixed choices for the coach settings, used by onboarding buttons and the profile page.
 COACH_SETTINGS = {
@@ -113,16 +114,30 @@ def _by(value) -> str | None:
         return None
 
 
+def _target_value(value) -> int | float | None:
+    """Any positive number for a figure goal's target; unknown range so no upper/lower bound is invented."""
+    if value in (None, "") or isinstance(value, bool):
+        return None
+    try:
+        num = float(str(value).strip())
+    except ValueError:
+        return None
+    if not (num > 0) or num != num or num == float("inf"):
+        return None
+    return int(num) if num.is_integer() else round(num, 2)
+
+
 def _goal(goal) -> dict | None:
     if not isinstance(goal, dict):
         return None
     kind = goal.get("type") if goal.get("type") in GOAL_TYPES else "general"
     measure = goal.get("measure") if goal.get("measure") in MEASURES else None
     text, target = _text(goal.get("text"), 500), _text(goal.get("target"), 120)
-    if not (text or target or measure):
+    target_value = _target_value(goal.get("target_value")) if kind == "metric" and measure in MEASURE_UNITS else None
+    if not (text or target or measure or target_value is not None):
         return None
     return {"type": kind, "measure": measure if kind == "metric" else None, "target": target,
-            "by": _by(goal.get("by")), "text": text}  # fmt: skip
+            "target_value": target_value, "by": _by(goal.get("by")), "text": text}  # fmt: skip
 
 
 def _goals(data: dict) -> dict:

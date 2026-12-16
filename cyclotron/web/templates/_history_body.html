@@ -18,13 +18,14 @@
   <h2 id="chart-h" class="gcard-title">{{ icon }}Over time{% if unit %} <span class="text-label">({{ unit }})</span>{% endif %}</h2>
   {% if now %}
   <p><span class="figure-lg">{{ now[1] | figure(places) }}</span> <span class="text-unit">{{ unit }}</span><br>
-    <span class="figure-sub">{{ now[0] | day }}</span></p>
+    <span class="figure-sub">{{ now[0] | day }}{% if z2_note %} · {{ z2_note }}{% endif %}</span></p>
   {% if chart %}
   <div class="rchart" role="group" aria-label="{{ figure_name }} over {{ ranges[span][0] | lower }}, from {{ low | figure(places) }} to {{ high | figure(places) }} {{ unit }}. The dated points are listed below.">
     <div class="rchart-y" aria-hidden="true">{% for t in chart.ys %}<span>{{ t }}</span>{% endfor %}</div>
     <div class="rchart-plot" tabindex="0" aria-label="Cursor: use the left and right arrow keys to move it" data-cursor='{{ chart.cursor | tojson }}'>
       <svg class="chart-svg trail" viewBox="{{ chart.viewbox }}" preserveAspectRatio="none" aria-hidden="true">
         <path class="grid" d="{{ chart.grid }}" vector-effect="non-scaling-stroke"></path>
+        {% if chart.goal %}<path class="ln ln-goal" d="{{ chart.goal.path }}" vector-effect="non-scaling-stroke"></path>{% endif %}
         {% for ln in chart.lines %}<path class="ln{{ ' ln-dash' if ln.dashed }}" d="{{ ln.path }}" stroke="{{ ln.stroke }}" vector-effect="non-scaling-stroke"></path>{% endfor %}
         <path class="ln" d="{{ chart.path }}" stroke="var(--accent)" vector-effect="non-scaling-stroke"></path>
       </svg>
@@ -33,7 +34,7 @@
     </div>
     <div class="rchart-x" aria-hidden="true">{% for d in chart.xs %}<span>{{ d }}</span>{% endfor %}</div>
   </div>
-  {% if chart.key %}<ul class="key chart-key" aria-label="Key">{% for k in chart.key %}<li class="{{ 'k-dash' if k.dashed }}" style="--kc: {{ k.color }}">{{ k.label }}</li>{% endfor %}</ul>{% endif %}
+  {% if chart.key %}<ul class="key chart-key" aria-label="Key">{% for k in chart.key %}<li class="{{ k.cls or ('k-dash' if k.dashed else '') }}" style="--kc: {{ k.color }}">{{ k.label }}</li>{% endfor %}</ul>{% endif %}
   {% endif %}
   {% else %}<p class="card-empty">Nothing in these dates.</p>{% endif %}
   {% if guide and guide.look_for %}
@@ -41,7 +42,7 @@
     <div><dt>What to look for</dt><dd>{{ guide.look_for }}</dd></div>
     <div><dt>How it's worked out</dt><dd>{{ guide.how }}</dd></div>
   </dl>
-  {% else %}<p class="small chart-text">{{ how }}</p>{% endif %}
+  {% elif how %}<p class="small chart-text">{{ how }}</p>{% endif %}
   {% if related %}<p class="text-label">See also: {% for k, n in related %}<a{{ pop }} href="/history/{{ k }}?range={{ span }}">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
 </section>
 {% if listed %}

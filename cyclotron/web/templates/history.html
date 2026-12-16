@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {# Figure history, in v1's final card page layout (app/templates/card.html): back link, icon and title, the period
    switch, a panel with the line and how it is worked out, a panel with the dated points. #}
-{% set icons = {'ftp': 'power', 'estimated_ftp': 'power', 'cp': 'power', 'durability': 'power', 'max_hr': 'hr',
-                'resting_hr': 'hr', 'weight': 'weight', 'fitness': 'load', 'fatigue': 'load', 'form': 'load',
-                'load_7d': 'load', 'fitness_line': 'aero', 'ef': 'aero', 'hrv': 'hrv', 'sleep': 'sleep',
-                'breathing': 'breath', 'vo2max': 'vo2'} %}
+{% set icons = {'ftp': 'power', 'estimated_ftp': 'power', 'cp': 'power', 'durability': 'power', 'best_5min': 'power',
+                'best_20min': 'power', 'max_hr': 'hr', 'resting_hr': 'hr', 'weight': 'weight', 'fitness': 'load',
+                'fatigue': 'load', 'form': 'load', 'load_7d': 'load', 'fitness_line': 'aero', 'ef': 'aero',
+                'watts_at_z2': 'aero', 'hrv': 'hrv', 'sleep': 'sleep', 'breathing': 'breath', 'vo2max': 'vo2'} %}
 {% set icon = card_icon(icons.get(key, 'load')) %}
 {% block title %}{{ figure_name }} · CycloTron Coach{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
