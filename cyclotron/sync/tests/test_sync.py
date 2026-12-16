@@ -9,6 +9,7 @@ import pytest
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
+from cyclotron.calendar import api as calendar
 from cyclotron.garmin import api as garmin
 from cyclotron.health import api as health
 from cyclotron.platform import api as platform
@@ -103,3 +104,46 @@ def test_numbers_saved_during_a_sync_are_worked_out_once_it_ends(fake, monkeypat
     finally:
         lock.release()
     assert done.wait(5)
+
+
+def test_sync_matches_only_newly_stored_rides(fake, monkeypatch):
+    # Pre-existing unmatched named ride on the planned day
+    old_rel = "fit/1/old_named.fit"
+    old_path = platform.data_path() / old_rel
+    old_path.parent.mkdir(parents=True, exist_ok=True)
+    old_path.write_bytes(fit_samples.workout_ride())
+    old_id = activities.add_from_fit(1, "old_named", old_rel, {"activityName": "Old Ramp"})
+    ride_day = date.fromisoformat(activities.get(1, old_id)["local_date"])
+
+    # Two planned sessions with that workout name on the same day
+    wid = calendar.save_workout(
+        1,
+        None,
+        calendar.Workout(
+            name="Made-up ramp",
+            intent="hard",
+            items=[calendar.Step(type="active", duration_kind="time", duration_s=1800)],
+        ),
+        ride_day,
+    )
+    s1 = calendar.schedule(1, wid, ride_day, ride_day)
+    s2 = calendar.schedule(1, wid, ride_day, ride_day)
+
+    # Sync brings in one new named ride
+    new_rel = "fit/1/new_named.fit"
+    (platform.data_path() / new_rel).write_bytes(fit_samples.workout_ride())
+    pending = [{"garmin_activity_id": "new_named", "fit_path": new_rel, "summary": {"activityName": "New Ramp"}}]
+    monkeypatch.setattr(garmin, "download_pending", lambda a: [pending.pop()] if pending else [])
+
+    assert _work.activities_pass(1) == 1
+    new_id = next(a["id"] for a in activities.list(1) if a["id"] != old_id)
+    assert calendar.session(1, s1, ride_day).activity_id == new_id
+    assert calendar.session(1, s2, ride_day).activity_id is None
+
+
+def test_sync_storing_nothing_does_not_call_match(fake, monkeypatch):
+    monkeypatch.setattr(garmin, "download_pending", lambda a: [])
+    called = []
+    monkeypatch.setattr(calendar, "match", lambda *args, **kwargs: called.append((args, kwargs)) or 0)
+    assert _work.activities_pass(1) == 0
+    assert called == []

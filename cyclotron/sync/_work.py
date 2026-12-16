@@ -34,7 +34,8 @@ def refresh_after(athlete_id: int, since: date | None) -> None:
 def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
     """Find, download, store and process new activities. Returns how many were stored, None if it failed."""
     today = today_for(athlete_id)
-    stored, earliest = 0, None
+    stored_ids: list[int] = []
+    earliest = None
     with _runs.run(athlete_id, "activities") as note:
         garmin.search_activities(athlete_id, today, days) if days else garmin.search_activities(athlete_id, today)
         for found in garmin.download_pending(athlete_id):
@@ -45,12 +46,12 @@ def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
             analysis.process(athlete_id, activity_id)
             day = date.fromisoformat(activities.get(athlete_id, activity_id)["local_date"])
             earliest = min(earliest, day) if earliest else day
-            stored += 1
-        note["text"] = f"{stored} new activities"
-    if stored:
-        calendar.match(athlete_id)
+            stored_ids.append(activity_id)
+        note["text"] = f"{len(stored_ids)} new activities"
+    if stored_ids:
+        calendar.match(athlete_id, only=frozenset(stored_ids))
         refresh_after(athlete_id, earliest)
-    return stored if note["ok"] else None
+    return len(stored_ids) if note["ok"] else None
 
 
 def _chunks(start: date, end: date):

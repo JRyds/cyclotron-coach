@@ -33,6 +33,11 @@ async def setup(request: Request):
             errors.append(f"{label}: {exc}")
 
     born = check("Birth date", lambda: athletes.birth_date(form.get("birth_date", ""), today))
+    weight = (
+        check("Weight", lambda: athletes.number(form["weight"], *athletes.WEIGHT_KG, whole=False))
+        if form.get("weight")
+        else None
+    )
     ftp = check("FTP", lambda: athletes.number(form["ftp"], *athletes.FTP_W)) if form.get("ftp") else None
     max_hr = check("Max HR", lambda: athletes.number(form.get("max_hr", ""), *athletes.MAX_HR_BPM))
     expires = check("Key expiry", lambda: date.fromisoformat(form["key_expires"])) if form.get("key_expires") else None
@@ -43,6 +48,8 @@ async def setup(request: Request):
     athletes.save_profile(me["id"], name=form["name"], time_zone=form.get("time_zone") or ZONES[0], sex=form["sex"],
                           birth_date=born.isoformat(), power_meter=int(form.get("power_meter") == "1"),
                           chest_strap=int(form.get("chest_strap") == "1"))  # fmt: skip
+    if weight is not None:
+        athletes.add_value(me["id"], "weight", weight, "onboarding", today)
     if ftp:
         athletes.add_value(me["id"], "ftp", ftp, "onboarding", today, method=form.get("ftp_method") or None)
     athletes.add_value(me["id"], "max_hr", max_hr, "onboarding", today, method=form.get("max_hr_method") or None)

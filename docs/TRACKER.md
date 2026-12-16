@@ -28,6 +28,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m2-planned-sessions.md | Gemini's M2 build report | built, in the M2 PR |
 | ../reviews/m2-build-review-16-dec.md | Claude's review of the M2 build: sound, Unmatch does not stick (medium), sync match ignores coach notes (low) | done |
 | activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
+| m2-fixes.md | Gemini's M2 fixes report (Unmatch sticks, sync new rides only, optional Weight on /setup, v2.1.1) | built, in draft PR into rtr81y |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -35,7 +36,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 |---|---|
 | 4a. Milestone 2 part 1 (calendar module and Workout Builder) | built by Gemini (11cc3f5, 28a2329) |
 | 4b. Milestone 2 part 2 (planned-session screens) | built by Gemini (facbf08, a9aae21, 148bc86, 7a26b82); JP signed off the screens 16 Dec |
-| 5. M2 fixes | Unmatch must stick; sync matches only new rides; optional Weight (kg) on /setup. Job file docs/gemini/task-m2-fixes.md written 16 Dec; agreed, not built (waits for JP to paste the start line into Antigravity) |
+| 5. M2 fixes | built by Gemini on gemini/m2-fixes (v2.1.1): Unmatch sticks, sync matches only newly stored rides, optional Weight (kg) on /setup; draft PR into rtr81y waiting for Claude's review |
 
 ## Branches
 
@@ -49,6 +50,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/remove-zones-note | removes the "Zones colours the line by zone." line from Chart settings (JP 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/efforts-climbed | Efforts table on the Activity page gets a Climbed (m) column from the stored climbed_m (JP's yes 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-bisko8 | docs only: M2 draft revised with JP's four decisions of 16 Dec, D3 and traceability.md aligned, review copied in; PR into rtr81y, waiting for JP's merge |
+| gemini/m2-fixes | M2 fixes build (Gemini, v2.1.1): Unmatch sticks, sync new rides only, optional Weight on /setup; reviewed 16 Dec (sound); Weight history line fixed by Claude on JP's yes; PR #16 into rtr81y, waiting for JP's merge |
 | gemini/m2-planned-sessions | Milestone 2 build (Gemini), 7a26b82; merged into rtr81y as PR #12 |
 | claude/project-thread-i90w15 (3rd PR) | Add to Calendar on the workout page returns to the Calendar; version 2.1.0 in pyproject.toml and platform/api.py with a test that they agree (JP's yes 16 Dec); PR into rtr81y |
 | claude/project-thread-i90w15 (2nd PR, merged #13) | Create a Workout from a day's + panel saves, schedules on that day and returns to the Calendar (JP's yes 16 Dec); PR into rtr81y |

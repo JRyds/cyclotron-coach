@@ -1,8 +1,11 @@
 """The pages end to end with FastAPI's test client: sign-up, first-login setup, Home, Activities and the activity
 page. Garmin and the coach are stood in for at their interfaces; nothing leaves the machine."""
 
+from datetime import UTC, date, datetime
+
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
+from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
 from cyclotron.platform import api as platform
 from cyclotron.web.tests.conftest import post, token
@@ -105,3 +108,70 @@ def test_open_questions_show_once_with_why_asked(signed_in, monkeypatch):
     monkeypatch.setattr(coach, "seen", lambda athlete_id, thread_id: None)
     page = signed_in.get(f"/activities/{aid}").text
     assert page.count("Was the stop planned?") == 1 and "asking: how the second hour reads" in page
+
+
+def _sign_up(client):
+    post(
+        client, "/signup", {"username": "jp", "password": "a long password 1", "again": "a long password 1"}, "/signup"
+    )
+
+
+def _setup_data(**extra):
+    base = {
+        "name": "JP",
+        "time_zone": "Europe/Berlin",
+        "sex": "male",
+        "birth_date": "1980-05-01",
+        "ftp": "250",
+        "max_hr": "185",
+        "garmin_key": "garmin-key",
+    }
+    return {**base, **extra}
+
+
+def test_setup_weight_decimal_and_garmin_weigh_in_supersedes(client):
+    _sign_up(client)
+    setup_html = client.get("/setup").text
+    assert "isn't asked here" not in setup_html
+    assert 'name="weight"' in setup_html
+
+    page = post(client, "/setup", _setup_data(weight="72,5"), "/setup")
+    assert "About your riding" in page.text
+    today = date.today()
+    rows = athletes.history(1, "weight")
+    assert len(rows) == 1
+    assert rows[0]["value"] == 72.5
+    assert rows[0]["source"] == "onboarding"
+    assert rows[0]["valid_from"] == today.isoformat()
+    assert athletes.values_on(1, today)["weight"]["value"] == 72.5
+    history = client.get("/history/weight").text
+    assert "72.5" in history and "any weight you entered at setup" in history
+    assert "Never typed in here" not in history
+
+    # A Garmin weigh-in on the same day supersedes the onboarding weight
+    ts_ms = int(datetime(today.year, today.month, today.day, 7, 30, tzinfo=UTC).timestamp() * 1000)
+    response = {
+        "dailyWeightSummaries": [
+            {"allWeightMetrics": [{"calendarDate": today.isoformat(), "timestampGMT": ts_ms, "weight": 71800}]}
+        ]
+    }
+    assert athletes.store_weigh_ins(1, response) == 1
+    current = athletes.values_on(1, today)["weight"]
+    assert current["value"] == 71.8
+    assert current["source"] == "weigh_in"
+
+
+def test_setup_weight_empty_and_invalid(client):
+    _sign_up(client)
+    # Invalid weight shows an error, preserves typed values, and does not complete setup
+    bad = post(client, "/setup", _setup_data(weight="abc"), "/setup")
+    assert "Weight:" in bad.text
+    assert 'value="JP"' in bad.text
+    assert 'value="250"' in bad.text
+    assert athletes.history(1, "weight") == []
+    assert athletes.profile(1) is None
+
+    # Empty weight stores nothing and completes setup
+    ok = post(client, "/setup", _setup_data(weight=""), "/setup")
+    assert "About your riding" in ok.text
+    assert athletes.history(1, "weight") == []

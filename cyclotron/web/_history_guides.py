@@ -25,7 +25,7 @@ GUIDES: dict[str, tuple[str, str, str]] = {
     "weight": (
         "Your body weight over time, used with power to work out W/kg, Cycling VO2 max, and durability (kJ/kg).",
         "Single weigh-ins vary from day to day; the dashed 7-day average smooths them out (shown with at least 2 weigh-ins in 7 days).",
-        "Your weigh-ins synced from Garmin, shown with a dashed 7-day average. Never typed in here.",
+        "Your Garmin weigh-ins, and any weight you entered at setup, shown with a dashed 7-day average.",
     ),
     "fitness": (
         "Tracks your longer-term training load (Fitness), recent load (Fatigue), and the balance between them (Form), across all activities with heart rate.",

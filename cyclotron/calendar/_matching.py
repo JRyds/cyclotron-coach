@@ -15,12 +15,22 @@ def _copy_intent(athlete_id: int, activity_id: int, intent: str | None, noted: f
         activities.set_input(athlete_id, activity_id, label=intent)
 
 
-def match(athlete_id: int, noted: frozenset[int] = frozenset()) -> int:
+def match(
+    athlete_id: int,
+    noted: frozenset[int] = frozenset(),
+    only: frozenset[int] | None = None,
+) -> int:
     """Automatically match cycling rides to current unmatched sessions on the same day with the exact workout name.
-    Oldest ride first, strictly 1-to-1, earliest planned session wins a tie. Returns how many were matched."""
+    When `only` is given, only those activity ids are considered. Oldest ride first, strictly 1-to-1, earliest
+    planned session wins a tie. Returns how many were matched."""
+    if only is not None and not only:
+        return 0
     with platform.connect() as conn:
         matched_activities = {
             r[0] for r in conn.execute("SELECT activity_id FROM calendar_matches WHERE athlete_id = ?", (athlete_id,))
+        }
+        unmatched_activities = {
+            r[0] for r in conn.execute("SELECT activity_id FROM calendar_unmatched WHERE athlete_id = ?", (athlete_id,))
         }
         session_dates = {
             r[0]
@@ -31,13 +41,15 @@ def match(athlete_id: int, noted: frozenset[int] = frozenset()) -> int:
         }
     if not session_dates:
         return 0
+    skip_activities = matched_activities | unmatched_activities
     rides = [
         a
         for a in activities.list(athlete_id)
         if a["sport"] == "cycling"
         and a.get("workout_name")
         and a["local_date"] in session_dates
-        and a["id"] not in matched_activities
+        and a["id"] not in skip_activities
+        and (only is None or a["id"] in only)
     ]
     rides.sort(key=lambda a: (a["start_utc"], a["id"]))
     matched: list[tuple[int, str | None]] = []
@@ -92,19 +104,32 @@ def match_by_hand(
             "VALUES (?, ?, ?, 'hand', ?)",
             (session_id, athlete_id, activity_id, platform.utc_now()),
         )
+        conn.execute(
+            "DELETE FROM calendar_unmatched WHERE athlete_id = ? AND activity_id = ?",
+            (athlete_id, activity_id),
+        )
         intent = row["intent"]
     _copy_intent(athlete_id, activity_id, intent, noted)
 
 
 def unmatch(athlete_id: int, session_id: int) -> bool:
-    """Remove a session's ride match; leaves the ride's intent untouched (decision 3)."""
+    """Remove a session's ride match, remember the ride as unmatched by hand, and leave intent untouched (decision 3)."""
     with platform.connect() as conn:
-        return bool(
-            conn.execute(
-                "DELETE FROM calendar_matches WHERE session_id = ? AND athlete_id = ?",
-                (session_id, athlete_id),
-            ).rowcount
+        row = conn.execute(
+            "SELECT activity_id FROM calendar_matches WHERE session_id = ? AND athlete_id = ?",
+            (session_id, athlete_id),
+        ).fetchone()
+        if row is None:
+            return False
+        conn.execute(
+            "DELETE FROM calendar_matches WHERE session_id = ? AND athlete_id = ?",
+            (session_id, athlete_id),
         )
+        conn.execute(
+            "INSERT OR REPLACE INTO calendar_unmatched (athlete_id, activity_id, unmatched_utc) VALUES (?, ?, ?)",
+            (athlete_id, row["activity_id"], platform.utc_now()),
+        )
+        return True
 
 
 def rides_to_match(athlete_id: int, day: date | str) -> list[dict]:
