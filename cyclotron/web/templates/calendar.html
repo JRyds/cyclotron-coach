@@ -16,6 +16,7 @@
     {% else %}<span class="cal-step cal-step-off" aria-disabled="true" aria-label="Next {{ view }}">{{ ui('next') }}</span>{% endif %}
   </nav>
   <h1>{{ heading }}</h1>
+  <form method="post" action="/calendar/plan-ahead" class="cal-plan"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary" type="submit">Plan ahead</button></form>
   <a class="button-link" href="/workouts">Workouts</a>
   <nav class="segmented cal-views" aria-label="Calendar view">
     <a href="{{ links.week }}"{% if view == 'week' %} aria-current="page"{% endif %}>Week</a>
