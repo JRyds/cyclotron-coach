@@ -2,9 +2,12 @@
 
 from datetime import date
 
+import pytest
+
 from cyclotron.analysis import api as analysis
-from cyclotron.coach import _plan_part
+from cyclotron.coach import _plan, _plan_checks, _plan_part, _store
 from cyclotron.coach.tests.test_coach import ride  # noqa: F401 - pytest fixture
+from cyclotron.coach.tests.test_plan_slice3 import _good_plan_dict
 from cyclotron.science import api as science
 
 MONDAY = date(2026, 1, 5)
@@ -84,3 +87,31 @@ def test_above_threshold_count_power_spike_vs_intervals_and_hr_fallback(ride, mo
     # Nothing stored -> None
     monkeypatch.setattr(analysis, "bundle", lambda aid, act_id: [])
     assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] is None
+
+
+def test_store_plan_card_is_atomic_when_supersede_fails(ride, monkeypatch):  # noqa: F811
+    coach_plan = _plan.CoachPlan.model_validate(_good_plan_dict(ride))
+    tid = _store.new_thread(1, "plan")
+    m1 = _store.add_message(1, tid, "coach", "reply", "First plan")
+    a1 = _plan_checks.store_plan_card(1, m1, "First plan", "Reason 1.", coach_plan)
+
+    m2 = _store.add_message(1, tid, "coach", "reply", "Second plan")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("supersede failed")
+
+    with monkeypatch.context() as mp:
+        mp.setattr(_store, "supersede_open", boom)
+        with pytest.raises(RuntimeError, match="supersede failed"):
+            _plan_checks.store_plan_card(1, m2, "Second plan", "Reason 2.", coach_plan)
+
+    # New card rolled back; first card remains the single open plan card
+    all_actions = _store.actions(1)
+    assert [(a["id"], a["status"]) for a in all_actions] == [(a1, "open")]
+
+    # Normal case leaves exactly one open plan card
+    a2 = _plan_checks.store_plan_card(1, m2, "Second plan", "Reason 2.", coach_plan)
+    open_now = _store.open_actions(1, "plan")
+    assert [a["id"] for a in open_now] == [a2]
+    statuses = {a["id"]: a["status"] for a in _store.actions(1)}
+    assert statuses == {a1: "superseded", a2: "open"}
