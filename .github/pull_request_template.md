@@ -1,7 +1,11 @@
 ## Handover files read
-<!-- One line per file: its path, then what it says. At least docs/HANDOFF.md, docs/TRACKER.md and every file they name. -->
+<!-- One line per file: its path, then what it says. Both docs/HANDOFF.md and docs/TRACKER.md must appear, then every file they name. -->
 - `docs/HANDOFF.md`: what it says
 - `docs/TRACKER.md`: what it says
+
+## Test steps
+<!-- Numbered "click this, expect that" steps, written from the code you changed. When cyclotron/web/ changes, at least one step must say what to expect. -->
+1. Click this. Expect that.
 
 ## Checks
 - [ ] Content check done: every label, number and explanation checked against the draft, stored data and code; anything unsourced removed.

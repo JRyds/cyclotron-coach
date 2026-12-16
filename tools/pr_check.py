@@ -8,7 +8,9 @@ import json
 import re
 import sys
 
-REQUIRED = ["Handover files read", "Checks", "Only JP can judge"]
+REQUIRED = ["Handover files read", "Test steps", "Checks", "Only JP can judge"]
+HANDOVER = ["docs/HANDOFF.md", "docs/TRACKER.md"]
+WEB = "cyclotron/web/"
 CODE = re.compile(r"^(cyclotron/|tests/|tools/|\.github/|Dockerfile|entrypoint\.sh|pyproject\.toml|requirements)")
 TRACKER = "docs/TRACKER.md"
 
@@ -38,6 +40,14 @@ def check(body, changed):
     for line in handover:
         if len(line.split(":", 1)[-1].strip()) < 5 or ":" not in line:
             problems.append(f"Handover line has no one-line summary: {line.strip()}")
+    for path in HANDOVER:
+        if "Handover files read" in found and not any(path in x for x in handover):
+            problems.append(f"'Handover files read' has no line for {path}.")
+    steps = [x for x in found.get("Test steps", []) if re.match(r"\s*\d+\. ", x)]
+    if "Test steps" in found and not steps:
+        problems.append("'Test steps' needs numbered steps: '1. Click this. Expect that.'")
+    if any(p.startswith(WEB) for p in changed) and not any("expect" in x.lower() for x in steps):
+        problems.append("cyclotron/web/ changed: at least one numbered step under 'Test steps' must say what to expect.")
     boxes = [x for x in found.get("Checks", []) if re.match(r"\s*[-*] \[[ xX]\]", x)]
     if "Checks" in found and len(boxes) < 6:
         problems.append("The six boxes under 'Checks' are missing.")

@@ -10,6 +10,9 @@ from pr_check import check  # noqa: E402
 
 GOOD = """## Handover files read
 - `docs/HANDOFF.md`: roles and milestones
+- `docs/TRACKER.md`: every draft and branch with its state
+## Test steps
+1. Open Home. Expect the figures to show.
 ## Checks
 - [x] Content check done
 - [x] Tests pass
@@ -21,6 +24,7 @@ GOOD = """## Handover files read
 1. The Home layout. Why only JP: it is his taste.
 """
 CODE, DOCS = ["cyclotron/x.py", "docs/TRACKER.md"], ["docs/notes.md"]
+WEB = ["cyclotron/web/x.html", "docs/TRACKER.md"]
 
 
 def edit(old, new):
@@ -40,7 +44,39 @@ CASES = [
     ("layout empty", edit("activity_page.html", ""), CODE, ["Fill in: Layout"]),
     ("agreed not filled", edit("Home, 12 Dec", "<where>"), CODE, ["Fill in: Visible"]),
     ("no page changed ok", edit("activity_page.html", "no page changed"), CODE, []),
-    ("placeholder only", edit("- `docs/HANDOFF.md`: roles and milestones\n", ""), CODE, ["Handover"]),
+    (
+        "placeholder only",
+        edit(
+            "- `docs/HANDOFF.md`: roles and milestones\n- `docs/TRACKER.md`: every draft and branch with its state\n",
+            "",
+        ),
+        CODE,
+        ["Handover"],
+    ),
+    ("handoff missing", edit("- `docs/HANDOFF.md`: roles and milestones\n", ""), CODE, ["no line for docs/HANDOFF.md"]),
+    (
+        "tracker missing",
+        edit("- `docs/TRACKER.md`: every draft and branch with its state\n", ""),
+        CODE,
+        ["no line for docs/TRACKER.md"],
+    ),
+    (
+        "other files named as well",
+        edit("## Test steps", "- `docs/gemini/rules.md`: how Gemini works\n## Test steps"),
+        CODE,
+        [],
+    ),
+    (
+        "test steps missing",
+        edit("## Test steps\n1. Open Home. Expect the figures to show.\n", ""),
+        CODE,
+        ["'Test steps' is missing"],
+    ),
+    ("test steps not numbered", edit("1. Open Home.", "Open Home."), CODE, ["numbered steps"]),
+    ("web change with expect", GOOD, WEB, []),
+    ("web change, Expect capital", edit("Expect", "EXPECT"), WEB, []),
+    ("web change without expect", edit(" Expect the figures to show.", " Look."), WEB, ["must say what to expect"]),
+    ("non-web change without expect", edit(" Expect the figures to show.", " Look."), CODE, []),
     ("no summary", edit("roles and milestones", ""), CODE, ["summary"]),
     ("no why", edit(" Why only JP: it is his taste.", ""), CODE, ["no 'Why'"]),
     ("five items", GOOD + "".join(f"{i}. x why\n" for i in range(2, 6)), CODE, ["1 to 4"]),
