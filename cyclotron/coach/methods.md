@@ -77,7 +77,7 @@ Every figure was computed by the app. Never estimate a missing one; say it is mi
 
 ### Durability
 
-Durability is how much power is left late in a long ride. You get best 5 and 20-minute power after 10, 20, 30 and 40 kJ/kg of work, as a % of the athlete's fresh best, and how much of that earlier work was above CP. Riders differ widely, so read it against this athlete's own history. Hard earlier work costs more than the same amount of easy work, so link a late fade to what came before. Name it as a success when late power holds better than before. When durability is a goal, suggest long steady rides with efforts placed late.
+Durability is how much power is left late in a long ride. You get best 5 and 20-minute power after 10, 15, 20, 30 and 40 kJ/kg of work, as a % of the athlete's fresh best, and how much of that earlier work was above CP. Riders differ widely, so read it against this athlete's own history. Hard earlier work costs more than the same amount of easy work, so link a late fade to what came before. Name it as a success when late power holds better than before. When durability is a goal, suggest long steady rides with efforts placed late.
 
 ### Load and recovery
 

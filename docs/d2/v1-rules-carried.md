@@ -739,7 +739,7 @@ Read straight from v1's code at v1.1.1 (commit 1237691) by a script: every modul
 | Line | Name | Value | v1 comment |
 | --- | --- | --- | --- |
 | 29 | `BEST_EFFORT_SECONDS` | `[1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400, 18000, 21600]` |  |
-| 30 | `DURABILITY_KJ_PER_KG` | `[10, 20, 30, 40]` |  |
+| 30 | `DURABILITY_KJ_PER_KG` | `[10, 20, 30, 40]` | v2 adds `15` (`[10, 15, 20, 30, 40]`, 16 Dec 2026 on JP's yes) |
 | 31 | `DURABILITY_SECONDS` | `[300, 1200]` |  |
 | 32 | `NP_WINDOW_S` | `30` |  |
 | 111 | `LAST_HOUR_MIN_S` | `3 * 3600` |  |
