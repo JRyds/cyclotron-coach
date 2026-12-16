@@ -427,7 +427,7 @@ and that call's token counts.
 | --- | --- | --- |
 | Model | `claude-opus-5-5` by default (JP, 10 Dec); admin can switch. v1 used `claude-sonnet-5-5` | v1 `coach_api.MODEL` |
 | Thinking | Adaptive | Opus 5.5 and Sonnet 5.5 reject turning it off |
-| Effort | Check `medium`, note `high`, flag `medium`, onboarding `medium`, key test `low` (v1); reply `high`, chat `medium`, weekly `high` (**Choice**: a reply can rewrite a note, so it matches the note; chat matches flag; the weekly summary weighs a whole week like a note) | v1 `coach_api.EFFORTS`; set explicitly because Opus 5.5 defaults to `medium` |
+| Effort | Check `medium`, note `high`, flag `medium`, onboarding `medium`, key test `low` (v1); reply `high`, chat `medium`, weekly `high`, plan `high` (**Choice**: a reply can rewrite a note, so it matches the note; chat matches flag; the weekly summary and plan weigh a whole block like a note) | v1 `coach_api.EFFORTS`; set explicitly because Opus 5.5 defaults to `medium` |
 | Output | Structured outputs (`output_config.format`) with Pydantic models | v1 used structured JSON replies |
 | Client | The `anthropic` Python SDK, streaming, 2 retries | v1 called the API with httpx and retried twice (`MAX_RETRIES`); the SDK does the same |
 | Refusals | Server-side fallback, `fallbacks: "default"` | Anthropic API docs |
