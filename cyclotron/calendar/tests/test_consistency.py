@@ -20,15 +20,9 @@ def env(tmp_path, monkeypatch):
 def _add_ride(garmin_id: str, day: date, workout_name: str | None = None) -> int:
     path = platform.data_path() / f"fit/1/{garmin_id}.fit"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(fit_samples.ride())
-    aid = activities.add_from_fit(1, garmin_id, f"fit/1/{garmin_id}.fit", {})
-    with platform.connect() as conn:
-        start = f"{day.isoformat()}T08:00:00+00:00"
-        conn.execute(
-            "UPDATE activities_items SET start_utc = ?, start_local = ?, local_date = ?, workout_name = ? WHERE id = ?",
-            (start, start, day.isoformat(), workout_name, aid),
-        )
-    return aid
+    path.write_bytes(fit_samples.ride_on(day))
+    summary = {"workoutName": workout_name} if workout_name else {}
+    return activities.add_from_fit(1, garmin_id, f"fit/1/{garmin_id}.fit", summary)
 
 
 def _save_workout(today: date, name: str = "Steady Z2") -> int:

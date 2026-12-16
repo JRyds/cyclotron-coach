@@ -10,19 +10,11 @@ from cyclotron.trends import api as trends
 from tests import fit_samples
 
 
-def _add_ride_on(garmin_id: str, day, data: bytes, label: str | None = None) -> int:
+def _add_ride_on(garmin_id: str, day) -> int:
     path = platform.data_path() / f"fit/1/{garmin_id}.fit"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    path.write_bytes(fit_samples.ride_on(day))
     aid = activities.add_from_fit(1, garmin_id, f"fit/1/{garmin_id}.fit", {})
-    with platform.connect() as conn:
-        start = f"{day.isoformat()}T08:00:00+00:00"
-        conn.execute(
-            "UPDATE activities_items SET start_utc = ?, start_local = ?, local_date = ? WHERE id = ?",
-            (start, start, day.isoformat(), aid),
-        )
-    if label:
-        activities.set_input(1, aid, label=label)
     analysis.process(1, aid)
     return aid
 
@@ -53,8 +45,8 @@ def test_target_value_clean_save_read_and_existing_goals(signed_in):
 
 def test_new_goal_histories_points_and_target_line(signed_in):
     today = datetime.now(athletes.zone(1)).date()
-    _add_ride_on("g1", today - timedelta(days=10), fit_samples.ride())
-    _add_ride_on("g2", today - timedelta(days=2), fit_samples.ride())
+    _add_ride_on("g1", today - timedelta(days=10))
+    _add_ride_on("g2", today - timedelta(days=2))
     trends.refresh_from(1, today - timedelta(days=10), today)
 
     # Without numeric target_value: no .ln-goal line
@@ -92,8 +84,8 @@ def test_new_goal_histories_points_and_target_line(signed_in):
 def test_watts_at_z2_baseline_rule_and_overridden_hr(signed_in):
     today = datetime.now(athletes.zone(1)).date()
     # 2 recent rides only (fewer than 6 complete weeks and 5 rides -> no baseline percentage)
-    _add_ride_on("e1", today - timedelta(days=10), fit_samples.ride())
-    _add_ride_on("e2", today - timedelta(days=2), fit_samples.ride())
+    _add_ride_on("e1", today - timedelta(days=10))
+    _add_ride_on("e2", today - timedelta(days=2))
     athletes.set_ride_setting(1, "set_hr", 120, today - timedelta(days=15))
     trends.refresh_from(1, today - timedelta(days=15), today)
 

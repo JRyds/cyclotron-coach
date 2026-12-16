@@ -106,14 +106,8 @@ def test_hidden_rides_excluded_from_wins(tmp_path, monkeypatch):
     def add(gid: str, day: date, dist: float):
         p = platform.data_path() / f"fit/1/{gid}.fit"
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(fit_samples.ride())
+        p.write_bytes(fit_samples.ride_on(day, distance_m=dist))
         aid = activities.add_from_fit(1, gid, f"fit/1/{gid}.fit", {})
-        with platform.connect() as conn:
-            start = f"{day.isoformat()}T08:00:00+00:00"
-            conn.execute(
-                "UPDATE activities_items SET start_utc=?, start_local=?, local_date=?, distance_m=? WHERE id=?",
-                (start, start, day.isoformat(), dist, aid),
-            )
         analysis.process(1, aid)
         return aid
 

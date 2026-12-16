@@ -105,7 +105,9 @@ def test_history_trend_lines_fff_multi_series_and_dated_points_only_on_steps(sig
 
 
 def test_every_figure_has_plain_english_guide_in_popout(signed_in):
-    assert set(_history.FIGURES).issubset(set(GUIDES))
+    # Item 1.1: the three new goal histories intentionally ship without invented guide text until JP approves wording.
+    new_goal_histories = {"watts_at_z2", "best_5min", "best_20min"}
+    assert (set(_history.FIGURES) - new_goal_histories).issubset(set(GUIDES))
     for key in ("durability", "fitness", "fitness_line", "resting_hr"):
         pop = signed_in.get(f"/history/{key}?part=1").text
         assert "figure-lead" in pop

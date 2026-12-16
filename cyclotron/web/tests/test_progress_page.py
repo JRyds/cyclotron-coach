@@ -14,17 +14,11 @@ from cyclotron.web._rider import duration
 from tests import fit_samples
 
 
-def _add_activity(gid: str, day: date, data: bytes, dist_m: float = 20000, ascent_m: float = 200) -> int:
+def _add_activity(gid: str, data: bytes) -> int:
     p = platform.data_path() / f"fit/1/{gid}.fit"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(data)
     aid = activities.add_from_fit(1, gid, f"fit/1/{gid}.fit", {})
-    with platform.connect() as conn:
-        start = f"{day.isoformat()}T08:00:00+00:00"
-        conn.execute(
-            "UPDATE activities_items SET start_utc=?, start_local=?, local_date=?, distance_m=?, ascent_m=? WHERE id=?",
-            (start, start, day.isoformat(), dist_m, ascent_m, aid),
-        )
     analysis.process(1, aid)
     return aid
 
@@ -88,9 +82,9 @@ def test_progress_with_plan_ytd_since_21_durations_and_aerobic_rows(signed_in, m
     plan_day = this_monday - timedelta(days=10)
     ride_day = today - timedelta(days=3)
 
-    _add_activity("p1", plan_day, fit_samples.ride(), dist_m=30000, ascent_m=400)
-    _add_activity("p2", ride_day, fit_samples.ride(), dist_m=45000, ascent_m=600)
-    _add_activity("w1", ride_day, fit_samples.walk_outdoors(), dist_m=5000, ascent_m=50)
+    _add_activity("p1", fit_samples.ride_on(plan_day, distance_m=30000, ascent_m=400))
+    _add_activity("p2", fit_samples.ride_on(ride_day, distance_m=45000, ascent_m=600))
+    _add_activity("w1", fit_samples.walk_on(ride_day, distance_m=5000))
 
     # Plan one matched session and one unmatched session in the last 4 full weeks
     w = calendar.Workout(
