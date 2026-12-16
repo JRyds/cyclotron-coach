@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, Json
 
 GROUPS = ("load", "aerobic", "pacing", "efforts", "technique", "pattern")
 TABLES = ("efforts", "laps", "workout_steps")
-ACTION_KINDS = ("coach_profile", "test", "intensity_mix", "break")
+ACTION_KINDS = ("coach_profile", "test", "intensity_mix", "break", "plan")
 MAX_QUESTIONS = 8  # a ceiling for a broken reply, never a target (v1 coach_notes.MAX_QUESTIONS)
 
 
@@ -17,7 +17,7 @@ class Action(BaseModel):
     """A change the coach proposes; an Accept and Decline card under the message (D4)."""
 
     model_config = ConfigDict(extra="forbid")
-    kind: str = Field(description="coach_profile, test, intensity_mix or break")
+    kind: str = Field(description="coach_profile, test, intensity_mix, break or plan")
     summary: str = Field(min_length=1, max_length=200, description="What accepting does, in one line")
     content: Json[dict] = Field(description="The proposal as one JSON object written as a string (house rules)")
     reason: str = Field(min_length=1, max_length=400, description="Why, in a sentence")
