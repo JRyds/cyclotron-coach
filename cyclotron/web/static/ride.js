@@ -1,6 +1,6 @@
 // Activity page: the ride chart (self-drawn SVG, as the Home charts are), the route map (Leaflet on free dark tiles,
-// no key), the power curve, the tabs and More stats, and the unit switches (Power W | W/kg | Zones, heart rate
-// bpm | Zones: Zones colours the line and the route by zone, as v1's activity.js does). Data comes from #ride-data and #curve-data, already worked out
+// no key), the power curve, the tabs and More stats, and the unit switches (Power W | W/kg, heart rate
+// bpm | % max; Zones, in Chart settings only, colours the line and the route by zone, as v1's activity.js does). Data comes from #ride-data and #curve-data, already worked out
 // on the server. Without this script the Chart figures table and every tab's table still read.
 (function () {
   'use strict';
@@ -28,6 +28,8 @@
     if (was.hr === 'pct' && data.max_hr) unit.hr = 'pct';
     if (was.hr === 'zones' && data.hr_floors) unit.hr = 'zones';
   }
+  // Zones only colours the line, so a switch without a Zones button (Stats) shows the main unit while Zones is on.
+  const shown = g => { const k = g.dataset.unitSwitch; return unit[k] === 'zones' && !g.querySelector('[data-value="zones"]') ? (k === 'power' ? 'w' : 'bpm') : unit[k]; };
   function applySwitches() {
     document.querySelectorAll('.sw[data-switch]').forEach(e => {
       if (e.dataset.main === undefined) e.dataset.main = e.textContent;
@@ -35,7 +37,7 @@
       e.textContent = (k === 'power' && unit.power === 'wkg') || (k === 'hr' && unit.hr === 'pct') ? e.dataset.alt : e.dataset.main;
     });
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
-      b.setAttribute('aria-pressed', String(b.dataset.value === unit[g.dataset.unitSwitch]))));
+      b.setAttribute('aria-pressed', String(b.dataset.value === shown(g)))));
   }
   // Zone colour variable of a raw reading, from the limits in force on the ride day (science zones.py): heart rate
   // floors [Z1..Z5, max], power starts of Z2..Z7. Below Z1 and coasting are grey; above max HR is Z5's colour.

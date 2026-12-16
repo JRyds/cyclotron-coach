@@ -163,7 +163,11 @@ def test_w_per_kg_follows_the_weight_on_the_ride_day(signed_in):
 # (b) Zones on the chart and route
 def test_zone_limits_and_the_zones_buttons_reach_the_page(signed_in):
     page = signed_in.get(f"/activities/{_add('b1', fit_samples.ride())}").text
-    assert page.count('data-value="zones">Zones</button>') == 4  # chart settings and Stats, power and heart rate
+    assert page.count('data-value="zones">Zones</button>') == 2  # chart settings only (power and heart rate), not Stats
+    assert (
+        'data-value="zones"' not in page.split('id="chart-controls"')[1].split("</details>", 1)[1]
+    )  # none below the settings
+    assert "Zones colours the line by zone." in page
     data = json.loads(re.search(r'id="ride-data">(.*?)</script>', page, re.S).group(1))
     assert data["power_starts"] == [138, 188, 225, 263, 300, 375]  # 55, 75, 90, 105, 120, 150 % of the FTP of 250
     assert data["hr_floors"] == [93, 111, 130, 148, 167, 185]  # 50-90 % of the max HR of 185, then the max
