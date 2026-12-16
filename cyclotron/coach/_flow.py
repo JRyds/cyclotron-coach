@@ -130,7 +130,7 @@ def start(athlete_id: int, activity_id: int) -> str:
         return "note"
 
     def problems(reply: Check, pkg: dict, known: set[str]) -> list[str]:
-        return _checks.check(reply, pkg, known)
+        return _checks.check(reply, pkg, known, athlete_id, day)
 
     reply, package_id, call_id = ask(athlete_id, "check", "check", day, package, msgs, Check, problems)
     if reply.note is not None:
@@ -151,7 +151,7 @@ def answer(athlete_id: int, activity_id: int, answers: dict[int, str]) -> None:
         _store.add_message(athlete_id, thread_id, "athlete", "answer", said or "(skipped)", {"question": q["text"]})
     msgs = _store.messages(athlete_id, thread_id)
     reply, package_id, call_id = ask(athlete_id, "note", "note", day, package, msgs, Note,
-                                     lambda n, pkg, known: _checks.note(n, pkg, known))  # fmt: skip
+                                     lambda n, pkg, known: _checks.note(n, pkg, known, athlete_id, day))  # fmt: skip
     _save_note(athlete_id, thread_id, item, reply, package_id, call_id)
 
 
@@ -169,7 +169,7 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
     said = {"role": "athlete", "kind": "reply", "text": text, "body": None, "created_utc": platform.utc_now()}
     msgs = [*_store.messages(athlete_id, thread_id), said]
     answer_, package_id, call_id = ask(athlete_id, "reply", "reply", day, package, msgs, Reply,
-                                       lambda r, pkg, known: _checks.reply(r, pkg, known, "reply"))  # fmt: skip
+                                       lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day))  # fmt: skip
     _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered
     platform.log(athlete_id, "coach", "ok", f"Coach answered a reply on activity {activity_id}", "coach")
     message_id = _store.add_message(athlete_id, thread_id, "coach", "reply", answer_.text,
