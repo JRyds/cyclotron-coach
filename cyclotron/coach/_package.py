@@ -13,6 +13,7 @@ from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.coach import _history, _parts, _store
+from cyclotron.coach._plan_part import plan_part as plan_part  # noqa: F401 - re-exported for slice 5
 from cyclotron.trends import api as trends
 
 HERE = Path(__file__).parent
