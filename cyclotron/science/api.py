@@ -29,6 +29,7 @@ from cyclotron.science._intensity import (
 from cyclotron.science._load import fitness_fatigue_form, resting_hr_7d, session_rpe, trimp
 from cyclotron.science._metrics import (
     BEST_EFFORT_SECONDS,
+    DURABILITY_KJ_PER_KG,
     best_efforts_at,
     best_mean,
     durability,
@@ -107,7 +108,7 @@ from cyclotron.science._zones import (
 
 # fmt: off
 __all__ = [
-    "BANDS", "BEST_EFFORT_SECONDS", "Band", "FIELDS", "HR_NAMES", "HR_PERCENTS", "HR_ZONES", "Lap", "MIXES",
+    "BANDS", "BEST_EFFORT_SECONDS", "Band", "DURABILITY_KJ_PER_KG", "FIELDS", "HR_NAMES", "HR_PERCENTS", "HR_ZONES", "Lap", "MIXES",
     "POWER_NAMES", "POWER_PERCENTS", "POWER_ZONES", "RANGES", "SHIFT_POINTS", "STEADY_VI", "STEP_TYPES",
     "STILL_KPH", "SectionInputs", "Step", "TWENTY_MIN_FACTOR", "Timeline", "bands", "base", "best_efforts_at",
     "best_mean", "breakdown", "build_sections", "build_timeline", "clock", "completed_pct", "cp_efforts", "dec",
