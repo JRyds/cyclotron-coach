@@ -1,6 +1,6 @@
 # Proposal: Progress page (D4 addition)
 
-Draft by Gemini, 12 Dec 2026. Rewritten by Claude on 16 Dec 2026 with the fixes from `docs/reviews/progress-page-review-16-dec.md` and JP's answers. Docs only: nothing is built in app code. **This file is what Gemini builds from.** There is no Progress code anywhere; the only thing Gemini made is a static mockup on JP's laptop (sample data), which this draft overrides wherever they differ.
+Draft by Gemini, 12 Dec 2026. Rewritten by Claude on 16 Dec 2026 with the fixes from `docs/reviews/progress-page-review-16-dec.md` and JP's answers. Docs only: nothing is built in app code. **This file is what Gemini builds from.** There is no Progress code anywhere; the only thing Gemini made is a static mockup with sample data, now in the repo at `docs/drafts/mockups/progress.html` and `mockups.css` on branch `gemini/progress-mockup` (5711341). It was checked line by line on 16 Dec (`reviews/progress-mockup-check-16-dec.md`, project files). This draft overrides it wherever they differ, except for styles (section 2) and the items in section 4 row 8.
 Markers: **(Y)** JP asked for it or said yes; **(P)** proposal; **unknown** = no source found, stated once.
 Checked against: `docs/reports/m2-m3-drafts.md` §3, `docs/d4/screens.md`, `docs/d2/sports-science-reference.md` (§6, §8, §11, §13, §16), `cyclotron/web/_rider.py`, `_history.py`, `_sections.py`, `_profile.py`, `cyclotron/athletes/_profile_clean.py`, `cyclotron/dataprofile/`, `cyclotron/science/_metrics.py`, `cyclotron/trends/`, `cyclotron/web/static/style.css`, v1 `JRyds/cyclotron` (`_card_coach_data.html`, `card.html`).
 
@@ -15,7 +15,7 @@ Checked against: `docs/reports/m2-m3-drafts.md` §3, `docs/d4/screens.md`, `docs
 
 ## 2. Page layout
 
-Page frame as v1's card page (`card.html`: back link to Home, title with icon) in v2's wide shell. **No new styles.** Use only what already exists in `web/static/style.css`: `.gcard` cards in `.card-grid` / `.focus-cols`, `.panel`, `.activity-row` rows, `table.kv` and `.table-scroll.wide` tables, and the `data-pop` pop-out. The mockup used six styles that exist in neither v1 nor v2 (goal-grid, win-row, profile-cols, rec-link, disclosure-panel, goal-target); do not copy them. Goal cards use the Home `.gcard` grid; wins use `.activity-row`; the tables use `table.kv`.
+Page frame as v1's card page (`card.html`: back link to Home, title with icon) in v2's wide shell. **Styles: use the mockup's (JP 16 Dec: "keep the styles").** Copy the mockup's classes from `docs/drafts/mockups/mockups.css` into `web/static/style.css`: `goal-grid`, `goal-target`, `win-row` (with `win-body`, `win-meta`, `win-ride`, `win-detail`), `profile-cols`, `rec-link`, `disclosure-panel`. None of them exist in v1 or v2 today, so this knowingly departs from the v1-layout rule (rules.md 11) for this page; it is JP's decision and is not to be re-opened. Everything else (`.gcard`, `.focus-cols`, `.panel`, `table.kv`, `.table-scroll.wide`, the `data-pop` pop-out) is the existing style. Mockup-only styles for the Activity page (coach-summary, map, curve, sort buttons) are not part of this build.
 
 ### Section A: Goals
 5. **(Y)** Read from `athletes.coach_profile()` (goals section, `athletes/_profile_clean.py`). Goals live only in the coach profile; there is no goals table (JP 16 Dec).
@@ -46,17 +46,17 @@ Page frame as v1's card page (`card.html`: back link to Home, title with icon) i
 14. Eligible wins:
     - New power records across the 21 durations the app already stores (`science.BEST_EFFORT_SECONDS`: 1, 2, 5, 10, 15, 20, 30 s, 1, 2, 3, 5, 7, 10, 12, 20, 30 min, 1, 2, 4, 5, 6 h), all-time or 90-day.
     - Best steady Z2 block EF, or decoupling under 5% (TrainingPeaks, D2 §6) on a steady ride of at least 20 minutes (D2 §6). Word EF as "best of this ride" and show the temperature stored on the block. Heart rate at a set power varies about 3% from ride to ride (Buchheit 2014, D2 §6), so one block is not shown as a fitness gain.
-    - Durability: new best 5 or 20 minute power after 10, 20, 30 or 40 kJ/kg (`science.DURABILITY_KJ_PER_KG`, `science/_metrics.py:30`, D2 §8 line 173, v1 constant 30). The mockup's 15 kJ/kg comes from Gemini's own proposal in `docs/reports/real-ride-check.md` (lines 102, 173): the real rides rarely reach 10 kJ/kg. That proposal was never agreed and changes a science constant, so it is **open for JP** (section 5b); the build uses 10/20/30/40 until he says yes.
+    - Durability: new best 5 or 20 minute power after 10, 20, 30 or 40 kJ/kg (`science.DURABILITY_KJ_PER_KG`, `science/_metrics.py:30`, D2 §8 line 173, v1 constant 30). The mockup's 15 kJ/kg comes from Gemini's `docs/reports/real-ride-check.md` (lines 12, 76-88, 102, 173): on 20 real rides, 10 kJ/kg fires on 9, 20 on 1, 30 and 40 on none, and 15 would fire on 4. **JP said yes on 16 Dec**: the list becomes 10, 15, 20, 30, 40 (section 5b). That is a change to the science list, so it is its own small change made before this build; Progress then uses the list as it stands.
     - Longest ride (time, distance) and most climbing in a ride.
 15. **Noise control (P).** Group all wins from one ride on one row. Show a win only when it beats an earlier stored ride, so the first import does not create a wall of "records". Hidden rides are excluded. Window and cap (last 90 days, 8 rows, `<details>` for older) are layout choices with **no source**; Claude may change them after seeing real data.
 
 ### Section D: Power records
-16. **(Y)** The table from `dataprofile` (`rider.html`): Duration, All time, 90 days, 6 weeks, Real effort, with the **real 21 durations** listed in 14 (D2 §5 line 97, `science/_metrics.py:28`). I found no source for the mockup's 15 min, 45 min, 1 h 30 and 3 h (not in v1's `POWER_RECORDS`, D2 or the code), and it left out 1 s, 2 s, 20 s and 5 h. The mockup itself was not opened (it is on JP's laptop); this is from the review's reading of it. Keep today's "(best real watts)" note on the Real effort column.
+16. **(Y)** The table from `dataprofile` (`rider.html`): Duration, All time, 90 days, 6 weeks, Real effort, with the **real 21 durations** listed in 14 (D2 §5 line 97, `science/_metrics.py:28`). I found no source for the mockup's 15 min, 45 min, 1 h 30 and 3 h (not in v1's `POWER_RECORDS`, D2 or the code), and it left out 1 s, 2 s, 20 s and 5 h. The mockup was read in full on 16 Dec and this list is confirmed against it. Keep today's "(best real watts)" note on the Real effort column.
 17. **(P)** Record dates link to `/activities/<activity_id>` (the id is already stored, `dataprofile/_parts.py:32`). Optional `Table | Curve` switch using the Activity page's curve pattern.
 18. **Older personal bests:** see section 5. Not built.
 
 ### Section E: What your rides show (moved from Settings)
-19. Aerobic and Capacity panels, Typical rides (6 weeks), Load by week, Usual recovery range, Pedalling technique (Rally rides only), exactly as `rider.html` shows them today.
+19. Aerobic and Capacity panels, Typical rides (6 weeks), Load by week, Usual recovery range, Pedalling technique (Rally rides only), as `rider.html` shows them today, with two additions (**JP yes, 16 Dec**): the Aerobic panel also shows **Z2 block EF (6 weeks)** with its block count and **Latest durability** (watts, duration, kJ/kg step and date). The data already exists (`dataprofile/_parts.py` `z2_block_ef_6w`, `z2_blocks_6w_n`, `durability_latest`), so the change is in `rider.html` only. The mockup's other wording (`(easier week)` note, `(20-min test)` after FTP) has no source and is not carried over.
 20. **Pop-ups:** each figure uses the app's existing guide text (the plain-English 3-part guides from 2.0.5, `docs/reports/figure-guides-check.md`). Do not write new wording. The mockup's "Fitted across steady endurance rides" is wrong: watts at set HR is the median power of minutes within 4 bpm of set HR over 4 weeks, fitted only when there are too few minutes (D2 §16). "Steady upward steps every 2-3 months" for FTP has no source and is not used.
 21. Tapping a figure opens a Figure history **only where one exists**: FTP, CP, VO2 max, EF, fitness line, durability, and the three new goal histories. Steady rides in 6 weeks, drift, block EF and watts at set HR in W have none; they are not clickable.
 22. **(P)** Deeper tables (Typical rides, Load, Recovery, Technique) sit in a `<details>` ("More from what the coach reads"), open on laptop, closed on phone.
@@ -75,9 +75,12 @@ Page frame as v1's card page (`card.html`: back link to Home, title with icon) i
 | 2 | Records on Progress only | JP 16 Dec |
 | 3 | Recent wins are not sent to the coach | JP 16 Dec |
 | 4 | Goals only in the coach profile (no `calendar_goals`) | JP 16 Dec |
-| 5 | Real 21 durations; durability 10/20/30/40 kJ/kg; watts at Z2 shows watts only; existing guide text; no new styles; Edit goals opens Coach chat; target stored as a number | JP "just do whatever" 16 Dec, Claude's recommended answers applied |
+| 5 | Real 21 durations; durability steps 10/15/20/30/40 kJ/kg (JP 16 Dec); watts at Z2 shows watts only; existing guide text; mockup styles kept (JP 16 Dec); Edit goals opens Coach chat; target stored as a number | JP "just do whatever" 16 Dec, Claude's recommended answers applied |
 | 6 | 4-week riding fallback before planned sessions exist | JP 12 Dec |
 | 7 | 90 days of history is expected | JP 16 Dec |
+| 8 | Use the mockup's styles (six new classes, copied into `style.css`); this departs from the v1-layout rule on purpose and is not to be re-opened | JP 16 Dec |
+| 9 | Aerobic panel adds Z2 block EF and Latest durability | JP 16 Dec |
+| 10 | Durability steps become 10, 15, 20, 30, 40 kJ/kg (own small change first) | JP 16 Dec |
 
 ## 5. Open decision: older personal bests (JP asked 16 Dec)
 
@@ -94,7 +97,7 @@ Page frame as v1's card page (`card.html`: back link to Home, title with icon) i
 **Not decided.** Waiting for JP's yes or no on the recommendation.
 
 ## 5b. Open for JP: mockup values with a possible basis
-- **15 kJ/kg durability step.** Mockup shows it; sources of record say 10/20/30/40; Gemini's own real-ride report recommends adding 15 (and maybe 5). Yes would add 15 to `DURABILITY_KJ_PER_KG` and D2 §8 (a change to the science list, so its own small change, not part of the Progress build).
+- **15 kJ/kg durability step. DECIDED yes (JP 16 Dec).** Add 15 to `DURABILITY_KJ_PER_KG` (10, 15, 20, 30, 40), D2 §8 line 173 and its tests, as its own small change before the Progress build. 5 kJ/kg (Gemini's optional extra) is not added.
 - **FTP pop-up "steady upward steps every 2-3 months".** No source found anywhere; the app's existing FTP guide says only that it moves when you update FTP (`web/_history_guides.py`). Use the existing guide unless JP knows a source.
 
 ## 6. Tests the build needs
