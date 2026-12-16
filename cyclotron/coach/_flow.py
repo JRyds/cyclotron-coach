@@ -10,9 +10,10 @@ from datetime import date
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
-from cyclotron.coach import _checks, _client, _package, _store
+from cyclotron.athletes import api as athletes
+from cyclotron.coach import _checks, _client, _package, _plan, _plan_checks, _store
 from cyclotron.coach._client import BadReply
-from cyclotron.coach._schema import Check, Note, Reply
+from cyclotron.coach._schema import Action, Check, Note, Reply
 from cyclotron.platform import api as platform
 
 TRIES = 2  # D3 Choice: a failing reply is retried once
@@ -81,12 +82,24 @@ def why_not(athlete_id: int, item: dict | None) -> str | None:
     return None
 
 
+def _allow_plan(athlete_id: int) -> bool:
+    return athletes.coach_settings(athlete_id)["input_level"] == "suggestions"
+
+
+def save_action(athlete_id: int, message_id: int, action: Action) -> int:
+    """Store an action card; plan cards go through store_plan_card (with base_change_id and superseding)."""
+    if action.kind == "plan":
+        coach_plan = _plan.CoachPlan.model_validate(action.content)
+        return _plan_checks.store_plan_card(athlete_id, message_id, action.summary, action.reason, coach_plan)
+    return _store.add_action(athlete_id, message_id, action.kind, action.model_dump())
+
+
 def _save_note(athlete_id: int, thread_id: int, item: dict, note: Note, package_id: int, call_id: int) -> int:
     body = note.model_dump(exclude={"action"})
     message_id = _store.add_message(athlete_id, thread_id, "coach", "note", note.headline, body, package_id, call_id,
                                     _package.sources(athlete_id, item["id"]))  # fmt: skip
     if note.action:
-        _store.add_action(athlete_id, message_id, note.action.kind, note.action.model_dump())
+        save_action(athlete_id, message_id, note.action)
     platform.log(athlete_id, "coach", "ok", f"Coach note written for activity {item['id']}", "coach")
     return message_id
 
@@ -97,8 +110,11 @@ def _context(athlete_id: int, activity_id: int):
     if reason:
         raise CoachError(reason)
     thread_id = _store.thread_for(athlete_id, "activity", activity_id)
+    day = date.fromisoformat(item["local_date"])
     package = _package.activity_package(athlete_id, item)
-    return item, thread_id, package, date.fromisoformat(item["local_date"])
+    if _allow_plan(athlete_id):
+        package["plan"] = _package.plan_part(athlete_id, day)
+    return item, thread_id, package, day
 
 
 def open_questions(msgs: list[dict]) -> list[dict]:
@@ -132,7 +148,9 @@ def start(athlete_id: int, activity_id: int) -> str:
     def problems(reply: Check, pkg: dict, known: set[str]) -> list[str]:
         return _checks.check(reply, pkg, known, athlete_id, day)
 
-    reply, package_id, call_id = ask(athlete_id, "check", "check", day, package, msgs, Check, problems)
+    reply, package_id, call_id = ask(
+        athlete_id, "check", "check", day, package, msgs, Check, problems, allow_plan=_allow_plan(athlete_id)
+    )
     if reply.note is not None:
         _save_note(athlete_id, thread_id, item, reply.note, package_id, call_id)
         return "note"
@@ -150,8 +168,17 @@ def answer(athlete_id: int, activity_id: int, answers: dict[int, str]) -> None:
         said = (answers.get(qid) or "").strip()[:MAX_LENGTH] or None
         _store.add_message(athlete_id, thread_id, "athlete", "answer", said or "(skipped)", {"question": q["text"]})
     msgs = _store.messages(athlete_id, thread_id)
-    reply, package_id, call_id = ask(athlete_id, "note", "note", day, package, msgs, Note,
-                                     lambda n, pkg, known: _checks.note(n, pkg, known, athlete_id, day))  # fmt: skip
+    reply, package_id, call_id = ask(
+        athlete_id,
+        "note",
+        "note",
+        day,
+        package,
+        msgs,
+        Note,
+        lambda n, pkg, known: _checks.note(n, pkg, known, athlete_id, day),
+        allow_plan=_allow_plan(athlete_id),
+    )
     _save_note(athlete_id, thread_id, item, reply, package_id, call_id)
 
 
@@ -168,13 +195,22 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
     item, thread_id, package, day = _context(athlete_id, activity_id)
     said = {"role": "athlete", "kind": "reply", "text": text, "body": None, "created_utc": platform.utc_now()}
     msgs = [*_store.messages(athlete_id, thread_id), said]
-    answer_, package_id, call_id = ask(athlete_id, "reply", "reply", day, package, msgs, Reply,
-                                       lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day))  # fmt: skip
+    answer_, package_id, call_id = ask(
+        athlete_id,
+        "reply",
+        "reply",
+        day,
+        package,
+        msgs,
+        Reply,
+        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day),
+        allow_plan=_allow_plan(athlete_id),
+    )
     _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered
     platform.log(athlete_id, "coach", "ok", f"Coach answered a reply on activity {activity_id}", "coach")
     message_id = _store.add_message(athlete_id, thread_id, "coach", "reply", answer_.text,
                                     {"figures": answer_.figures}, package_id, call_id)  # fmt: skip
     if answer_.action:
-        _store.add_action(athlete_id, message_id, answer_.action.kind, answer_.action.model_dump())
+        save_action(athlete_id, message_id, answer_.action)
     if answer_.note:
         _save_note(athlete_id, thread_id, item, answer_.note, package_id, call_id)
