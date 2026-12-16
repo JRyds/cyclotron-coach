@@ -35,7 +35,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 |---|---|
 | 4a. Milestone 2 part 1 (calendar module and Workout Builder) | built by Gemini (11cc3f5, 28a2329) |
 | 4b. Milestone 2 part 2 (planned-session screens) | built by Gemini (facbf08, a9aae21, 148bc86, 7a26b82); JP signed off the screens 16 Dec |
-| Next build | Unmatch must stick (automatic matching skips a ride unmatched by hand); sync matches only new rides; optional Weight (kg) on /setup (report m2-planned-sessions.md section 5 item 4) |
+| 5. M2 fixes | Unmatch must stick; sync matches only new rides; optional Weight (kg) on /setup. Job file docs/gemini/task-m2-fixes.md written 16 Dec; agreed, not built (waits for JP to paste the start line into Antigravity) |
 
 ## Branches
 
@@ -53,6 +53,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/project-thread-i90w15 (3rd PR) | Add to Calendar on the workout page returns to the Calendar; version 2.1.0 in pyproject.toml and platform/api.py with a test that they agree (JP's yes 16 Dec); PR into rtr81y |
 | claude/project-thread-i90w15 (2nd PR, merged #13) | Create a Workout from a day's + panel saves, schedules on that day and returns to the Calendar (JP's yes 16 Dec); PR into rtr81y |
 | claude/project-thread-i90w15 | M2 build + TRACKER update + review file; PR into rtr81y |
+| claude/project-thread-z1r7fc | docs only: job file docs/gemini/task-m2-fixes.md + HANDOFF queue item 5 + this tracker row; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-754ybx | the 7 Activity page extras (draft PR into rtr81y), not merged |
 | claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
 | claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |
