@@ -1214,3 +1214,13 @@ main > section.gcard { margin-bottom: var(--space-4); }
 .route-map.leaflet-container { background: var(--field-bg); font: inherit; }
 .route-map .leaflet-control-attribution { background: rgba(25, 25, 25, 0.75); color: var(--muted); }
 .route-map .leaflet-control-attribution a { color: var(--tron-cyan); }
+/* Milestone 2 planned sessions: day-head flex balance and Day pop-up Planned vs done rows. */
+.cal-day-head .cal-date { flex: 1; min-width: 0; margin: 0; }
+.cal-day-head .cal-date a.cal-date-link { justify-content: flex-start; gap: var(--space-1); }
+.pop-plan-row { display: flex; flex-direction: column; gap: var(--space-1); }
+.pop-plan-links { padding: 0 var(--space-2) var(--space-2); }
+.pop-plan-match { padding: 0 var(--space-2) var(--space-2); }
+.pop-plan-match select { min-width: 0; flex: 1; }
+.cal-state.done { background: var(--ok); color: var(--bg); }
+.cal-state.planned { background: var(--cal-workout); color: var(--bg); }
+.chooser .cal-text { display: flex; }

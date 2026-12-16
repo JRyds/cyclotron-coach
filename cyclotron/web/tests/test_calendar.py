@@ -36,8 +36,9 @@ def test_empty_calendar_and_menu_link(signed_in):
     )
     assert "Month Totals" in page.text
     assert "Calories" not in page.text
-    # No stored history yet: both Prev and Next are disabled at today's month
-    assert page.text.count("cal-step-off") == 2
+    # No stored history yet: Prev is disabled at today's month, Next is open to future months (M2)
+    assert page.text.count("cal-step-off") == 1
+    assert '<span class="cal-step cal-step-off" aria-disabled="true" aria-label="Previous month">' in page.text
     week = signed_in.get("/calendar?view=week")
     assert week.status_code == 200 and "Week Totals" in week.text and "Weekly Totals" not in week.text
 
@@ -112,11 +113,12 @@ def test_prev_next_bounds_stop_at_earliest_history_and_today(signed_in):
     older = date(2026, 2, 10)
     health.save_day(1, older, {"summary": {"restingHeartRate": 52}})
 
-    # At today's month: Prev enabled, Next disabled
+    # At today's month: Prev enabled, Next also enabled (M2 opens calendar to future dates up to 2100)
     now_page = signed_in.get("/calendar")
     assert 'aria-label="Previous month"' in now_page.text
+    assert 'aria-label="Next month"' in now_page.text
     assert '<a class="cal-step" href="/calendar?' in now_page.text
-    assert '<span class="cal-step cal-step-off" aria-disabled="true" aria-label="Next month">' in now_page.text
+    assert "cal-step-off" not in now_page.text
 
     # At earliest month (Feb 2026): Prev disabled, Next enabled
     old_page = signed_in.get("/calendar?view=month&date=2026-02-10")

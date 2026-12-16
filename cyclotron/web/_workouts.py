@@ -8,7 +8,6 @@ from fastapi.responses import HTMLResponse
 from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.coach import api as coach
 from cyclotron.web import _workout_chart as wchart, _workout_form as wform
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
@@ -193,30 +192,3 @@ def delete(request: Request, workout_id: int):
     done = calendar.delete_workout(me["id"], workout_id, _today(me["id"]))
     flash(request, "Workout deleted." if done else "That workout isn't in your library.")
     return go("/workouts")
-
-
-@router.post("/calendar/sessions", dependencies=[Depends(verify_csrf)])
-async def add_to_calendar(request: Request):
-    """Schedule a workout from its page (Add to Calendar on <date>)."""
-    me = need_user(request)
-    form = await request.form()
-    raw_id = str(form.get("workout", ""))
-    raw_date = str(form.get("date", ""))
-    if not raw_id.isdigit():
-        flash(request, "Choose a workout to schedule.")
-        return go("/workouts")
-    workout_id = int(raw_id)
-    try:
-        day = date.fromisoformat(raw_date)
-    except ValueError:
-        flash(request, "Choose a valid date.")
-        return go(f"/workouts/{workout_id}")
-    today = _today(me["id"])
-    try:
-        calendar.schedule(me["id"], workout_id, day, today)
-    except LookupError:
-        flash(request, "That workout isn't in your library.")
-        return go("/workouts")
-    calendar.match(me["id"], noted=coach.noted_activities(me["id"]))
-    flash(request, f"Added to calendar on {day.day} {day:%b %Y}.")
-    return go(f"/workouts/{workout_id}")

@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Calendar · CycloTron Coach{% endblock %}
+{% block head %}<script src="{{ static('calendar.js') }}" defer></script>{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
-{# Milestone 1 diary calendar: ported from v1 calendar.html. Month and Week views, Filter by Category,
-   stored activities (distance, time, ride power), morning health & weigh-ins, and Week/Month Totals. #}
+{# Milestones 1 & 2 calendar: ported from v1 calendar.html. Month and Week views, Filter by Category, + Add menu
+   (Workout chooser panel, Note), planned sessions (drag-and-drop & Session pop-up), merged matched cards, dated goals,
+   calendar notes, morning health & weigh-ins, and Week/Month Totals with planned time. #}
 {% macro icon_for(style) %}{{ sport_icon('training' if style == 'strength_training' else style) }}{% endmacro %}
 {% block content %}
 <div class="cal-bar">
@@ -47,7 +49,8 @@
 </details>
 <h2 class="visually-hidden">Days</h2>
 
-<div class="cal cal-{{ view }}{% if weekly %} cal-weekly{% endif %}">
+{% if chooser %}<div class="cal-with-panel">{% endif %}
+<div class="cal cal-{{ view }}{% if weekly %} cal-weekly{% endif %}" data-csrf="{{ csrf_token }}" data-back="{{ back }}">
   <div class="cal-weekdays" aria-hidden="true">
     {% for name in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}<span><span class="wd-long">{{ name }}</span><span class="wd-short">{{ name[:2] | upper }}</span></span>{% endfor %}
     {% if weekly %}<span class="wd-total">Weekly Totals</span>{% endif %}
@@ -57,19 +60,47 @@
     <li class="cal-week-row">
       <ol class="cal-days">
         {% for d in week.days %}
-        {% set day_href = '/calendar/day/' ~ d.day.isoformat() ~ '?back=' ~ (back | urlencode) %}
-        <li class="cal-day{% if not d.in_period %} cal-out{% endif %}{% if d.today %} cal-today{% endif %}">
+        {% set day_iso = d.day.isoformat() %}
+        {% set day_href = '/calendar/day/' ~ day_iso ~ '?' ~ back_query %}
+        {% set dp = plans[d.day] %}
+        {% set picked = chooser and chooser.day == d.day %}
+        <li class="cal-day{% if not d.in_period %} cal-out{% endif %}{% if d.today %} cal-today{% endif %}{% if picked %} cal-picked{% endif %}" data-date="{{ day_iso }}"{% if d.day >= today %} data-drop="1"{% endif %}>
           {% set show_trimp = 'load' not in hidden and d.trimp_value %}
-          <h3 class="cal-date"{% if d.today %} aria-current="date"{% endif %}>
-            <a class="cal-date-link" href="{{ day_href }}" data-pop{% if show_trimp %} title="Daily load: {{ d.trimp_text }}"{% endif %}><span aria-hidden="true">{{ d.day.day }}</span>{% if show_trimp %}<span class="cal-trimp" aria-hidden="true">{{ card_icon('load') }}{{ d.trimp_value }}</span>{% endif %}<span class="visually-hidden">{{ d.sr_label }}{% if show_trimp %}, Daily load {{ d.trimp_text }}{% endif %}</span></a>
-          </h3>
+          <div class="cal-day-head">
+            <h3 class="cal-date"{% if d.today %} aria-current="date"{% endif %}>
+              <a class="cal-date-link" href="{{ day_href }}" data-pop{% if show_trimp %} title="Daily load: {{ d.trimp_text }}"{% endif %}><span aria-hidden="true">{{ d.day.day }}</span>{% if show_trimp %}<span class="cal-trimp" aria-hidden="true">{{ card_icon('load') }}{{ d.trimp_value }}</span>{% endif %}<span class="visually-hidden">{{ d.sr_label }}{% if show_trimp %}, Daily load {{ d.trimp_text }}{% endif %}</span></a>
+            </h3>
+            <details class="cal-add">
+              <summary aria-label="Add to {{ d.sr_label }}">{{ ui('add') }}</summary>
+              <div class="cal-add-menu">
+                <p>Add</p>
+                <a href="/calendar/add/workout?date={{ day_iso }}&amp;view={{ view }}">{{ card_icon('workout') }}Workout</a>
+                <a href="/calendar/add/note?date={{ day_iso }}&amp;{{ back_query }}">{{ card_icon('note-menu') }}Note</a>
+              </div>
+            </details>
+          </div>
           {% set has_weight = 'weigh' not in hidden and d.weight_kg is not none %}
+          {% set goals = dp.goals if 'goals' not in hidden else [] %}
+          {% set notes = dp.notes if 'notes' not in hidden else [] %}
           {% set items = d.activities | rejectattr('sport', 'in', hidden) | list %}
-          {% if has_weight or items %}
+          {% if has_weight or goals or notes or dp.planned or items %}
           <ul class="cal-items">
             {% if has_weight %}
             <li class="cal-item cal-weigh"><a class="cal-entry" href="{{ day_href }}" data-pop>{{ ui('weigh', 'card-icon') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ d.weight_text }}</span></span><span class="visually-hidden">Weigh-in: {{ d.weight_text }}</span></a></li>
             {% endif %}
+            {% for g in goals %}
+            <li class="cal-item cal-goal"><span class="cal-entry">{{ ui('goal', 'card-icon') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">Goal</span><span class="cal-detail">{{ g }}</span></span><span class="visually-hidden">Goal: {{ g }}</span></span></li>
+            {% endfor %}
+            {% for n in notes %}
+            <li class="cal-item cal-note"><a class="cal-entry" href="/calendar/notes/{{ n.id }}?{{ back_query }}" data-pop>{{ card_icon('note') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ n.title }}</span></span><span class="visually-hidden">Note: {{ n.title }}</span></a></li>
+            {% endfor %}
+            {% for p in dp.planned %}{% set s = p.session %}
+            {% if p.ride %}{% if 'cycling' not in hidden %}
+            <li class="cal-item sport-cycling"><a class="cal-entry" href="/calendar/sessions/{{ s.id }}?{{ back_query }}" data-pop title="{{ s.name }}">{{ icon_for('cycling') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ s.name }}</span>{% if p.ride.detail_parts %}<span class="cal-detail cal-parts">{% for part in p.ride.detail_parts %}<span class="cal-part">{{ part }}</span>{% endfor %}</span>{% endif %}{% if p.ride.power_line %}<span class="cal-detail cal-power">{{ p.ride.power_line }}</span>{% endif %}{% if p.score %}<span class="cal-detail"><span class="cal-score">{{ p.score }}</span></span>{% endif %}</span><span class="visually-hidden">{{ s.name }}{% if p.ride.detail %}, {{ p.ride.detail }}{% endif %}{% if p.ride.power_line %}, {{ p.ride.power_line }}{% endif %}{% if p.score %}, {{ p.score }}{% endif %}</span></a></li>
+            {% endif %}{% elif 'workouts' not in hidden %}
+            <li class="cal-item cal-session"{% if p.live %} draggable="true" data-session="{{ s.id }}"{% endif %}{% if p.state %} data-state="{{ p.state }}"{% endif %}><a class="cal-entry" href="/calendar/sessions/{{ s.id }}?{{ back_query }}" data-pop>{{ icon_for('cycling') }}<span class="cal-text" aria-hidden="true"><span class="cal-name">{{ s.name }}</span><span class="cal-detail">{{ s.duration }}</span>{% if p.state == 'missed' %}<span class="cal-detail"><span class="cal-state missed">Missed</span></span>{% endif %}</span><span class="visually-hidden">Planned: {{ s.name }}, {{ s.duration }}{% if p.state == 'missed' %}, Missed{% endif %}</span></a></li>
+            {% endif %}
+            {% endfor %}
             {% for a in items %}
             <li class="cal-item sport-{{ a.style }}"><a class="cal-entry" href="/activities/{{ a.id }}?from=calendar" title="{{ a.title }}">{{ icon_for(a.style) }}<span class="cal-text" aria-hidden="true">{% if a.detail_parts %}<span class="cal-name cal-parts">{% for part in a.detail_parts %}<span class="cal-part">{{ part }}</span>{% endfor %}</span>{% elif not a.power_line %}<span class="cal-name">{{ a.title }}</span>{% endif %}{% if a.power_line %}<span class="cal-detail cal-power">{{ a.power_line }}</span>{% elif not a.distance_m and a.hr_line %}<span class="cal-detail">{{ a.hr_line }}</span>{% endif %}</span><span class="visually-hidden">{{ a.title }}{% if a.detail %}, {{ a.detail }}{% endif %}{% if a.power_line %}, {{ a.power_line }}{% endif %}</span></a></li>
             {% endfor %}
@@ -89,6 +120,7 @@
     {% endfor %}
   </ol>
 </div>
+{% if chooser %}{% include "_cal_chooser.html" %}</div>{% endif %}
 
 <section class="cal-totals" aria-labelledby="totals-heading">
   <h2 class="text-title" id="totals-heading">{{ totals_label }}</h2>

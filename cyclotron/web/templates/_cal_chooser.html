@@ -1,0 +1,27 @@
+{# Workout Library side panel (.chooser, ported from v1 calendar.html:107-122). #}
+<aside class="panel chooser" aria-labelledby="chooser-heading">
+  <h2 id="chooser-heading">Workout</h2>
+  <p>For {{ chooser.label }}. Schedule one{% if chooser['items'] %}, or drag it onto any day from today on{% endif %}.</p>
+  {% if chooser['items'] %}
+  <ul class="chooser-list">
+    {% for w in chooser['items'] %}
+    <li draggable="true" data-workout="{{ w.id }}">
+      <span class="cal-text"><span class="cal-name">{{ w.name }}</span><span class="cal-detail">{{ w.detail }}</span></span>
+      <form method="post" action="/calendar/sessions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="date" value="{{ chooser.day.isoformat() }}">
+        <input type="hidden" name="workout" value="{{ w.id }}">
+        <input type="hidden" name="back" value="{{ back }}">
+        <button class="secondary compact" type="submit">Schedule<span class="visually-hidden"> {{ w.name }}</span></button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Your workout library is empty.</p>
+  {% endif %}
+  <div class="row-actions">
+    <a class="button-link" href="/workouts/new">Create a Workout</a>
+    <a class="button-link" href="{{ back }}">Close</a>
+  </div>
+</aside>
