@@ -137,3 +137,14 @@ def decide(athlete_id: int, action_id: int, status: str) -> bool:
         cur = conn.execute("UPDATE coach_actions SET status = ?, decided_utc = ? WHERE id = ? AND athlete_id = ? "
                            "AND status = 'open'", (status, platform.utc_now(), action_id, athlete_id))  # fmt: skip
         return cur.rowcount == 1
+
+
+def noted_activities(athlete_id: int) -> frozenset[int]:
+    """Activity ids that already have at least one coach note (used by calendar intent-copy rule, decision 2)."""
+    with platform.connect() as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT t.activity_id FROM coach_threads t JOIN coach_messages m ON m.thread_id = t.id "
+            "WHERE t.athlete_id = ? AND t.kind = 'activity' AND t.activity_id IS NOT NULL AND m.kind = 'note'",
+            (athlete_id,),
+        ).fetchall()
+    return frozenset(r[0] for r in rows)
