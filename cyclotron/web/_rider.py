@@ -1,14 +1,8 @@
-"""What the coach knows > What your rides show (D4 Settings): the data profile the coach reads, read-only, as
-v1's card showed it (v1 _card_coach_data.html). Display only: dataprofile works it out after every sync."""
-
-from datetime import datetime
+"""Redirect /settings/rider to /progress#rider-data (draft §1 item 3) and keep the duration() formatter."""
 
 from fastapi import APIRouter, Depends, Request
 
-from cyclotron.athletes import api as athletes
-from cyclotron.dataprofile import api as dataprofile
-from cyclotron.web import _sections
-from cyclotron.web._common import need_user, verify_csrf
+from cyclotron.web._common import go, need_user, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
 
@@ -24,7 +18,5 @@ def duration(seconds: int) -> str:
 
 @router.get("/settings/rider")
 def rider_page(request: Request):
-    me = need_user(request)
-    today = datetime.now(athletes.zone(me["id"])).date()
-    return _sections.page(request, me, "rider", dp=dataprofile.get(me["id"], today) or dataprofile.refresh(me["id"]),
-                  dur=duration)  # fmt: skip
+    need_user(request)
+    return go("/progress#rider-data")

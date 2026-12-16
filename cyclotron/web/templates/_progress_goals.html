@@ -1,0 +1,70 @@
+{# Section A: Active goals, and Section B: Consistency and Year to date. #}
+<section aria-labelledby="h-goals">
+  <div class="section-head">
+    <h2 id="h-goals">Active goals</h2>
+    <a href="/coach">Edit goals</a>
+  </div>
+  {% if goals %}
+  <div class="goal-grid">
+    {% for g in goals %}
+      {% if g.kind == 'metric' %}
+      <a class="gcard" data-pop href="{{ g.href }}">
+        <span class="gcard-title">{{ card_icon(g.icon) }}{{ g.title }}</span>
+        {% if g.value is not none %}<span class="figure-lg">{{ g.value | figure(g.places) }} <span class="text-unit">{{ g.unit }}</span></span>
+        {% else %}<span class="figure-lg">–</span>{% endif %}
+        {% if g.target or g.by %}<span class="goal-target">{% if g.target %}Target {{ g.target }}{% endif %}{% if g.target and g.by %} · {% endif %}{% if g.by %}By {{ g.by | day }}{% endif %}</span>{% endif %}
+        {% if g.status or g.note %}<span class="card-foot">{{ g.status }}{% if g.status and g.note %} · {% endif %}{{ g.note }}</span>{% endif %}
+      </a>
+      {% elif g.kind == 'event' %}
+      {% if g.clickable %}<a class="gcard" href="{{ g.href }}">{% else %}<div class="gcard">{% endif %}
+        <span class="gcard-title">{{ card_icon(g.icon) }}{{ g.title }}</span>
+        {% if g.value_text %}<span class="figure-lg">{{ g.value_text }}{% if g.unit %} <span class="text-unit">{{ g.unit }}</span>{% endif %}</span>{% endif %}
+        {% if g.by %}<span class="goal-target">Event · {{ g.by | day }}</span>{% endif %}
+        {% if g.text %}<span class="card-foot">{{ g.text }}</span>{% endif %}
+      {% if g.clickable %}</a>{% else %}</div>{% endif %}
+      {% else %}
+      <div class="gcard">
+        <span class="gcard-title">{{ card_icon(g.icon) }}{{ g.title }}</span>
+        {% if g.by %}<span class="goal-target">By {{ g.by | day }}</span>{% endif %}
+        {% if g.text %}<span class="card-foot">{{ g.text }}</span>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel">
+    <p class="card-empty">No goals set yet. Tell the coach what you are aiming for. <a href="/coach">Open Coach chat</a></p>
+  </div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="h-consistency">
+  <div class="section-head"><h2 id="h-consistency">Consistency &amp; year to date</h2></div>
+  <div class="focus-cols">
+    {% if cons.has_plan %}
+    <div class="gcard">
+      <span class="gcard-title">{{ card_icon('sleep') }}4-week plan consistency</span>
+      <span class="figure-lg">{{ cons.done }} / {{ cons.planned }} <span class="text-unit">sessions</span></span>
+      <span class="card-foot">{{ cons.pct }}% of planned</span>
+    </div>
+    {% else %}
+    <div class="gcard">
+      <span class="gcard-title">{{ card_icon('sleep') }}4-week riding</span>
+      <span class="figure-lg">{{ cons.rides }} <span class="text-unit">ride{{ 's' if cons.rides != 1 }}</span></span>
+      <span class="card-foot">{{ cons.time_text }} · {{ cons.active_weeks }} of {{ cons.weeks }} weeks active</span>
+    </div>
+    {% endif %}
+
+    <div class="gcard">
+      <span class="gcard-title">{{ sport_icon('cycling') }}Cycling · {{ ytd.year }}{% if ytd.since %} <span class="muted small">(since {{ ytd.since | day }})</span>{% endif %}</span>
+      <span class="figure-lg">{{ ytd.cyc_km | figure(1) }} <span class="text-unit">km</span></span>
+      <span class="card-foot">{{ ytd.cyc_time }} · {{ '{:,}'.format(ytd.cyc_ascent) }} m climbed · {{ ytd.cyc_rides }} ride{{ 's' if ytd.cyc_rides != 1 }}</span>
+    </div>
+
+    <div class="gcard">
+      <span class="gcard-title">{{ card_icon('load') }}All sports · {{ ytd.year }}{% if ytd.since %} <span class="muted small">(since {{ ytd.since | day }})</span>{% endif %}</span>
+      <span class="figure-lg">{{ ytd.all_time }}</span>
+      <span class="card-foot">{% if ytd.sport_line %}{{ ytd.sport_line }}{% else %}No activities yet{% endif %}</span>
+    </div>
+  </div>
+</section>

@@ -9,7 +9,7 @@ from cyclotron.web._common import render
 
 SECTIONS = (
     (None, (("numbers", "Your numbers"), ("coach", "Coach settings"), ("profile", "Coach profile"),
-            ("rider", "What your rides show"), ("garmin", "Garmin key"), ("log", "Event log"))),
+            ("garmin", "Garmin key"), ("log", "Event log"))),
     ("Admin", (("anthropic", "Anthropic key and model"),)),
 )  # fmt: skip
 NAMES = {slug: name for _, items in SECTIONS for slug, name in items}

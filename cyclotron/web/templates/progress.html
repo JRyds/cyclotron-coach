@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{# Progress page (draft docs/drafts/progress-page.md): v1 card.html frame in v2's wide shell. #}
+{% block title %}Progress · CycloTron Coach{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% block content %}
+<a class="back-link" href="/">{{ ui('prev', 'icon') }}Home</a>
+<div class="act-title"><span class="act-icon">{{ card_icon('load') }}</span><h1>Progress</h1></div>
+
+{% include "_progress_goals.html" %}
+{% include "_progress_wins.html" %}
+{% include "_progress_rider.html" %}
+
+<script>
+{
+  const sw = document.getElementById('rec-switch');
+  if (sw) {
+    const tbl = document.getElementById('rec-table-view'), crv = document.getElementById('rec-curve-view');
+    sw.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      const showCurve = btn.dataset.recview === 'curve';
+      sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      if (tbl) tbl.hidden = showCurve;
+      if (crv) crv.hidden = !showCurve;
+    }));
+  }
+  const more = document.getElementById('more-profile');
+  if (more && window.matchMedia('(max-width: 47.99em)').matches) { more.removeAttribute('open'); }
+}
+</script>
+{% endblock %}

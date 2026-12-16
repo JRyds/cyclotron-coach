@@ -1,0 +1,80 @@
+{# Section E: What your rides show (moved from Settings -> rider.html). #}
+<section aria-labelledby="h-profile">
+  <div class="section-head">
+    <h2 id="h-profile">What your rides show</h2>
+    {% if dp and dp.history_starts %}<span class="text-label">Read by the coach after every sync · history starts {{ dp.history_starts | day }}</span>{% endif %}
+  </div>
+  {% if not dp %}
+  <div class="panel"><p class="card-empty">Nothing yet. This is worked out after the first sync.</p></div>
+  {% else %}
+  {% set a = dp.aerobic %}{% set c = dp.capacity %}
+  <div class="profile-cols">
+    <section class="panel" aria-labelledby="h-aero">
+      <h3 id="h-aero" class="gcard-title">{{ card_icon('aero') }}Aerobic</h3>
+      <table class="kv">
+        <tr><td>Steady rides (6 weeks)</td><td>{{ a.endurance_rides_6w or 0 }} ride{{ 's' if (a.endurance_rides_6w or 0) != 1 }}{% if a.indoor_6w %} ({{ a.indoor_6w }} indoor){% endif %}</td></tr>
+        <tr><td>Watts at set HR</td><td>{% if a.watts_at_set_hr %}{{ a.watts_at_set_hr.value if a.watts_at_set_hr is mapping else a.watts_at_set_hr }} W at {{ a.set_hr }} bpm{% else %}–{% endif %}</td></tr>
+        <tr><td>Efficiency factor</td><td>{% if a.ef_6w %}<a data-pop href="/history/ef">{{ a.ef_6w }}</a>{% if a.ef_prev_6w %} <span class="muted small">(6 weeks before: {{ a.ef_prev_6w }})</span>{% endif %}{% else %}–{% endif %}</td></tr>
+        <tr><td>Z2 block EF (6 weeks)</td><td>{% if a.z2_block_ef_6w %}{{ a.z2_block_ef_6w }} <span class="muted small">({{ a.z2_blocks_6w_n }} block{{ 's' if a.z2_blocks_6w_n != 1 }})</span>{% else %}–{% endif %}</td></tr>
+        <tr><td>Median HR drift</td><td>{% if a.drift_6w is not none %}{{ a.drift_6w }}%{% else %}–{% endif %}</td></tr>
+        <tr><td>Latest durability</td><td>{% set dl = a.durability_latest %}{% if dl and (dl.min20 or dl.min5) %}{% set dw = dl.min20 or dl.min5 %}{% set dlen = '20 min' if dl.min20 else '5 min' %}<a data-pop href="/history/durability">{{ dw }} W</a> <span class="muted small">({{ dlen }} after 10 kJ/kg, {{ dl.date | list_day }})</span>{% else %}–{% endif %}</td></tr>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="h-cap">
+      <h3 id="h-cap" class="gcard-title">{{ card_icon('power') }}Capacity</h3>
+      <table class="kv">
+        <tr><td>FTP</td><td>{% if c.ftp %}<a data-pop href="/history/ftp">{{ c.ftp.value }} W</a> <span class="muted small">since {{ c.ftp.valid_from | day }}</span>{% else %}not set{% endif %}</td></tr>
+        <tr><td>Critical power</td><td>{% if c.cp %}<a data-pop href="/history/cp">{{ c.cp.value }} W{% if c.w_prime_kj %}, W′ {{ c.w_prime_kj.value }} kJ{% endif %}</a>{% else %}not tested yet{% endif %}{% if c.cp_from_rides %} <span class="muted small">(from rides: {{ c.cp_from_rides.cp }} W, W′ {{ c.cp_from_rides.w_prime_kj }} kJ)</span>{% endif %}</td></tr>
+        <tr><td>Cycling VO2 max</td><td>{% if c.vo2max %}<a data-pop href="/history/vo2max">{{ c.vo2max.ml_kg_min | figure }} ml/kg/min</a> <span class="muted small">({{ c.vo2max_note }})</span>{% else %}<span class="muted">{{ c.vo2max_note }}</span>{% endif %}</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <div class="panel">
+    <details class="disclosure-panel" id="more-profile" open>
+      <summary>More from what the coach reads</summary>
+
+      <h3 class="settings-sub" id="typical">Typical rides, last 6 weeks</h3>
+      {% if dp.typical %}
+      <div class="table-scroll wide" role="region" aria-labelledby="typical" tabindex="0"><table>
+        <thead><tr><th scope="col">Kind (from the data)</th><th scope="col">Rides</th><th scope="col">Time</th><th scope="col">NP</th><th scope="col">IF</th><th scope="col">HR</th></tr></thead>
+        <tbody>{% for t in dp.typical %}
+        <tr><td>{{ t.kind_name }} <span class="muted small">{{ 'indoor' if t.indoor else 'outdoor' }}</span></td>
+          <td>{{ t.rides }}</td><td>{{ t.duration_min }} min</td><td>{{ t.np or '–' }}</td><td>{{ t.if or '–' }}</td><td>{{ t.avg_hr or '–' }}</td></tr>
+        {% endfor %}</tbody></table></div>
+      {% else %}<p class="muted small">No rides in the last 6 weeks.</p>{% endif %}
+
+      <h3 class="settings-sub" id="load">Load by week</h3>
+      <div class="table-scroll wide" role="region" aria-labelledby="load" tabindex="0"><table>
+        <thead><tr><th scope="col">Week of</th><th scope="col">Hours</th><th scope="col">Load</th><th scope="col">By type</th></tr></thead>
+        <tbody>{% for w in dp.load.weeks %}
+        <tr><td>{{ w.week_of | list_day }}</td><td>{{ w.hours }}</td><td>{{ w.load }}</td>
+          <td class="small">{% for k, v in w.by_type.items() %}{{ k }} {{ v.hours }} h{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+        {% endfor %}</tbody></table></div>
+
+      <div class="profile-cols">
+        <div>
+          <h3 class="settings-sub">Your usual recovery range, 60 days</h3>
+          <table class="kv">
+            {% for key, name, dp_places in (('rhr', 'Resting HR', 0), ('hrv', 'HRV', 0), ('sleep_hours', 'Sleep hours', 1)) %}{% set r = dp.recovery.get(key) %}
+            <tr><td>{{ name }}</td><td>{% if r %}{{ r.usual_low | figure(dp_places) }}-{{ r.usual_high | figure(dp_places) }} <span class="muted small">(latest {{ r.latest | figure(dp_places) }}, {{ r.days }} days)</span>{% else %}–{% endif %}</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+        <div>
+          <h3 class="settings-sub">Technique (Rally rides)</h3>{% set t = dp.technique %}
+          {% if t.rides %}
+          <table class="kv">
+            {% for key, name in (('cadence', 'Cadence'), ('left_balance', 'Left balance %'), ('left_pco_mm', 'Left PCO mm'), ('right_pco_mm', 'Right PCO mm'), ('standing_pct', 'Standing %')) %}
+            {% if t[key] %}<tr><td>{{ name }}</td><td>{{ t[key].median }} <span class="muted small">({{ t[key].low }} to {{ t[key].high }})</span></td></tr>{% endif %}
+            {% endfor %}
+          </table>
+          <p class="muted small">{{ t.rides }} Rally ride{{ 's' if t.rides != 1 }}.{% if not t.ready_to_compare %} The coach starts comparing technique after 5.{% endif %}</p>
+          {% else %}<p class="muted small">No Rally rides yet.</p>{% endif %}
+        </div>
+      </div>
+    </details>
+  </div>
+  {% endif %}
+</section>
