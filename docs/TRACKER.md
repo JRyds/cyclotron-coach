@@ -51,7 +51,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 9. M3 slice 2 (v2.2.3) | built by Gemini on gemini/m3-slice2 (v2.2.3) and merged into rtr81y as PR #28 (a31abb0) |
 | 10. M3 slice 3 (v2.2.4) | built by Gemini on gemini/m3-slice3 (v2.2.4) and merged into rtr81y as PR #29 (4d02eec) |
 | 11. M3 slice 4 (v2.2.5) | built by Gemini on gemini/m3-slice4 (v2.2.5): E1 hard-ride count, E2 atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`; draft PR into rtr81y waiting for Claude's review |
-| 12. M3 slice 5 (v2.3.0) | job file written 16 Dec (docs/gemini/task-m3-slice5.md); not built; needs slice 4 merged first |
+| 12. M3 slice 5 (v2.3.0) | job file written 16 Dec (docs/gemini/task-m3-slice5.md), amended 16 Dec with two slice 4 review fixes (stale card gets Decline; dated test card catches Stale); not built; slice 4 merged |
 | 13. M3 slice 6 (v2.3.1) | job file written 16 Dec (docs/gemini/task-m3-slice6.md); not built; needs slice 5 merged first |
 
 ## Later items (not built)

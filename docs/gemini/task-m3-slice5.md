@@ -21,7 +21,7 @@ Before any building, open your first message with this list, one line each on wh
 3. `docs/drafts/m3-coach-month.md` (all of it) and the reports of the earlier M3 slices in `docs/reports/`.
 4. Slices 1 to 4 reports and code (`calendar.accept/preview`, `coach/_plan.py`, `_plan_checks.py`, `plan_part`, `PLAN_ON`, `store_plan_card`, the card in `web`).
 5. `cyclotron/coach/_flow.py` (`start`, `answer`, `reply`, `_save_note`, `ask`), `_chat.py` (`chat`, `_talk`), `_package.py` (`activity_package`, `general_package`, `system`), `_client.py` (`call`, `EFFORTS`, `plan_capable`), `_checks.py` (`note`, `reply`, `action`), `_schema.py`, `house.md`, `methods.md`.
-6. `docs/d3/technical-design.md` sections 7.1, 7.2, 7.3, 12 (cost), `cyclotron/web/_coach_chat.py`, `cyclotron/coach/_view.py`.
+6. `docs/d3/technical-design.md` sections 7.1, 7.2, 7.3, 12 (cost), `cyclotron/web/_coach_chat.py`, `cyclotron/coach/_view.py`, `cyclotron/web/_plan_card.py` and `cyclotron/web/templates/_plan_card.html`.
 7. `.importlinter`, `tests/test_version.py`, `.github/pull_request_template.md` and `tools/pr_check.py` (the PR check fails a PR that skips a section).
 Send me the list of files you read. If anything here conflicts with the code or the draft, **stop and report it to JP**;
 do not work around it.
@@ -47,6 +47,10 @@ In `_flow.start/answer` (the note call) at input level `suggestions` only: the p
 - `coach_calls` records the `plan` kind with tokens (existing). No new table.
 - Add a short line to `docs/d3/technical-design.md` section 12 with the measured token counts from the fake client's `usage` for a plan call, labelled "fake-client estimate, real figures come from `coach_calls` on JP's server".
 
+### E. Two small fixes from Claude's review of slice 4 (`reviews/m3-slice4-review-16-dec.md`)
+1. **A stale plan card must offer Decline.** Today, when the Calendar changed after the coach proposed a plan, the open card shows the notice "Your calendar changed since the coach wrote this. Ask the coach again." and no buttons, so the plan box stays above the Calendar until the coach sends a newer plan. Fix, in plain words: a stale open card keeps its notice, shows **no Accept**, and shows a **Decline** button; pressing it closes the card as declined and the box goes away. In code: in `cyclotron/web/_plan_card.py` (`enrich_card`, the `if is_stale:` branch) set `show_decline = True` there; the template `_plan_card.html` already draws the button. Check that the existing Decline path (`/cards/<id>` with `accept=0`, `_chat.py` `decide`) closes a stale card without touching the Calendar.
+2. **Dated test card: catch `calendar.Stale` too.** In `cyclotron/coach/_chat.py` `_apply` (the `kind == "test"` branch with a date and workout) only `calendar.Refused` is caught; `calendar.Stale` would show an error page. This is rare (the base is read at Accept time) but fix it the same way as `_apply_plan`: catch `calendar.Stale`, close the card as `superseded`, log it, and raise `CoachError` with the stale message, so the rider sees the same plain message as for a plan card.
+
 ## Tests (fake client)
 1. Chat at suggestions level: "plan next week" returns a valid plan card; stored as a `plan` action with `base_change_id`; the calendar is untouched until Accept; the call kind is `plan` in a `plan` thread and `chat` in a general thread.
 2. A card with a bad workout, a week without basis, or a stale session id is retried once with the reasons; two failures save nothing (existing refusal message).
@@ -55,6 +59,8 @@ In `_flow.start/answer` (the note call) at input level `suggestions` only: the p
 5. Plan part and 6000-token allowance only at suggestions level and in `plan` threads.
 6. The accepted card appears on the Calendar after Accept (end to end with the fake client and slice 4's page: chat, card, Accept, sessions present).
 7. `coach_calls` has a `plan` row with tokens.
+8. (E1) Open plan card, then change the Calendar (add or remove a session) so the card is stale: the page shows the stale notice, **no Accept button and a Decline button**; posting Decline gives status `declined`, the Calendar band is gone and the Calendar itself is unchanged. A fresh (not stale) card still shows both buttons.
+9. (E2) Dated test card whose Accept raises `calendar.Stale` (force it by patching `calendar.accept` or changing `latest_change_id`): the rider gets the plain stale message (no error page), the card is `superseded`, nothing is scheduled.
 
 ## Checks, counts and limits
 - From the repo root: `ruff format .`, `ruff check .`, `lint-imports` (6 contracts kept, 0 broken), `pytest -q`. Put the real outputs in the report.
