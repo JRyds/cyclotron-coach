@@ -6,7 +6,6 @@
 {% block content %}
 <h1>First-login setup</h1>
 <section class="settings-section">
-<p class="settings-help">Once only. Garmin weigh-ins replace the weight you enter here.</p>
 {% for e in errors %}<div class="panel error">{{ e }}</div>{% endfor %}
 <form method="post" action="/setup" data-busy>{{ csrf() }}
   {% call row('name', 'Name') %}<input id="name" name="name" type="text" value="{{ values.name or '' }}" required>{% endcall %}
@@ -14,7 +13,7 @@
   {% call row('sex', 'Sex', 'Used only for the heart-rate load (TRIMP) constants.') %}<select id="sex" name="sex" aria-describedby="sex-help"><option value="">Choose</option>
       {% for s in ('female', 'male') %}<option value="{{ s }}"{% if values.sex == s %} selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select>{% endcall %}
   {% call row('birth_date', 'Birth date') %}<input id="birth_date" name="birth_date" type="date" class="field-date" value="{{ values.birth_date or '' }}" required>{% endcall %}
-  {% call row('weight', 'Weight', 'Optional. Used for W/kg and kJ/kg until Garmin sends a weigh-in.', 'kg') %}<input id="weight" name="weight" type="text" class="field-short" inputmode="decimal" value="{{ values.weight or '' }}" aria-describedby="weight-help">{% endcall %}
+  {% call row('weight', 'Weight', '', 'kg') %}<input id="weight" name="weight" type="text" class="field-short" inputmode="decimal" value="{{ values.weight or '' }}" required>{% endcall %}
   {% call row('ftp', 'FTP', 'Leave empty if you have no figure you trust.', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric" value="{{ values.ftp or '' }}" aria-describedby="ftp-help">{% endcall %}
   {% call row('ftp_method', 'How is your FTP known?', 'For example a 20-minute test in March.') %}<input id="ftp_method" name="ftp_method" type="text" value="{{ values.ftp_method or '' }}" aria-describedby="ftp_method-help">{% endcall %}
   {% call row('max_hr', 'Max heart rate', '', 'bpm') %}<input id="max_hr" name="max_hr" type="text" class="field-short" inputmode="numeric" value="{{ values.max_hr or '' }}" required>{% endcall %}

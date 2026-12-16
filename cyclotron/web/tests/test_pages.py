@@ -25,7 +25,7 @@ def test_home_shows_its_parts_with_no_data_yet(signed_in):
     page = signed_in.get("/")
     assert page.status_code == 200
     for words in ("For you", "Last night", "Your figures", "Intensity mix", "Latest activities",
-                  "No data from Garmin", "No weight from Garmin", "Finish setup"):  # fmt: skip
+                  "No data from Garmin", "74.0", "Finish setup"):  # fmt: skip
         assert words in page.text
 
 
@@ -132,8 +132,8 @@ def _setup_data(**extra):
 def test_setup_weight_decimal_and_garmin_weigh_in_supersedes(client):
     _sign_up(client)
     setup_html = client.get("/setup").text
-    assert "isn't asked here" not in setup_html
-    assert 'name="weight"' in setup_html
+    assert "Once only." not in setup_html and "until Garmin sends a weigh-in" not in setup_html
+    assert 'name="weight"' in setup_html and "required" in setup_html
 
     page = post(client, "/setup", _setup_data(weight="72,5"), "/setup")
     assert "About your riding" in page.text
@@ -171,7 +171,7 @@ def test_setup_weight_empty_and_invalid(client):
     assert athletes.history(1, "weight") == []
     assert athletes.profile(1) is None
 
-    # Empty weight stores nothing and completes setup
-    ok = post(client, "/setup", _setup_data(weight=""), "/setup")
-    assert "About your riding" in ok.text
+    # Empty weight is rejected (weight is required)
+    empty = post(client, "/setup", _setup_data(weight=""), "/setup")
+    assert "Weight:" in empty.text
     assert athletes.history(1, "weight") == []
