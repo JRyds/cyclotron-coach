@@ -118,7 +118,8 @@ def action(
                 return ["a plan card can only be offered when the plan section was sent"]
             from cyclotron.coach import _plan_checks
 
-            _, probs = _plan_checks.check_plan(athlete_id, c, package, known, today)
+            plan_today = date.fromisoformat(package["plan"]["window"]["from"])
+            _, probs = _plan_checks.check_plan(athlete_id, c, package, known, plan_today)
             if probs:
                 return probs
     except (ValueError, KeyError, TypeError) as exc:

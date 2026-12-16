@@ -113,7 +113,7 @@ def _context(athlete_id: int, activity_id: int):
     day = date.fromisoformat(item["local_date"])
     package = _package.activity_package(athlete_id, item)
     if _allow_plan(athlete_id):
-        package["plan"] = _package.plan_part(athlete_id, day)
+        package["plan"] = _package.plan_part(athlete_id, _package.today(athlete_id))
     return item, thread_id, package, day
 
 
