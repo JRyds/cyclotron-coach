@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name or item.sport | capitalize }} · CycloTron Coach{% endblock %}
 {% block main_class %} class="wide"{% endblock %}
-{% block head %}{% if ride.chart and ride.chart.has_map %}<link rel="stylesheet" href="/static/leaflet/leaflet.css?v={{ version }}">{% endif %}{% endblock %}
+{% block head %}{% if ride.chart and ride.chart.has_map %}<link rel="stylesheet" href="{{ static('leaflet/leaflet.css') }}">{% endif %}{% endblock %}
 {% block content %}
 {# v1's final activity page layout (app/templates/activity_page.html): back link, type line, icon and title, headline
    figures, then two columns on a laptop: the coach card and the main column on the left, the side column on the
@@ -98,7 +98,7 @@
   <button type="submit" class="secondary">{{ 'Unhide this activity' if item.hidden else 'Hide this activity' }}</button></form>
 <script>document.querySelectorAll('[data-opens-log]').forEach(a => a.addEventListener('click', () => { const d = document.getElementById('log-edit'); if (d) d.open = true; }));</script>
 <script type="application/json" id="ride-data">{{ (ride.chart.data if ride.chart else {}) | tojson }}</script>
-{% if ride.chart and ride.chart.has_map %}<script src="/static/leaflet/leaflet.js?v={{ version }}"></script>{% endif %}
-<script src="/static/sortable.js?v={{ version }}"></script>
-<script src="/static/ride.js?v={{ version }}"></script>
+{% if ride.chart and ride.chart.has_map %}<script src="{{ static('leaflet/leaflet.js') }}"></script>{% endif %}
+<script src="{{ static('sortable.js') }}"></script>
+<script src="{{ static('ride.js') }}"></script>
 {% endblock %}

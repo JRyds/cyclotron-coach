@@ -99,5 +99,5 @@
   <div class="section-head"><h2 id="latest">Latest activities</h2><a href="/activities">See All</a></div>
   {% if latest %}{% with rows = latest %}{% include "_act_rows.html" %}{% endwith %}{% else %}<p class="figure-sub">No activities yet.</p>{% endif %}
 </section>
-<script src="/static/home.js?v={{ version }}" defer></script>
+<script src="{{ static('home.js') }}" defer></script>
 {% endblock %}
