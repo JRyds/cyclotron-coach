@@ -21,7 +21,7 @@
   <p class="muted">Your workout library is empty.</p>
   {% endif %}
   <div class="row-actions">
-    <a class="button-link" href="/workouts/new">Create a Workout</a>
+    <a class="button-link" href="/workouts/new?date={{ chooser.day.isoformat() }}&amp;back={{ back | urlencode }}">Create a Workout</a>
     <a class="button-link" href="{{ back }}">Close</a>
   </div>
 </aside>

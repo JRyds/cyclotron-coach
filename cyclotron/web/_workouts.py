@@ -8,7 +8,8 @@ from fastapi.responses import HTMLResponse
 from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.web import _workout_chart as wchart, _workout_form as wform
+from cyclotron.coach import api as coach
+from cyclotron.web import _calendar_sessions as cal_sessions, _workout_chart as wchart, _workout_form as wform
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter()
@@ -23,7 +24,15 @@ def _date_text(athlete_id: int, utc: str) -> str:
     return f"{local.day} {local:%b %Y}"
 
 
-def _builder(request: Request, me: dict, draft: dict, workout_id: int | None, problems=None, status_code: int = 200):
+def _builder(
+    request: Request,
+    me: dict,
+    draft: dict,
+    workout_id: int | None,
+    problems=None,
+    status_code: int = 200,
+    plan: dict | None = None,
+):
     today = _today(me["id"])
     figures = wchart.figures_for(me["id"], today)
     workout, _ = wform.check(draft, figures["erg"])
@@ -42,6 +51,7 @@ def _builder(request: Request, me: dict, draft: dict, workout_id: int | None, pr
         me=me,
         draft=draft,
         workout_id=workout_id,
+        plan=plan if workout_id is None else None,
         problems=problems,
         bars=wchart.chart_view(workout, figures),
         duration=calendar.duration_text(workout) if workout else "",
@@ -82,10 +92,12 @@ def library(request: Request):
 
 
 @router.get("/workouts/new", response_class=HTMLResponse)
-def new(request: Request):
-    """The builder with a default cycling workout."""
+def new(request: Request, date: str = "", back: str = ""):
+    """The builder with a default cycling workout. Opened from a Calendar day, it remembers the day."""
     me = need_user(request)
-    return _builder(request, me, wform.draft_from(calendar.new_workout()), None)
+    day = cal_sessions._parse_day(date)
+    plan = {"date": day.isoformat(), "back": back} if day else None
+    return _builder(request, me, wform.draft_from(calendar.new_workout()), None, plan=plan)
 
 
 @router.get("/workouts/{workout_id}", response_class=HTMLResponse)
@@ -140,16 +152,25 @@ async def build(request: Request):
     if not wform.ACTION.match(action):
         action = "save"
     draft = wform.draft_from_form(form)
+    day = cal_sessions._parse_day(str(form.get("plan_date", "")))
+    plan = {"date": day.isoformat(), "back": str(form.get("plan_back", ""))} if day else None
     if action != "save":
         wform.apply(draft, action)
-        return _builder(request, me, draft, workout_id)
+        return _builder(request, me, draft, workout_id, plan=plan)
     today = _today(me["id"])
     workout, problems = wform.check(draft, wchart.figures_for(me["id"], today)["erg"])
     if workout is None:
-        return _builder(request, me, draft, workout_id, problems, status_code=422)
+        return _builder(request, me, draft, workout_id, problems, status_code=422, plan=plan)
     saved_id = calendar.save_workout(me["id"], workout_id, workout, today)
     if isinstance(saved_id, list):
-        return _builder(request, me, draft, workout_id, {"workout": [p.message for p in saved_id]}, status_code=422)
+        return _builder(
+            request, me, draft, workout_id, {"workout": [p.message for p in saved_id]}, status_code=422, plan=plan
+        )
+    if workout_id is None and day:
+        calendar.schedule(me["id"], saved_id, day, today)
+        calendar.match(me["id"], noted=coach.noted_activities(me["id"]))
+        flash(request, f"Workout saved: {workout.name}. Added to calendar on {day.day} {day:%b %Y}.")
+        return go(cal_sessions._back_to(plan["back"], day))
     flash(request, f"Workout saved: {workout.name}.")
     return go(f"/workouts/{saved_id}")
 
