@@ -16,7 +16,7 @@ from cyclotron.settings import api as settings
 DEFAULT_MODEL = "claude-opus-5-5"  # JP, 10 Dec; admin can switch. v1 used claude-sonnet-5-5
 # v1 coach_api.EFFORTS, plus reply, chat and weekly (D3 7.3 Choice). Set explicitly: Opus 5.5 defaults to medium.
 EFFORTS = {"check": "medium", "note": "high", "flag": "medium", "onboarding": "medium", "key_test": "low",
-           "reply": "high", "chat": "medium", "weekly": "high"}  # fmt: skip
+           "reply": "high", "chat": "medium", "weekly": "high", "plan": "high"}  # fmt: skip
 REPLY_TOKENS = 3000  # v1 coach_notes: the note itself
 THINKING_TOKENS = 12000  # v1 coach_api: room for thinking on top
 MAX_TOKENS = REPLY_TOKENS + THINKING_TOKENS

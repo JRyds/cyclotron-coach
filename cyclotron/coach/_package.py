@@ -176,10 +176,27 @@ def render(part: str, value) -> str:
     return json.dumps({part: value}, ensure_ascii=False, separators=(",", ":"), default=str)
 
 
+def _card(m: dict) -> dict | None:
+    if m.get("role") != "coach":
+        return None
+    found = m.get("actions") or []
+    if not found:
+        return None
+    a = found[-1]
+    return {"kind": a["kind"], "summary": a["summary"], "status": a["status"]}
+
+
 def conversation(msgs: list[dict]) -> list[dict]:
     """The thread so far as the coach reads it: who said what, with what each question would change."""
-    return [{"from": m["role"], "kind": m["kind"], "text": m["text"], **({"detail": m["body"]} if m["body"] else {}),
-             **({"date": m["created_utc"][:10]})} for m in msgs]  # fmt: skip
+    out = []
+    for m in msgs:
+        item = {"from": m["role"], "kind": m["kind"], "text": m["text"],
+                **({"detail": m["body"]} if m["body"] else {}), "date": m["created_utc"][:10]}  # fmt: skip
+        card = _card(m)
+        if card is not None:
+            item["card"] = card
+        out.append(item)
+    return out
 
 
 def request(athlete_id: int, day: date, package: dict, msgs: list[dict], stage: str) -> tuple[list[dict], str]:

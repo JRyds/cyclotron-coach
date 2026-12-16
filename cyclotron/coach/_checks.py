@@ -12,6 +12,7 @@ from cyclotron.science import api as science
 from cyclotron.trends import api as trends
 
 LOOKING_AHEAD_LEVELS = ("questions", "suggestions")  # v1 coach_notes.LOOKING_AHEAD_LEVELS
+PLAN_ON = False  # flipped in M3 slice 5 when plan cards go live
 
 
 def paths(value, prefix: str = "") -> set[str]:
@@ -74,6 +75,8 @@ def action(a: Action | None) -> list[str]:
         elif kind == "break":
             if c.get("kind") not in trends.BREAK_KINDS or date.fromisoformat(c["end"]) < date.fromisoformat(c["start"]):
                 return ["a break needs a known kind and start on or before end"]
+        elif kind == "plan" and not PLAN_ON:
+            return ["plan cards are not switched on yet"]
     except (ValueError, KeyError, TypeError) as exc:
         return [f"{kind} action doesn't fit: {exc}"]
     return []

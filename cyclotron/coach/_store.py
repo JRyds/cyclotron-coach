@@ -105,15 +105,38 @@ def add_message(athlete_id: int, thread_id: int, role: str, kind: str, text: str
         return cur.lastrowid
 
 
+DECISION_STATUSES = ("accepted", "declined", "superseded")
+
+
 def messages(athlete_id: int, thread_id: int) -> list[dict]:
     with platform.connect() as conn:
         rows = conn.execute("SELECT * FROM coach_messages WHERE thread_id = ? AND athlete_id = ? ORDER BY id",
                             (thread_id, athlete_id)).fetchall()  # fmt: skip
+        ids = [r["id"] for r in rows]
+        by_msg: dict[int, list[dict]] = {}
+        if ids:
+            marks = ", ".join("?" * len(ids))
+            arows = conn.execute(
+                f"SELECT id, message_id, kind, proposal_json, status FROM coach_actions "
+                f"WHERE athlete_id = ? AND message_id IN ({marks}) ORDER BY id",
+                (athlete_id, *ids),
+            ).fetchall()
+            for a in arows:
+                proposal = json.loads(a["proposal_json"])
+                by_msg.setdefault(a["message_id"], []).append(
+                    {
+                        "id": a["id"],
+                        "kind": a["kind"],
+                        "summary": proposal.get("summary", ""),
+                        "status": a["status"],
+                    }
+                )
     out = []
     for r in rows:
         item = dict(r)
         item["body"] = json.loads(item.pop("body_json")) if item["body_json"] else None
         item["sources"] = json.loads(item.pop("sources_json")) if item["sources_json"] else None
+        item["actions"] = by_msg.get(item["id"], [])
         out.append(item)
     return out
 
@@ -132,7 +155,30 @@ def actions(athlete_id: int, status: str | None = None) -> list[dict]:
     return [{**dict(r), "proposal": json.loads(r["proposal_json"])} for r in rows]
 
 
+def open_actions(athlete_id: int, kind: str) -> list[dict]:
+    """Open action cards of one kind for an athlete, oldest first."""
+    with platform.connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM coach_actions WHERE athlete_id = ? AND kind = ? AND status = 'open' ORDER BY id",
+            (athlete_id, kind),
+        ).fetchall()
+    return [{**dict(r), "proposal": json.loads(r["proposal_json"])} for r in rows]
+
+
+def supersede_open(athlete_id: int, kind: str) -> int:
+    """Close all open actions of one kind for an athlete as superseded."""
+    with platform.connect() as conn:
+        cur = conn.execute(
+            "UPDATE coach_actions SET status = 'superseded', decided_utc = ? "
+            "WHERE athlete_id = ? AND kind = ? AND status = 'open'",
+            (platform.utc_now(), athlete_id, kind),
+        )
+        return cur.rowcount
+
+
 def decide(athlete_id: int, action_id: int, status: str) -> bool:
+    if status not in DECISION_STATUSES:
+        raise ValueError(f"Unknown action status: {status}")
     with platform.connect() as conn:
         cur = conn.execute("UPDATE coach_actions SET status = ?, decided_utc = ? WHERE id = ? AND athlete_id = ? "
                            "AND status = 'open'", (status, platform.utc_now(), action_id, athlete_id))  # fmt: skip

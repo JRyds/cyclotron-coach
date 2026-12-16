@@ -10,7 +10,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | one-stop-activity-page.md | built; Activity page merged (PR #3); the 7 extras are built on claude/project-thread-754ybx in a draft PR, with four follow-ups (Bodyweight, % max, Calendar link after save, remembered units); JP approved merging it 15 Dec | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
 | progress-page.md | built on gemini/progress-page (v2.2.0, draft PR into rtr81y) | Rewritten 16 Dec with the review fixes and JP's answers (reviews/progress-page-review-16-dec.md). Older personal bests: no table or form, All time labelled "since your first stored day". JP said yes to build 16 Dec; job file docs/gemini/task-progress-page.md |
 | m2-planned-sessions.md | built on gemini/m2-planned-sessions (7a26b82); reviewed 16 Dec (sound; Unmatch does not stick, fix in the next build); PR into rtr81y, JP said yes to merge once CI is green | Opus review 16 Dec (docs/reviews/m2-planned-sessions-review-16-dec.md); fixes and JP's four decisions are written into the draft (sections 8 to 14); D3 and traceability.md brought into line. Build starts only on JP's separate yes |
-| m3-coach-month.md | rewritten 16 Dec (docs only, PR into rtr81y), JP said yes to Q1-Q4 on 16 Dec; JP said yes to build 16 Dec; slice 1 built on gemini/m3-slice1 (v2.2.2, draft PR into rtr81y); job files for slices 1 to 6 are docs/gemini/task-m3-slice1.md to slice6.md (one slice at a time, each reviewed and merged before the next) | One or two weeks at a time, each tied to a ride and figure; plan card with one Accept step and a stale-card check; coach told accept/decline; six build slices for Gemini (section 9). Review: docs/reviews/m3-coach-month-review-16-dec.md |
+| m3-coach-month.md | rewritten 16 Dec (docs only, PR into rtr81y), JP said yes to Q1-Q4 on 16 Dec; JP said yes to build 16 Dec; slice 1 merged into rtr81y (PR #27, v2.2.2); slice 2 built on gemini/m3-slice2 (v2.2.3, draft PR into rtr81y); job files for slices 1 to 6 are docs/gemini/task-m3-slice1.md to slice6.md (one slice at a time, each reviewed and merged before the next) | One or two weeks at a time, each tied to a ride and figure; plan card with one Accept step and a stale-card check; coach told accept/decline; six build slices for Gemini (section 9). Review: docs/reviews/m3-coach-month-review-16-dec.md |
 
 ## Reports (docs/reports/)
 
@@ -33,7 +33,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | ../reviews/m3-coach-month-review-16-dec.md | Opus review of the first M3 draft: 3 high, 5 medium findings | done; all applied in the rewritten draft |
 | ../reviews/coaching-wording-16-dec.md, ../reviews/coaching-proposals-16-dec.md | Approved coach wording and the reading behind it (copied from the project files) | agreed by JP 16 Dec; built in queue item 7 |
 | coach-wording.md | Gemini's coach wording build report (7 approved pieces in methods.md & D2, SSR §11 & §18 sources, 6 tests, +546 words / ~764 tokens, v2.2.1) | built, merged into rtr81y as PR #23 (79f1cc3); Claude's review: project file reviews/coach-wording-review-16-dec.md |
-| m3-slice1.md | Gemini's M3 slice 1 build report (`calendar.accept`, `preview`, `Plan`, `window`, `latest_change_id`, conn-level session helpers, 11 new tests, v2.2.2) | built on gemini/m3-slice1, draft PR into rtr81y waiting for Claude's review |
+| m3-slice1.md | Gemini's M3 slice 1 build report (`calendar.accept`, `preview`, `Plan`, `window`, `latest_change_id`, conn-level session helpers, 11 new tests, v2.2.2) | built, merged into rtr81y as PR #27 (409509c) |
+| m3-slice2.md | Gemini's M3 slice 2 build report (migration `0002_plan.sql`, `_store` supersede & message actions, conversation `card` status, `house.md` + `methods.md`/D2 Q2–Q4 + wording tidy, `EFFORTS["plan"]="high"`, `ACTION_KINDS` + `PLAN_ON = False`, v2.2.3) | built on gemini/m3-slice2, draft PR into rtr81y waiting for Claude's review |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -44,8 +45,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 5. M2 fixes | built by Gemini on gemini/m2-fixes (v2.1.1): Unmatch sticks, sync matches only newly stored rides, optional Weight (kg) on /setup; draft PR into rtr81y waiting for Claude's review |
 | 6. Progress page | built by Gemini on gemini/progress-page (v2.2.0): 15 kJ/kg step + PROCESSING_VERSION 7, goal histories + target_value, calendar.consistency(), Recent wins (stripped from coach), /progress page + menu + /settings/rider redirect; draft PR into rtr81y waiting for Claude's review |
 | 7. Coach wording (v2.2.1) | built by Gemini on gemini/coach-wording (v2.2.1): 7 approved pieces in methods.md & D2 (Option A, +546 words / ~764 net tokens), SSR §11 & §18 sources, 6 tests in test_methods_text.py; reviewed 16 Dec (sound), merged into rtr81y as PR #23 on JP's "merge" |
-| 8. M3 slice 1 (`calendar.accept`, `preview`; v2.2.2) | built by Gemini on gemini/m3-slice1 (v2.2.2): conn-level session helpers, `Plan`, `window`, `latest_change_id`, `preview`, atomic `accept`, `Stale`/`Refused`, 11 new tests; draft PR into rtr81y waiting for Claude's review |
-| 9. M3 slice 2 (v2.2.3) | job file written 16 Dec (docs/gemini/task-m3-slice2.md); not built; needs slice 1 merged first |
+| 8. M3 slice 1 (`calendar.accept`, `preview`; v2.2.2) | built by Gemini on gemini/m3-slice1 (v2.2.2) and merged into rtr81y as PR #27 (409509c) |
+| 9. M3 slice 2 (v2.2.3) | built by Gemini on gemini/m3-slice2 (v2.2.3): migration `0002_plan.sql`, `_store` supersede & message actions, conversation `card` status, `house.md` + `methods.md`/D2 Q2–Q4 + wording tidy, `EFFORTS["plan"]="high"`, `ACTION_KINDS` + `PLAN_ON = False`; draft PR into rtr81y waiting for Claude's review |
 | 10. M3 slice 3 (v2.2.4) | job file written 16 Dec (docs/gemini/task-m3-slice3.md); not built; needs slice 2 merged first |
 | 11. M3 slice 4 (v2.2.5) | job file written 16 Dec (docs/gemini/task-m3-slice4.md); not built; needs slice 3 merged first |
 | 12. M3 slice 5 (v2.3.0) | job file written 16 Dec (docs/gemini/task-m3-slice5.md); not built; needs slice 4 merged first |
@@ -55,14 +56,15 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Item | State | Note |
 |---|---|---|
-| Coach wording tidy | proposed in Claude's review 16 Dec; bundle with the next coach text change | In `cyclotron/coach/methods.md` and `docs/d2/coaching-methods.md`: "next to hard rides" becomes "next to rides with Above threshold work"; "reviews of heavy lifting" becomes "a review of heavy lifting" (only one review was read in full). Update the "next to hard rides" exception in `cyclotron/coach/tests/test_methods_text.py` |
+| Coach wording tidy | built on gemini/m3-slice2 (v2.2.3, draft PR into rtr81y) | In `cyclotron/coach/methods.md` and `docs/d2/coaching-methods.md`: "next to hard rides" became "next to rides with Above threshold work"; "reviews of heavy lifting" became "a review of heavy lifting" (only one review was read in full). Updated `cyclotron/coach/tests/test_methods_text.py` (exception removed) |
 | This week's rides with intensity band in the coach package | proposed in Claude's review 16 Dec; for milestone 3 planning | The coach is not sent this week's rides with their intensity band, so it cannot count sessions with Above threshold work ("when the week already holds two", methods.md 67 and 130) |
 
 ## Branches
 
 | Branch | State |
 |---|---|
-| gemini/m3-slice1 | M3 slice 1 build (Gemini, v2.2.2): `calendar.accept`, `preview`, `Plan`, `window`, `latest_change_id`, conn-level session helpers, 11 new tests; draft PR into rtr81y waiting for Claude's review |
+| gemini/m3-slice2 | M3 slice 2 build (Gemini, v2.2.3): migration `0002_plan.sql`, `_store` supersede & message actions, conversation `card` status, `house.md` + `methods.md`/D2 Q2–Q4 + wording tidy, `EFFORTS["plan"]="high"`, `ACTION_KINDS` + `PLAN_ON = False`; draft PR into rtr81y waiting for Claude's review |
+| gemini/m3-slice1 | M3 slice 1 build (Gemini, v2.2.2): `calendar.accept`, `preview`, `Plan`, `window`, `latest_change_id`, conn-level session helpers, 11 new tests; merged into rtr81y as PR #27 |
 | claude/project-thread-5ri2lv | docs only: job files docs/gemini/task-m3-slice1.md to slice6.md (Milestone 3 build slices), HANDOFF queue items 8 to 13, these tracker rows; PR into rtr81y |
 | claude/project-thread-yf049h | docs only: M3 draft rewritten (docs/drafts/m3-coach-month.md) + Opus review copied to docs/reviews; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
