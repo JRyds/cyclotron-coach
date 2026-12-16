@@ -38,7 +38,7 @@ Actions (Accept and Decline cards; nothing changes until the athlete accepts):
 - `intensity_mix`: `content` is `{"mix": "pyramidal" | "polarised" | "threshold"}`.
 - `break`: `content` is `{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "kind": ...}` with a break kind the
   package lists.
-- `plan`: a proposed plan; its content is described when plans are switched on.
+- `plan`: a proposed plan; `content` is `{"window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "weeks": [{"start": "YYYY-MM-DD", "reason": ..., "basis": {"ride": <id>} | {"typical_week": true}, "figures": [...]}], "workouts": {"A": <workout>, ...}, "changes": [{"kind": "add", "date": ..., "workout" | "library_id": ...} | {"kind": "move", "session_id": ..., "date": ...} | {"kind": "remove", "session_id": ...}], "own_sessions": [{"session_id": ..., "reason": ...}]}`. Write each distinct workout once in `workouts` and point days at its key (or a library id); cover at most two weeks inside `plan.window`, Monday starts only, with no weeks beyond it. Each week has a basis: cite a ride from `plan.rides` and at least one figure path from the package, or use `{"typical_week": true}` only when `plan.rides` is empty. List any athlete-placed session you move or remove in `own_sessions` with a reason; the app adds `base_change_id`.
 - Each card's status (`open`, `accepted`, `declined`, `superseded`) is shown on its message in `conversation`. Do not
   offer a declined card again unchanged.
 - Only offer an action when the athlete's input level is "suggestions" or they asked for it. One at a time (at most

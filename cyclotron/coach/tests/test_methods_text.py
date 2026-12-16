@@ -10,11 +10,12 @@ HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 
 # Baseline word counts:
 # - methods.md before 16 Dec coach-wording edits: 2968 (coach-wording added 547 -> 3515).
-# - M3 slice 2 adds Q2-Q4 planning rules + tidy (~102 words); house.md baseline 587, cap +90 words.
+# - M3 slice 2 added Q2-Q4 planning rules + tidy (~102 words) and +43 words in house.md (587 -> 630).
+# - M3 slice 3 adds the plan content shape and basis rule to house.md (cap +150 words over 630).
 OLD_METHODS_WORDS = 3515
 MAX_SLICE2_METHODS_WORDS = 130
-OLD_HOUSE_WORDS = 587
-MAX_SLICE2_HOUSE_WORDS = 90
+SLICE2_HOUSE_WORDS = 630
+MAX_SLICE3_HOUSE_WORDS = 150
 
 UNIQUE_PHRASES = (
     "when the week already holds two",
@@ -101,7 +102,7 @@ def test_methods_and_house_word_counts_within_token_budget():
     methods_words = len(_methods_text().split())
     house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
     assert methods_words <= OLD_METHODS_WORDS + MAX_SLICE2_METHODS_WORDS
-    assert house_words <= OLD_HOUSE_WORDS + MAX_SLICE2_HOUSE_WORDS
+    assert house_words <= SLICE2_HOUSE_WORDS + MAX_SLICE3_HOUSE_WORDS
 
 
 def test_system_note_includes_staying_tired_break_and_plan_house_rules():
@@ -110,4 +111,5 @@ def test_system_note_includes_staying_tired_break_and_plan_house_rules():
     assert "Staying tired" in text
     assert "- `break`: `content` is" in text
     assert "- `plan`: a proposed plan;" in text
+    assert "Each week has a basis" in text
     assert "Do not" in text and "declined card again unchanged" in text

@@ -165,14 +165,21 @@ def open_actions(athlete_id: int, kind: str) -> list[dict]:
     return [{**dict(r), "proposal": json.loads(r["proposal_json"])} for r in rows]
 
 
-def supersede_open(athlete_id: int, kind: str) -> int:
-    """Close all open actions of one kind for an athlete as superseded."""
+def supersede_open(athlete_id: int, kind: str, exclude_id: int | None = None) -> int:
+    """Close all open actions of one kind for an athlete as superseded (optionally keeping exclude_id open)."""
     with platform.connect() as conn:
-        cur = conn.execute(
-            "UPDATE coach_actions SET status = 'superseded', decided_utc = ? "
-            "WHERE athlete_id = ? AND kind = ? AND status = 'open'",
-            (platform.utc_now(), athlete_id, kind),
-        )
+        if exclude_id is None:
+            cur = conn.execute(
+                "UPDATE coach_actions SET status = 'superseded', decided_utc = ? "
+                "WHERE athlete_id = ? AND kind = ? AND status = 'open'",
+                (platform.utc_now(), athlete_id, kind),
+            )
+        else:
+            cur = conn.execute(
+                "UPDATE coach_actions SET status = 'superseded', decided_utc = ? "
+                "WHERE athlete_id = ? AND kind = ? AND status = 'open' AND id != ?",
+                (platform.utc_now(), athlete_id, kind, exclude_id),
+            )
         return cur.rowcount
 
 

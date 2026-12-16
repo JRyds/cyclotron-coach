@@ -18,8 +18,10 @@ DEFAULT_MODEL = "claude-opus-5-5"  # JP, 10 Dec; admin can switch. v1 used claud
 EFFORTS = {"check": "medium", "note": "high", "flag": "medium", "onboarding": "medium", "key_test": "low",
            "reply": "high", "chat": "medium", "weekly": "high", "plan": "high"}  # fmt: skip
 REPLY_TOKENS = 3000  # v1 coach_notes: the note itself
+PLAN_REPLY_TOKENS = 6000  # M3: plan-capable calls get a bigger reply allowance (costs nothing unless used)
 THINKING_TOKENS = 12000  # v1 coach_api: room for thinking on top
 MAX_TOKENS = REPLY_TOKENS + THINKING_TOKENS
+PLAN_CAPABLE_KINDS = ("plan", "chat", "note", "reply")
 MAX_OPTIONAL = 24  # v1 coach_api: structured outputs take at most 24 optional properties per request
 MAX_UNIONS = 16  # v1 coach_api: and at most 16 union properties
 MAX_RETRIES = 2  # v1 coach_api.MAX_RETRIES; the SDK retries 429, 5xx and lost connections itself
@@ -35,6 +37,15 @@ class CoachPaused(Exception):
 
 class BadReply(Exception):
     """The reply was cut short, declined or not in the right shape. Nothing is saved."""
+
+    def __init__(self, message: str, *, stop_reason: str | None = None) -> None:
+        super().__init__(message)
+        self.stop_reason = stop_reason
+
+
+def plan_capable(kind: str) -> bool:
+    """True for call kinds that may carry a plan card when enabled by the caller."""
+    return kind in PLAN_CAPABLE_KINDS
 
 
 def model() -> str:
@@ -100,7 +111,14 @@ def _record(athlete_id: int, kind: str, used_model: str, level: str, started: st
         return cur.lastrowid
 
 
-def call(athlete_id: int, kind: str, system: list[dict], content: list[dict], shape: type[pydantic.BaseModel]):
+def call(
+    athlete_id: int,
+    kind: str,
+    system: list[dict],
+    content: list[dict],
+    shape: type[pydantic.BaseModel],
+    reply_tokens: int = REPLY_TOKENS,
+):
     """One streamed call whose reply must match `shape`. Returns (parsed reply, call id).
     Raises CoachPaused when the coach can't run, BadReply when the reply can't be used."""
     key = settings.anthropic_key()
@@ -110,7 +128,7 @@ def call(athlete_id: int, kind: str, system: list[dict], content: list[dict], sh
     try:
         with client(key).beta.messages.stream(
             model=used_model,
-            max_tokens=MAX_TOKENS,
+            max_tokens=reply_tokens + THINKING_TOKENS,
             thinking={"type": "adaptive"},
             output_config={"effort": level},
             output_format=shape,
@@ -141,7 +159,7 @@ def call(athlete_id: int, kind: str, system: list[dict], content: list[dict], sh
         platform.log(athlete_id, "coach", "ok", "Coach running again", "coach")
     if reply.stop_reason in ("refusal", "max_tokens") or reply.parsed_output is None:
         platform.log(athlete_id, "coach", "warning", f"Coach reply unusable: stop reason {reply.stop_reason}", "coach")
-        raise BadReply(f"stop reason {reply.stop_reason}")
+        raise BadReply(f"stop reason {reply.stop_reason}", stop_reason=reply.stop_reason)
     return reply.parsed_output, call_id
 
 

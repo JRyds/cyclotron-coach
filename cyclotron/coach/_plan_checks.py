@@ -1,0 +1,118 @@
+"""Checks that refuse a bad coach plan before any card is stored, plus store_plan_card (M3 slice 3)."""
+
+from datetime import date, timedelta
+
+from pydantic import ValidationError
+
+from cyclotron.calendar import api as calendar
+from cyclotron.coach import _checks, _plan, _store
+from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RideBasis
+
+MAX_WEEKS = 2
+
+
+def _validation_messages(exc: ValidationError) -> list[str]:
+    out: list[str] = []
+    for err in exc.errors(include_url=False, include_input=False):
+        loc = ".".join(str(part) for part in err.get("loc", ()))
+        msg = err["msg"].removeprefix("Value error, ")
+        out.append(f"{loc}: {msg}" if loc else msg)
+    return out
+
+
+def _in_listed_weeks(day: date, plan: CoachPlan) -> bool:
+    return any(w.start <= day <= w.start + timedelta(days=6) for w in plan.weeks)
+
+
+def _package_ride_ids(package: dict) -> set[int]:
+    plan_section = package.get("plan") if isinstance(package, dict) else None
+    rides = (plan_section or {}).get("rides") or []
+    return {r["id"] for r in rides if isinstance(r, dict) and isinstance(r.get("id"), int)}
+
+
+def check_plan(
+    athlete_id: int,
+    raw_content: dict,
+    package: dict,
+    known: set[str],
+    today: date,
+) -> tuple[CoachPlan | None, list[str]]:
+    """Validate a coach plan dict against window, basis, figures and calendar.preview.
+
+    Returns (parsed CoachPlan or None, list of plain-sentence problems).
+    """
+    try:
+        coach_plan = CoachPlan.model_validate(raw_content)
+    except ValidationError as exc:
+        return None, _validation_messages(exc)
+
+    problems: list[str] = []
+    win_start, win_end = calendar.window(today)
+    if coach_plan.window.from_ < win_start:
+        problems.append(f"Plan window cannot start before {win_start.isoformat()}.")
+    if coach_plan.window.to > win_end:
+        problems.append(f"Plan window cannot end after {win_end.isoformat()}.")
+
+    if len(coach_plan.weeks) > MAX_WEEKS:
+        problems.append(f"A plan can cover at most {MAX_WEEKS} weeks.")
+
+    ride_ids = _package_ride_ids(package)
+    for week in coach_plan.weeks:
+        week_end = week.start + timedelta(days=6)
+        label = f"Week starting {week.start.isoformat()}"
+        if (
+            week.start > win_end
+            or week_end < win_start
+            or week.start > coach_plan.window.to
+            or week_end < coach_plan.window.from_
+        ):
+            problems.append(f"{label} lies outside the plan window.")
+
+        if isinstance(week.basis, RideBasis):
+            if week.basis.ride not in ride_ids:
+                problems.append(f"{label} cites ride {week.basis.ride}, which is not in the last 14 days of rides.")
+            if not week.figures:
+                problems.append(f"{label} must cite at least one figure from the package.")
+            else:
+                problems.extend(_checks._figures(label, week.figures, known))
+        else:
+            if ride_ids:
+                problems.append(
+                    f"{label} uses typical_week, which is only allowed when there is no ride in the last 14 days."
+                )
+            if week.figures:
+                problems.extend(_checks._figures(label, week.figures, known))
+
+    for change in coach_plan.changes:
+        if isinstance(change, AddChange | MoveChange) and not _in_listed_weeks(change.date, coach_plan):
+            problems.append(f"Change on {change.date.isoformat()} does not fall within a week listed by the plan.")
+
+    try:
+        cal_plan, _ = _plan.to_calendar_plan(coach_plan)
+    except ValidationError as exc:
+        problems.extend(_validation_messages(exc))
+        return coach_plan, problems
+
+    cal_preview = calendar.preview(athlete_id, cal_plan, today)
+    problems.extend(cal_preview.problems)
+    for removed in cal_preview.removed:
+        if not _in_listed_weeks(removed.date, coach_plan):
+            problems.append(
+                f"Removed session {removed.session_id} on {removed.date.isoformat()} does not fall within a listed week."
+            )
+    return coach_plan, problems
+
+
+def store_plan_card(
+    athlete_id: int,
+    message_id: int,
+    summary: str,
+    reason: str,
+    coach_plan: CoachPlan,
+) -> int:
+    """Store a validated plan card with the app's latest base_change_id, then supersede older open plan cards."""
+    base_change_id = calendar.latest_change_id(athlete_id)
+    proposal = _plan.build_proposal(summary, reason, coach_plan, base_change_id)
+    action_id = _store.add_action(athlete_id, message_id, "plan", proposal)
+    _store.supersede_open(athlete_id, "plan", exclude_id=action_id)
+    return action_id
