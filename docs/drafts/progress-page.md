@@ -15,7 +15,7 @@ Checked against: `docs/reports/m2-m3-drafts.md` §3, `docs/d4/screens.md`, `docs
 
 ## 2. Page layout
 
-Page frame as v1's card page (`card.html`: back link to Home, title with icon) in v2's wide shell. **Styles: use the mockup's (JP 16 Dec: "keep the styles").** Copy the mockup's classes from `docs/drafts/mockups/mockups.css` into `web/static/style.css`: `goal-grid`, `goal-target`, `win-row` (with `win-body`, `win-meta`, `win-ride`, `win-detail`), `profile-cols`, `rec-link`, `disclosure-panel`. None of them exist in v1 or v2 today, so this knowingly departs from the v1-layout rule (rules.md 11) for this page; it is JP's decision and is not to be re-opened. Everything else (`.gcard`, `.focus-cols`, `.panel`, `table.kv`, `.table-scroll.wide`, the `data-pop` pop-out) is the existing style. Mockup-only styles for the Activity page (coach-summary, map, curve, sort buttons) are not part of this build.
+Page frame as v1's card page (`card.html`: back link to Home, title with icon) in v2's wide shell. **Styles: use the mockup's (JP 16 Dec: "keep the styles").** Copy the mockup's classes from `docs/drafts/mockups/mockups.css` into `web/static/style.css`: `goal-grid`, `goal-target`, `win-row` (with `win-body`, `win-meta`, `win-ride`, `win-detail`), `profile-cols`, `rec-link`, `disclosure-panel`. None of them exist in v1 or v2 today, so this knowingly departs from the v1-layout rule (rules.md 11) for this page; it is JP's decision and is not to be re-opened. Everything else (`.gcard`, `.focus-cols`, `.panel`, `table.kv`, `.table-scroll.wide`, the `data-pop` pop-out) is the existing style. **Order (JP 16 Dec):** build the page with the mockup's styles, JP looks at it running, and only if he wants the app's regular styles they are switched afterwards as a separate small change. So put the copied classes in their own block in `style.css`, headed `/* Progress page styles (from the mockup) */`, with nothing else mixed in, so a later switch to `.gcard`, `.activity-row` and `table.kv` touches that block and the templates only. Mockup-only styles for the Activity page (coach-summary, map, curve, sort buttons) are not part of this build.
 
 ### Section A: Goals
 5. **(Y)** Read from `athletes.coach_profile()` (goals section, `athletes/_profile_clean.py`). Goals live only in the coach profile; there is no goals table (JP 16 Dec).
@@ -78,7 +78,7 @@ Page frame as v1's card page (`card.html`: back link to Home, title with icon) i
 | 5 | Real 21 durations; durability steps 10/15/20/30/40 kJ/kg (JP 16 Dec); watts at Z2 shows watts only; existing guide text; mockup styles kept (JP 16 Dec); Edit goals opens Coach chat; target stored as a number | JP "just do whatever" 16 Dec, Claude's recommended answers applied |
 | 6 | 4-week riding fallback before planned sessions exist | JP 12 Dec |
 | 7 | 90 days of history is expected | JP 16 Dec |
-| 8 | Use the mockup's styles (six new classes, copied into `style.css`); this departs from the v1-layout rule on purpose and is not to be re-opened | JP 16 Dec |
+| 8 | Build with the mockup's styles (six new classes, in their own named block in `style.css`); JP reviews it running; switching to the app's regular styles is an optional separate small change afterwards. Departs from the v1-layout rule on purpose; not to be re-opened | JP 16 Dec |
 | 9 | Aerobic panel adds Z2 block EF and Latest durability | JP 16 Dec |
 | 10 | Durability steps become 10, 15, 20, 30, 40 kJ/kg (own small change first) | JP 16 Dec |
 
