@@ -55,7 +55,9 @@ def test_decide_superseded_and_supersede_open_isolates_athletes_and_kinds(fake):
 
 def test_conversation_tells_coach_card_status_and_leaves_plain_messages_unchanged(fake):
     card1 = _schema.Action(kind="intensity_mix", summary="Use pyramidal", reason="Fits", content='{"mix": "pyramidal"}')
-    card2 = _schema.Action(kind="test", summary="20-min test", reason="Check FTP", content='{"test": "20m", "how": "all out"}')
+    card2 = _schema.Action(
+        kind="test", summary="20-min test", reason="Check FTP", content='{"test": "20m", "how": "all out"}'
+    )
     fake.replies = [
         _schema.Reply(text="Try pyramidal.", figures=["day"], action=card1),
         _schema.Reply(text="Okay, no change.", figures=["day"]),

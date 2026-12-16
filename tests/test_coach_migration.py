@@ -14,7 +14,11 @@ ACTION_STATUSES = ("open", "accepted", "declined")
 
 
 def _steps_up_to(max_coach_step: int) -> list[m.Step]:
-    return [s for s in m.all_steps() if s.module in ("platform", "coach") and (s.module != "coach" or s.number <= max_coach_step)]
+    return [
+        s
+        for s in m.all_steps()
+        if s.module in ("platform", "coach") and (s.module != "coach" or s.number <= max_coach_step)
+    ]
 
 
 def _seed_step1(conn: sqlite3.Connection) -> dict[str, list[tuple]]:

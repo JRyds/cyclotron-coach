@@ -123,12 +123,14 @@ def messages(athlete_id: int, thread_id: int) -> list[dict]:
             ).fetchall()
             for a in arows:
                 proposal = json.loads(a["proposal_json"])
-                by_msg.setdefault(a["message_id"], []).append({
-                    "id": a["id"],
-                    "kind": a["kind"],
-                    "summary": proposal.get("summary", ""),
-                    "status": a["status"],
-                })
+                by_msg.setdefault(a["message_id"], []).append(
+                    {
+                        "id": a["id"],
+                        "kind": a["kind"],
+                        "summary": proposal.get("summary", ""),
+                        "status": a["status"],
+                    }
+                )
     out = []
     for r in rows:
         item = dict(r)
