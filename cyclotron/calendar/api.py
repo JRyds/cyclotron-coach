@@ -6,7 +6,9 @@ Every function takes athlete_id first (except pure model/figure helpers).
 # ruff: noqa: F401 - re-exports: every name imported here is part of the interface.
 
 from cyclotron.calendar import _workout_store
-from cyclotron.calendar._changes import changes
+from cyclotron.calendar._accept import Preview, Refused, Stale, accept, preview
+from cyclotron.calendar._accept_plan import Plan, window
+from cyclotron.calendar._changes import changes, latest_change_id
 from cyclotron.calendar._check_steps import Problem, Repeat, Step, Workout, check_workout, new_workout, validate
 from cyclotron.calendar._check_targets import Target
 from cyclotron.calendar._consistency import consistency
@@ -55,12 +57,13 @@ from cyclotron.platform import api as platform
 __all__ = [
     "Bar", "CADENCE_RANGE", "CHART_OPEN_S", "DURATION_KINDS", "FAMILY", "HR_PCT_RANGE", "HR_ZONES", "MAX_STEP_KCAL",
     "MAX_STEP_M", "MAX_STEP_S", "NAME_MAX", "NON_ERG_MIN_S", "NOTES_MAX", "NOTE_MAX", "POWER_PCT_RANGE", "POWER_ZONES",
-    "Problem", "REPEAT_COUNT_RANGE", "Repeat", "STEP_TYPES", "Saved", "Session", "Step", "Stored", "TARGET_KINDS",
-    "Target", "Workout", "Z7_CEILING_W", "absolute", "add_note", "changes", "chart", "check_workout", "consistency", "delete_note",
-    "delete_workout", "duplicate_workout", "duration_absolute", "duration_text", "earliest_date", "edit_note",
-    "flat_steps", "future_sessions", "match", "match_by_hand", "move", "new_workout", "note", "notes",
-    "planned_seconds", "remove", "rides_to_match", "save_workout", "schedule", "session", "sessions",
-    "step_duration_text", "target_text", "total_time", "unmatch", "validate", "workout", "workout_figures", "workouts",
+    "Plan", "Preview", "Problem", "REPEAT_COUNT_RANGE", "Refused", "Repeat", "STEP_TYPES", "Saved", "Session", "Stale",
+    "Step", "Stored", "TARGET_KINDS", "Target", "Workout", "Z7_CEILING_W", "absolute", "accept", "add_note", "changes",
+    "chart", "check_workout", "consistency", "delete_note", "delete_workout", "duplicate_workout", "duration_absolute",
+    "duration_text", "earliest_date", "edit_note", "flat_steps", "future_sessions", "latest_change_id", "match",
+    "match_by_hand", "move", "new_workout", "note", "notes", "planned_seconds", "preview", "remove", "rides_to_match",
+    "save_workout", "schedule", "session", "sessions", "step_duration_text", "target_text", "total_time", "unmatch",
+    "validate", "window", "workout", "workout_figures", "workouts",
 ]
 # fmt: on
 
