@@ -186,7 +186,7 @@ def efforts(bundle: dict | None) -> dict:
     weight = c.get("weight_used_kg")  # the dated weight in force on the ride day; blank kJ/kg without a weigh-in
     temps = {b["start_s"]: b.get("temperature_c") for b in c.get("steady_blocks", [])}  # a Z2 block is a steady block
     rows = [{"start_s": e["start_s"], "start": clock(e["start_s"]), "kind": e.get("kind", "CP effort").replace("_", " "), "duration_s": e["duration_s"],
-             "duration": clock(e["duration_s"]), "power": round(e.get("avg_power_w") or e.get("avg_power") or 0),
+             "duration": clock(e["duration_s"]), "climbed": round(e["climbed_m"]) if e.get("climbed_m") is not None else "", "power": round(e.get("avg_power_w") or e.get("avg_power") or 0),
              "pct_ftp": e.get("pct_ftp") if e.get("pct_ftp") is not None else "", "hr": e.get("avg_hr_bpm") or e.get("avg_hr"),
              "kj": round(e["kj_before"]) if e.get("kj_before") is not None else "",
              "kj_kg": dec(e["kj_before"] / weight, 2) if e.get("kj_before") is not None and weight else ""}

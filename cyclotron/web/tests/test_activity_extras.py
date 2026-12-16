@@ -258,3 +258,28 @@ def test_saving_keeps_the_calendar_back_link(signed_in):
     assert _save(signed_in, aid, f"http://testserver/activities/{aid}").headers["location"] == f"/activities/{aid}"
     assert _save(signed_in, aid, "").headers["location"] == f"/activities/{aid}"
     assert _save(signed_in, aid, "http://x/activities/1?from=other").headers["location"] == f"/activities/{aid}"
+
+
+# (g) Climbed (m) in Efforts
+def test_efforts_row_has_the_stored_climbed_metres_or_blank():
+    from cyclotron.web import _ride_tables
+
+    with_gain = _bundle(75.0)
+    with_gain["cycling"]["efforts"][0]["climbed_m"] = 41.6
+    assert _ride_tables.efforts(with_gain)["list"][0]["climbed"] == 42
+    zero = _bundle(75.0)
+    zero["cycling"]["efforts"][0]["climbed_m"] = 0.0
+    assert _ride_tables.efforts(zero)["list"][0]["climbed"] == 0  # flat is 0, not blank
+    assert _ride_tables.efforts(_bundle(75.0))["list"][0]["climbed"] == ""  # not stored on an older ride: blank
+    missing = _bundle(75.0)
+    missing["cycling"]["efforts"][0]["climbed_m"] = None
+    assert _ride_tables.efforts(missing)["list"][0]["climbed"] == ""
+
+
+def test_efforts_table_shows_a_climbed_column(signed_in):
+    power = [120] * 600 + [280] * 600 + [120] * 600  # the same 10 minute effort as in the page test above
+    page = signed_in.get(f"/activities/{_add('g1', fit_samples.ride_from(power, [140] * 1800))}").text
+    efforts = page.split('aria-label="Efforts"')[1].split("</table>")[0]
+    assert 'Climbed<span class="th-unit">m</span>' in efforts
+    header = efforts.split("</thead>")[0]
+    assert header.index("Time</th>") < header.index("Climbed") < header.index("Power<span")
