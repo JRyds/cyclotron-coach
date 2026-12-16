@@ -24,6 +24,7 @@ from cyclotron.web import (
     _rider,
     _settings,
     _setup,
+    _workouts,
 )
 from cyclotron.web._common import HERE, NeedsLogin, go, render
 
@@ -55,6 +56,7 @@ def create_app(background: bool = True) -> FastAPI:
         _rider,
         _activity,
         _calendar,
+        _workouts,
         _coach_chat,
         _settings,
     ):

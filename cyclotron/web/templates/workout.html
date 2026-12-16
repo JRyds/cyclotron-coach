@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ workout.name }} · Workouts · CycloTron Coach{% endblock %}
+{% macro step_card(s) %}
+<li class="step-card step-{{ s.step_type }}">
+  <p class="step-head"><span class="text-title">{{ s.type }}</span> <span>{{ s.duration }}</span></p>
+  <p class="step-target">{{ s.target }}</p>
+  {% if s.secondary %}<p class="step-target">{{ s.secondary }}</p>{% endif %}
+  {% if s.note %}<p class="text-label step-note">{{ s.note }}</p>{% endif %}
+</li>
+{% endmacro %}
+{% block content %}
+<p class="back"><a href="/workouts">Workouts</a></p>
+<div class="title-row">
+  <h1>{{ workout.name }}</h1>
+</div>
+<div class="row-actions page-actions">
+  <a class="button-link" href="/workouts/{{ workout_id }}/edit">Edit Workout</a>
+  <form class="inline" method="post" action="/workouts/{{ workout_id }}/duplicate"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="secondary" type="submit">Duplicate</button></form>
+  <a class="button-link" href="/workouts/{{ workout_id }}/delete">Delete Workout</a>
+</div>
+<form class="pop-move" id="schedule" method="post" action="/calendar/sessions"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="workout" value="{{ workout_id }}">
+  <div class="field">
+    <label for="schedule-date">Add to Calendar on</label>
+    <input id="schedule-date" name="date" type="date" class="field-date" value="{{ today }}">
+  </div>
+  <button class="secondary" type="submit">Add to Calendar</button>
+</form>
+<p class="meta text-label">Cycling · Edited {{ edited }} · Created {{ created }}</p>
+{% if intent %}<p class="tag-chip">{{ intent }}</p>{% endif %}
+
+{% include "_step_chart.html" %}
+
+<h2>Steps</h2>
+<ol class="step-list">
+  {% for s in steps %}
+  {% if s.item == 'repeat' %}
+  <li class="repeat-block">
+    <p class="step-head"><span class="text-title">{{ s.count }} Times</span>{% if s.skip %} <span class="text-label">Skip Last Recover</span>{% endif %}</p>
+    <ol class="step-list">{% for inner in s.steps %}{{ step_card(inner) }}{% endfor %}</ol>
+  </li>
+  {% else %}{{ step_card(s) }}{% endif %}
+  {% endfor %}
+</ol>
+<p class="text-label">Watts and bpm come from your {% if figures.ftp %}FTP of {{ figures.ftp }} W{% else %}FTP (not set){% endif %} and {% if figures.max_hr %}max heart rate of {{ figures.max_hr }} bpm{% else %}max heart rate (not set){% endif %} today. The workout keeps its zones and percentages, so it follows those figures when they change.</p>
+
+{% if workout.notes %}
+<h2>Notes</h2>
+<p class="pre">{{ workout.notes }}</p>
+{% endif %}
+{% endblock %}

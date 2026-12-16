@@ -1,0 +1,11 @@
+{# Step chart: one block per step as ridden, width by time, height by target, coloured by step type. #}
+<div class="panel chart-panel step-chart-panel">
+  {% if bars %}
+  <div class="step-chart-bars" aria-hidden="true">
+    {% for b in bars %}<span class="sbar step-{{ b.step_type }}" style="width: {{ b.width_pct }}%; height: {{ b.height_pct }}%" title="{{ b.label }}"></span>{% endfor %}
+  </div>
+  <p class="chart-text"><span class="text-title">Total {{ duration }}</span><span class="visually-hidden">. Every step is listed below.</span></p>
+  {% else %}
+  <p class="card-empty">The step chart appears once every step is complete.</p>
+  {% endif %}
+</div>
