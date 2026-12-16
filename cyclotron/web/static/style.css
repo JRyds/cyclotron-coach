@@ -1225,12 +1225,12 @@ main > section.gcard { margin-bottom: var(--space-4); }
 .cal-state.planned { background: var(--cal-workout); color: var(--bg); }
 .chooser .cal-text { display: flex; }
 /* M2 bundled polish (JP 16 Dec): inline calendar card icon, interactive step chart axis & tooltip, compact builder. */
-.cal .cal-entry { display: block; }
+.cal .cal-entry { display: block; text-align: left; }
 .cal .cal-entry::after { content: ""; display: block; clear: both; }
 .cal .cal-entry .card-icon { float: left; width: 1.15em; height: 1.15em; margin: 0.1em var(--space-1) 0 0; }
-.cal .cal-text { display: block; }
-.cal .cal-name, .cal .cal-detail { display: block; }
-.cal .cal-detail { clear: left; }
+.cal .cal-text { display: block; min-width: 0; }
+.cal .cal-name { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal .cal-detail { display: block; clear: left; }
 .cal .cal-weigh .cal-entry { display: flex; align-items: center; }
 .cal .cal-weigh .cal-entry::after { display: none; }
 .cal .cal-weigh .card-icon { float: none; width: var(--icon-size); height: var(--icon-size); margin: 0; }
