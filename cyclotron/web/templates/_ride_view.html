@@ -2,13 +2,18 @@
    Power curve, Efforts and Laps tabs. ride.js draws the map and chart from #ride-data; without it the Chart figures
    table and the tabs' tables still read. Everything here is already stored, nothing is worked out in the page. #}
 {% set ch = ride.chart %}
-{% macro unit_switch(sw, name, zones=false) -%}
-{#- A unit switch (v1's activity_page.html macro): in the chart's settings (`name` is the title's id) or inside a Stats group (a label). Power is W and W/kg (off, with its reason, until Garmin has a weight); heart rate is bpm and % max. Zones (colour the line by zone) is offered only in the chart's settings (`zones=true`), not in Stats. -#}
-<div class="segmented" role="group" {% if name.startswith('c-') %}aria-labelledby="{{ name }}"{% else %}aria-label="{{ name }}"{% endif %} data-unit-switch="{{ sw.kind }}">
+{% macro unit_switch(sw, name) -%}
+{#- The Stats unit switch (v1's activity_page.html macro): power is W and W/kg (W/kg is off, with its reason, until Garmin has a weight); heart rate is bpm and % max. It changes only the figures in Stats and Laps. -#}
+<div class="segmented" role="group" aria-label="{{ name }}" data-unit-switch="{{ sw.kind }}">
 {%- if sw.kind == 'power' -%}<button type="button" aria-pressed="true" data-value="w">W</button><button type="button" aria-pressed="false" data-value="wkg"{% if not sw.weight %} disabled{% endif %}>W/kg</button>
 {%- else -%}<button type="button" aria-pressed="true" data-value="bpm">bpm</button>{% if sw.pct %}<button type="button" aria-pressed="false" data-value="pct">% max</button>{% endif %}{%- endif -%}
-{%- if zones and sw.zones %}<button type="button" aria-pressed="false" data-value="zones">Zones</button>{% endif -%}
 </div>{% if sw.kind == 'power' and not sw.weight %}<span class="text-label">{{ sw.no_weight }}</span>{% endif %}
+{%- endmacro %}
+{% macro chart_switch(sw, id) -%}
+{#- The Chart settings switch: how a line is drawn, plain (W or bpm) or coloured by zone. Only when the ride has zone limits. It changes only the chart and the route. -#}
+<div class="segmented" role="group" aria-labelledby="{{ id }}" data-chart-switch="{{ sw.kind }}">
+<button type="button" aria-pressed="true" data-value="plain">{{ 'W' if sw.kind == 'power' else 'bpm' }}</button><button type="button" aria-pressed="false" data-value="zones">Zones</button>
+</div>
 {%- endmacro %}
 {% if ch and ch.has_map %}
 <section class="panel map-panel" aria-labelledby="map-heading">
@@ -37,8 +42,8 @@
   <details class="chart-settings" id="chart-controls" hidden>
     <summary class="text-body">Chart settings</summary>
     <div class="controls">
-      {% if ch.switches.power %}<div class="control"><span class="text-title" id="c-power">Power</span>{{ unit_switch(ch.switches.power, 'c-power', true) }}</div>{% endif %}
-      {% if ch.switches.hr %}<div class="control"><span class="text-title" id="c-hr">Heart rate</span>{{ unit_switch(ch.switches.hr, 'c-hr', true) }}</div>{% endif %}
+      {% if ch.switches.power and ch.switches.power.zones %}<div class="control"><span class="text-title" id="c-power">Power</span>{{ chart_switch(ch.switches.power, 'c-power') }}</div>{% endif %}
+      {% if ch.switches.hr and ch.switches.hr.zones %}<div class="control"><span class="text-title" id="c-hr">Heart rate</span>{{ chart_switch(ch.switches.hr, 'c-hr') }}</div>{% endif %}
       {% if ch.switches.power.zones or ch.switches.hr.zones %}<p class="text-label control wide">Zones colours the line by zone.</p>{% endif %}
       <div class="control wide"><span class="text-title" id="c-smoothing">Smoothing</span>
       <div class="segmented" role="group" aria-labelledby="c-smoothing" data-smoothing>

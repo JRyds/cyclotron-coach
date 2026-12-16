@@ -1,6 +1,6 @@
 // Activity page: the ride chart (self-drawn SVG, as the Home charts are), the route map (Leaflet on free dark tiles,
-// no key), the power curve, the tabs and More stats, and the unit switches (Power W | W/kg, heart rate
-// bpm | % max; Zones, in Chart settings only, colours the line and the route by zone, as v1's activity.js does). Data comes from #ride-data and #curve-data, already worked out
+// no key), the power curve, the tabs and More stats, and the switches (Stats: Power W | W/kg, heart rate bpm | % max;
+// Chart settings: W | Zones, bpm | Zones, where Zones colours the line and the route by zone, as v1's activity.js does). Data comes from #ride-data and #curve-data, already worked out
 // on the server. Without this script the Chart figures table and every tab's table still read.
 (function () {
   'use strict';
@@ -13,23 +13,23 @@
   const COLOUR = { elevation: 'var(--chart-elevation)', power: 'var(--chart-power)', hr: 'var(--chart-hr)', cadence: 'var(--chart-cadence)', speed: 'var(--chart-speed)' };
   const UNIT = { elevation: ['Elevation', 'm', 0], power: ['Power', 'W', 0], hr: ['Heart Rate', 'bpm', 0], cadence: ['Cadence', 'rpm', 0], speed: ['Speed', 'km/h', 1] };
 
-  // Unit switches (v1 activity.js): one state for the chart, Stats and Laps. Zones colour a line by its own zones; its
-  // values stay in the main unit. W/kg swaps the figures that carry data-alt and the chart's pop-out.
+  // Two separate sets of buttons. Stats and Laps have the units: Power W | W/kg, heart rate bpm | % max (v1 activity.js;
+  // they swap the figures that carry data-alt). Chart settings only choose how each line is drawn: W or Zones, bpm or
+  // Zones. Neither set changes the other. The chart's pop-out always shows W with W/kg and bpm with % max.
   const unit = { power: 'w', hr: 'bpm' };
-  // The chosen units are remembered between rides in this browser (v1 kept them in the same place). A saved choice the
-  // ride can't show (W/kg without a weight, Zones without zone limits, % max without a max HR) is left out.
+  const zone = { power: false, hr: false };
+  // The choices are remembered between rides in this browser. A saved choice the ride can't show (W/kg without a
+  // weight, % max without a max HR, Zones without zone limits) is left out.
   const STORE = 'cyclotron.rideChart';
   const saved = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null') || {}; } catch (e) { return {}; } };
-  const remember = () => { try { localStorage.setItem(STORE, JSON.stringify({ ...saved(), power: unit.power, hr: unit.hr })); } catch (e) { /* storage off: lasts for this page only */ } };
+  const remember = () => { try { localStorage.setItem(STORE, JSON.stringify({ power: unit.power, hr: unit.hr, zones: { ...zone } })); } catch (e) { /* storage off: lasts for this page only */ } };
   function restoreUnits(data) {
-    const was = saved();
+    const was = saved(), zones = was.zones || {};
     if (was.power === 'wkg' && data.weight) unit.power = 'wkg';
-    if (was.power === 'zones' && data.power_starts) unit.power = 'zones';
     if (was.hr === 'pct' && data.max_hr) unit.hr = 'pct';
-    if (was.hr === 'zones' && data.hr_floors) unit.hr = 'zones';
+    zone.power = zones.power === true && !!data.power_starts;
+    zone.hr = zones.hr === true && !!data.hr_floors;
   }
-  // Zones only colours the line, so a switch without a Zones button (Stats) shows the main unit while Zones is on.
-  const shown = g => { const k = g.dataset.unitSwitch; return unit[k] === 'zones' && !g.querySelector('[data-value="zones"]') ? (k === 'power' ? 'w' : 'bpm') : unit[k]; };
   function applySwitches() {
     document.querySelectorAll('.sw[data-switch]').forEach(e => {
       if (e.dataset.main === undefined) e.dataset.main = e.textContent;
@@ -37,7 +37,9 @@
       e.textContent = (k === 'power' && unit.power === 'wkg') || (k === 'hr' && unit.hr === 'pct') ? e.dataset.alt : e.dataset.main;
     });
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
-      b.setAttribute('aria-pressed', String(b.dataset.value === shown(g)))));
+      b.setAttribute('aria-pressed', String(b.dataset.value === unit[g.dataset.unitSwitch]))));
+    document.querySelectorAll('[data-chart-switch]').forEach(g => g.querySelectorAll('button[data-value]').forEach(b =>
+      b.setAttribute('aria-pressed', String((b.dataset.value === 'zones') === zone[g.dataset.chartSwitch]))));
   }
   // Zone colour variable of a raw reading, from the limits in force on the ride day (science zones.py): heart rate
   // floors [Z1..Z5, max], power starts of Z2..Z7. Below Z1 and coasting are grey; above max HR is Z5's colour.
@@ -104,11 +106,10 @@
       return Array.from({ length: n }, (_, i) => i / Math.max(1, n - 1) * W);
     };
     let X = xs(), lines = {};
-    const wkg = () => unit.power === 'wkg' && data.weight;
-    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : key === 'power' && wkg() ? v / data.weight : key === 'hr' && pct() ? v * 100 / data.max_hr : v); };
-    const pct = () => unit.hr === 'pct' && data.max_hr;
-    const unitOf = k => k === 'power' && wkg() ? ['Power', 'W/kg', 2] : k === 'hr' && pct() ? ['Heart Rate', '% of max', 0] : UNIT[k];
-    const zoned = k => (k === 'power' || k === 'hr') && unit[k] === 'zones' && !!(k === 'power' ? data.power_starts : data.hr_floors);
+    const value = (key, i) => { const v = lines[key] && lines[key][i]; return v === null || v === undefined ? null : (key === 'speed' ? v * 3.6 : v); };
+    // The pop-out's second figure: power with W/kg (needs a weight), heart rate with % of max (needs a max HR).
+    const extra = (k, v) => k === 'power' && data.weight ? ' · ' + (v / data.weight).toFixed(2) + ' W/kg' : k === 'hr' && data.max_hr ? ' · ' + Math.round(v * 100 / data.max_hr) + ' % max' : '';
+    const zoned = k => (k === 'power' || k === 'hr') && zone[k] && !!(k === 'power' ? data.power_starts : data.hr_floors);
     const routeKey = () => (zoned('power') && lines.power && shown.has('power') ? 'power' : zoned('hr') && lines.hr && shown.has('hr') ? 'hr' : null);
 
     function draw() {
@@ -164,7 +165,7 @@
       const head = document.createElement('b'); head.textContent = clock(i * data.step) + (data.km && data.km[i] !== null ? ' · ' + data.km[i].toFixed(1) + ' km' : ''); pop.appendChild(head);
       keys.filter(k => shown.has(k)).forEach(k => {
         const v = value(k, i); if (v === null) return;
-        const s = document.createElement('span'); const u = unitOf(k); s.textContent = u[0] + ' ' + v.toFixed(u[2]) + ' ' + u[1]; pop.appendChild(s);
+        const s = document.createElement('span'); const u = UNIT[k]; s.textContent = u[0] + ' ' + v.toFixed(u[2]) + ' ' + u[1] + extra(k, v); pop.appendChild(s);
       });
       const stop = data.stops.find(s => i >= s.at && i * data.step <= s.at * data.step + s.seconds);
       if (stop) { const s = document.createElement('span'); s.className = 'stop'; s.textContent = 'Stopped ' + Math.round(stop.seconds / 60) + ' min'; pop.appendChild(s); }
@@ -198,6 +199,10 @@
     document.querySelectorAll('[data-unit-switch]').forEach(g => g.addEventListener('click', e => {
       const b = e.target.closest('button[data-value]'); if (!b || b.disabled) return;
       unit[g.dataset.unitSwitch] = b.dataset.value; remember(); applySwitches(); draw();
+    }));
+    document.querySelectorAll('[data-chart-switch]').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button[data-value]'); if (!b || b.disabled) return;
+      zone[g.dataset.chartSwitch] = b.dataset.value === 'zones'; remember(); applySwitches(); draw();
     }));
     restoreUnits(data); applySwitches();
     draw();
