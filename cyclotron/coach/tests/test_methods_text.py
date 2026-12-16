@@ -6,11 +6,15 @@ from pathlib import Path
 from cyclotron.coach import _package
 
 METHODS_PATH = Path(__file__).resolve().parents[1] / "methods.md"
+HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 
-# Baseline word count of methods.md before the 16 Dec coach-wording edits
-# (recorded in docs/reviews/coaching-wording-16-dec.md).
-OLD_METHODS_WORDS = 2968
-MAX_NET_ADDED_WORDS = 600
+# Baseline word counts:
+# - methods.md before 16 Dec coach-wording edits: 2968 (coach-wording added 547 -> 3515).
+# - M3 slice 2 adds Q2-Q4 planning rules + tidy (~102 words); house.md baseline 587, cap +90 words.
+OLD_METHODS_WORDS = 3515
+MAX_SLICE2_METHODS_WORDS = 130
+OLD_HOUSE_WORDS = 587
+MAX_SLICE2_HOUSE_WORDS = 90
 
 UNIQUE_PHRASES = (
     "when the week already holds two",
@@ -21,6 +25,11 @@ UNIQUE_PHRASES = (
     "which days they lift",
     "never give an event power target",
     "about two sessions a week with Above threshold work at most",
+    "With no dated goal, alternate base and build",
+    "Suggest a test only when the signs say so",
+    "A missed session with Above threshold work is dropped",
+    "next to rides with Above threshold work",
+    "a review of heavy lifting",
 )
 
 FORBIDDEN_SOURCES = (
@@ -46,6 +55,9 @@ NEW_PIECE_MARKERS = (
     "which days they lift",
     "With an event goal that has a date",
     "never give an event power target",
+    "With no dated goal, alternate base and build",
+    "Suggest a test only when the signs say so",
+    "A missed session with Above threshold work is dropped",
 )
 
 
@@ -81,17 +93,21 @@ def test_new_pieces_avoid_age_and_unapproved_hard():
     assert len(new_lines) == len(NEW_PIECE_MARKERS)
     for line in new_lines:
         assert not re.search(r"\bage\b", line, re.IGNORECASE), f"found 'age' in: {line}"
-        cleaned = line.replace("next to hard rides", "")
-        assert not re.search(r"\bhard\b", cleaned, re.IGNORECASE), f"found unapproved 'hard' in: {line}"
+        assert not re.search(r"\bhard\b", line, re.IGNORECASE), f"found unapproved 'hard' in: {line}"
+    assert "reviews of heavy lifting" not in _methods_text()
 
 
-def test_methods_word_count_within_token_budget():
-    words = _methods_text().split()
-    assert len(words) <= OLD_METHODS_WORDS + MAX_NET_ADDED_WORDS
+def test_methods_and_house_word_counts_within_token_budget():
+    methods_words = len(_methods_text().split())
+    house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
+    assert methods_words <= OLD_METHODS_WORDS + MAX_SLICE2_METHODS_WORDS
+    assert house_words <= OLD_HOUSE_WORDS + MAX_SLICE2_HOUSE_WORDS
 
 
-def test_system_note_includes_staying_tired_and_break_action():
+def test_system_note_includes_staying_tired_break_and_plan_house_rules():
     blocks = _package.system("note")
     text = "\n".join(block["text"] for block in blocks)
     assert "Staying tired" in text
     assert "- `break`: `content` is" in text
+    assert "- `plan`: a proposed plan;" in text
+    assert "Do not" in text and "declined card again unchanged" in text
