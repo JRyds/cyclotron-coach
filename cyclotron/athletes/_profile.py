@@ -12,10 +12,11 @@ from cyclotron.science import api as science
 
 MAX_HR_BPM = (120, 230)
 FTP_W = (30, 600)
+WEIGHT_KG = (30, 200)  # v1 routes/settings.py:209 & 0002_new_data_model.py:109; confirmed by JP 16 Dec
 SET_HR_BPM = (60, 200)
 SPIN_UP_S = (0, 60)  # v1 settings: 0 to 60 seconds
 BIRTH_YEAR_FROM = 1900
-# Number inputs on the onboarding form: label, min, max, step. No weight: it comes from Garmin (JP, 10 Dec).
+# Number inputs on the onboarding form: label, min, max, step.
 NUMBER_INPUTS = {"max_hr": ("Max heart rate in bpm", MAX_HR_BPM[0], MAX_HR_BPM[1], "1")}
 RIDE_SETTINGS = ("erg", "spin_up_s", "set_hr")
 PROFILE_FIELDS = ("name", "time_zone", "sex", "birth_date", "power_meter", "chest_strap", "intensity_mix")
