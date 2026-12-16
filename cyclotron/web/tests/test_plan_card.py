@@ -121,14 +121,14 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
     assert len(calendar.sessions(1, today, win_end, today)) == before
     assert _action_status(1, t1, a1) == "declined"
 
-    # Stale: change calendar after card is stored -> Calendar band shows stale notice & no buttons; POST flashes stale
+    # Stale: change calendar after card is stored -> shows stale notice, no Accept, Decline offered; Accept POST flashes stale
     thread_id, a2 = seed_plan_card.seed(1)
     wid = calendar.save_workout(1, None, _easy_workout("Extra Ride"), today, source="athlete")
     calendar.schedule(1, wid, today, today, source="athlete")
 
     chat_stale = signed_in.get(f"/coach?thread={thread_id}")
     assert "Your calendar changed since the coach wrote this. Ask the coach again." in chat_stale.text
-    assert ">Accept<" not in chat_stale.text and ">Decline<" not in chat_stale.text
+    assert ">Accept<" not in chat_stale.text and ">Decline<" in chat_stale.text
 
     resp_stale = signed_in.post(
         f"/cards/{a2}",

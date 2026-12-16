@@ -101,8 +101,9 @@ def test_conversation_tells_coach_card_status_and_leaves_plain_messages_unchange
     assert fake.sent[1]["messages"][0]["content"][:2] == fake.sent[4]["messages"][0]["content"][:2]
 
 
-def test_plan_action_refused_while_plan_on_is_false_and_retried(fake):
-    assert _checks.PLAN_ON is False
+def test_plan_action_refused_while_plan_on_is_false_and_retried(fake, monkeypatch):
+    assert _checks.PLAN_ON is True
+    monkeypatch.setattr(_checks, "PLAN_ON", False)
     plan_card = _schema.Action(kind="plan", summary="Next week", reason="Basis", content='{"weeks": []}')
     fake.replies = [
         _schema.Reply(text="Here is a plan.", figures=["day"], action=plan_card),
