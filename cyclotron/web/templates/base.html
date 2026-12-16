@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191919">
   <title>{% block title %}CycloTron Coach{% endblock %}</title>
-  <link rel="icon" href="/static/favicon.svg?v={{ version }}" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+  <link rel="icon" href="{{ static('favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ static('style.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -54,8 +54,8 @@
       if (s && !plain) s.hidden = false; }));
   }
   </script>
-  <script src="/static/chart.js?v={{ version }}" defer></script>
-  <script src="/static/popout.js?v={{ version }}" defer></script>
+  <script src="{{ static('chart.js') }}" defer></script>
+  <script src="{{ static('popout.js') }}" defer></script>
   {% endif %}
 </body>
 </html>

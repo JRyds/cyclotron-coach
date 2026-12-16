@@ -39,6 +39,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 |---|---|
 | claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
 | claude/project-thread-fj5yvg | PR rules check in CI, PR #4, merged into rtr81y |
+| claude/project-thread-qyoqlm | stricter PR rules (required Test steps, both handover files) and content-hashed static URLs; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-754ybx | the 7 Activity page extras (draft PR into rtr81y), not merged |
 | claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
 | claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |

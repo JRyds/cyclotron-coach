@@ -3,6 +3,7 @@
 Pages only display; figures come from other modules' interfaces and coaching from coach.
 """
 
+import hashlib
 import hmac
 import re
 import secrets
@@ -36,6 +37,20 @@ HELP = {
     "erg": "ERG mode means your trainer holds the target power for you. It decides how workout rides are scored.",
 }
 templates = Jinja2Templates(directory=HERE / "templates")
+_HASHES: dict[str, tuple[tuple[int, int], str]] = {}
+
+
+def static(name: str) -> str:
+    """URL of a file in static/ with a short hash of its content, so a changed file is never served from cache."""
+    path = HERE / "static" / name
+    stat = path.stat()
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    if _HASHES.get(name, (None,))[0] != stamp:
+        _HASHES[name] = (stamp, hashlib.sha256(path.read_bytes()).hexdigest()[:10])
+    return f"/static/{name}?v={_HASHES[name][1]}"
+
+
+templates.env.globals["static"] = static
 
 
 def user(request: Request) -> dict | None:
