@@ -170,7 +170,7 @@ Only blocks that pass the steady-block rule in section 5 qualify for the block f
 
 **How the app works it out:**
 
-- Best 5 and 20-minute power after 10, 20, 30 and 40 kJ/kg of work already done in the ride. **Choice:** v1's levels; the research standardises on work done, and these steps cover rides from about 1 to 5 hours.
+- Best 5 and 20-minute power after 10, 15, 20, 30 and 40 kJ/kg of work already done in the ride. **Choice:** v1's levels (`10, 20, 30, 40`) plus `15 kJ/kg` (added 16 Dec 2026 on JP's yes: across 20 real rides in `docs/reports/real-ride-check.md`, 10 kJ/kg fired on 9, 20 on 1, 30 and 40 on none, and 15 fired on 4); the research standardises on work done, and these steps cover rides from about 1 to 5 hours.
 - Each is shown as a % of the athlete's fresh best for that duration over the same 90 days.
 - For each, the kJ/kg of prior work done **above CP**, because intensity of prior work matters as much as amount.
 - **Last-hour durability** on rides of 3 hours or more, as v1 did. The reference is the median heart rate of minutes 15 to 75. Then compare the median power of the minutes within 4 bpm of that heart rate early (minutes 15 to 75) and in the last hour. Each window needs at least 5 such minutes, or there is no figure. Minutes are v1's HR minutes: whole 60-second blocks with at least 50 s of HR and 30 s of power. The 4 bpm band and the minute windows are v1's **Choices**.

@@ -13,8 +13,9 @@ from cyclotron.health import api as health
 from cyclotron.science import api as science
 
 # 1-3 were v1's; 4: v2's first (own NP, 21 durations, CP efforts, Skiba W', 7-day resting HR); 6: climbs carry
-# their average power, % FTP and HR (stored rides are worked out again on the next sync, see sync/_work.py).
-PROCESSING_VERSION = 6
+# their average power, % FTP and HR; 7: durability adds 15 kJ/kg step (stored rides are worked out again on the next
+# sync, see sync/_work.py).
+PROCESSING_VERSION = 7
 RESTING_HR_DAYS = 7
 
 

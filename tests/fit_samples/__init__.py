@@ -8,6 +8,7 @@ that isn't an activity.
 """
 
 from tests.fit_samples._base import *  # noqa: F403
+from tests.fit_samples._dated import *  # noqa: F403
 from tests.fit_samples._foot import *  # noqa: F403
 from tests.fit_samples._other import *  # noqa: F403
 from tests.fit_samples._rides import *  # noqa: F403

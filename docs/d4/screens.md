@@ -77,6 +77,6 @@ Plan calendar and workout page (2.2); Garmin Connect sign-in for sending workout
 
 ## Changes made to D2 and D3 from this
 
-- Weight: Garmin weigh-ins only; removed from the form and Settings (D2 section 1, D3 section 5).
+- Weight: a required Weight (kg) field on /setup (30-200 kg, JP 16 Dec); Garmin weigh-ins replace it from their date. Not in Settings (D2 section 1, D3 section 5).
 - Coach settings default: suggestions (D3 section 5).
 - Flags: no longer worded by the coach automatically; worded only on "Ask the coach" (D2 section 15).

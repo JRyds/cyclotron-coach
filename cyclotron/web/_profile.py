@@ -31,10 +31,11 @@ def _rows(f: dict, prefix: str) -> list[int]:
 
 def _goal(f: dict, n: int) -> dict:
     goal = {"type": f.get(f"goal{n}_type") or "general", "measure": f.get(f"goal{n}_measure") or None,
-            "target": f.get(f"goal{n}_target", ""), "by": f.get(f"goal{n}_by") or None,
-            "text": f.get(f"goal{n}_text", "")}  # fmt: skip
+            "target": f.get(f"goal{n}_target", ""), "target_value": f.get(f"goal{n}_target_value") or None,
+            "by": f.get(f"goal{n}_by") or None, "text": f.get(f"goal{n}_text", "")}  # fmt: skip
     if goal["type"] != "metric":
         goal["measure"] = None
+        goal["target_value"] = None
     return goal
 
 
@@ -47,7 +48,7 @@ def sections(form: dict) -> dict:
     injuries = [{"area": f[f"injury{n}"], "status": f.get(f"injury{n}_status") or "current",
                  "notes": f.get(f"injury{n}_notes", "")} for n in _rows(f, "injury") if f.get(f"injury{n}")]  # fmt: skip
     goals = [g for g in (_goal(f, n) for n in _rows(f, "goal") if f"goal{n}_type" in f or f"goal{n}_text" in f)
-             if g["text"] or g["target"] or g["measure"]]  # fmt: skip
+             if g["text"] or g["target"] or g["measure"] or g["target_value"]]  # fmt: skip
     others = [{"name": f[f"other{n}"][:60], "notes": f.get(f"other{n}_notes", "")}
               for n in _rows(f, "other") if f.get(f"other{n}")]  # fmt: skip
     out = {
@@ -94,8 +95,10 @@ def flat(p: dict, settings: dict) -> dict:
         v |= {f"other{n}": a["name"], f"other{n}_notes": a.get("notes", "")}
     goals = (p.get("goals") or {}).get("goals", [])
     for n, g in enumerate(goals):
+        tv = g.get("target_value")
         v |= {f"goal{n}_type": g.get("type") or "", f"goal{n}_measure": g.get("measure") or "",
-              f"goal{n}_target": g.get("target", ""), f"goal{n}_by": g.get("by") or "", f"goal{n}_text": g.get("text", "")}  # fmt: skip
+              f"goal{n}_target": g.get("target", ""), f"goal{n}_target_value": "" if tv is None else str(tv),
+              f"goal{n}_by": g.get("by") or "", f"goal{n}_text": g.get("text", "")}  # fmt: skip
     v["_counts"] = {"bikes": len(bikes), "injuries": len(inj.get("injuries", [])), "others": len(others),
                     "goals": len(goals)}  # fmt: skip
     return v | {k: settings.get(k) or "" for k in ("input_level", "detail", "encouragement")}

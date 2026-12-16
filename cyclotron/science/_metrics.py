@@ -27,7 +27,7 @@ from cyclotron.science._timeline import mean, window_means
 # Durability's 5 and 20 minutes are a different figure (DURABILITY_SECONDS).
 BEST_EFFORT_SECONDS = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 300, 420, 600, 720, 1200, 1800, 3600, 7200, 14400,
                        18000, 21600]  # fmt: skip
-DURABILITY_KJ_PER_KG = [10, 20, 30, 40]
+DURABILITY_KJ_PER_KG = [10, 15, 20, 30, 40]
 DURABILITY_SECONDS = [300, 1200]
 NP_WINDOW_S = 30
 

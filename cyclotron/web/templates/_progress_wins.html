@@ -1,0 +1,104 @@
+{# Section C: Recent wins, and Section D: Power records (21 durations, Table | Curve). #}
+<section aria-labelledby="h-wins">
+  <div class="section-head">
+    <h2 id="h-wins">Recent wins</h2>
+    <span class="text-label">Last 90 days · grouped by ride</span>
+  </div>
+  <div class="panel">
+    {% if wins_top %}
+      {% for w in wins_top %}
+      <a class="win-row" href="/activities/{{ w.activity_id }}">
+        <span class="act-icon">{{ sport_icon('cycling') }}</span>
+        <span class="win-body">
+          <span class="win-meta">{{ w.date | day }}</span>
+          <span class="win-ride">{{ w.name }}</span>
+          <span class="win-detail">{{ w.summary }}</span>
+        </span>
+        {{ ui('next', 'icon') }}
+      </a>
+      {% endfor %}
+      {% if wins_older %}
+      <details class="disclosure-panel">
+        <summary>Show older ({{ wins_older | length }} more in last 90 days)</summary>
+        {% for w in wins_older %}
+        <a class="win-row" href="/activities/{{ w.activity_id }}">
+          <span class="win-body">
+            <span class="win-meta">{{ w.date | day }}</span>
+            <span class="win-ride">{{ w.name }}</span>
+            <span class="win-detail">{{ w.summary }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </details>
+      {% endif %}
+    {% else %}
+    <p class="card-empty">No recent wins yet. Wins appear when a ride beats an earlier stored ride.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section aria-labelledby="h-records" id="rider-data">
+  <div class="section-head head-periods">
+    <h2 id="h-records">Power records</h2>
+    {% if curve %}
+    <div class="segmented" role="group" aria-label="Power records view" id="rec-switch">
+      <button type="button" aria-pressed="true" data-recview="table">Table</button>
+      <button type="button" aria-pressed="false" data-recview="curve">Curve</button>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if not dp %}
+  <div class="panel"><p class="card-empty">Nothing yet. This is worked out after the first sync.</p></div>
+  {% else %}
+  <div class="panel" id="rec-table-view">
+    <div class="table-scroll wide" role="region" aria-labelledby="h-records" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Duration</th>
+            <th scope="col">All time <span class="th-unit">since your first stored day</span></th>
+            <th scope="col">90 days</th>
+            <th scope="col">6 weeks</th>
+            <th scope="col">Real effort? <span class="th-unit">(best real watts)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in dp.coverage %}{% set k = c.seconds | string %}
+          <tr>
+            <td>{{ dur(c.seconds) }}</td>
+            {% for w in ('all', '90d', '6w') %}
+            <td>{% set r = dp.records[w][k] %}{% if r %}{{ r.watts }} W {% if r.activity_id %}<a class="rec-link small" href="/activities/{{ r.activity_id }}">{{ r.date | list_day }}</a>{% else %}<span class="muted small">{{ r.date | list_day }}</span>{% endif %}{% else %}–{% endif %}</td>
+            {% endfor %}
+            <td>{% if c.real_effort %}<span class="ok">yes</span>{% if c.best_real and c.best_real.watts != c.record %} <span class="muted small">({{ c.best_real.watts }} W)</span>{% endif %}{% else %}<span class="muted">no</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-help">A record counts as a real effort when most of it falls inside an effort the app found, or the ride was a test of that length.</p>
+  </div>
+
+  {% if curve %}
+  <div class="panel" id="rec-curve-view" hidden>
+    <div class="rchart">
+      <div class="rchart-y" aria-hidden="true">{% for y in curve.ys %}<span>{{ y }}</span>{% endfor %}</div>
+      <div class="rchart-plot">
+        <svg class="chart-svg trail" viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="21-duration power curve comparing all time, 90 days, and 6 weeks">
+          <path class="grid" d="{{ curve.grid }}" vector-effect="non-scaling-stroke"></path>
+          {% if curve.paths.all %}<path class="ln ln-dash" stroke="var(--muted)" d="{{ curve.paths.all }}" vector-effect="non-scaling-stroke"></path>{% endif %}
+          {% if curve.paths['90d'] %}<path class="ln" stroke="var(--z7)" d="{{ curve.paths['90d'] }}" vector-effect="non-scaling-stroke"></path>{% endif %}
+          {% if curve.paths['6w'] %}<path class="ln" stroke="var(--accent)" d="{{ curve.paths['6w'] }}" vector-effect="non-scaling-stroke"></path>{% endif %}
+        </svg>
+      </div>
+      <div class="rchart-x" aria-hidden="true">{% for x in curve.xs %}<span>{{ x }}</span>{% endfor %}</div>
+    </div>
+    <ul class="key">
+      <li class="k-dash" style="--kc: var(--muted)">All time (since your first stored day)</li>
+      <li style="--kc: var(--z7)">90 days</li>
+      <li style="--kc: var(--accent)">6 weeks</li>
+    </ul>
+  </div>
+  {% endif %}
+  {% endif %}
+</section>

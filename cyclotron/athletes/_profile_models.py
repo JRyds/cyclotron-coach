@@ -117,6 +117,7 @@ class Goal(Section):
     type: Literal["metric", "event", "general"]
     measure: Literal[MEASURES] | None = None
     target: str = Field(default="", max_length=120)
+    target_value: int | float | None = Field(default=None, gt=0)
     by: date | None = None
     text: str = Field(default="", max_length=500)
 

@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
-from cyclotron.dataprofile import _more, _parts, _rides
+from cyclotron.dataprofile import _more, _parts, _rides, _wins
 from cyclotron.platform import api as platform
 from cyclotron.trends import api as trends
 
@@ -34,6 +34,7 @@ def build(athlete_id: int, day: date) -> dict:
         "load": _more.load(rides, day, trend_day),
         "recovery": _more.recovery(athlete_id, day),
         "technique": _more.technique(rides, _rides.lr_balance),
+        "wins": _wins.recent_wins(rides, day),
     }
 
 

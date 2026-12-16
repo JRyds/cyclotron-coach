@@ -302,7 +302,7 @@ v1's stored raw responses in JP's data copy, with personal values replaced.
 ## 5. Onboarding and settings
 
 - **Form** (annex Part B 13): name, time zone, sex, birth date, FTP and max HR with how each is known, power
-  meter, chest strap, Garmin key. No weight: it comes from Garmin weigh-ins only (JP, 10 Dec). Entry limits are v1's (annex E.28: FTP 30-600 W, max HR 120-230, set HR 60-200,
+  meter, chest strap, Garmin key, and a required weight in kg (30-200; JP 16 Dec, replacing "no weight" of 10 Dec); Garmin weigh-ins replace it from their date. Entry limits are v1's (annex E.28: FTP 30-600 W, max HR 120-230, set HR 60-200,
   comma accepted). One birth-date range is used (annex E.23 left it open): 1900 to before today.
 - **Profile form** (changed in testing, JP 11 Dec, commit 09facbc): the coach profile's sections are filled in a
   plain form at first login, not in a coach chat; no tokens are spent. It stays editable in Settings > Coach

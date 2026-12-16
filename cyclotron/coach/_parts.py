@@ -38,8 +38,10 @@ def load(athlete_id: int, day: date) -> list[dict]:
 
 
 def profile(athlete_id: int, day: date) -> dict:
-    """The data profile as of the day, power records trimmed to 8 durations (D2 12 part 8)."""
+    """The data profile as of the day, power records trimmed to 8 durations (D2 12 part 8).
+    Recent wins are stripped here so the coach package never receives them (JP 16 Dec)."""
     data = dict(dataprofile.as_of(athlete_id, day))
+    data.pop("wins", None)
     records = data.get("records") or {}
     data["records"] = {
         window: {str(s): table.get(str(s)) for s in KEY_RECORD_SECONDS} for window, table in records.items()
