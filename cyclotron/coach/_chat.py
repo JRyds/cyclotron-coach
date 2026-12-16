@@ -125,6 +125,10 @@ def _apply(athlete_id: int, kind: str, content: dict, action_id: int) -> None:
         base_change_id = calendar.latest_change_id(athlete_id)
         try:
             calendar.accept(athlete_id, one_add, today, action_id, base_change_id)
+        except calendar.Stale as exc:
+            _store.decide(athlete_id, action_id, "superseded")
+            platform.log(athlete_id, "coach", "ok", "Coach test card superseded (calendar changed)", "coach")
+            raise CoachError(str(exc)) from exc
         except calendar.Refused as exc:
             _store.decide(athlete_id, action_id, "superseded")
             detail = " ".join(exc.problems) if exc.problems else "This test can no longer be scheduled."
