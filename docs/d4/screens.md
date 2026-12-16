@@ -26,7 +26,7 @@ Home, Activities, Coach, Settings. Plan joins in 2.2. First-login setup is not i
    - "Coach note ready" / "Coach replied" opens that activity's conversation.
    - Open checks that hold back coaching (tag check, "what was this break?"). Breaks are asked about only once they have ended and only if they end after sign-up; one tap answers (Easy week, Training break, Illness, Other), no coach call (JP 11 Dec).
    - Flags and suggestions (D2 sections 10 and 15), up and down: FTP looks low, test suggested, max HR above set, fitness line green or red, FTP retest signs, recovery, load before past breaks, intensity mix off, sleep, weight, test after a break.
-   - New records: any of the 21 power durations. Also best block EF and best durability (JP).
+   - ~~New records~~ moved to the Progress page (JP 16 Dec): the 21 power durations, best block EF and best durability are shown on Progress only, see `docs/drafts/progress-page.md`.
    - "Weekly summary ready" (2.1).
    Each flag shows the app's own text and figures. Tapping opens Coach chat; "Ask the coach" spends the tokens.
 2. **This morning:** resting HR, HRV, sleep against the athlete's normal. Missing = "no data from Garmin".

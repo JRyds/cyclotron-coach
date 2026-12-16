@@ -495,7 +495,7 @@ Each adds one module in its own layer; no 2.0 interface changes (2.3 adds one fu
 | --- | --- |
 | Home, For you: ready for coaching, note ready, replies, open heart-rate checks and break questions | `coach.needs_you()`, `analysis` (heart-rate checks), `trends.breaks()` |
 | Home, For you: flags and suggestions (app text, no tokens; "Ask the coach" opens Coach chat with the flag package) | `flags.due()`, `suggestions.open()` (2.1) |
-| Home, For you: new records (21 power durations, best block EF, best durability) | `dataprofile` (records part, extended with EF and durability records) |
+| Progress, Recent wins: new records (21 power durations, best block EF, best durability); moved from Home "For you" (JP 16 Dec); not sent to the coach | `dataprofile` (records part, extended with EF and durability records; wins in a private `_wins.py`) |
 | Home, This morning; Your figures; Intensity mix (2.0) | `trends.day()`, `athletes.values_on()` |
 | Figure history (steps where a test or accepted suggestion set the value) | `trends.series()`, `athletes` dated values |
 | Activities list, activity page, Open in Garmin Connect | `activities`, `analysis.bundle()`, `coach.thread()` |
