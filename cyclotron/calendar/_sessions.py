@@ -33,6 +33,39 @@ def _replace(conn: sqlite3.Connection, old: sqlite3.Row, local_date: str, versio
     ).lastrowid
 
 
+def _schedule_conn(
+    conn: sqlite3.Connection,
+    athlete_id: int,
+    workout_id: int,
+    day: date,
+    source: str = "athlete",
+    via: str = "calendar",
+    coach_action_id: int | None = None,
+) -> int:
+    stored = _workout_store.get(conn, athlete_id, workout_id)
+    if stored is None:
+        raise LookupError(f"No workout {workout_id} for athlete {athlete_id}.")
+    now = platform.utc_now()
+    session_id = conn.execute(
+        "INSERT INTO calendar_sessions (athlete_id, local_date, workout_version_id, source, created_utc) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (athlete_id, day.isoformat(), stored.version_id, source, now),
+    ).lastrowid
+    _changes.record(
+        conn,
+        athlete_id,
+        session_id,
+        "added",
+        source,
+        via,
+        to_date=day.isoformat(),
+        to_version_id=stored.version_id,
+        coach_action_id=coach_action_id,
+        created_utc=now,
+    )
+    return session_id
+
+
 def schedule(
     athlete_id: int,
     workout_id: int,
@@ -43,27 +76,39 @@ def schedule(
 ) -> int:
     """Put a workout's newest version on a day and log the change. Returns the session id."""
     with platform.connect() as conn:
-        stored = _workout_store.get(conn, athlete_id, workout_id)
-        if stored is None:
-            raise LookupError(f"No workout {workout_id} for athlete {athlete_id}.")
-        now = platform.utc_now()
-        session_id = conn.execute(
-            "INSERT INTO calendar_sessions (athlete_id, local_date, workout_version_id, source, created_utc) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (athlete_id, day.isoformat(), stored.version_id, source, now),
-        ).lastrowid
-        _changes.record(
-            conn,
-            athlete_id,
-            session_id,
-            "added",
-            source,
-            via,
-            to_date=day.isoformat(),
-            to_version_id=stored.version_id,
-            created_utc=now,
-        )
+        return _schedule_conn(conn, athlete_id, workout_id, day, source, via)
+
+
+def _move_conn(
+    conn: sqlite3.Connection,
+    athlete_id: int,
+    session_id: int,
+    day: date,
+    session_source: str,
+    log_source: str,
+    via: str = "calendar",
+    coach_action_id: int | None = None,
+) -> int:
+    old = _current(conn, athlete_id, session_id)
+    if _is_matched(conn, session_id):
+        raise ValueError("A session matched to a ride stays on the ride's day.")
+    if old["local_date"] == day.isoformat():
         return session_id
+    new_id = _replace(conn, old, day.isoformat(), old["workout_version_id"], session_source)
+    _changes.record(
+        conn,
+        athlete_id,
+        new_id,
+        "moved",
+        log_source,
+        via,
+        from_date=old["local_date"],
+        to_date=day.isoformat(),
+        from_version_id=old["workout_version_id"],
+        to_version_id=old["workout_version_id"],
+        coach_action_id=coach_action_id,
+    )
+    return new_id
 
 
 def move(
@@ -76,25 +121,7 @@ def move(
 ) -> int:
     """Move a current unmatched session to another day. A matched session stays where its ride is."""
     with platform.connect() as conn:
-        old = _current(conn, athlete_id, session_id)
-        if _is_matched(conn, session_id):
-            raise ValueError("A session matched to a ride stays on the ride's day.")
-        if old["local_date"] == day.isoformat():
-            return session_id
-        new_id = _replace(conn, old, day.isoformat(), old["workout_version_id"], source)
-        _changes.record(
-            conn,
-            athlete_id,
-            new_id,
-            "moved",
-            source,
-            via,
-            from_date=old["local_date"],
-            to_date=day.isoformat(),
-            from_version_id=old["workout_version_id"],
-            to_version_id=old["workout_version_id"],
-        )
-        return new_id
+        return _move_conn(conn, athlete_id, session_id, day, source, source, via)
 
 
 def _remove_conn(
@@ -103,6 +130,7 @@ def _remove_conn(
     session_id: int,
     source: str = "athlete",
     via: str = "calendar",
+    coach_action_id: int | None = None,
 ) -> None:
     old = _current(conn, athlete_id, session_id)
     now = platform.utc_now()
@@ -116,6 +144,7 @@ def _remove_conn(
         via,
         from_date=old["local_date"],
         from_version_id=old["workout_version_id"],
+        coach_action_id=coach_action_id,
         created_utc=now,
     )
 

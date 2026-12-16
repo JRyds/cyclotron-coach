@@ -50,3 +50,17 @@ def changes(athlete_id: int, after_id: int = 0) -> list[dict]:
             (athlete_id, after_id),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def latest_change_id_conn(conn: sqlite3.Connection, athlete_id: int) -> int:
+    """The newest calendar_changes.id for the athlete inside an open connection, or 0 if none."""
+    row = conn.execute(
+        "SELECT COALESCE(MAX(id), 0) FROM calendar_changes WHERE athlete_id = ?", (athlete_id,)
+    ).fetchone()
+    return int(row[0])
+
+
+def latest_change_id(athlete_id: int) -> int:
+    """The newest calendar_changes.id for the athlete, or 0 if none."""
+    with platform.connect() as conn:
+        return latest_change_id_conn(conn, athlete_id)
