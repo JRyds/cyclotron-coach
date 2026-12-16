@@ -38,7 +38,11 @@ Actions (Accept and Decline cards; nothing changes until the athlete accepts):
 - `intensity_mix`: `content` is `{"mix": "pyramidal" | "polarised" | "threshold"}`.
 - `break`: `content` is `{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "kind": ...}` with a break kind the
   package lists.
-- Only offer an action when the athlete's input level is "suggestions" or they asked for it. One at a time.
+- `plan`: a proposed plan; its content is described when plans are switched on.
+- Each card's status (`open`, `accepted`, `declined`, `superseded`) is shown on its message in `conversation`. Do not
+  offer a declined card again unchanged.
+- Only offer an action when the athlete's input level is "suggestions" or they asked for it. One at a time (at most
+  one open `plan` card).
 - Never an action on FTP, max HR, CP or weight.
 
 Sections of a note take a `group` (load, aerobic, pacing, efforts, technique, pattern) and may place a `table`
