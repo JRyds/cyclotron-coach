@@ -139,3 +139,24 @@ def test_unmatch_cleared_by_hand_match_and_other_ride_still_matches():
     s2 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="steady")
     assert calendar.match(1) == 0
     assert calendar.session(1, s2, ride_day).activity_id is None
+
+
+def test_match_only_limits_candidates_and_handles_non_candidates():
+    r_old = _add_fit("old", fit_samples.workout_ride(), {"activityName": "Old Ramp"})
+    r_new = _add_fit("new", fit_samples.workout_ride(), {"activityName": "New Ramp"})
+    r_free = _add_fit("free", fit_samples.ride(), {"activityName": "Free Ride"})
+    ride_day = date.fromisoformat(activities.get(1, r_old)["local_date"])
+    athletes.save_profile(1, time_zone="Europe/Madrid")
+    s1 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="hard")
+    s2 = _plan_workout(1, "Made-up ramp", ride_day, ride_day, intent="steady")
+
+    # Non-candidate id (free ride or unknown id) matches nothing and does not fail
+    assert calendar.match(1, only=frozenset({r_free, 99999})) == 0
+    assert calendar.match(1, only=frozenset()) == 0
+
+    # Restricting to r_new matches only r_new and leaves r_old unmatched; noted skips intent copy
+    assert calendar.match(1, noted=frozenset({r_new}), only=frozenset({r_new})) == 1
+    assert calendar.session(1, s1, ride_day).activity_id == r_new
+    assert calendar.session(1, s2, ride_day).activity_id is None
+    assert activities.get_input(1, r_new)["label"] is None
+    assert activities.get_input(1, r_old)["label"] is None

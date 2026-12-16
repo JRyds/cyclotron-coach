@@ -15,9 +15,16 @@ def _copy_intent(athlete_id: int, activity_id: int, intent: str | None, noted: f
         activities.set_input(athlete_id, activity_id, label=intent)
 
 
-def match(athlete_id: int, noted: frozenset[int] = frozenset()) -> int:
+def match(
+    athlete_id: int,
+    noted: frozenset[int] = frozenset(),
+    only: frozenset[int] | None = None,
+) -> int:
     """Automatically match cycling rides to current unmatched sessions on the same day with the exact workout name.
-    Oldest ride first, strictly 1-to-1, earliest planned session wins a tie. Returns how many were matched."""
+    When `only` is given, only those activity ids are considered. Oldest ride first, strictly 1-to-1, earliest
+    planned session wins a tie. Returns how many were matched."""
+    if only is not None and not only:
+        return 0
     with platform.connect() as conn:
         matched_activities = {
             r[0] for r in conn.execute("SELECT activity_id FROM calendar_matches WHERE athlete_id = ?", (athlete_id,))
@@ -42,6 +49,7 @@ def match(athlete_id: int, noted: frozenset[int] = frozenset()) -> int:
         and a.get("workout_name")
         and a["local_date"] in session_dates
         and a["id"] not in skip_activities
+        and (only is None or a["id"] in only)
     ]
     rides.sort(key=lambda a: (a["start_utc"], a["id"]))
     matched: list[tuple[int, str | None]] = []
