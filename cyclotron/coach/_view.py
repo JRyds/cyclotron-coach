@@ -65,10 +65,19 @@ def thread_id(athlete_id: int, kind: str) -> int | None:
 def chats(athlete_id: int) -> list[dict]:
     """Coach chat conversations, newest first, each with its opening words."""
     out = []
-    for row in _store.threads(athlete_id, ("general",)):
+    for row in _store.threads(athlete_id, ("general", "plan")):
         msgs = _store.messages(athlete_id, row["id"])
         out.append({**row, "first": msgs[0]["text"] if msgs else "", "count": len(msgs)})
     return out
+
+
+def open_plan(athlete_id: int) -> dict | None:
+    """The athlete's open plan card with its coach message, or None."""
+    cards = _store.open_actions(athlete_id, "plan")
+    if not cards:
+        return None
+    card = cards[-1]
+    return {**card, "message": _store.message_row(athlete_id, card["message_id"])}
 
 
 def seen(athlete_id: int, thread_id: int) -> None:

@@ -108,6 +108,20 @@ def add_message(athlete_id: int, thread_id: int, role: str, kind: str, text: str
 DECISION_STATUSES = ("accepted", "declined", "superseded")
 
 
+def message_row(athlete_id: int, message_id: int) -> dict | None:
+    with platform.connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM coach_messages WHERE id = ? AND athlete_id = ?",
+            (message_id, athlete_id),
+        ).fetchone()
+    if row is None:
+        return None
+    item = dict(row)
+    item["body"] = json.loads(item.pop("body_json")) if item["body_json"] else None
+    item["sources"] = json.loads(item.pop("sources_json")) if item["sources_json"] else None
+    return item
+
+
 def messages(athlete_id: int, thread_id: int) -> list[dict]:
     with platform.connect() as conn:
         rows = conn.execute("SELECT * FROM coach_messages WHERE thread_id = ? AND athlete_id = ? ORDER BY id",
