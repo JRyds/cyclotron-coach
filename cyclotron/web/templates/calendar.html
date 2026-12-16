@@ -47,6 +47,13 @@
     <button class="secondary" type="submit">Apply</button>
   </form>
 </details>
+
+{% if open_plan %}
+<section class="panel plan-band" aria-labelledby="plan-band-h">
+  <h2 id="plan-band-h" class="gcard-title">{{ card_icon('coach') }}The coach proposed a plan</h2>
+  {% set a = open_plan %}{% set in_band = true %}{% include "_plan_card.html" %}
+</section>
+{% endif %}
 <h2 class="visually-hidden">Days</h2>
 
 {% if chooser %}<div class="cal-with-panel">{% endif %}

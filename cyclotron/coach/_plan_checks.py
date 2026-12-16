@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import _checks, _plan, _store
 from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RideBasis
+from cyclotron.platform import api as platform
 
 MAX_WEEKS = 2
 
@@ -110,9 +111,10 @@ def store_plan_card(
     reason: str,
     coach_plan: CoachPlan,
 ) -> int:
-    """Store a validated plan card with the app's latest base_change_id, then supersede older open plan cards."""
+    """Store a validated plan card and supersede older open plan cards in one transaction."""
     base_change_id = calendar.latest_change_id(athlete_id)
     proposal = _plan.build_proposal(summary, reason, coach_plan, base_change_id)
-    action_id = _store.add_action(athlete_id, message_id, "plan", proposal)
-    _store.supersede_open(athlete_id, "plan", exclude_id=action_id)
-    return action_id
+    with platform.connect() as conn:
+        action_id = _store.add_action(athlete_id, message_id, "plan", proposal, conn=conn)
+        _store.supersede_open(athlete_id, "plan", exclude_id=action_id, conn=conn)
+        return action_id

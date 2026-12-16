@@ -2,16 +2,17 @@
 Edge didn't record them,
 notes, Get coaching, the coach's questions, the note and the conversation, with What the coach saw."""
 
-from datetime import date
+from datetime import date, datetime
 from urllib.parse import parse_qs, urlparse
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
+from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
 from cyclotron.dataprofile import api as dataprofile
-from cyclotron.web import _ride_chart, _ride_sets, _ride_tables, _rows
+from cyclotron.web import _plan_card, _ride_chart, _ride_sets, _ride_tables, _rows
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -120,6 +121,8 @@ def activity_page(request: Request, activity_id: int):
     t = coach.thread(me["id"], activity_id=activity_id)
     if t:
         coach.seen(me["id"], t["id"])
+        today = datetime.now(athletes.zone(me["id"])).date()
+        t = _plan_card.enrich_thread(me["id"], t, today)
     given = activities.get_input(me["id"], activity_id)
     kind = analysis.kind(me["id"], activity_id) if item["sport"] == "cycling" else None
     hint = HINTS.get(kind)
@@ -204,9 +207,21 @@ def reply(request: Request, activity_id: int, text: str = Form("")):
 @router.post("/cards/{action_id}")
 def decide(request: Request, action_id: int, accept: int = Form(...), back: str = Form("/")):
     me = need_user(request, setup_done=False)
-    coach.decide(me["id"], action_id, bool(accept))
-    flash(request, "Accepted." if accept else "Declined.")
-    return go(back if back.startswith("/") and not back.startswith("//") else "/")
+    safe_back = back if back.startswith("/") and not back.startswith("//") else "/"
+    open_plan = coach.open_plan(me["id"]) if accept else None
+    try:
+        changed = coach.decide(me["id"], action_id, bool(accept))
+    except coach.CoachError as exc:
+        flash(request, str(exc))
+        return go(safe_back)
+    if changed:
+        if accept and open_plan and open_plan["id"] == action_id:
+            plan_changes = ((open_plan.get("proposal") or {}).get("content") or {}).get("plan", {}).get("changes", [])
+            added = sum(1 for c in plan_changes if c.get("kind") == "add")
+            flash(request, f"Plan accepted: {added} session{'s' if added != 1 else ''} added.")
+        else:
+            flash(request, "Accepted." if accept else "Declined.")
+    return go(safe_back)
 
 
 @router.get("/saw/{package_id}")

@@ -7,6 +7,7 @@ import re
 from datetime import date
 
 from cyclotron.athletes import api as athletes
+from cyclotron.calendar import api as calendar
 from cyclotron.coach._schema import ACTION_KINDS, GROUPS, MAX_QUESTIONS, TABLES, Action, Check, Note, Reply
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
@@ -53,7 +54,19 @@ def _section(name: str) -> str:
     return key if key in athletes.SECTIONS else by_heading.get(str(name).strip().lower(), name)
 
 
-def action(a: Action | None) -> list[str]:
+def _test_plan(raw_date: str | date, raw_workout: dict, today: date) -> dict:
+    test_day = date.fromisoformat(raw_date) if isinstance(raw_date, str) else raw_date
+    _, win_end = calendar.window(today)
+    return {
+        "window_from": test_day.isoformat(),
+        "window_to": max(test_day, win_end).isoformat(),
+        "workouts": {"T": raw_workout},
+        "changes": [{"kind": "add", "date": test_day.isoformat(), "workout": "T"}],
+        "own_sessions": [],
+    }
+
+
+def action(a: Action | None, athlete_id: int | None = None, today: date | None = None) -> list[str]:
     if a is None:
         return []
     kind = _choice(a.kind, ACTION_KINDS)
@@ -68,8 +81,23 @@ def action(a: Action | None) -> list[str]:
                 return [f"profile sections {', '.join(wrong) or '(none)'} aren't among {', '.join(athletes.SECTIONS)}"]
             for section, value in c.items():
                 athletes.check_section(section, value)
-        elif kind == "test" and not (c.get("test") and c.get("how")):
-            return ["a test action needs test and how"]
+        elif kind == "test":
+            if not (c.get("test") and c.get("how")):
+                return ["a test action needs test and how"]
+            has_date, has_workout = c.get("date") is not None, c.get("workout") is not None
+            if has_date != has_workout:
+                return ["a dated test action needs both date and workout"]
+            if has_date and has_workout:
+                if athlete_id is not None and today is not None:
+                    res = calendar.preview(athlete_id, _test_plan(c["date"], c["workout"], today), today)
+                    if res.problems:
+                        return res.problems
+                else:
+                    date.fromisoformat(c["date"]) if isinstance(c["date"], str) else c["date"]
+                    workout = calendar.Workout.model_validate(c["workout"])
+                    probs = calendar.check_workout(workout, erg_on=False)
+                    if probs:
+                        return [p.message for p in probs]
         elif kind == "intensity_mix" and c.get("mix") not in science.MIXES:
             return [f"intensity mix {c.get('mix')!r} isn't one of {', '.join(science.MIXES)}"]
         elif kind == "break":
@@ -82,7 +110,13 @@ def action(a: Action | None) -> list[str]:
     return []
 
 
-def note(n: Note, package: dict, known: set[str]) -> list[str]:
+def note(
+    n: Note,
+    package: dict,
+    known: set[str],
+    athlete_id: int | None = None,
+    today: date | None = None,
+) -> list[str]:
     """What's wrong with a note against the package it was written from (v1 coach_notes.problems)."""
     out, rules = [], package["rules"]
     if package["activity"]["form"] == "short":
@@ -106,19 +140,36 @@ def note(n: Note, package: dict, known: set[str]) -> list[str]:
                 out.append(f"section '{s.title}' places a table that isn't there: {s.table}")
             s.table = table
         out += _figures(f"section '{s.title}'", s.figures, known)
-    return out + action(n.action)
+    return out + action(n.action, athlete_id, today)
 
 
-def check(c: Check, package: dict, known: set[str]) -> list[str]:
+def check(
+    c: Check,
+    package: dict,
+    known: set[str],
+    athlete_id: int | None = None,
+    today: date | None = None,
+) -> list[str]:
     if (c.questions is None) == (c.note is None):
         return ["a check holds either questions or the note"]
     if c.questions is not None and not 1 <= len(c.questions) <= MAX_QUESTIONS:
         return [f"1 to {MAX_QUESTIONS} questions, not {len(c.questions)}"]
-    return note(c.note, package, known) if c.note else []
+    return note(c.note, package, known, athlete_id, today) if c.note else []
 
 
-def reply(r: Reply, package: dict, known: set[str], stage: str) -> list[str]:
+def reply(
+    r: Reply,
+    package: dict,
+    known: set[str],
+    stage: str,
+    athlete_id: int | None = None,
+    today: date | None = None,
+) -> list[str]:
     out = _figures("the reply", r.figures, known)
     if r.note is not None:
-        out += note(r.note, package, known) if stage == "reply" else ["a note only comes with a reply on an activity"]
-    return out + action(r.action)
+        out += (
+            note(r.note, package, known, athlete_id, today)
+            if stage == "reply"
+            else ["a note only comes with a reply on an activity"]
+        )
+    return out + action(r.action, athlete_id, today)

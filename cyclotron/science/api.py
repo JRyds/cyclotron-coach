@@ -50,6 +50,7 @@ from cyclotron.science._protocols import (
     ftp_rating,
 )
 from cyclotron.science._ride_parts import (
+    EFFORT_MIN_S,
     base,
     breakdown,
     duration_words,
@@ -108,7 +109,7 @@ from cyclotron.science._zones import (
 
 # fmt: off
 __all__ = [
-    "BANDS", "BEST_EFFORT_SECONDS", "Band", "DURABILITY_KJ_PER_KG", "FIELDS", "HR_NAMES", "HR_PERCENTS", "HR_ZONES", "Lap", "MIXES",
+    "BANDS", "BEST_EFFORT_SECONDS", "Band", "DURABILITY_KJ_PER_KG", "EFFORT_MIN_S", "FIELDS", "HR_NAMES", "HR_PERCENTS", "HR_ZONES", "Lap", "MIXES",
     "POWER_NAMES", "POWER_PERCENTS", "POWER_ZONES", "RANGES", "SHIFT_POINTS", "STEADY_VI", "STEP_TYPES",
     "STILL_KPH", "SectionInputs", "Step", "TWENTY_MIN_FACTOR", "Timeline", "bands", "base", "best_efforts_at",
     "best_mean", "breakdown", "build_sections", "build_timeline", "clock", "completed_pct", "cp_efforts", "dec",
