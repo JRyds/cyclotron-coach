@@ -8,8 +8,7 @@ from fastapi.testclient import TestClient
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.coach import _client, _schema
-from cyclotron.coach import api as coach
+from cyclotron.coach import _client, _schema, api as coach
 from cyclotron.coach.tests.test_coach import Fake
 from cyclotron.garmin import api as garmin
 from cyclotron.settings import api as settings

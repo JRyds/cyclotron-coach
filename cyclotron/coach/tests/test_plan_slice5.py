@@ -213,7 +213,9 @@ def test_dated_test_card_catches_calendar_stale(fake, ride, monkeypatch):  # noq
         kind="test",
         summary="20-min FTP test",
         reason="Signs say retest.",
-        content=json.dumps({"test": "20min", "how": "Warm up, 20 min all out.", "date": "2026-01-08", "workout": test_workout}),
+        content=json.dumps(
+            {"test": "20min", "how": "Warm up, 20 min all out.", "date": "2026-01-08", "workout": test_workout}
+        ),
     )
     fake.replies = [_schema.Reply(text="Let's test.", figures=[], action=card)]
     tid = api.chat(1, "Should I test?")
