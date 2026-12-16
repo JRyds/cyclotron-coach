@@ -17,22 +17,40 @@ from cyclotron.platform import api as platform
 
 TRIES = 2  # D3 Choice: a failing reply is retried once
 MAX_LENGTH = 2000  # v1 coach_messages: the most an athlete's message or answer keeps
+PLAN_CUTOFF_MESSAGE = "The coach ran out of room. Ask for one week."
 
 
 class CoachError(Exception):
     """Coaching can't go ahead. The message is plain English for the athlete."""
 
 
-def ask(athlete_id: int, kind: str, stage: str, day: date, package: dict, msgs: list[dict], shape, problems):
+def ask(
+    athlete_id: int,
+    kind: str,
+    stage: str,
+    day: date,
+    package: dict,
+    msgs: list[dict],
+    shape,
+    problems,
+    *,
+    allow_plan: bool = False,
+):
     """One coach call with its reply checked; retried once. Returns (reply, package id, call id)."""
     content, rendered = _package.request(athlete_id, day, package, msgs, stage)
     known = _checks.paths(_package.athlete_part(athlete_id, day)) | _checks.paths(package)
+    is_plan_capable = allow_plan and _client.plan_capable(kind)
+    reply_tokens = _client.PLAN_REPLY_TOKENS if is_plan_capable else _client.REPLY_TOKENS
     sent = content
     for attempt in range(TRIES):
         try:
-            reply, call_id = _client.call(athlete_id, kind, _package.system(kind), sent, shape)
+            reply, call_id = _client.call(
+                athlete_id, kind, _package.system(kind), sent, shape, reply_tokens=reply_tokens
+            )
             found = problems(reply, package, known)
         except BadReply as exc:
+            if is_plan_capable and exc.stop_reason == "max_tokens":
+                raise CoachError(PLAN_CUTOFF_MESSAGE) from None
             found = [str(exc)]
         if not found:
             return reply, _store.save_package(athlete_id, {"stage": stage, "package": package}, rendered), call_id
