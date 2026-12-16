@@ -1,4 +1,4 @@
-# Tracker: every draft, report and branch (15 Dec 2026)
+# Tracker: every draft, report and branch (16 Dec 2026)
 
 One place to check. States: **agreed** (JP said yes, not built), **built** (in the live branch), **waiting** (drafted, JP has not picked it up), **dropped**. Updated by Claude whenever something changes.
 
@@ -9,7 +9,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m1-diary-screens.md | built | Calendar as a diary; live in 2.0.5 |
 | one-stop-activity-page.md | built; Activity page merged (PR #3); the 7 extras are built on claude/project-thread-754ybx in a draft PR, with four follow-ups (Bodyweight, % max, Calendar link after save, remembered units); JP approved merging it 15 Dec | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
 | progress-page.md | waiting | Review 15 Dec: fix 4 points (see reports/drafts-review-15-dec.md) then JP's yes; build after M2 |
-| m2-planned-sessions.md | waiting | Review 15 Dec: sound, 2 small fixes; needs JP's yes before Gemini builds 4a/4b |
+| m2-planned-sessions.md | revised and agreed by JP on 16 Dec; not built | Opus review 16 Dec (docs/reviews/m2-planned-sessions-review-16-dec.md); fixes and JP's four decisions are written into the draft (sections 8 to 14); D3 and traceability.md brought into line. Build starts only on JP's separate yes |
 | m3-coach-month.md | waiting | Review 15 Dec: fix (coach package scope, unchecked outside numbers); build after M2 is live |
 
 ## Reports (docs/reports/)
@@ -22,7 +22,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | real-ride-check.md | v2 figures checked against v1 on real rides | indoor NP bug fixed in 2.0.5; Gemini's climb flat-end trimming (ClimbPro recall 12/12) is waiting, unchecked against Garmin |
 | m2-m3-drafts.md | Source of the M2, M3, Progress and Activity page drafts | reference |
 | progress-and-activity-mockups.md | Mockup report for Progress and Activity page | reference |
-| drafts-review-15-dec.md | Claude's review of the 4 weekend drafts | Activity part agreed; Progress, M2, M3 waiting for JP |
+| drafts-review-15-dec.md | Claude's review of the 4 weekend drafts | Activity part agreed; Progress, M3 waiting for JP; M2 revised 16 Dec |
+| ../reviews/m2-planned-sessions-review-16-dec.md | Opus review of the M2 draft: 4 technical fixes, 4 decisions for JP | done; all applied in the draft |
 | activity-page-extras.md | Build report for the 7 Activity extras: files read, each item, checks, differences, unknowns | built, in the draft PR, waiting for review |
 | activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
 
@@ -30,8 +31,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Item | State |
 |---|---|
-| 4a. Milestone 2 part 1 (calendar module and Workout Builder) | waiting |
-| 4b. Milestone 2 part 2 (planned-session screens) | waiting |
+| 4a. Milestone 2 part 1 (calendar module and Workout Builder) | draft agreed 16 Dec; waiting for JP's yes to build; branches from the live branch |
+| 4b. Milestone 2 part 2 (planned-session screens) | draft agreed 16 Dec; waiting for JP's yes to build |
 
 ## Branches
 
@@ -44,6 +45,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/chart-stats-switches | Chart settings: W / Zones and bpm / Zones only; Stats W / W/kg and bpm / % max on their own; chart pop-out shows both values (JP's yes 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/remove-zones-note | removes the "Zones colours the line by zone." line from Chart settings (JP 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/efforts-climbed | Efforts table on the Activity page gets a Climbed (m) column from the stored climbed_m (JP's yes 16 Dec); PR into rtr81y, waiting for JP's merge |
+| claude/project-thread-bisko8 | docs only: M2 draft revised with JP's four decisions of 16 Dec, D3 and traceability.md aligned, review copied in; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-754ybx | the 7 Activity page extras (draft PR into rtr81y), not merged |
 | claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
 | claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |

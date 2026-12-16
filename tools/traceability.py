@@ -43,11 +43,11 @@ F = {
  "coach_notes.py": ("coach", "2.0", "test_reply_checks.py", "test_coach_notes.py"),
  "coach_package.py": ("coach", "2.0", "test_package.py", "test_coach_notes.py"),
  "onboarding.py": ("coach", "2.0", "test_onboarding.py", "test_onboarding.py"),
- "workouts.py": ("plan", "2.2", "test_workouts.py", "test_workouts.py"),
- "plan.py": ("plan", "2.2", "test_matching.py", "test_plan.py"),
+ "workouts.py": ("calendar", "2.2", "test_workouts.py", "test_workouts.py"),
+ "plan.py": ("calendar", "2.2", "test_matching.py", "test_plan.py"),
  "calendar_view.py": ("web", "2.2", "test_pages.py", "test_calendar.py"),
- "connect_delivery.py": ("connect", "2.3", "test_delivery.py", "test_connect_delivery.py"),
- "workout_fit.py": ("connect", "2.3", "test_workout_fit.py", "test_connect_delivery.py"),
+ "connect_delivery.py": ("dispatch", "2.3", "test_delivery.py", "test_connect_delivery.py"),
+ "workout_fit.py": ("dispatch", "2.3", "test_workout_fit.py", "test_connect_delivery.py"),
  "sync.py": ("sync", "2.0", "test_sync.py", "test_sync.py"),
  "config.py": ("sync", "2.0", "test_sync.py", "test_sync.py"),
  "backup.py": ("platform", "2.0", "test_backup.py", "test_backup.py"),
@@ -105,7 +105,7 @@ C_AREA = {
  "C.14": ("coach", "2.0", "cyclotron/coach/tests/test_package.py", "test_coach_notes.py"),
  "C.15": ("coach", "2.0", "cyclotron/coach/tests/test_reply_checks.py", "test_coach_notes.py"),
  "C.16": ("athletes / coach", "2.0", "cyclotron/athletes/tests/test_coach_profile.py; cyclotron/coach/tests/test_onboarding.py", "test_profile.py, test_onboarding.py"),
- "C.17": ("plan / connect", "2.2 / 2.3", "cyclotron/plan/tests/test_workouts.py; cyclotron/connect/tests/test_delivery.py", "test_workouts.py, test_connect_delivery.py"),
+ "C.17": ("calendar / dispatch", "2.2 / 2.3", "cyclotron/calendar/tests/test_workouts.py; cyclotron/dispatch/tests/test_delivery.py", "test_workouts.py, test_connect_delivery.py"),
  "C.18": ("web", "not built (JP, 10 Dec)", "cyclotron/web/tests/test_activity_page.py if kept", "test_activity_page.py"),
  "C.19": ("coach (Coaching methods text)", "2.0", "cyclotron/coach/tests/test_prompt.py (text carried; forbidden wording absent)", ""),
 }
@@ -115,7 +115,7 @@ OVR = {
  "C.1.10": ("fit / analysis / coach", "2.0", "cyclotron/analysis/tests/test_process.py; cyclotron/coach/tests/test_package.py::test_multisport_no_note", "test_processing.py, test_coach_notes.py"),
  "C.2.7": ("activities", "2.0", "cyclotron/activities/tests/test_garmin_figures.py", "test_activity_store.py"),
  "C.5.8": ("science", "2.0 (W′ refill: Skiba 2012, D3 §6)", "cyclotron/science/tests/test_cp.py::test_energy_split; test_w_prime_balance", "test_ride_parts.py (energy split; v1's differential-refill W′ values not ported, D3 §6)"),
- "C.5.10": ("plan", "2.2", "cyclotron/plan/tests/test_matching.py", "test_plan.py"),
+ "C.5.10": ("calendar", "2.2", "cyclotron/calendar/tests/test_matching.py", "test_plan.py"),
  "C.8.3": ("athletes / science", "2.0", "cyclotron/athletes/tests/test_values.py::test_spin_up_limits; cyclotron/science/tests/test_execution.py", "test_processing.py"),
  "C.12.5": ("dataprofile (tests read from athletes values, method test)", "2.0", "cyclotron/dataprofile/tests/test_profile.py", "test_coach_notes.py (profile parts)"),
  "C.13.7": ("flags (finds) / coach (words, on Ask the coach)", "2.1", "cyclotron/flags/tests/test_flags.py; cyclotron/coach/tests/test_flag_chat.py", "test_flags.py"),
@@ -136,10 +136,10 @@ OVR = {
  "C.11.7": ("trends / analysis", "2.0", "cyclotron/trends/tests/test_intensity.py; cyclotron/analysis/tests/test_tag_check.py", "test_intensity.py, test_tag_check.py"),
  "C.11.8": ("dataprofile / science", "2.0", "cyclotron/science/tests/test_vo2max.py; cyclotron/dataprofile/tests/test_profile.py", "test_vo2max.py"),
  "C.16.6": ("coach", "2.0", "cyclotron/coach/tests/test_onboarding.py", "test_onboarding.py"),
- "C.17.1": ("plan", "2.2", "cyclotron/plan/tests/test_workouts.py", "test_workouts.py"),
- "C.17.2": ("plan", "2.2", "cyclotron/plan/tests/test_workouts.py", "test_workouts.py"),
- "C.17.3": ("connect", "2.3", "cyclotron/connect/tests/test_delivery.py", "test_connect_delivery.py"),
- "C.17.4": ("connect", "2.3", "cyclotron/connect/tests/test_workout_fit.py", "test_connect_delivery.py"),
+ "C.17.1": ("calendar", "2.2", "cyclotron/calendar/tests/test_workouts.py", "test_workouts.py"),
+ "C.17.2": ("calendar", "2.2", "cyclotron/calendar/tests/test_workouts.py", "test_workouts.py"),
+ "C.17.3": ("dispatch", "2.3", "cyclotron/dispatch/tests/test_delivery.py", "test_connect_delivery.py"),
+ "C.17.4": ("dispatch", "2.3", "cyclotron/dispatch/tests/test_workout_fit.py", "test_connect_delivery.py"),
 }
 NC = "not carried"
 SCHEMA = f"{NC}: schema rebuilt (D3 §2)"
@@ -269,10 +269,10 @@ E = {1:("science","science/tests/test_timeline.py"),2:("fit","fit/tests/test_rea
 9:("science","science/tests/test_steady_blocks.py"),10:("science / analysis","science/tests/test_sections.py"),11:("science","science/tests/test_execution.py"),12:("dataprofile","dataprofile/tests/test_profile.py"),
 13:("trends","trends/tests/test_progress.py"),14:("trends","trends/tests/test_trends.py"),15:("analysis","analysis/tests/test_tag_check.py"),16:("suggestions","suggestions/tests/test_suggestions.py"),
 17:("flags","flags/tests/test_flags.py"),18:("athletes","athletes/tests/test_values.py"),19:("analysis","analysis/tests/test_stored_fields.py"),20:("coach","coach/tests/test_package.py"),
-21:("coach","coach/tests/test_reply_checks.py"),22:("athletes","athletes/tests/test_coach_profile.py"),23:("coach / athletes / web","coach/tests/test_onboarding.py; athletes/tests/test_values.py"),24:("plan","plan/tests/test_workouts.py"),
-25:("plan / connect","plan/tests/test_matching.py; connect/tests/test_delivery.py"),26:("connect","connect/tests/test_delivery.py"),27:("garmin / sync / activities","garmin/tests/test_fetch.py; activities/tests/test_sport_map.py"),28:("athletes / activities","athletes/tests/test_values.py; activities/tests/test_input.py"),
+21:("coach","coach/tests/test_reply_checks.py"),22:("athletes","athletes/tests/test_coach_profile.py"),23:("coach / athletes / web","coach/tests/test_onboarding.py; athletes/tests/test_values.py"),24:("calendar","calendar/tests/test_workouts.py"),
+25:("calendar / dispatch","calendar/tests/test_matching.py; dispatch/tests/test_delivery.py"),26:("dispatch","dispatch/tests/test_delivery.py"),27:("garmin / sync / activities","garmin/tests/test_fetch.py; activities/tests/test_sport_map.py"),28:("athletes / activities","athletes/tests/test_values.py; activities/tests/test_input.py"),
 29:("coach","coach/tests/test_prompt.py"),30:("web","web/tests/test_home.py (C.18 items not built, JP 10 Dec)")}
-REL = {"suggestions":"2.1","flags":"2.1","plan":"2.2","connect":"2.3"}
+REL = {"suggestions":"2.1","flags":"2.1","calendar":"2.2","dispatch":"2.3"}
 for n, title in re.findall(r"^(\d+)\. \*\*([^*]+)\*\*", partE, re.M):
     mod, t = E[int(n)]
     cell = t if t.startswith("not built") else f"`cyclotron/{t}`"
