@@ -6,14 +6,18 @@ from datetime import date, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
+from cyclotron.activities import api as activities
+from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.coach import _client, _schema, api as coach
-from cyclotron.coach.tests.test_coach import Fake
+from cyclotron.coach import _client, _package, _schema, api as coach
+from cyclotron.coach.tests.test_coach import DAY, Fake, note
 from cyclotron.garmin import api as garmin
+from cyclotron.platform import api as platform
 from cyclotron.settings import api as settings
 from cyclotron.sync import api as sync
-from cyclotron.web import api as web
+from cyclotron.web import _plan_card, api as web
+from tests import fit_samples
 
 
 def _today(athlete_id: int = 1) -> date:
@@ -132,3 +136,61 @@ def test_chat_plan_card_accept_appears_on_calendar_end_to_end(monkeypatch):
         assert "Chat Easy Spin" in accepted.text
         sessions = calendar.sessions(1, today, win_end, today)
         assert len(sessions) == 1 and sessions[0].name == "Chat Easy Spin"
+
+
+def test_ride_note_plan_card_coached_next_day_uses_real_today(monkeypatch):
+    tuesday = date(2026, 1, 6)
+    _, win_end = calendar.window(tuesday)
+
+    athletes.save_profile(1, name="Test", time_zone="Europe/Madrid", sex="male")
+    athletes.add_value(1, "ftp", 200, "onboarding", DAY)
+    athletes.add_value(1, "max_hr", 186, "onboarding", DAY)
+    path = platform.data_path() / "fit/1/1.fit"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(fit_samples.ride())
+    ride_id = activities.add_from_fit(1, "1", "fit/1/1.fit", {})
+    analysis.process(1, ride_id)
+    activities.set_input(1, ride_id, label="unstructured")
+
+    f = Fake()
+    monkeypatch.setattr(_client, "client", lambda key: f)
+    monkeypatch.setattr(_package, "today", lambda athlete_id: tuesday)
+    settings.set("anthropic_key", "sk-test")
+
+    plan_dict = {
+        "window": {"from": tuesday.isoformat(), "to": win_end.isoformat()},
+        "weeks": [
+            {
+                "start": DAY.isoformat(),
+                "reason": "Keep aerobic work steady after Monday's ride.",
+                "basis": {"ride": ride_id},
+                "figures": ["plan.rides.0.load.tss"],
+            }
+        ],
+        "workouts": {"A": _easy_workout("Next-Day Easy Spin")},
+        "changes": [{"kind": "add", "date": "2026-01-07", "workout": "A"}],
+        "own_sessions": [],
+    }
+    card_action = _schema.Action(
+        kind="plan",
+        summary="Easy spin Wednesday",
+        reason="Follows Monday's ride.",
+        content=json.dumps(plan_dict),
+    )
+    f.replies = [_schema.Check(note=note(action=card_action))]
+
+    assert coach.start(1, ride_id) == "note"
+    sent_pkg = json.loads(f.sent[0]["messages"][0]["content"][1]["text"])["package"]
+    assert sent_pkg["plan"]["window"]["from"] == "2026-01-06"
+
+    stored_card = coach.open_plan(1)
+    assert stored_card is not None
+    view = _plan_card.build_view(1, stored_card, tuesday)
+    assert view["show_accept"] is True
+    assert view["notice"] is None
+
+    assert coach.decide(1, stored_card["id"], accept=True) is True
+    sessions = calendar.sessions(1, tuesday, win_end, tuesday)
+    assert len(sessions) == 1
+    assert sessions[0].name == "Next-Day Easy Spin"
+    assert sessions[0].local_date == "2026-01-07"

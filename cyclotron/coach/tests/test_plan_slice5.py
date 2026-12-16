@@ -146,7 +146,8 @@ def test_second_plan_supersedes_first_and_declined_card_visible_next_call(fake, 
     ]
 
 
-def test_ride_note_plan_card_at_suggestions_and_byte_identical_package_at_other_levels(fake, ride):  # noqa: F811
+def test_ride_note_plan_card_at_suggestions_and_byte_identical_package_at_other_levels(fake, ride, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
     activities.set_input(1, ride, label="unstructured")
     good = _good_plan_dict(ride)
 
