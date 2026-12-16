@@ -125,3 +125,32 @@ def test_library_builder_save_view_edit_duplicate_schedule_and_delete(signed_in)
     assert deleted.status_code == 303
     assert calendar.workout(1, wid) is None
     assert calendar.sessions(1, date(2026, 12, 20), date(2026, 12, 20), date(2026, 12, 16)) == []
+
+
+def test_create_workout_from_a_calendar_day_schedules_it_and_returns_to_the_calendar(signed_in):
+    """JP 16 Dec: Create a Workout from a day's + panel saves, puts the workout on that day, and goes back."""
+    day = "2026-12-23"
+    back = "/calendar?view=month&date=2026-12-16"
+    panel = signed_in.get(f"/calendar/add/workout?date={day}")
+    assert f"/workouts/new?date={day}&amp;back=" in panel.text
+
+    form = signed_in.get("/workouts/new", params={"date": day, "back": back})
+    assert 'name="plan_date" value="2026-12-23"' in form.text
+    assert 'name="plan_back" value="/calendar?view=month&amp;date=2026-12-16"' in form.text
+
+    payload = {**_save_payload(_csrf(form.text), pkind="open"), "plan_date": day, "plan_back": back}
+    saved = signed_in.post("/workouts/build", data=payload, follow_redirects=False)
+    assert saved.status_code == 303
+    assert saved.headers["location"] == back
+    sessions = calendar.sessions(1, date(2026, 12, 23), date(2026, 12, 23), date(2026, 12, 16))
+    assert [s.workout.name for s in sessions] == ["Sweet Spot 2x15"]
+    assert "Added to calendar on 23 Dec 2026" in signed_in.get(back).text
+
+    # Opened from the Workouts page it behaves as before: no session, lands on the workout.
+    plain = signed_in.get("/workouts/new")
+    assert "plan_date" not in plain.text
+    saved = signed_in.post(
+        "/workouts/build", data=_save_payload(_csrf(plain.text), name="Plain"), follow_redirects=False
+    )
+    assert saved.headers["location"].startswith("/workouts/")
+    assert len(calendar.sessions(1, date(2026, 12, 1), date(2026, 12, 31), date(2026, 12, 16))) == 1

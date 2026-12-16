@@ -124,6 +124,7 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <button class="visually-hidden" type="submit" name="action" value="save" tabindex="-1">Save</button>
   {% if workout_id %}<input type="hidden" name="workout_id" value="{{ workout_id }}">{% endif %}
+  {% if plan %}<input type="hidden" name="plan_date" value="{{ plan.date }}"><input type="hidden" name="plan_back" value="{{ plan.back }}">{% endif %}
   <input type="hidden" name="items" value="{{ draft['items']|length }}">
   <div class="builder-layout" data-ftp="{{ figures.ftp or '' }}" data-maxhr="{{ figures.max_hr or '' }}">
   <div>
