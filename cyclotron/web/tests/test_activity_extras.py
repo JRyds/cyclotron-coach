@@ -167,7 +167,7 @@ def test_zone_limits_and_the_zones_buttons_reach_the_page(signed_in):
     assert (
         'data-value="zones"' not in page.split('id="chart-controls"')[1].split("</details>", 1)[1]
     )  # none below the settings
-    assert "Zones colours the line by zone." in page
+    assert "Zones colours the line by zone." not in page  # JP 16 Dec: the note is not needed
     settings = page.split('id="chart-controls"')[1].split("</details>", 1)[0]
     # Chart settings: only W | Zones and bpm | Zones; the units (W/kg, % max) are Stats-only and the two never share a switch
     assert 'data-chart-switch="power"' in settings and 'data-chart-switch="hr"' in settings

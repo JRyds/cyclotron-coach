@@ -42,6 +42,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | claude/project-thread-qyoqlm | stricter PR rules (required Test steps, both handover files) and content-hashed static URLs; PR into rtr81y, merged (PR #6) |
 | claude/zones-switch | Zones removed from the Stats Power and Heart rate switches (JP's yes 16 Dec); kept in Chart settings with a one-line note; PR into rtr81y, merged (PR #7) |
 | claude/chart-stats-switches | Chart settings: W / Zones and bpm / Zones only; Stats W / W/kg and bpm / % max on their own; chart pop-out shows both values (JP's yes 16 Dec); PR into rtr81y, waiting for JP's merge |
+| claude/remove-zones-note | removes the "Zones colours the line by zone." line from Chart settings (JP 16 Dec); PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-754ybx | the 7 Activity page extras (draft PR into rtr81y), not merged |
 | claude/project-thread-qpuq3f | job file for the 7 Activity extras (docs/gemini/task-activity-page-extras.md), copied into rtr81y |
 | claude/project-thread-qro3b7 | Activity page, PR #3, merged into rtr81y |
