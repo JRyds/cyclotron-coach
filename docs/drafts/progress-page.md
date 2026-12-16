@@ -1,89 +1,111 @@
-# Proposal: Progress page (D4 addition for Tuesday review)
+# Proposal: Progress page (D4 addition)
 
-Draft by Gemini, 12 Dec 2026 (docs only — nothing built in app code). Updated after JP's visual review of the clickable mockup on 12 Dec 2026.
-Markers: **(Y)** what JP asked for on 12 Dec (`docs/reports/m2-m3-drafts.md` §3); **(P)** Gemini proposal or refinement; **unknown** for decisions left open for Claude and JP on Tuesday 15 Dec.
-Checked against: `docs/reports/m2-m3-drafts.md`, `docs/d4/screens.md`, `docs/d2/sports-science-reference.md` (§11, §13, §16), `docs/d2/v1-rules-carried.md` (Part B 3, C.12), `docs/d3/technical-design.md`, `cyclotron/web/_rider.py`, `cyclotron/web/_history.py`, `cyclotron/web/_sections.py`, `cyclotron/web/_profile.py`, `cyclotron/athletes/_profile_clean.py`, `cyclotron/dataprofile/api.py`, `cyclotron/web/static/style.css`, and v1 `JRyds/cyclotron` `origin/main` (`app/templates/_card_coach_data.html`).
+Draft by Gemini, 12 Dec 2026. Rewritten by Claude on 16 Dec 2026 with the fixes from `docs/reviews/progress-page-review-16-dec.md` and JP's answers. Docs only: nothing is built in app code. **This file is what Gemini builds from.** There is no Progress code anywhere; the only thing Gemini made is a static mockup with sample data, now in the repo at `docs/drafts/mockups/progress.html` and `mockups.css` on branch `gemini/progress-mockup` (5711341). It was checked line by line on 16 Dec (`reviews/progress-mockup-check-16-dec.md`, project files). This draft overrides it wherever they differ, except for styles (section 2) and the items in section 4 row 8.
+Markers: **(Y)** JP asked for it or said yes; **(P)** proposal; **unknown** = no source found, stated once.
+Checked against: `docs/reports/m2-m3-drafts.md` §3, `docs/d4/screens.md`, `docs/d2/sports-science-reference.md` (§6, §8, §11, §13, §16), `cyclotron/web/_rider.py`, `_history.py`, `_sections.py`, `_profile.py`, `cyclotron/athletes/_profile_clean.py`, `cyclotron/dataprofile/`, `cyclotron/science/_metrics.py`, `cyclotron/trends/`, `cyclotron/web/static/style.css`, v1 `JRyds/cyclotron` (`_card_coach_data.html`, `card.html`).
 
 ---
 
 ## 1. Purpose and navigation
 
-1. **(Y)** Give cyclists — especially newer or recreational riders like Sofia — one calm, factual place to see their goals, steady training rhythm, and recent real-world improvements, without cluttering Calendar or turning Home's *For you* into a noisy inbox.
-2. **(Y)** No gamification: no streaks, badges, points, confetti, leaderboards, or red "missed target" guilt indicators. Every number comes directly from stored rides, weigh-ins, and planned sessions.
-3. **(Y)** Promote the existing read-only rider data profile (`Settings → What your rides show`, `cyclotron/web/_rider.py` & `templates/settings/rider.html`) out of Settings into a top-level **Progress** page (`/progress`), alongside Goals, Consistency & Year to date, and Recent wins.
-4. **(P)** Add **Progress** to the main slide-out menu (`base.html`) between **Calendar** and **Coach** (`Home, Activities, Calendar, Progress, Coach, Settings` — 6 flat rows, no sub-menu). Keep `/settings/rider` redirecting to `/progress#rider-data` (and remove `What your rides show` from Settings' nav list, leaving a one-line link in `Settings → Coach profile` so Settings stays strictly about configuration).
+1. **(Y)** One calm, factual page for goals, steady training rhythm, recent improvements and the records. No gamification: no streaks, badges, points, confetti, leaderboards or red "missed" marks. Every number comes from stored rides, weigh-ins and planned sessions.
+2. **(Y)** The read-only rider profile ("What your rides show", `web/_rider.py`, `templates/settings/rider.html`) moves out of Settings onto Progress at `/progress`. v1 had the same content as its own card page (`/cards/coach-data`, linked from Home), so this is closer to v1, not further.
+3. **(Y, JP 16 Dec)** Progress is menu item 6: `Home, Activities, Calendar, Progress, Coach, Settings`. The old link `/settings/rider` keeps working and redirects to `/progress#rider-data`. Settings loses the "What your rides show" row.
+4. **(Y, JP 16 Dec)** New power records, best block EF and best durability are shown on Progress only, not on Home "For you". Edit `docs/d4/screens.md` line 29 and D3 `technical-design.md` line 498 to say so. Home may later carry one plain link ("2 new records → Progress"); that is not part of this build.
 
----
+## 2. Page layout
 
-## 2. Page layout (built on v2 `style.css` / v1 Connect card & table patterns)
+Page frame as v1's card page (`card.html`: back link to Home, title with icon) in v2's wide shell. **Styles: use the mockup's (JP 16 Dec: "keep the styles").** Copy the mockup's classes from `docs/drafts/mockups/mockups.css` into `web/static/style.css`: `goal-grid`, `goal-target`, `win-row` (with `win-body`, `win-meta`, `win-ride`, `win-detail`), `profile-cols`, `rec-link`, `disclosure-panel`. None of them exist in v1 or v2 today, so this knowingly departs from the v1-layout rule (rules.md 11) for this page; it is JP's decision and is not to be re-opened. Everything else (`.gcard`, `.focus-cols`, `.panel`, `table.kv`, `.table-scroll.wide`, the `data-pop` pop-out) is the existing style. **Order (JP 16 Dec):** build the page with the mockup's styles, JP looks at it running, and only if he wants the app's regular styles they are switched afterwards as a separate small change. So put the copied classes in their own block in `style.css`, headed `/* Progress page styles (from the mockup) */`, with nothing else mixed in, so a later switch to `.gcard`, `.activity-row` and `table.kv` touches that block and the templates only. Mockup-only styles for the Activity page (coach-summary, map, curve, sort buttons) are not part of this build.
 
-All sections use v2's existing wide shell (`main.wide`), `.gcard`, `.card-grid` / `.focus-cols`, `.panel`, `.activity-row`, `.table-scroll.wide`, `table.kv`, and pop-out Figure history (`data-pop` → `/history/<key>`). No new visual language.
+### Section A: Goals
+5. **(Y)** Read from `athletes.coach_profile()` (goals section, `athletes/_profile_clean.py`). Goals live only in the coach profile; there is no goals table (JP 16 Dec).
+6. **(Y, JP 16 Dec)** A quiet **Edit goals** link in the section head opens **Coach chat**, because goals are set in conversation with the coach (onboarding chat, coach profile proposals, `coach/methods.md`). It does not link to the Settings form. Empty state: "No goals set yet. Tell the coach what you are aiming for." with the same Coach link.
+7. **(Y)** One `.gcard` per goal. The number of goals is not limited (`web/_profile.py`), so the grid wraps.
+   - **Figure goals.** The measures that exist are `watts_at_z2`, `ftp`, `best_5min`, `best_20min`, `weight`, `other` (`athletes/_profile_clean.py:18-25`). Card: label, target, current stored value with unit, optional `by` date, one neutral line (`12 W to go`, `Reached`; for `weight` the direction follows whether the target is lower or higher than now). Tapping opens the existing Figure history pop-out with a dotted target line (`.ln-goal`, `style.css`).
+   - **FTP goal.** FTP changes only by a test or by hand (D2 §10; Garmin's estimate is never used), so the card also shows the estimated FTP from rides, labelled as such, as Home does (`docs/d4/screens.md` line 33). Otherwise "12 W to go" would sit still for months.
+   - **Event goals:** name, date, neutral countdown (`18 weeks away`); tapping opens that month on the Calendar.
+   - **General goals:** the athlete's own words and optional date; not clickable.
+   - **Other (`other` measure):** no number, no chart; shown as a general goal.
+8. **(Y, JP 16 Dec)** **Target number.** The coach stores a figure goal's target as a number (`target_value`, plus the unit from the measure) next to the free text. Changes: the goal shape in `athletes/_profile_clean.py` (today `target` is free text, 120 characters), the coach profile proposal (so the coach writes the number), and what the coach reads. No new table. A goal with no number still shows its text and has no target line. The setup and Settings forms show the number but are not the way goals are set.
+9. **Goal figure histories.** Histories exist today only for `ftp` and `weight` (`web/_history.py` FIGURES). Add three, with no new tables:
+   - `watts_at_z2`: **watts at the middle of Z2.** It equals `watts_at_set_hr`, stored every day (`trends/_days.py:80`), while the athlete has not overridden set heart rate (D2 §16); if overridden, the card says which heart rate it uses. Key: `/history/watts_at_z2`.
+   - `best_5min` and `best_20min`: per-ride bests from `analysis.best_efforts` (`trends/_progress.py:35`). Keys: `/history/best_5min`, `/history/best_20min`.
+   - Each history draws the goal's target line.
+   - **Watts at Z2 shows the watts change only** (JP 16 Dec), against its own baseline (`whr / baseline whr - 1`, `trends/_aerobic.py:106-107`), labelled as a change in watts. It is not the fitness line, which averages EF and watts (D2 §16, line 318). The baseline counts only after 6 complete weeks and 5 rides, so before that the card shows no percentage. The mockup's "+4.5% since baseline" is sample data and its label did not say which of the two it was.
 
-### Section A — Active goals
+### Section B: Consistency and Year to date
+10. **(Y)** Three cards (`.focus-cols`).
+    - **4-week consistency.** Counts the last 4 full Monday to Sunday weeks. A session is **done** only when it is matched to a ride (`calendar` `Session.activity_id`); a ride on another day that was not matched counts as missed. Shows `11 / 12 sessions` and `92% of planned`. One function, `calendar.consistency()` in `calendar/api.py`, used by Progress and by the coach package in Milestone 3, so both show the same number. `dataprofile` sits below `calendar` in `.importlinter`, so `calendar` works it out, not `dataprofile`.
+    - **Fallback.** With no planned sessions in the last 4 weeks, show `4-week riding` (rides, hours, active weeks) instead of `0 / 0` (JP, 12 Dec).
+    - **Year to date, cycling:** distance headline, with time, climbing and rides underneath, from `activities.list(athlete_id, start="<year>-01-01")`. **All sports:** total time with a per-sport line, or a `Cycling | All sports` switch.
+11. **History starts 90 days before sign-up** (`sync/_work.py:16`; JP 16 Dec: expected). For an athlete whose first stored day is after 1 January, "Year to date" and "All time" say `since <first stored day>`.
 
-5. **(Y)** Read directly from `athletes.coach_profile()` (`goals` section, `cyclotron/athletes/_profile_clean.py:116-129`) — single source of truth, no duplicate goal table. Includes a quiet `Edit goals` link to `/settings/profile#goals` in the section head.
-6. **(Y)** Each goal renders as a `.gcard` in a responsive grid (2–3 across on laptop, 1–2 across on phone):
-   - **Metric goal (`type = "metric"`):** Goal label & target (e.g. `FTP · Target 250 W` or `Watts at middle of Z2 · Target 195 W`), current stored value with inline unit (e.g. `238 W`), optional `by` date (`By 1 Jun 2027`), and a one-line neutral delta (`12 W to go` or `Reached`). Tapping opens the existing **Figure history pop-out** (`data-pop`) with a **dotted horizontal target line** (`.ln-goal`, already defined in `cyclotron/web/static/style.css:928`).
-   - **Event goal (`type = "event"`):** Event name/target, date (`by`), and neutral countdown (`18 weeks away`), plus rider wording if set. Tapping jumps straight to that month on Calendar (`/calendar?view=month&date=<by>`).
-   - **General goal (`type = "general"`):** Goal text in the athlete's own words and optional `by` date; non-clickable card (or opens `Settings → Coach profile#goals`).
-   - **Empty state:** One calm line: *"No goals set yet. Add a goal in Coach profile."*
+### Section C: Recent wins
+12. **(Y)** One panel of `.activity-row` rows, newest first, each opening `/activities/<id>`. No dismiss buttons, no badges.
+13. **(Y, JP 16 Dec)** Wins are worked out inside `dataprofile` (new private file, e.g. `_wins.py`; stored in the existing `dataprofile_days.profile_json`) but are **left out of what the coach is sent**: `coach/_parts.py` and D2 §13's nine parts do not change, and a test checks the coach package is identical with and without wins. Milestone 3 may choose to send them later.
+14. Eligible wins:
+    - New power records across the 21 durations the app already stores (`science.BEST_EFFORT_SECONDS`: 1, 2, 5, 10, 15, 20, 30 s, 1, 2, 3, 5, 7, 10, 12, 20, 30 min, 1, 2, 4, 5, 6 h), all-time or 90-day.
+    - Best steady Z2 block EF, or decoupling under 5% (TrainingPeaks, D2 §6) on a steady ride of at least 20 minutes (D2 §6). Word EF as "best of this ride" and show the temperature stored on the block. Heart rate at a set power varies about 3% from ride to ride (Buchheit 2014, D2 §6), so one block is not shown as a fitness gain.
+    - Durability: new best 5 or 20 minute power after 10, 20, 30 or 40 kJ/kg (`science.DURABILITY_KJ_PER_KG`, `science/_metrics.py:30`, D2 §8 line 173, v1 constant 30). The mockup's 15 kJ/kg comes from Gemini's `docs/reports/real-ride-check.md` (lines 12, 76-88, 102, 173): on 20 real rides, 10 kJ/kg fires on 9, 20 on 1, 30 and 40 on none, and 15 would fire on 4. **JP said yes on 16 Dec**: the list becomes 10, 15, 20, 30, 40 (section 5b). That is a change to the science list, so it is its own small change made before this build; Progress then uses the list as it stands.
+    - Longest ride (time, distance) and most climbing in a ride.
+15. **Noise control (P).** Group all wins from one ride on one row. Show a win only when it beats an earlier stored ride, so the first import does not create a wall of "records". Hidden rides are excluded. Window and cap (last 90 days, 8 rows, `<details>` for older) are layout choices with **no source**; Claude may change them after seeing real data.
 
-### Section B — Consistency & Year to date
+### Section D: Power records
+16. **(Y)** The table from `dataprofile` (`rider.html`): Duration, All time, 90 days, 6 weeks, Real effort, with the **real 21 durations** listed in 14 (D2 §5 line 97, `science/_metrics.py:28`). I found no source for the mockup's 15 min, 45 min, 1 h 30 and 3 h (not in v1's `POWER_RECORDS`, D2 or the code), and it left out 1 s, 2 s, 20 s and 5 h. The mockup was read in full on 16 Dec and this list is confirmed against it. Keep today's "(best real watts)" note on the Real effort column.
+17. **(P)** Record dates link to `/activities/<activity_id>` (the id is already stored, `dataprofile/_parts.py:32`). Optional `Table | Curve` switch using the Activity page's curve pattern.
+18. **Older personal bests:** see section 5. Not built.
 
-7. **(Y)** One clean 3-card row on laptop (`.focus-cols`, stacking to 2+1 or 1-col on phone), zero gamification:
-   - **4-week plan consistency:** When Milestone 2 (`calendar`) has planned sessions in the last 4 full Monday–Sunday weeks, shows `11 / 12` (with inline `sessions` unit) and footer `92% of planned · breaks excluded` (weeks overlapping a logged break or illness are excluded from both numerator and denominator, matching D2 §11).
-   - **(Y) Graceful fallback before Milestone 2 or for unstructured riders:** If no planned sessions exist in the last 4 weeks, show **4-week riding** instead (e.g. `14 rides`, footer `16 h 20 min · 4 of 4 weeks active`) rather than a blank or misleading `0 / 0`. (Approved by JP, 12 Dec.)
-   - **Year to date (Cycling):** Big headline distance (e.g. `2,418 km`) with footer `104 h 15 min · 24,860 m climbed · 82 rides` (derived from `activities.list(athlete_id, start=f"{year}-01-01")`, cycling default).
-   - **All sports (Year to date) — or a sport filter:** Shows total training time across all sports (`138 h 40 min`) with a compact breakdown (`Cycling 104 h · Walking 21 h · Strength 13 h`), or a small segmented `Cycling | All sports` switch in the section head so multi-sport athletes see their whole year without extra cards. *(Mockup demonstrates the clean 3-card layout with Cycling YTD + All-sport time + 4-week consistency.)*
+### Section E: What your rides show (moved from Settings)
+19. Aerobic and Capacity panels, Typical rides (6 weeks), Load by week, Usual recovery range, Pedalling technique (Rally rides only), as `rider.html` shows them today, with two additions (**JP yes, 16 Dec**): the Aerobic panel also shows **Z2 block EF (6 weeks)** with its block count and **Latest durability** (watts, duration, kJ/kg step and date). The data already exists (`dataprofile/_parts.py` `z2_block_ef_6w`, `z2_blocks_6w_n`, `durability_latest`), so the change is in `rider.html` only. The mockup's other wording (`(easier week)` note, `(20-min test)` after FTP) has no source and is not carried over.
+20. **Pop-ups:** each figure uses the app's existing guide text (the plain-English 3-part guides from 2.0.5, `docs/reports/figure-guides-check.md`). Do not write new wording. The mockup's "Fitted across steady endurance rides" is wrong: watts at set HR is the median power of minutes within 4 bpm of set HR over 4 weeks, fitted only when there are too few minutes (D2 §16). "Steady upward steps every 2-3 months" for FTP has no source and is not used.
+21. Tapping a figure opens a Figure history **only where one exists**: FTP, CP, VO2 max, EF, fitness line, durability, and the three new goal histories. Steady rides in 6 weeks, drift, block EF and watts at set HR in W have none; they are not clickable.
+22. **(P)** Deeper tables (Typical rides, Load, Recovery, Technique) sit in a `<details>` ("More from what the coach reads"), open on laptop, closed on phone.
 
-### Section C — Recent wins (quiet chronological log)
+## 3. Data and architecture (no new tables)
 
-8. **(Y)** A single `.gcard` / `.panel` listing factual improvements from recent rides, newest first, each row tapping directly to `/activities/<id>` (`.activity-row`, same pattern as Home's *For you* / *Latest activities*). **No dismiss buttons, no badges, no confetti.**
-9. **(Y)** Events eligible for Recent wins (computed from stored `activities`, `analysis_bundles`, and `trends`):
-   - **New power records** across v2's 21 durations (`science.BEST_EFFORT_SECONDS`), noting whether it is an all-time or 90-day best.
-   - **Aerobic wins:** best steady Z2 block Efficiency Factor (`z2_blocks.ef`), or lowest decoupling (`hr_drift_pct` < 5%) on a qualifying steady endurance ride (≥ 60 min).
-   - **Durability win:** new best 20-minute (or 5-minute) power after ≥ 10 kJ/kg (`analysis_bundles.durability`).
-   - **Ride milestones:** longest ride (time or distance) and biggest climb / most climbing in a ride (outdoor).
-10. **(P) Noise control for beginners (feedback on raw per-duration listing):** A new cyclist (like Sofia in her first 6 weeks) will set records across 8–15 durations on a single ride; listing each duration separately would flood the card. Proposal:
-    - **Group by ride:** collapse multiple wins from the same ride onto **one row** (e.g. *"10 Dec · Steady Z2 Endurance — New 20 min & 60 min power records (242 W, 206 W) · Best Z2 block EF (1.58)"*).
-    - **Skip inaugural "first ride ever" records:** only show a win when it beats an earlier stored ride (after at least 2 rides exist for that measure), so day-one history import does not produce a wall of trivial records.
-    - **Window & cap:** show the **last 90 days**, capped at **8 rows** with a collapsible `<details>` (`Show older`) if more exist.
-    - **D4 Home *For you* overlap:** Today D4 (`docs/d4/screens.md:29`) puts *"New records: any of the 21 power durations. Also best block EF and best durability"* in Home *For you*. Moving the detailed log to **Progress → Recent wins** keeps Home *For you* strictly actionable (ready for coaching, coach replied, open checks, flags) — or Home *For you* can show at most one brief link (*"2 new wins from Thursday's ride → Progress"*). Flagged in §5 for Claude and JP.
+- `web` may call `athletes`, `activities`, `trends`, `dataprofile`, `calendar` through their `api.py` (`.importlinter`).
+- New: `web/_progress.py`, `templates/progress.html` (split if near 300 lines); `calendar.consistency()`; `dataprofile/_wins.py`; three histories in `web/_history.py` (173 lines today; stays under 300).
+- Page load: if no sync ran today the profile is built from every ride, as `web/_rider.py` does now. Fine for two people.
 
-### Section D — Power records (21 durations)
+## 4. Decided
 
-11. **(Y)** The 21-duration power records table from `dataprofile` (`cyclotron/web/templates/settings/rider.html:5-13`): `Duration`, `All time`, `90 days`, `6 weeks`, `Real effort?` (with v1/2.0.5 green `.ok` dot and `table-scroll wide`, no vertical scroll clipping).
-12. **(P) Clickable record dates & optional power curve view:** `dataprofile._parts.records()` already stores `activity_id` on every record (`cyclotron/dataprofile/_parts.py:32`), but `rider.html` currently renders only plain text dates. Linking each record's date directly to `/activities/<activity_id>` makes the table immediately useful. Optionally include a compact toggle (`Table | Curve`) showing the 21-duration all-time vs 90-day vs 6-week power curve (using the same SVG/canvas curve pattern as the Activity page).
+| # | Decision | Who, when |
+|---|---|---|
+| 1 | Progress is menu item 6; `/settings/rider` redirects | JP 16 Dec |
+| 2 | Records on Progress only | JP 16 Dec |
+| 3 | Recent wins are not sent to the coach | JP 16 Dec |
+| 4 | Goals only in the coach profile (no `calendar_goals`) | JP 16 Dec |
+| 5 | Real 21 durations; durability steps 10/15/20/30/40 kJ/kg (JP 16 Dec); watts at Z2 shows watts only; existing guide text; mockup styles kept (JP 16 Dec); Edit goals opens Coach chat; target stored as a number | JP "just do whatever" 16 Dec, Claude's recommended answers applied |
+| 6 | 4-week riding fallback before planned sessions exist | JP 12 Dec |
+| 7 | 90 days of history is expected | JP 16 Dec |
+| 8 | Build with the mockup's styles (six new classes, in their own named block in `style.css`); JP reviews it running; switching to the app's regular styles is an optional separate small change afterwards. Departs from the v1-layout rule on purpose; not to be re-opened | JP 16 Dec |
+| 9 | Aerobic panel adds Z2 block EF and Latest durability | JP 16 Dec |
+| 10 | Durability steps become 10, 15, 20, 30, 40 kJ/kg (own small change first) | JP 16 Dec |
 
-### Section E — What your rides show (the rest of the coach data profile)
+## 5. Open decision: older personal bests (JP asked 16 Dec)
 
-13. **(Y)** Moves the remaining read-only sections from `Settings → What your rides show` (`cyclotron/web/templates/settings/rider.html:16-60`) onto Progress so everything the coach reads from rides lives in one place:
-    - **Aerobic & Capacity** (side-by-side summary panels on laptop: steady rides in 6 weeks, watts at set HR, EF 6w vs prior 6w, median drift, Z2 block EF; FTP, tested CP/W′ vs CP from rides, Cycling VO2 max — tapping any metric opens its Figure history pop-out).
-    - **Typical rides (last 6 weeks):** table by data-detected kind + indoor/outdoor (`Rides`, `Time`, `NP`, `IF`, `HR`).
-    - **Load by week (last 6 weeks):** Monday–Sunday weekly `Hours`, `Load` (TRIMP), and `By type`.
-    - **Usual recovery range (60 days):** 20th–80th percentile + latest for Resting HR, HRV, Sleep hours.
-    - **Pedalling technique (Rally rides):** shown only when Rally rides exist (cadence, L/R balance, L/R PCO, standing %, and the 5-ride comparison note).
-14. **(P) Progressive disclosure for beginners:** Keep **Aerobic & Capacity** visible directly below Power records, and place the deeper diagnostic tables (**Typical rides**, **Load by week**, **Recovery norms**, **Technique**) inside a clean `<details>` section (`More from what the coach reads`, or open on laptop / collapsed on phone) so newer riders aren't overwhelmed while JP has one-click access to the full coach data profile.
+**Question.** The app's history starts 90 days back, so "All time" is really "since 90 days before sign-up". JP's real bests may be older. Can they come from Garmin's personal-records page (`https://connect.garmin.com/app/personal-records`) automatically instead of being typed in?
 
----
+**What was checked (16 Dec 2026).**
+1. **Garmin's Personal API library the app uses** (`garmin-connect-personal-api-python` 1.1.0, D3 §3): its client lists 25 methods (stress, steps, sleep, HRV, weight, summaries, activities, download and so on). No method or text for personal records appears in `client.py` or the package. So the app's current Garmin link **cannot** read personal records. Source: wheel downloaded and searched, 16 Dec.
+2. **python-garminconnect 0.3.22** (unofficial, the library D3 plans for 2.3 workout push) has `get_personal_record()` (`GET /personalrecord-service/personalrecord/prs/<name>`, optional `includeHistory`, `months`), `get_personal_record_types()`, `get_personal_record_candidates()` and `get_personal_records_for_activity(id)` (`garminconnect/api/achievements.py`). So the data **can** be fetched by that library. Caveats: it signs in with Garmin email, password and MFA, not the Personal API key; it is unofficial and had 7 to 8 sign-in or rate-limit fixes between March and November 2026 (`docs/reviews/workout-push-research.md`); and D3 and JP's 16 Dec Intervals.icu route may mean it is never installed.
+3. **What it returns for cycling: unknown.** The library's own docstring maps record type ids only for running (1 km to marathon). Whether Garmin's page holds cycling power-duration records, or only things like longest ride and biggest climb, is not documented in the library, and I could not sign in to JP's Garmin account to look. Also unknown: whether the records are stored as watts for the same durations the app uses (1 s to 6 h).
+4. **Official Garmin developer APIs** (Activity, Health, Training): the research file lists no personal-records API. Unknown beyond that.
 
-## 3. Data & architecture check (no new tables)
+**Recommendation.** Do not add a table or a manual entry form now. Instead: (a) Progress ships with "All time" labelled `since <first stored day>`, which is honest and needs nothing; (b) when `python-garminconnect` is installed for the workout push (2.3), add one test call to JP's real account to see what cycling records Garmin returns; (c) if it returns power records, show them in a separate small "Garmin personal records" list beside the app's own table (never merged into it, since Garmin's figures could differ), with the table decided then. If JP wants older bests before that, the cheaper route is a longer first import from his Garmin history, which is a change to the 90-day choice and JP's call.
 
-Checked against `cyclotron-coach` `.importlinter` and D3 (`docs/d3/technical-design.md`):
-- `web` already imports `athletes`, `activities`, `analysis`, `trends`, `dataprofile`, and (from Milestone 2) `calendar` — all legal downward calls through `api.py`.
-- **Zero new database tables needed:**
-  - Goals: `athletes.coach_profile(athlete_id)["sections"]["goals"]`
-  - YTD totals: `activities.list(athlete_id, start=f"{year}-01-01")`
-  - Consistency: `calendar.api` (once M2 lands) + breaks from `trends` (graceful fallback to `activities.list()` before M2)
-  - Data profile & records: `dataprofile.get(athlete_id, today)`
-  - Recent wins: derived from stored `activities` + `analysis` + `dataprofile` (best computed once inside `dataprofile.refresh()` after sync so `/progress` does zero per-ride scanning on page load — no schema change needed because `dataprofile_days.profile_json` already holds the JSON blob!).
+**Not decided.** Waiting for JP's yes or no on the recommendation.
 
----
+## 5b. Open for JP: mockup values with a possible basis
+- **15 kJ/kg durability step. DECIDED yes (JP 16 Dec).** Add 15 to `DURABILITY_KJ_PER_KG` (10, 15, 20, 30, 40), D2 §8 line 173 and its tests, as its own small change before the Progress build. 5 kJ/kg (Gemini's optional extra) is not added.
+- **FTP pop-up "steady upward steps every 2-3 months".** No source found anywhere; the app's existing FTP guide says only that it moves when you update FTP (`web/_history_guides.py`). Use the existing guide unless JP knows a source.
 
-## 4. Decisions from JP's visual review (12 Dec) & open items for Claude (Tuesday 15 Dec)
+## 6. Tests the build needs
+Wins from stored rides including first-import noise; hidden rides excluded; one ride with many records is one row; coach package unchanged by wins; YTD per sport and the "since" date; consistency with matched, unmatched, moved and deleted sessions; `/settings/rider` redirect; target line on each goal history; goal with no number; goal with many cards; `weight` goal direction; `other` goal.
 
-1. **(Y) Metric goal target lines & missing Figure histories (JP agreed, 12 Dec):** Add an optional numeric `target_value` box alongside metric goals (so the dotted `.ln-goal` target line never breaks on free-text wording like `"around 250 W"`) and add the three missing read-only figure histories (`/history/watts_at_set_hr`, `/history/best_5min`, `/history/best_20min`, zero new tables) so every metric goal in Coach profile opens a working chart with a target line. Claude to confirm exact storage shape in `coach_profile` and 42-day vs per-ride series calculation.
-2. **(Y) Consistency card pre-M2 / unstructured fallback (JP agreed, 12 Dec):** Show `4-week riding` (`rides`, `hours`, `active weeks`) when no planned sessions exist in the last 4 weeks.
-3. **Unknown — Overlap with Home *For you* records (`docs/d4/screens.md:29`) & Recent wins scope:** JP asked to leave the exact boundary between Home *For you* and Progress *Recent wins* (including all-time vs 90-day record rules and grouping) for Claude to lead on Tuesday.
-4. **Unknown — Menu order & Settings cleanup:** Confirm 6-item drawer (`Home, Activities, Calendar, Progress, Coach, Settings`) and removing `What your rides show` from Settings' section list (keeping `/settings/rider` as a redirect).
-5. **Unknown — Milestone placement:** Claude and JP to decide whether **Progress** lands as a small standalone `web` + `dataprofile` release after Milestone 2 (once planned-session consistency exists) or earlier using the 4-week riding fallback first.
+## 7. Build order (starts only on JP's yes)
+1. Goal histories (watts at Z2, best 5, best 20) and `target_value`, with tests.
+2. `calendar.consistency()`, with tests.
+3. Wins in `dataprofile`, kept out of the coach package, with tests.
+4. `/progress` page, menu item, Settings redirect.
+5. Laptop and phone click-through beside v1's card page.
