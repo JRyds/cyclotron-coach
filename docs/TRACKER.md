@@ -61,7 +61,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
-| claude/project-thread-5ri2lv | docs only: job file docs/gemini/task-m3-slice1.md (M3 slice 1), HANDOFF queue item 8, this tracker row; PR into rtr81y |
+| claude/project-thread-5ri2lv | docs only: job files docs/gemini/task-m3-slice1.md to slice6.md (Milestone 3 build slices), HANDOFF queue items 8 to 13, these tracker rows; PR into rtr81y |
 | claude/project-thread-yf049h | docs only: M3 draft rewritten (docs/drafts/m3-coach-month.md) + Opus review copied to docs/reviews; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
 | claude/project-thread-fj5yvg | PR rules check in CI, PR #4, merged into rtr81y |
