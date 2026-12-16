@@ -40,6 +40,14 @@ class PlannedCard:
             return "Missed"
         return "Planned"
 
+    @property
+    def compact_duration(self) -> str:
+        """Compact duration for grid cards: '15:00+' when open-ended steps exist, else exact duration."""
+        s = self.session
+        if not s.open_steps:
+            return s.duration
+        return f"{science.clock(s.planned_s)}+" if s.planned_s else "Open"
+
 
 @dataclass
 class DayPlan:

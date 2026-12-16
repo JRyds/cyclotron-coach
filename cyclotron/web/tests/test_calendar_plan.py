@@ -111,6 +111,21 @@ def test_chooser_schedule_reschedule_remove_and_planned_totals(signed_in):
     assert removed.status_code == 303
     assert calendar.sessions(1, later, later, today) == []
 
+    # Open-ended workout shows compact "15:00+" on grid card and full duration in Session pop-up
+    open_w = calendar.Workout(
+        name="Warmup + 15",
+        items=[
+            calendar.Step(type="warmup", duration_kind="lap_press"),
+            calendar.Step(type="active", duration_kind="time", duration_s=900),
+        ],
+    )
+    open_wid = calendar.save_workout(1, None, open_w, today)
+    open_sid = calendar.schedule(1, open_wid, future, today)
+    cal_open = signed_in.get(back)
+    assert '<span class="cal-detail">15:00+</span>' in cal_open.text
+    pop_open = signed_in.get(f"/calendar/sessions/{open_sid}?part=1")
+    assert "15:00 + 1 lap button step" in pop_open.text
+
 
 def test_match_on_today_and_past_unmatch_and_day_popup(signed_in, monkeypatch):
     from cyclotron.web import _calendar_sessions as cs

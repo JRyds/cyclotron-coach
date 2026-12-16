@@ -75,12 +75,15 @@ def test_library_builder_save_view_edit_duplicate_schedule_and_delete(signed_in)
     assert loc.startswith("/workouts/")
     wid = int(loc.rsplit("/", 1)[1])
 
-    # Detail page shows step chart, watts from FTP=250 (88-94% = 220-235 W), intent chip, no Download button
+    # Detail page shows step chart with time x-axis + hover tooltip, watts from FTP=250 (88-94% = 220-235 W), intent chip, no Download
     detail = signed_in.get(loc)
     assert detail.status_code == 200
     assert "Sweet Spot 2x15" in detail.text
     assert "220-235 W" in detail.text
     assert "Steady" in detail.text
+    assert "step-chart-axis" in detail.text
+    assert "step-tip" in detail.text
+    assert "0:00–15:00" in detail.text
     assert "/download" not in detail.text
 
     # Schedule from workout page

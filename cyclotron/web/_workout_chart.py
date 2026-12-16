@@ -74,3 +74,61 @@ def zone_options(figures: dict) -> dict:
         else:
             hr.append((z, f"Zone {z} {science.HR_NAMES[z - 1]}"))
     return {"power": power, "hr": hr}
+
+
+def _axis_ticks(total_s: int) -> list[dict]:
+    """4-6 readable clock ticks along [0, total_s] for the step chart x-axis."""
+    if total_s <= 0:
+        return []
+    step_choices = (60, 120, 300, 600, 900, 1200, 1800, 3600)
+    step_s = next((s for s in step_choices if total_s / s <= 6), 3600)
+    marks = list(range(0, total_s, step_s))
+    if not marks or total_s - marks[-1] >= step_s * 0.45:
+        marks.append(total_s)
+    else:
+        marks[-1] = total_s
+    return [
+        {
+            "pct": round(t / total_s * 100, 2),
+            "text": science.clock(t),
+            "edge": "start" if i == 0 else ("end" if i == len(marks) - 1 else "mid"),
+        }
+        for i, t in enumerate(marks)
+    ]
+
+
+def chart_view(workout: calendar.Workout | None, figures: dict) -> dict:
+    """Enriched bars (with hover/tap tooltip details) and time x-axis ticks for _step_chart.html."""
+    if workout is None:
+        return {"bars": [], "ticks": [], "has_open": False}
+    raw_bars = calendar.chart(workout)
+    flat = calendar.flat_steps(workout)
+    ftp, max_hr = figures.get("ftp"), figures.get("max_hr")
+    total_s, open_steps = calendar.total_time(workout)
+    elapsed_s, seen_open = 0, False
+    bars = []
+    for bar, (step, _, _) in zip(raw_bars, flat, strict=True):
+        if step.duration_kind == "time" and not seen_open:
+            end_s = elapsed_s + step.duration_s
+            span = f"{science.clock(elapsed_s)}–{science.clock(end_s)}"
+            elapsed_s = end_s
+        else:
+            seen_open = True
+            span = ""
+        align = "left" if bar.x_pct < 18 else ("right" if bar.x_pct + bar.width_pct > 82 else "center")
+        bars.append(
+            {
+                "width_pct": bar.width_pct,
+                "height_pct": bar.height_pct,
+                "step_type": bar.step_type,
+                "label": bar.label,
+                "title": calendar.STEP_TYPES[step.type],
+                "duration": calendar.step_duration_text(step, ftp, max_hr),
+                "target": calendar.target_text(step.target, ftp, max_hr),
+                "secondary": calendar.target_text(step.secondary, ftp, max_hr) if step.secondary.is_range else "",
+                "note": step.note,
+                "span": span,
+                "align": align,
+            }
+        )
+    return {"bars": bars, "ticks": [] if open_steps else _axis_ticks(total_s), "has_open": bool(open_steps)}

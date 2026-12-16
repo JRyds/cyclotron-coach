@@ -1,10 +1,25 @@
-{# Step chart: one block per step as ridden, width by time, height by target, coloured by step type. #}
+{# Step chart: one interactive bar per step, time x-axis (when timed), hover/tap tooltip with full interval details. #}
 <div class="panel chart-panel step-chart-panel">
-  {% if bars %}
-  <div class="step-chart-bars" aria-hidden="true">
-    {% for b in bars %}<span class="sbar step-{{ b.step_type }}" style="width: {{ b.width_pct }}%; height: {{ b.height_pct }}%" title="{{ b.label }}"></span>{% endfor %}
+  {% if bars and bars['bars'] %}
+  <div class="step-chart-bars">
+    {% for b in bars['bars'] %}
+    <button type="button" class="sbar step-{{ b.step_type }}" style="width: {{ b.width_pct }}%; height: {{ b.height_pct }}%" aria-label="{{ b.title }}, {{ b.duration }}, {{ b.target }}">
+      <span class="step-tip tip-{{ b.align }}" role="tooltip">
+        <strong>{{ b.title }}</strong>{% if b.span %} <span class="tip-span">{{ b.span }}</span>{% endif %}
+        <span>{{ b.duration }}</span>
+        <span>{{ b.target }}</span>
+        {% if b.secondary %}<span>{{ b.secondary }}</span>{% endif %}
+        {% if b.note %}<span class="tip-note">{{ b.note }}</span>{% endif %}
+      </span>
+    </button>
+    {% endfor %}
   </div>
-  <p class="chart-text"><span class="text-title">Total {{ duration }}</span><span class="visually-hidden">. Every step is listed below.</span></p>
+  {% if bars.ticks %}
+  <div class="step-chart-axis" aria-hidden="true">
+    {% for t in bars.ticks %}<span class="step-tick tick-{{ t.edge }}" style="left: {{ t.pct }}%">{{ t.text }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  <p class="chart-text"><span class="text-title">Total {{ duration }}</span>{% if bars.has_open %} <span class="muted text-label">· Untimed steps shown 5:00 wide</span>{% endif %}<span class="visually-hidden">. Every step is listed below.</span></p>
   {% else %}
   <p class="card-empty">The step chart appears once every step is complete.</p>
   {% endif %}
