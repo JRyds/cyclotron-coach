@@ -1,0 +1,77 @@
+{# Plan action card (M3 slice 4): rendered inside _cards.html (Coach chat / Activity) and in the Calendar band.
+   Needs: a (action dict with a.plan_view), back (return URL), csrf_token. Optional: in_band (bool). #}
+{% set pv = a.plan_view %}
+<div class="{% if not in_band %}panel card-note {% endif %}plan-card">
+  <p class="plan-head">
+    <strong>{{ a.proposal.summary }}</strong>
+    {% if a.status != 'open' %} <span class="text-label">· {{ a.status | capitalize }}</span>{% endif %}
+    {% if a.proposal.reason %}<br><span class="muted">{{ a.proposal.reason }}</span>{% endif %}
+  </p>
+
+  {% if pv.notice %}
+  <p class="text-label warning plan-notice">{{ pv.notice }}</p>
+  {% endif %}
+
+  {% if pv.weeks %}
+  <ul class="plan-weeks">
+    {% for line in pv.weeks %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if pv.added %}
+  <div class="plan-section">
+    <h3 class="text-label plan-section-title">Added</h3>
+    <ul class="plan-list">
+      {% for item in pv.added %}
+      <li class="plan-item">
+        <p class="plan-item-line"><strong>{{ item.day }}</strong> · {{ item.name }}{% if item.intent %} <span class="tag-chip">{{ item.intent }}</span>{% endif %}{% if item.duration %} <span class="muted">· {{ item.duration }}</span>{% endif %}</p>
+        {% set bars = item.bars %}{% set duration = item.duration %}{% include "_step_chart.html" %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if pv.moved %}
+  <div class="plan-section">
+    <h3 class="text-label plan-section-title">Moved or changed</h3>
+    <ul class="plan-list">
+      {% for item in pv.moved %}
+      <li class="plan-item">
+        <p class="plan-item-line"><strong>{{ item.day }}</strong> · {{ item.name }}{% if item.intent %} <span class="tag-chip">{{ item.intent }}</span>{% endif %}{% if item.duration %} <span class="muted">· {{ item.duration }}</span>{% endif %}{% if item.own_session %} <span class="plan-own">your own session</span>{% endif %}</p>
+        {% if item.own_session and item.reason %}<p class="text-label plan-reason">Reason: {{ item.reason }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if pv.removed %}
+  <div class="plan-section">
+    <h3 class="text-label plan-section-title">Removed</h3>
+    <ul class="plan-list">
+      {% for item in pv.removed %}
+      <li class="plan-item">
+        <p class="plan-item-line">{% if item.day %}<strong>{{ item.day }}</strong> · {% endif %}{{ item.name }}{% if item.intent %} <span class="tag-chip">{{ item.intent }}</span>{% endif %}{% if item.duration %} <span class="muted">· {{ item.duration }}</span>{% endif %}{% if item.own_session %} <span class="plan-own">your own session</span>{% endif %}</p>
+        {% if item.own_session and item.reason %}<p class="text-label plan-reason">Reason: {{ item.reason }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if pv.show_accept or pv.show_decline %}
+  <div class="button-row plan-actions">
+    {% if pv.show_accept %}
+    <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="accept" value="1"><input type="hidden" name="back" value="{{ back }}">
+      <button type="submit" class="compact">Accept</button></form>
+    {% endif %}
+    {% if pv.show_decline %}
+    <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="accept" value="0"><input type="hidden" name="back" value="{{ back }}">
+      <button type="submit" class="secondary compact">Decline</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

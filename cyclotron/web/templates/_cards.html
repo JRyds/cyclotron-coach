@@ -1,4 +1,7 @@
 {% for a in m.actions %}
+{% if a.kind == 'plan' and a.plan_view is defined %}
+{% set in_band = false %}{% include "_plan_card.html" %}
+{% else %}
 <div class="panel card-note">
   <p><strong>{{ a.proposal.summary }}</strong>{% if a.status != 'open' %} <span class="text-label">· {{ a.status | capitalize }}</span>{% endif %}<br><span class="muted">{{ a.proposal.reason }}</span></p>
   {% if a.kind == 'test' %}<ol class="text-body">{% for step in a.proposal.content.how | steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
@@ -12,5 +15,6 @@
   </div>
   {% endif %}
 </div>
+{% endif %}
 {% endfor %}
 {% if m.package_id %}<p class="text-label"><a href="/saw/{{ m.package_id }}{% if back %}?back={{ back | urlencode }}{% endif %}">What the coach saw</a></p>{% endif %}

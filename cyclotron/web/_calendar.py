@@ -7,10 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
+from cyclotron.coach import api as coach
 from cyclotron.health import api as health
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
-from cyclotron.web import _calendar_plan as cp, _calendar_view as cv
+from cyclotron.web import _calendar_plan as cp, _calendar_view as cv, _plan_card
 from cyclotron.web._common import go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -115,6 +116,8 @@ def render_calendar(
         )
 
     back = _link(view, anchor, totals_sport)
+    raw_plan = coach.open_plan(athlete_id)
+    open_plan = _plan_card.enrich_card(athlete_id, raw_plan, today) if raw_plan else None
     prev_step = cv.step(view, anchor, -1)
     next_step = cv.step(view, anchor, 1)
     prev_link = None if first <= earliest or prev_step.year < 2000 else _link(view, prev_step, totals_sport)
@@ -129,6 +132,7 @@ def render_calendar(
         back=back,
         back_query=urlencode({"back": back}),
         heading=cv.title(view, anchor),
+        open_plan=open_plan,
         weeks=weeks,
         plans=plans,
         chooser=chooser,

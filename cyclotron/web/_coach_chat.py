@@ -1,8 +1,12 @@
 """Coach chat (D4): the athlete's conversations with the coach outside a ride."""
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, Form, Request
 
+from cyclotron.athletes import api as athletes
 from cyclotron.coach import api as coach
+from cyclotron.web import _plan_card
 from cyclotron.web._common import flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -14,6 +18,8 @@ def coach_page(request: Request, thread: int | None = None):
     found = coach.thread(me["id"], thread_id=thread) if thread else None
     if found:
         coach.seen(me["id"], found["id"])
+        today = datetime.now(athletes.zone(me["id"])).date()
+        found = _plan_card.enrich_thread(me["id"], found, today)
     return render(request, "coach.html", me=me, chats=coach.chats(me["id"]), thread=found)
 
 
