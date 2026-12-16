@@ -168,6 +168,12 @@ def test_zone_limits_and_the_zones_buttons_reach_the_page(signed_in):
         'data-value="zones"' not in page.split('id="chart-controls"')[1].split("</details>", 1)[1]
     )  # none below the settings
     assert "Zones colours the line by zone." in page
+    settings = page.split('id="chart-controls"')[1].split("</details>", 1)[0]
+    # Chart settings: only W | Zones and bpm | Zones; the units (W/kg, % max) are Stats-only and the two never share a switch
+    assert 'data-chart-switch="power"' in settings and 'data-chart-switch="hr"' in settings
+    assert "data-unit-switch" not in settings and "W/kg" not in settings and "% max" not in settings
+    assert 'data-unit-switch="power"' in page and 'data-unit-switch="hr"' in page
+    assert "data-chart-switch" not in page.split('id="chart-controls"')[1].split("</details>", 1)[1]
     data = json.loads(re.search(r'id="ride-data">(.*?)</script>', page, re.S).group(1))
     assert data["power_starts"] == [138, 188, 225, 263, 300, 375]  # 55, 75, 90, 105, 120, 150 % of the FTP of 250
     assert data["hr_floors"] == [93, 111, 130, 148, 167, 185]  # 50-90 % of the max HR of 185, then the max
