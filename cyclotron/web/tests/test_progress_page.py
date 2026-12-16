@@ -50,7 +50,6 @@ def test_progress_no_data_menu_order_and_settings_redirect(signed_in):
 
 def test_progress_goals_variety_weight_direction_and_other_goal(signed_in):
     today = datetime.now(athletes.zone(1)).date()
-    athletes.add_value(1, "weight", 75.0, "settings", today - timedelta(days=1))
     goals = [
         {"type": "metric", "measure": "ftp", "target": "265 W", "target_value": 265, "by": "2027-06-01", "text": ""},
         {"type": "metric", "measure": "weight", "target": "72 kg", "target_value": 72, "text": ""},
@@ -68,8 +67,8 @@ def test_progress_goals_variety_weight_direction_and_other_goal(signed_in):
     athletes.save_coach_profile(1, {"goals": {"goals": goals}}, "coach", confirmed=True)
     html = signed_in.get("/progress").text
     assert "15 W to go" in html  # setup FTP is 250, target 265
-    assert "3.0 kg above target" in html  # 75 vs 72
-    assert "3.0 kg below target" in html  # 75 vs 78
+    assert "2.0 kg above target" in html  # setup weight 74 vs 72
+    assert "4.0 kg below target" in html  # setup weight 74 vs 78
     assert 'href="/history/best_5min"' in html
     assert 'href="/history/other"' not in html and "Stay seated on 6%" in html
     assert "Spring Sportive" in html and "/calendar?view=month&amp;date=" in html
