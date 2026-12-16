@@ -16,6 +16,8 @@ from cyclotron.web import (
     _activity,
     _auth,
     _calendar,
+    _calendar_notes,
+    _calendar_sessions,
     _coach_chat,
     _history,
     _home,
@@ -24,6 +26,7 @@ from cyclotron.web import (
     _rider,
     _settings,
     _setup,
+    _workouts,
 )
 from cyclotron.web._common import HERE, NeedsLogin, go, render
 
@@ -55,6 +58,9 @@ def create_app(background: bool = True) -> FastAPI:
         _rider,
         _activity,
         _calendar,
+        _calendar_sessions,
+        _calendar_notes,
+        _workouts,
         _coach_chat,
         _settings,
     ):

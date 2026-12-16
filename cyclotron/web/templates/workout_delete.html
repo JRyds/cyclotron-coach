@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ workout_name }} · Workouts · CycloTron Coach{% endblock %}
+{% block content %}
+<p class="back"><a href="/workouts/{{ workout_id }}">Back to the workout</a></p>
+<h1>Delete {{ workout_name }}?</h1>
+{% if future %}
+<p>It is on your calendar on {{ future | length }} day{{ 's' if future | length != 1 }} from today on ({{ future | join(', ') }}). Deleting it removes {{ 'them' if future | length != 1 else 'it' }} from your calendar.</p>
+{% else %}
+<p>It isn't on your calendar from today on.</p>
+{% endif %}
+<p>Sessions before today and matched sessions keep their name and stay on the calendar.</p>
+<form method="post" action="/workouts/{{ workout_id }}/delete"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row-actions">
+    <button type="submit">Delete Workout</button>
+    <a class="button-link" href="/workouts/{{ workout_id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,66 @@
+{# Session & Note pop-up (ported from v1 _cal_pop.html, adapted for M2: Match on today & past, Unmatch, no Garmin send). #}
+{% set p = pop %}
+{% macro csrf_back() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="back" value="{{ back }}">{% endmacro %}
+<div class="cal-pop{% if p.kind == 'note' %} pop-note{% elif p.kind == 'done' %} pop-done{% endif %}" role="dialog" aria-labelledby="pop-heading">
+  <div class="pop-head">
+    {% if p.kind == 'note' %}{{ card_icon('note') }}{% else %}{{ sport_icon('cycling') }}{% endif %}
+    <h2 id="pop-heading">{{ p.title }}</h2>
+    {% if part %}
+    <button type="button" class="icon-button pop-close" aria-label="Close">{{ card_icon('close') }}</button>
+    {% else %}
+    <a class="icon-button pop-close" href="{{ back }}" aria-label="Close">{{ card_icon('close') }}</a>
+    {% endif %}
+  </div>
+  <div class="pop-body">
+    <dl class="pop-facts">
+      <dt>Date</dt><dd>{{ p.date }}</dd>
+      {% if p.duration %}<dt>Duration</dt><dd>{{ p.duration }}</dd>{% endif %}
+      {% if p.kind == 'done' and p.ride %}
+      <dt>Done</dt><dd><a href="/activities/{{ p.ride.id }}?from=calendar">{{ p.ride.name or 'Ride' }}</a>{% if p.ride_time %}, {{ p.ride_time }}{% endif %}</dd>
+      {% if p.score %}<dt>{{ p.score_label }}</dt><dd>{{ p.score }}</dd>{% endif %}
+      {% endif %}
+    </dl>
+    {% if p.notes %}<p class="pop-notes">{{ p.notes }}</p>{% endif %}
+
+    {% if p.kind == 'note' %}
+    <div class="pop-actions">
+      <a class="button-link" href="/calendar/notes/{{ p.id }}/edit?back={{ back | urlencode }}">Edit</a>
+      <form method="post" action="/calendar/notes/{{ p.id }}/delete">{{ csrf_back() }}<button class="secondary" type="submit">Delete</button></form>
+    </div>
+
+    {% elif p.kind == 'done' %}
+    <div class="pop-actions">
+      {% if p.ride %}<a class="button-link" href="/activities/{{ p.ride.id }}?from=calendar">Open activity</a>{% endif %}
+      {% if p.workout_link %}<a class="button-link" href="{{ p.workout_link }}">Open workout</a>{% endif %}
+      <form method="post" action="/calendar/sessions/{{ p.session.id }}/unmatch">{{ csrf_back() }}<button class="secondary" type="submit">Unmatch</button></form>
+    </div>
+
+    {% else %}{% set s = p.session %}
+    {% if s.missed %}
+    <div class="pop-send waiting"><p>Missed: no ride was matched to it.</p></div>
+    {% endif %}
+    {% if p.rides %}
+    <form class="pop-match" method="post" action="/calendar/sessions/{{ s.id }}/match">{{ csrf_back() }}
+      <div class="field">
+        <label for="pop-ride">Match a ride from that day</label>
+        <select id="pop-ride" name="activity">{% for id, text in p.rides %}<option value="{{ id }}">{{ text }}</option>{% endfor %}</select>
+      </div>
+      <button class="secondary" type="submit">Match</button>
+    </form>
+    {% endif %}
+    {% if p.live %}
+    <form class="pop-move" method="post" action="/calendar/sessions/{{ s.id }}/move">{{ csrf_back() }}
+      <div class="field">
+        <label for="pop-date">Reschedule to</label>
+        <input id="pop-date" name="date" type="date" class="field-date" value="{{ p.day }}">
+      </div>
+      <button class="secondary" type="submit">Reschedule</button>
+    </form>
+    {% endif %}
+    <div class="pop-actions">
+      {% if p.workout_link %}<a class="button-link" href="{{ p.workout_link }}">Open workout</a>{% endif %}
+      <form method="post" action="/calendar/sessions/{{ s.id }}/remove">{{ csrf_back() }}<button class="secondary" type="submit">Remove from Calendar</button></form>
+    </div>
+    {% endif %}
+  </div>
+</div>

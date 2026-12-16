@@ -1,6 +1,7 @@
-{# Day diary pop-up (Milestone 1, reusing v1 _cal_pop.html shell and v2 popout.js). Rendered as a dialog over the
-   calendar when part=1, or wrapped by calendar_day.html as a standalone page without JavaScript. #}
+{# Day diary pop-up (Milestones 1 & 2, reusing v1 _cal_pop.html shell and v2 popout.js). Rendered as a dialog over
+   the calendar when part=1, or wrapped by calendar_day.html as a standalone page without JavaScript. #}
 {% macro icon_for(style) %}{{ sport_icon('training' if style == 'strength_training' else style) }}{% endmacro %}
+{% set back_q = 'back=' ~ (back | urlencode) %}
 <div class="cal-pop pop-day" role="dialog" aria-labelledby="pop-heading">
   <div class="pop-head">
     <h2 id="pop-heading">{{ diary.title }}</h2>
@@ -11,6 +12,78 @@
     {% endif %}
   </div>
   <div class="pop-body">
+    {% if diary.planned %}
+    <section aria-labelledby="pop-planned">
+      <h3 class="pop-section" id="pop-planned">Planned vs done</h3>
+      <ul class="pop-acts">
+        {% for p in diary.planned %}{% set s = p.session %}
+        <li class="cal-item {% if p.ride %}sport-cycling{% else %}cal-session{% endif %} pop-plan-item">
+          <div class="pop-plan-row">
+            <a class="cal-entry" href="/calendar/sessions/{{ s.id }}?{{ back_q }}" data-pop>
+              {{ icon_for('cycling') }}
+              <span class="cal-text">
+                <span class="cal-name">{{ s.name }} <span class="cal-state {{ p.status | lower }}">{{ p.status }}</span></span>
+                <span class="cal-detail">Planned: {{ s.duration }}</span>
+                {% if p.ride %}
+                <span class="cal-detail">Done: {{ p.ride.detail }}{% if p.ride.power_line %} · {{ p.ride.power_line }}{% endif %}{% if p.score %} · {{ p.score }}{% endif %}</span>
+                {% endif %}
+              </span>
+            </a>
+            {% if p.ride %}
+            <div class="pop-plan-links"><a class="button-link compact" href="/activities/{{ p.ride.id }}?from=calendar">Open activity</a></div>
+            {% elif diary.rides %}
+            <form class="pop-match pop-plan-match" method="post" action="/calendar/sessions/{{ s.id }}/match">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="back" value="{{ back }}">
+              <div class="field">
+                <label class="visually-hidden" for="day-match-{{ s.id }}">Match a ride from that day</label>
+                <select id="day-match-{{ s.id }}" name="activity">{% for rid, text in diary.rides %}<option value="{{ rid }}">{{ text }}</option>{% endfor %}</select>
+              </div>
+              <button class="secondary compact" type="submit">Match</button>
+            </form>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if diary.notes %}
+    <section aria-labelledby="pop-notes">
+      <h3 class="pop-section" id="pop-notes">Notes</h3>
+      <ul class="pop-acts">
+        {% for n in diary.notes %}
+        <li class="cal-item cal-note">
+          <a class="cal-entry" href="/calendar/notes/{{ n.id }}?{{ back_q }}" data-pop>
+            {{ card_icon('note') }}
+            <span class="cal-text">
+              <span class="cal-name">{{ n.title }}</span>
+              {% if n.note %}<span class="cal-detail">{{ n.note }}</span>{% endif %}
+            </span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if diary.goals %}
+    <section aria-labelledby="pop-goals">
+      <h3 class="pop-section" id="pop-goals">Goals</h3>
+      <ul class="pop-acts">
+        {% for g in diary.goals %}
+        <li class="cal-item cal-goal">
+          <span class="cal-entry">
+            {{ ui('goal', 'card-icon') }}
+            <span class="cal-text"><span class="cal-name">{{ g }}</span></span>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
     <section aria-labelledby="pop-health">
       <h3 class="pop-section" id="pop-health">Morning health</h3>
       <dl class="pop-facts">

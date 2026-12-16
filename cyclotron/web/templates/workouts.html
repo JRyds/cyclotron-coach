@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Workouts · CycloTron Coach{% endblock %}
+{% block content %}
+<div class="title-row">
+  <h1>Workouts</h1>
+  <a class="button-link" href="/workouts/new">Create a Workout</a>
+</div>
+{% if not rows %}
+  <div class="panel">No workouts yet. Create a Workout builds one from Garmin's steps, with your own zones.</div>
+{% else %}
+<div class="table-scroll workout-table">
+  <table>
+    <thead>
+      <tr><th scope="col">Name</th><th scope="col">Duration</th><th scope="col">Edited</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      {% for w in rows %}
+      <tr>
+        <th scope="row"><a href="/workouts/{{ w.id }}">{{ w.name }}</a></th>
+        <td>{{ w.duration }}</td>
+        <td>{{ w.edited }}</td>
+        <td>{{ w.created }}</td>
+        <td class="row-actions">
+          <a class="button-link compact" href="/workouts/{{ w.id }}#schedule">Schedule<span class="visually-hidden"> {{ w.name }}</span></a>
+          <form class="inline" method="post" action="/workouts/{{ w.id }}/duplicate"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="secondary compact" type="submit">Duplicate<span class="visually-hidden"> {{ w.name }}</span></button></form>
+          <a class="button-link compact" href="/workouts/{{ w.id }}/delete">Delete<span class="visually-hidden"> {{ w.name }}</span></a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-"""The diary calendar routes (Milestone 1, ported from v1 routes/calendar.py): Week and Month views."""
+"""The calendar routes (Milestones 1 & 2, ported from v1 routes/calendar.py): Week and Month views, Day pop-up."""
 
 from datetime import date, datetime
 from urllib.parse import urlencode
@@ -10,7 +10,7 @@ from cyclotron.athletes import api as athletes
 from cyclotron.health import api as health
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
-from cyclotron.web import _calendar_view as cv
+from cyclotron.web import _calendar_plan as cp, _calendar_view as cv
 from cyclotron.web._common import go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
@@ -52,7 +52,7 @@ def _filter_state(request: Request, shown_sports: list[str]) -> tuple[set[str], 
     else:
         stored = request.session.get(SHOW_KEY)
         chosen = set(stored) if isinstance(stored, list) else None
-    cat_keys = [k for k, _ in cv.CATEGORIES]
+    cat_keys = [k for k, _ in cp.CATEGORIES]
     if chosen is None:
         hidden: set[str] = set()
     else:
@@ -62,21 +62,30 @@ def _filter_state(request: Request, shown_sports: list[str]) -> tuple[set[str], 
     return hidden, ticked
 
 
-@router.get("/calendar")
-def calendar_page(request: Request):
-    me = need_user(request)
+def render_calendar(
+    request: Request,
+    me: dict,
+    *,
+    chooser: dict | None = None,
+    fallback_anchor: date | None = None,
+):
     athlete_id = me["id"]
     params = request.query_params
     view = params.get("view", "month")
     today = datetime.now(athletes.zone(athlete_id)).date()
-    anchor = _anchor(params.get("date"), today)
+    anchor = _anchor(params.get("date"), fallback_anchor or today)
     if view not in cv.VIEWS or anchor is None or anchor.year < 2000 or anchor.year > 2100:
         return go("/calendar")
 
-    earliest = cv.earliest_day(athlete_id, today)
-    first, last, _, _ = cv.period(view, anchor)
+    earliest = cp.earliest_day(athlete_id, today)
+    first, last, count_first, count_last = cv.period(view, anchor)
     days, counted = cv.days(athlete_id, view, anchor, today)
-    shown_sports = cv.sports_present([a for d in days for a in d.activities])
+    plans, counted_sessions = cp.enrich_days(athlete_id, days, first, last, count_first, count_last, today)
+
+    shown_acts = [a for d in days for a in d.activities] + [
+        p.ride for d in days for p in plans[d.day].planned if p.ride
+    ]
+    shown_sports = cv.sports_present(shown_acts)
     hidden, ticked = _filter_state(request, shown_sports)
 
     counted_sports = cv.sports_present(counted)
@@ -84,6 +93,7 @@ def calendar_page(request: Request):
     if totals_sport not in counted_sports:
         totals_sport = None
     period_totals = cv.totals(counted, totals_sport)
+    period_planned_s = cp.planned_seconds(counted_sessions, totals_sport)
 
     if params.get("pick") == "1":
         request.session[WEEKLY_KEY] = params.get("weekly") == "1"
@@ -92,37 +102,46 @@ def calendar_page(request: Request):
     weeks = []
     for i in range(0, len(days), 7):
         week_days = days[i : i + 7]
-        week_items = [a for d in week_days for a in d.activities]
+        week_acts = [a for d in week_days for a in d.activities] + [
+            p.ride for d in week_days for p in plans[d.day].planned if p.ride
+        ]
+        week_planned_s = cp.planned_seconds([p.session for d in week_days for p in plans[d.day].planned], totals_sport)
         weeks.append(
             {
                 "days": week_days,
                 "heading": cv.week_heading(week_days[0].day),
-                "totals": cv.format_totals(cv.totals(week_items, totals_sport)),
+                "totals": cp.format_totals_with_plan(cv.totals(week_acts, totals_sport), week_planned_s),
             }
         )
 
     back = _link(view, anchor, totals_sport)
-    prev_link = None if first <= earliest else _link(view, cv.step(view, anchor, -1), totals_sport)
-    next_link = None if last >= today else _link(view, cv.step(view, anchor, 1), totals_sport)
+    prev_step = cv.step(view, anchor, -1)
+    next_step = cv.step(view, anchor, 1)
+    prev_link = None if first <= earliest or prev_step.year < 2000 else _link(view, prev_step, totals_sport)
+    next_link = None if next_step.year > 2100 else _link(view, next_step, totals_sport)
     return render(
         request,
         "calendar.html",
         me=me,
         view=view,
         anchor=anchor,
+        today=today,
         back=back,
+        back_query=urlencode({"back": back}),
         heading=cv.title(view, anchor),
         weeks=weeks,
+        plans=plans,
+        chooser=chooser,
         weekly=weekly_ticked and view == "month",
         weekly_ticked=weekly_ticked,
         hidden=hidden,
         ticked=ticked,
-        categories=cv.CATEGORIES,
+        categories=cp.CATEGORIES,
         shown_sports=[(s, cv.sport_name(s)) for s in shown_sports],
         counted_sports=[(s, cv.sport_name(s)) for s in counted_sports],
         totals_sport=totals_sport,
         totals=period_totals,
-        totals_text=cv.format_totals(period_totals),
+        totals_text=cp.format_totals_with_plan(period_totals, period_planned_s),
         links={
             "prev": prev_link,
             "next": next_link,
@@ -134,13 +153,19 @@ def calendar_page(request: Request):
     )
 
 
+@router.get("/calendar")
+def calendar_page(request: Request):
+    me = need_user(request)
+    return render_calendar(request, me)
+
+
 def _safe_back(value: str | None) -> str:
     if value and value.startswith("/calendar") and not value.startswith("//"):
         return value
     return "/calendar"
 
 
-def _day_diary(athlete_id: int, on: date) -> dict:
+def _day_diary(athlete_id: int, on: date, today: date) -> dict:
     h_rows = health.days(athlete_id, on, on)
     m = cv.morning_from(h_rows[0]) if h_rows else None
     weight = cv.weights_between(athlete_id, on, on).get(on)
@@ -166,12 +191,17 @@ def _day_diary(athlete_id: int, on: date) -> dict:
     ]
     raw = list(reversed(activities.list(athlete_id, on.isoformat(), on.isoformat())))
     acts = [cv.build_activity(athlete_id, r) for r in raw]
+    plan = cp.day_plan(athlete_id, on, today, acts)
     return {
         "day": on,
         "title": cv.long_day(on),
         "health_rows": health_rows,
         "load_rows": load_rows,
         "activities": acts,
+        "planned": plan["planned"],
+        "notes": plan["notes"],
+        "goals": plan["goals"],
+        "rides": plan["rides"],
     }
 
 
@@ -185,7 +215,8 @@ def calendar_day(request: Request, day_str: str, back: str = "/calendar", part: 
         raise HTTPException(status_code=404, detail="Day not found.") from exc
     if on.year < 2000 or on.year > 2100:
         raise HTTPException(status_code=404, detail="Day not found.")
-    diary = _day_diary(me["id"], on)
+    today = datetime.now(athletes.zone(me["id"])).date()
+    diary = _day_diary(me["id"], on, today)
     return render(
         request,
         "_cal_day_pop.html" if part else "calendar_day.html",

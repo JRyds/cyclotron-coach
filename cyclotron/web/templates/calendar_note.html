@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_form.html" import row %}
+{# Add or edit a local calendar note (ported from v1 calendar_note.html). #}
+{% block title %}{{ 'Edit Note' if note_id else 'Add a Note' }} · Calendar · CycloTron Coach{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ back }}">Calendar</a></p>
+<h1>{{ 'Edit Note' if note_id else 'Add a Note' }}</h1>
+{% if problem %}<div class="panel error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+<form method="post" action="{{ '/calendar/notes/' ~ note_id if note_id else '/calendar/notes' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="back" value="{{ back }}">
+  {% call row('title', 'Title') %}<input id="title" name="title" type="text" value="{{ values.title }}" autocomplete="off">{% endcall %}
+  {% call row('note', 'Note') %}<textarea id="note" name="note" rows="4">{{ values.note }}</textarea>{% endcall %}
+  {% call row('date', 'Date') %}<input id="date" name="date" type="date" class="field-date" value="{{ values.date }}">{% endcall %}
+  <div class="row-actions">
+    <button type="submit">Save</button>
+    <a class="button-link" href="{{ back }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

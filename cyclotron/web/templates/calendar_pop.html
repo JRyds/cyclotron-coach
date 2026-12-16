@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{# A calendar session or note pop-up as its own page, for browsers without JavaScript and direct links. #}
+{% block title %}{{ pop.title }} · Calendar · CycloTron Coach{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ back }}">Calendar</a></p>
+<h1 class="visually-hidden">{{ pop.title }}</h1>
+<div class="pop-page">{% include "_cal_pop.html" %}</div>
+{% endblock %}

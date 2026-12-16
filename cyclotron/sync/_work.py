@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
+from cyclotron.calendar import api as calendar
 from cyclotron.dataprofile import api as dataprofile
 from cyclotron.garmin import api as garmin
 from cyclotron.health import api as health
@@ -47,6 +48,7 @@ def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
             stored += 1
         note["text"] = f"{stored} new activities"
     if stored:
+        calendar.match(athlete_id)
         refresh_after(athlete_id, earliest)
     return stored if note["ok"] else None
 

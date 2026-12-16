@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{# Workout builder (compact single-line rows, semantic labels, works without JS; builder.js hides unused fields
+   and updates live watts/bpm beside % inputs). #}
+{% block title %}{% if workout_id %}Edit {{ draft.name }}{% else %}Create a Workout{% endif %} · CycloTron Coach{% endblock %}
+{% block head %}<script src="{{ static('builder.js') }}" defer></script>{% endblock %}
+{% block main_class %} class="wide"{% endblock %}
+{% macro errors_for(key) %}{% if problems.get(key) %}<div class="field-errors" id="{{ key }}-errors">{% for p in problems[key] %}<p>{{ p }}</p>{% endfor %}</div>{% endif %}{% endmacro %}
+{% macro text_field(key, d, f, label, show, of='') %}
+<div class="field" data-show="{{ show }}">
+  <label for="{{ key }}-{{ f }}">{{ label }}</label>
+  <span class="field-inline">
+    <input type="text" id="{{ key }}-{{ f }}" name="{{ key }}-{{ f }}" value="{{ d[f] }}" inputmode="{{ 'decimal' if f in ('distance', 'p-slow', 'p-shigh', 's-slow', 's-shigh') else 'numeric' }}" autocomplete="off" class="field-short"{% if of %} data-of="{{ of }}"{% endif %}>
+    {% if of %}<span class="figure-beside" aria-live="polite">{{ d.beside.get(f, '') }}</span>{% endif %}
+  </span>
+</div>
+{% endmacro %}
+{% macro target_fields(key, d, slot, heading) %}
+<div class="step-section step-row">
+  <div class="field">
+    <label for="{{ key }}-{{ slot }}-kind">{{ heading }}</label>
+    <select id="{{ key }}-{{ slot }}-kind" name="{{ key }}-{{ slot }}-kind" data-role="target">
+      {% for value, name in target_kinds.items() %}<option value="{{ value }}"{% if d[slot ~ '-kind'] == value %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" data-show="power_zone">
+    <label for="{{ key }}-{{ slot }}-pzone">Zone</label>
+    <select id="{{ key }}-{{ slot }}-pzone" name="{{ key }}-{{ slot }}-pzone">
+      {% for z, text in zone_options.power %}<option value="{{ z }}"{% if d[slot ~ '-pzone'] == z|string %} selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field" data-show="hr_zone">
+    <label for="{{ key }}-{{ slot }}-hzone">Zone</label>
+    <select id="{{ key }}-{{ slot }}-hzone" name="{{ key }}-{{ slot }}-hzone">
+      {% for z, text in zone_options.hr %}<option value="{{ z }}"{% if d[slot ~ '-hzone'] == z|string %} selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  {{ text_field(key, d, slot ~ '-plow', 'From (% FTP)', 'power_pct_ftp', 'ftp') }}
+  {{ text_field(key, d, slot ~ '-phigh', 'To (% FTP)', 'power_pct_ftp', 'ftp') }}
+  {{ text_field(key, d, slot ~ '-hlow', 'From (% max HR)', 'hr_pct_max', 'maxhr') }}
+  {{ text_field(key, d, slot ~ '-hhigh', 'To (% max HR)', 'hr_pct_max', 'maxhr') }}
+  {{ text_field(key, d, slot ~ '-clow', 'From (rpm)', 'cadence') }}
+  {{ text_field(key, d, slot ~ '-chigh', 'To (rpm)', 'cadence') }}
+  {{ text_field(key, d, slot ~ '-slow', 'From (km/h)', 'speed') }}
+  {{ text_field(key, d, slot ~ '-shigh', 'To (km/h)', 'speed') }}
+</div>
+{% endmacro %}
+{% macro step_fields(d, key, label, path, first, last) %}
+<li class="step-card step-{{ d.type }}" id="{{ key }}">
+<details{% if d.open %} open{% endif %}>
+  <summary><span class="step-sum-type">{{ d.summary.type }}</span> <span class="step-sum-line">{{ d.summary.line }}</span>{% if d.summary.targets %} <span class="step-sum-zone">· {{ d.summary.targets }}</span>{% endif %}<span class="visually-hidden">, {{ label }}{% if problems.get(key) %}, needs fixing{% endif %}</span></summary>
+<fieldset class="step-fields"{% if problems.get(key) %} aria-describedby="{{ key }}-errors"{% endif %}>
+  <legend class="visually-hidden">{{ label }}</legend>
+  {{ errors_for(key) }}
+  <input type="hidden" name="{{ key }}-item" value="step">
+  <div class="step-row">
+    <div class="field">
+      <label for="{{ key }}-type">Step Type</label>
+      <select id="{{ key }}-type" name="{{ key }}-type">
+        {% for value, name in step_types.items() %}<option value="{{ value }}"{% if d.type == value %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field field-grow">
+      <label for="{{ key }}-note">Step note (optional)</label>
+      <input type="text" id="{{ key }}-note" name="{{ key }}-note" value="{{ d.note }}" maxlength="{{ limits.note }}" autocomplete="off">
+    </div>
+  </div>
+  <div class="step-section step-row">
+    <div class="field">
+      <label for="{{ key }}-duration_kind">Duration</label>
+      <select id="{{ key }}-duration_kind" name="{{ key }}-duration_kind" data-role="duration">
+        {% for value, name in durations.items() %}<option value="{{ value }}"{% if d.duration_kind == value %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field" data-show="time">
+      <label for="{{ key }}-duration">Time (m:ss)</label>
+      <input type="text" id="{{ key }}-duration" name="{{ key }}-duration" value="{{ d.duration }}" inputmode="numeric" autocomplete="off" class="field-short">
+    </div>
+    {{ text_field(key, d, 'distance', 'Distance (km)', 'distance') }}
+    {{ text_field(key, d, 'kcal', 'Calories (kcal)', 'calories') }}
+    <div class="field" data-show="hr">
+      <label for="{{ key }}-hr_cond">Until HR is</label>
+      <select id="{{ key }}-hr_cond" name="{{ key }}-hr_cond">
+        <option value="below"{% if d.hr_cond == 'below' %} selected{% endif %}>Below</option>
+        <option value="above"{% if d.hr_cond == 'above' %} selected{% endif %}>Above</option>
+      </select>
+    </div>
+    {{ text_field(key, d, 'hr_pct', '% max HR', 'hr', 'maxhr') }}
+    <div class="field" data-show="power">
+      <label for="{{ key }}-pw_cond">Until power is</label>
+      <select id="{{ key }}-pw_cond" name="{{ key }}-pw_cond">
+        <option value="below"{% if d.pw_cond == 'below' %} selected{% endif %}>Below</option>
+        <option value="above"{% if d.pw_cond == 'above' %} selected{% endif %}>Above</option>
+      </select>
+    </div>
+    {{ text_field(key, d, 'pw_pct', '% FTP', 'power', 'ftp') }}
+  </div>
+  {{ target_fields(key, d, 'p', 'Primary Target') }}
+  {{ target_fields(key, d, 's', 'Secondary Target') }}
+  <div class="row-actions step-actions">
+    <button class="secondary compact" type="submit" name="action" value="up:{{ path }}"{% if first %} disabled{% endif %}>Move up<span class="visually-hidden"> {{ label }}</span></button>
+    <button class="secondary compact" type="submit" name="action" value="down:{{ path }}"{% if last %} disabled{% endif %}>Move down<span class="visually-hidden"> {{ label }}</span></button>
+    <button class="secondary compact" type="submit" name="action" value="copy:{{ path }}">Duplicate<span class="visually-hidden"> {{ label }}</span></button>
+    <button class="secondary compact" type="submit" name="action" value="remove:{{ path }}">Remove<span class="visually-hidden"> {{ label }}</span></button>
+  </div>
+</fieldset>
+</details>
+</li>
+{% endmacro %}
+{% block content %}
+{% set back = '/workouts/' ~ workout_id if workout_id else '/workouts' %}
+<p class="back"><a href="{{ back }}">{% if workout_id %}Back to the workout{% else %}Workouts{% endif %}</a></p>
+<h1>{% if workout_id %}Edit Workout{% else %}Create a Workout{% endif %}</h1>
+
+{% if problems %}
+<div class="panel error-panel" role="alert">
+  <h2 class="text-title">Fix these before saving</h2>
+  <ul>
+    {% for key, messages in problems.items() %}{% for m in messages %}<li><a href="#{{ 'name' if key == 'workout' else key }}">{{ m }}</a></li>{% endfor %}{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post" action="/workouts/build" class="builder" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="visually-hidden" type="submit" name="action" value="save" tabindex="-1">Save</button>
+  {% if workout_id %}<input type="hidden" name="workout_id" value="{{ workout_id }}">{% endif %}
+  <input type="hidden" name="items" value="{{ draft['items']|length }}">
+  <div class="builder-layout" data-ftp="{{ figures.ftp or '' }}" data-maxhr="{{ figures.max_hr or '' }}">
+  <div>
+  <label for="name">Workout name</label>
+  <input type="text" id="name" name="name" value="{{ draft.name }}" maxlength="{{ limits.name }}" autocomplete="off"{% if problems.get('workout') %} aria-describedby="workout-errors"{% endif %}>
+  {{ errors_for('workout') }}
+
+  {% include "_step_chart.html" %}
+  <p class="text-label">Targets are your own zones and percentages. {% if figures.ftp %}Watts from your FTP of {{ figures.ftp }} W{% else %}Set your FTP in Settings to see watts{% endif %}; {% if figures.max_hr %}bpm from your max heart rate of {{ figures.max_hr }}{% else %}set your max heart rate to see bpm{% endif %}.{% if not figures.erg %} Without ERG, Bike steps with a target need at least 3 minutes.{% endif %}</p>
+
+  <h2>Steps</h2>
+  <ol class="step-list">
+    {% for item in draft['items'] %}
+    {% set n = loop.index0 %}
+    {% if item.item == 'repeat' %}
+    <li class="repeat-block" id="i{{ n }}">
+      <fieldset{% if problems.get('i' ~ n) %} aria-describedby="i{{ n }}-errors"{% endif %}>
+        <legend class="text-section step-legend">Repeat{% if item.count %} · {{ item.count }} Times{% endif %}</legend>
+        {{ errors_for('i' ~ n) }}
+        <input type="hidden" name="i{{ n }}-item" value="repeat">
+        <input type="hidden" name="i{{ n }}-steps" value="{{ item.steps|length }}">
+        <div class="step-row">
+          <div class="field">
+            <label for="i{{ n }}-count">Times (2-99)</label>
+            <input type="text" id="i{{ n }}-count" name="i{{ n }}-count" value="{{ item.count }}" inputmode="numeric" autocomplete="off" class="field-short">
+          </div>
+          <label class="check"><input type="checkbox" name="i{{ n }}-skip" value="1"{% if item.skip %} checked{% endif %}> Skip Last Recover</label>
+        </div>
+        <ol class="step-list">
+          {% for s in item.steps %}
+          {{ step_fields(s, 'i' ~ n ~ 's' ~ loop.index0, 'Repeat step ' ~ loop.index, n ~ '.' ~ loop.index0, loop.first, loop.last) }}
+          {% endfor %}
+        </ol>
+        <div class="row-actions step-actions">
+          <button class="secondary compact" type="submit" name="action" value="add_in:{{ n }}">Add step to repeat</button>
+          <button class="secondary compact" type="submit" name="action" value="up:{{ n }}"{% if loop.first %} disabled{% endif %}>Move up<span class="visually-hidden"> repeat</span></button>
+          <button class="secondary compact" type="submit" name="action" value="down:{{ n }}"{% if loop.last %} disabled{% endif %}>Move down<span class="visually-hidden"> repeat</span></button>
+          <button class="secondary compact" type="submit" name="action" value="remove:{{ n }}">Remove repeat</button>
+        </div>
+      </fieldset>
+    </li>
+    {% else %}
+    {{ step_fields(item, 'i' ~ n, 'Step ' ~ loop.index, n, loop.first, loop.last) }}
+    {% endif %}
+    {% endfor %}
+  </ol>
+  </div>
+
+  <div class="builder-side">
+    <div class="row-actions">
+      <button class="secondary" type="submit" name="action" value="add_step">Add Step</button>
+      <button class="secondary" type="submit" name="action" value="add_repeat">Add Repeat</button>
+    </div>
+    <label for="notes">Workout notes (up to {{ limits.notes }} characters)</label>
+    <textarea id="notes" name="notes" rows="4" maxlength="{{ limits.notes }}">{{ draft.notes }}</textarea>
+
+    <label for="intent">Ride intent (the ride takes it when matched)</label>
+    <select id="intent" name="intent">
+      <option value=""{% if not draft.intent %} selected{% endif %}>No intent</option>
+      {% for group, choices in intent_groups %}
+      <optgroup label="{{ group }}">{% for key, name, line in choices %}<option value="{{ key }}"{% if draft.intent == key %} selected{% endif %}>{{ name }}: {{ line }}</option>{% endfor %}</optgroup>
+      {% endfor %}
+    </select>
+
+    <div class="row-actions step-actions">
+      <button type="submit" name="action" value="save">Save</button>
+      <a class="button-link" href="{{ back }}">Cancel</a>
+    </div>
+    {% if workout_id %}<p class="field-help">Saving makes a new version. Sessions of this workout from today on move to it; earlier ones keep theirs.</p>{% endif %}
+  </div>
+  </div>
+</form>
+{% endblock %}

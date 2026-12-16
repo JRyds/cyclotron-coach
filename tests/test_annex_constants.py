@@ -2,7 +2,7 @@
 
 Reads Part D of docs/d2/v1-rules-carried.md (the values) and Part D of docs/d3/traceability.md (the
 owning module and release). A module is checked once it is in BUILT; the list grows as modules land
-and holds the 14 modules below at release 2.0.
+and holds the 15 modules below at release 2.2.
 
 web is left out on purpose: D4 redrew the screens (no map, stops, report charts or v1 cards), so most of
 v1's screen constants have no v2 home; screens are checked side by side against v1 instead.
@@ -28,6 +28,7 @@ BUILT = {
     "dataprofile",
     "sync",
     "coach",
+    "calendar",
 }
 
 # Deliberate differences, each with its reason. Nothing else may differ.
@@ -99,6 +100,21 @@ DIFFERENT = {
     ): "birth date, max HR are on the first-login form, weight from Garmin; the rest go in the profile",
     ("onboarding.py", "SCHEMA"): "v2 passes the Pydantic model itself (coach _schema.Reply) as output_format",
     ("tools/effort_sweep.py", "EFFORT_LEVELS"): "v1's developer tool for choosing efforts; no screen or figure uses it",
+    (
+        "workouts.py",
+        "TAG_GROUPS",
+    ): "JP 11 Dec: the nine workout tags are replaced by the intent list and the six D2 tests (activities INTENTS and TESTS)",
+    (
+        "workouts.py",
+        "TAGS",
+    ): "JP 11 Dec: the nine workout tags are replaced by the intent list and the six D2 tests (activities INTENTS and TESTS)",
+    ("workouts.py", "POWER_ZONES"): "same value (7); v1 zones.py moved to science (science.POWER_ZONES)",
+    ("workouts.py", "HR_ZONES"): "same value (5); v1 zones.py moved to science (science.HR_ZONES)",
+    ("workouts.py", "NEWEST"): "same query; v2 table names carry the calendar_ module prefix (D3 section 2)",
+    (
+        "plan.py",
+        "SESSION_SELECT",
+    ): "v2 table names carry the calendar_ prefix, tag becomes intent, and sessions carry source (M2 sections 6, 9)",
 }
 
 ROW = re.compile(r"^\| (\d+) \| `([A-Z0-9_]+)` \| `(.*)` \| .*\|$")
@@ -123,7 +139,12 @@ def carried_rows() -> list[tuple[str, str, str]]:
     rows = []
     for line in part_d.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 6 and cells[4].startswith("2.0") and "seed data" not in cells[4] and cells[2].startswith("`"):
+        if (
+            len(cells) == 6
+            and cells[4].startswith(("2.0", "2.2"))
+            and "seed data" not in cells[4]
+            and cells[2].startswith("`")
+        ):
             rows.append((cells[0], cells[2].strip("`"), cells[3]))
     return rows
 
