@@ -8,11 +8,11 @@ item 10 ticked, and `git log origin/claude/project-thread-rtr81y` shows it). If 
 
 This is **slice 4 of 6** in section 9 of `docs/drafts/m3-coach-month.md` (the source of truth; read it whole). JP said
 yes on 16 Dec to the whole of Milestone 3 and answered its four questions (Q1 to Q4: yes). Build exactly what is below.
-Do not add, narrow or drop anything. Anything else you think is missing: list it for JP with a recommendation, do not
+Do not add, narrow or drop anything (section E below is part of this slice). Anything else you think is missing: list it for JP with a recommendation, do not
 build it (rules.md items 8 and 10). Slice 1's task file (`docs/gemini/task-m3-slice1.md`) is the model for tone and
 detail.
 
-**What this slice is, in plain words:** this is the screen JP sees. A plan card shows what it would add, move and remove, week by week, with each new workout's steps drawn as on the workout page. Accept puts the whole plan on the Calendar or nothing; Decline throws it away; a stale card says so and closes. A test card with a date can now go straight onto the Calendar. Until slice 5 the coach does not write plan cards, so JP can only see cards seeded by tests and by a small dev seed (see below).
+**What this slice is, in plain words:** this is the screen JP sees. It also fixes two small things found in the slice 3 review: which rides count as hard (a ride now counts only with a real hard effort, not a one-second spike) and saving a new plan card and closing old ones as one step. A plan card shows what it would add, move and remove, week by week, with each new workout's steps drawn as on the workout page. Accept puts the whole plan on the Calendar or nothing; Decline throws it away; a stale card says so and closes. A test card with a date can now go straight onto the Calendar. Until slice 5 the coach does not write plan cards, so JP can only see cards seeded by tests and by a small dev seed (see below).
 
 ## Step 0: handover first
 Before any building, open your first message with this list, one line each on what the file says:
@@ -32,6 +32,18 @@ Create **`gemini/m3-slice4` from `origin/claude/project-thread-rtr81y`** (latest
 `claude/*` branch. Open a **draft** pull request into `claude/project-thread-rtr81y`. Do not merge. One change per commit.
 
 ## What to build
+
+### E. Two small fixes from Claude's review of slice 3
+These touch `coach` code from slice 3. Do them as their own commits, first, before A to D.
+
+1. **Count a ride as "Above threshold" only for a real hard effort** (`cyclotron/coach/_plan_part.py`, `_above_threshold_count`). Today a ride counts when `bundle["bands"]["above_s"] > 0`, which is one single second at 105% of FTP or more, so nearly every ride counts and the coach would think the week already holds two hard sessions. New rule (Claude's own rule, built from the app's effort finder, not a published one; say so in the code comment):
+   - A ride **with power and an FTP** counts when `bundle["cycling"]["efforts"]` holds at least one effort of kind `vo2max` or `anaerobic` (the finder: 30-second power at 95% of FTP or more for at least 60 seconds, average above 105% of FTP; see `science/_ride_parts.py`, `efforts` and `_hard_kind`). Sprints do not count.
+   - A ride **without power (or without an FTP)** counts when the heart-rate `bands["above_s"]` is at least 60 seconds (`EFFORT_MIN_S`); that band is heart rate at or above 90% of max HR.
+   - **Say plainly in the code comment and in the report:** this 60-second, 105% line is our own rule, not a published one. No published minimum exists. Only the count of about two hard sessions a week is sourced (Stöggl and Sperlich 2015).
+   - The count is `null` only when no ride this week has either figure (no stored efforts and no stored bands).
+   - Update the "This week's rides with intensity band" row in `docs/TRACKER.md` to describe the new rule.
+   - Tests (in `cyclotron/coach/tests/test_plan_slice3.py` or a new file under 300 lines): an easy 2-hour ride with a one-second spike over 105% of FTP does **not** count; a ride with 3 x 3 minutes at 110% **does** count; a power-less ride with 90 seconds of heart rate above the band counts and one with 20 seconds does not; `null` when nothing is stored.
+2. **Save a new plan card and close the older open ones in one step** (`cyclotron/coach/_plan_checks.py`, `store_plan_card`, with `_store.py`). Today these are two separate database connections: if the second failed, two open plan cards could exist. Put both in one transaction (one `platform.connect()` block; add an optional way for `_store.add_action` and `_store.supersede_open` to take an open connection, or write one `_store` function that does both). Test: make the supersede step fail and check the new card is not stored either; and the normal case still leaves exactly one open plan card.
 
 ### A. `coach.decide` handles a plan card (`_chat.py`)
 - `plan` Accept: parse the stored proposal, call `calendar.accept(athlete_id, plan, today, action_id, base_change_id)` (today in the athlete's time zone, as `_package.today`), then mark the card `accepted`. `calendar.Stale` or `calendar.Refused`: close the card as `superseded` and raise `CoachError` with the plain message ("Your calendar changed since the coach wrote this. Ask the coach again." for Stale; the problems for Refused, with "Ask the coach again."). The calendar is untouched in both cases.
