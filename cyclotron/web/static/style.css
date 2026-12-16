@@ -1314,3 +1314,4 @@ button.sbar:hover .step-tip, button.sbar:focus-visible .step-tip { display: bloc
 .plan-reason { margin: var(--space-1) 0 0; color: var(--muted); }
 .plan-card .step-chart-panel { margin-top: var(--space-2); margin-bottom: 0; }
 .plan-actions { padding-top: var(--space-2); border-top: var(--line-width) solid var(--line); }
+@media (max-width: 36em) { .plan-card .step-tick.tick-mid { display: none; } }

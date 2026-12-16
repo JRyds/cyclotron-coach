@@ -45,7 +45,9 @@ def _week_lines(athlete_id: int, weeks: list[dict], today: date) -> list[str]:
     return lines
 
 
-def _fallback_lists(athlete_id: int, plan_data: dict, figures: dict) -> tuple[list[dict], list[dict], list[dict]]:
+def _fallback_lists(
+    athlete_id: int, plan_data: dict, figures: dict, today: date
+) -> tuple[list[dict], list[dict], list[dict]]:
     """Build display lists from stored proposal JSON when a closed card can no longer be previewed live."""
     added, moved, removed = [], [], []
     workouts_raw = plan_data.get("workouts") or {}
@@ -78,12 +80,15 @@ def _fallback_lists(athlete_id: int, plan_data: dict, figures: dict) -> tuple[li
             sid = c.get("session_id")
             day = date.fromisoformat(c["date"])
             reason = own_reasons.get(sid)
+            live = calendar.session(athlete_id, sid, today) if isinstance(sid, int) else None
             moved.append(
                 {
-                    "day": f"→ {_day_text(day)}",
-                    "name": f"Session #{sid}",
-                    "intent": "",
-                    "duration": "",
+                    "day": f"{_day_text(date.fromisoformat(live.local_date))} → {_day_text(day)}"
+                    if live
+                    else f"→ {_day_text(day)}",
+                    "name": live.name if live else "Moved session",
+                    "intent": _intent_name(live.intent) if live else "",
+                    "duration": live.duration if live else "",
                     "own_session": reason is not None,
                     "reason": reason,
                 }
@@ -91,12 +96,13 @@ def _fallback_lists(athlete_id: int, plan_data: dict, figures: dict) -> tuple[li
         elif kind == "remove":
             sid = c.get("session_id")
             reason = own_reasons.get(sid)
+            live = calendar.session(athlete_id, sid, today) if isinstance(sid, int) else None
             removed.append(
                 {
-                    "day": "",
-                    "name": f"Session #{sid}",
-                    "intent": "",
-                    "duration": "",
+                    "day": _day_text(date.fromisoformat(live.local_date)) if live else "",
+                    "name": live.name if live else "Removed session",
+                    "intent": _intent_name(live.intent) if live else "",
+                    "duration": live.duration if live else "",
                     "own_session": reason is not None,
                     "reason": reason,
                 }
@@ -120,7 +126,7 @@ def build_view(athlete_id: int, action: dict, today: date) -> dict:
     )
 
     if prev.problems:
-        added, moved, removed = _fallback_lists(athlete_id, plan_data, figures)
+        added, moved, removed = _fallback_lists(athlete_id, plan_data, figures, today)
     else:
         added = [
             {
