@@ -57,6 +57,7 @@ Each item below runs in its own fresh chat window. When a window finishes its it
 - [x] **3. Progress & One-stop Activity mockups:** Done (`docs/drafts/progress-page.md` `5a72214`, `docs/drafts/one-stop-activity-page.md` `a91e3bd`, report in `docs/reports/progress-and-activity-mockups.md`); clickable HTML mockups visually reviewed by JP at laptop & phone widths (`http://localhost:8752/`).
 - [x] **4a. Build Milestone 2 part 1 — `calendar` module & Workout Builder (`gemini/m2-planned-sessions`):** Done on `gemini/m2-planned-sessions` (`11cc3f5`, `28a2329`; `341 passed`, `lint-imports` 6/6 kept, laptop & phone click-through verified). Ready for 4b.
 - [x] **4b. Build Milestone 2 part 2 — Calendar planned-session UI (`gemini/m2-planned-sessions`):** Done on `gemini/m2-planned-sessions` (`facbf08`; `344 passed`, `lint-imports` 6/6 kept, laptop & phone click-through verified); local preview running at `http://127.0.0.1:8743/`, report in `docs/reports/m2-planned-sessions.md`. Held for Claude's review.
+- [ ] **5. M2 fixes (`gemini/m2-fixes`):** Unmatch must stick; sync auto-match looks only at new rides; optional Weight (kg) on `/setup`. Task file: `docs/gemini/task-m2-fixes.md`. Agreed by JP 16 Dec; build starts when JP pastes the line in the task file into a fresh Antigravity window.
 
 ## 6. Gotchas
 - Only `api.py` is importable; tables are `<module>_<name>`, STRICT, with `athlete_id`; migrations live in the
