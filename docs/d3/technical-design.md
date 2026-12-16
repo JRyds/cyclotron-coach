@@ -529,7 +529,9 @@ flags and suggestions, and the week's coach notes as date, headline and section 
    coaching judgement is the product and the cost gap is small for two people. Prices (Anthropic, Dec 2026): Opus
    5.5 $4 in and $20 out per million tokens, Sonnet 5.5 $2 and $10. **Estimate, not measured:** about 12,000 tokens
    in and 3,000 out per call, three calls a ride, 32 rides a month for two athletes is roughly $10 a month on Opus
-   and $5 on Sonnet before caching. 2.0 logs real use.
+   and $5 on Sonnet before caching. 2.0 logs real use. Plan call (M3): `coach_calls` records `input_tokens=10`,
+   `cache_write_tokens=100`, `cache_read_tokens=0`, `output_tokens=5` (fake-client estimate, real figures come from
+   `coach_calls` on JP's server).
 2. **Screen-only v1 figures** (annex C.18): **decided by JP, 10 Dec: left out.** The coach doesn't need them and
    Garmin Connect shows them. Their rows in `traceability.md` say "not built".
 
