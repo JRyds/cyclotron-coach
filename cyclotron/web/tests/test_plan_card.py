@@ -6,9 +6,38 @@ from datetime import date, datetime, timedelta
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.coach import _plan, _plan_checks, _schema, _store, api as coach
+from cyclotron.coach import api as coach
+from cyclotron.platform import api as platform
 from cyclotron.web.tests.conftest import post
 from tools import seed_plan_card
+
+
+def _action_status(action_id: int) -> str:
+    with platform.connect() as conn:
+        row = conn.execute("SELECT status FROM coach_actions WHERE id = ?", (action_id,)).fetchone()
+    assert row is not None
+    return row["status"]
+
+
+def _insert_action(athlete_id: int, thread_id: int, kind: str, proposal: dict, text: str = "Card.") -> int:
+    with platform.connect() as conn:
+        mid = conn.execute(
+            "INSERT INTO coach_messages (thread_id, athlete_id, role, kind, text, created_utc) "
+            "VALUES (?, ?, 'coach', 'chat', ?, ?)",
+            (thread_id, athlete_id, text, platform.utc_now()),
+        ).lastrowid
+        return conn.execute(
+            "INSERT INTO coach_actions (athlete_id, message_id, kind, proposal_json) VALUES (?, ?, ?, ?)",
+            (athlete_id, mid, kind, json.dumps(proposal)),
+        ).lastrowid
+
+
+def _new_thread(athlete_id: int, kind: str = "general") -> int:
+    with platform.connect() as conn:
+        return conn.execute(
+            "INSERT INTO coach_threads (athlete_id, kind, created_utc) VALUES (?, ?, ?)",
+            (athlete_id, kind, platform.utc_now()),
+        ).lastrowid
 
 
 def _today(athlete_id: int = 1) -> date:
@@ -82,7 +111,7 @@ def test_calendar_band_and_accept_from_calendar_adds_sessions_and_flashes(signed
     assert len(sessions) == 4  # 3 added + 1 moved (1 removed)
     changes = [c for c in calendar.changes(1) if c["via"] == "coach_card" and c["coach_action_id"] == action_id]
     assert len(changes) == 5
-    assert {a["id"]: a["status"] for a in _store.actions(1)}[action_id] == "accepted"
+    assert _action_status(action_id) == "accepted"
 
     # Second Accept of the same card applies nothing twice
     signed_in.post(
@@ -110,7 +139,7 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
     assert "Declined." in resp.text
     assert "The coach proposed a plan" not in resp.text
     assert len(calendar.sessions(1, today, win_end, today)) == before
-    assert {a["id"]: a["status"] for a in _store.actions(1)}[a1] == "declined"
+    assert _action_status(a1) == "declined"
 
     # Stale: change calendar after card is stored -> Calendar band shows stale notice & no buttons; POST flashes stale
     thread_id, a2 = seed_plan_card.seed(1)
@@ -127,14 +156,22 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
         follow_redirects=True,
     )
     assert "Your calendar changed since the coach wrote this. Ask the coach again." in resp_stale.text
-    assert {a["id"]: a["status"] for a in _store.actions(1)}[a2] == "superseded"
+    assert _action_status(a2) == "superseded"
 
     # Unapplicable (preview problems, not stale): e.g. plan window in the past -> no Accept button
     past = today - timedelta(days=5)
     past_monday = past - timedelta(days=past.weekday())
-    bad_plan = _plan.CoachPlan.model_validate(
-        {
-            "window": {"from": past.isoformat(), "to": (past + timedelta(days=2)).isoformat()},
+    bad_proposal = {
+        "summary": "Old plan",
+        "reason": "Expired.",
+        "content": {
+            "plan": {
+                "window_from": past.isoformat(),
+                "window_to": (past + timedelta(days=2)).isoformat(),
+                "workouts": {"A": _easy_workout("Old Spin")},
+                "changes": [{"kind": "add", "date": past.isoformat(), "workout": "A"}],
+                "own_sessions": [],
+            },
             "weeks": [
                 {
                     "start": past_monday.isoformat(),
@@ -143,12 +180,10 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
                     "figures": [],
                 }
             ],
-            "workouts": {"A": _easy_workout("Old Spin")},
-            "changes": [{"kind": "add", "date": past.isoformat(), "workout": "A"}],
-        }
-    )
-    mid = _store.add_message(1, thread_id, "coach", "chat", "Old plan")
-    _plan_checks.store_plan_card(1, mid, "Old plan", "Expired.", bad_plan)
+        },
+        "base_change_id": calendar.latest_change_id(1),
+    }
+    _insert_action(1, thread_id, "plan", bad_proposal, "Old plan")
     chat_bad = signed_in.get(f"/coach?thread={thread_id}")
     assert "This plan can no longer be applied:" in chat_bad.text
     assert ">Accept<" not in chat_bad.text
@@ -156,8 +191,7 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
 
 def test_dated_and_undated_test_cards_via_web(signed_in):
     today = _today(1)
-    tid = _store.new_thread(1, "general")
-    mid = _store.add_message(1, tid, "coach", "chat", "Time for a test.")
+    tid = _new_thread(1, "general")
     test_workout = {
         "name": "20-Min FTP Test",
         "intent": "test_20min",
@@ -171,23 +205,26 @@ def test_dated_and_undated_test_cards_via_web(signed_in):
             }
         ],
     }
-    dated_action = _schema.Action(
-        kind="test",
-        summary="20-min FTP test",
-        reason="Signs point to higher FTP.",
-        content=json.dumps(
-            {"test": "20min", "how": "Warm up, then 20 min.", "date": today.isoformat(), "workout": test_workout}
-        ),
-    )
-    a_dated = _store.add_action(1, mid, "test", dated_action.model_dump())
+    dated_proposal = {
+        "kind": "test",
+        "summary": "20-min FTP test",
+        "reason": "Signs point to higher FTP.",
+        "content": {
+            "test": "20min",
+            "how": "Warm up, then 20 min.",
+            "date": today.isoformat(),
+            "workout": test_workout,
+        },
+    }
+    a_dated = _insert_action(1, tid, "test", dated_proposal, "Time for a test.")
 
-    undated_action = _schema.Action(
-        kind="test",
-        summary="Manual ramp test",
-        reason="Copy by hand.",
-        content=json.dumps({"test": "ramp", "how": "Increase power every minute."}),
-    )
-    a_undated = _store.add_action(1, mid, "test", undated_action.model_dump())
+    undated_proposal = {
+        "kind": "test",
+        "summary": "Manual ramp test",
+        "reason": "Copy by hand.",
+        "content": {"test": "ramp", "how": "Increase power every minute."},
+    }
+    a_undated = _insert_action(1, tid, "test", undated_proposal, "Manual test.")
 
     chat = signed_in.get(f"/coach?thread={tid}")
     csrf = _csrf(chat.text)
@@ -235,5 +272,5 @@ def test_other_athlete_cannot_see_or_accept_plan_card(signed_in):
         data={"csrf_token": _csrf(cal2.text), "accept": "1", "back": "/calendar"},
         follow_redirects=True,
     )
-    assert {a["id"]: a["status"] for a in _store.actions(1)}[a1] == "open"
+    assert _action_status(a1) == "open"
     assert coach.open_plan(2) is None
