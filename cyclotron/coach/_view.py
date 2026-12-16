@@ -63,11 +63,13 @@ def thread_id(athlete_id: int, kind: str) -> int | None:
 
 
 def chats(athlete_id: int) -> list[dict]:
-    """Coach chat conversations, newest first, each with its opening words."""
+    """Coach chat conversations, newest first, each with its opening words and display title."""
     out = []
     for row in _store.threads(athlete_id, ("general", "plan")):
         msgs = _store.messages(athlete_id, row["id"])
-        out.append({**row, "first": msgs[0]["text"] if msgs else "", "count": len(msgs)})
+        first = msgs[0]["text"] if msgs else ""
+        title = (f"Plan ahead: {first}" if first else "Plan ahead") if row["kind"] == "plan" else first
+        out.append({**row, "first": first, "title": title, "count": len(msgs)})
     return out
 
 
