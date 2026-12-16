@@ -47,6 +47,7 @@ Tested live against `http://127.0.0.1:8743/` (`jp-preview` / `previewpass123`) a
 1. **Auto-match `noted` set in `sync`:** `cyclotron/sync/_work.py` calls `calendar.match(athlete_id)` without `noted`, because `sync` and `coach` are sibling layers in `.importlinter` (a newly synced ride has no coach note yet, so automatic match on import cannot invalidate a note; manual match in `web` passes `noted=coach.noted_activities(athlete_id)`).
 2. **Chooser overlay at `1280px`:** On laptop `1280x800`, v1's fixed-right `.chooser` (`320px`) overlaps the rightmost column (`Sunday` / `Weekly Totals`) while open — matching v1's `style.css` (`position: fixed; right: 0;`). Worth noting if JP wants the grid to narrow instead of being overlapped.
 3. **`.fit` workout download & Intervals.icu push:** Kept out of Milestone 2 as agreed (Milestone 4).
+4. **Onboarding bug/gap flagged by JP (16 Dec) — initial weight missing from `/setup`:** `cyclotron/web/templates/setup.html:9` currently states `"Weight comes from your Garmin weigh-ins, so it isn't asked here"` and `cyclotron/web/_setup.py` does not collect weight. Athletes without a Garmin smart scale (or without a weigh-in in the last 90 days) start with no weight, leaving W/kg and kJ/kg blank. For the next build: add an **optional** `Weight (kg)` field on `/setup` saved via `athletes.add_value(..., "weight", kg, "onboarding", today)`, while letting Garmin weigh-ins supersede it automatically when present.
 
 ## 6. Local laptop preview
 
