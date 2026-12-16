@@ -21,9 +21,12 @@ Built by Gemini on branch `gemini/m3-slice5` from `origin/claude/project-thread-
   - Added `save_action` in `_flow.py` (shared by `_flow.py` and `_chat.py`) so `plan` actions go through `store_plan_card`. At `reviews only` and `questions` levels, the activity package is byte-identical to before this slice and uses the 3,000-token reply allowance.
 - **C. Coach text (`house.md` / `methods.md`):**
   - Nothing was needed (0 words added). Slice 2 and slice 3 already cover the `plan` content shape, `plan.window`/`plan.rides` basis rules, `own_sessions`, card status visibility, Q2–Q4 planning rules, and D2 parity.
-- **D. Cost and checks (`docs/d3/technical-design.md`, 546 lines; commit `454cdbb`):**
+- **D. Cost and checks (`docs/d3/technical-design.md`, 546 lines; commits `454cdbb`, `18aec02`):**
   - Kept the slice 3 cut-off message (`"The coach ran out of room. Ask for one week."`) and existing `coach_calls` recording for `plan` calls.
-  - Added the fake-client token line to D3 section 12 (`input_tokens=10`, `cache_write_tokens=100`, `cache_read_tokens=0`, `output_tokens=5`, labelled `"fake-client estimate, real figures come from coach_calls on JP's server"`).
+  - Added the D3 section 12 note stating plainly that `input_tokens=10`, `cache_write_tokens=100`, `cache_read_tokens=0`, `output_tokens=5` are fake-client placeholder numbers (not a real estimate) and that real figures come from `coach_calls` on JP's server.
+- **Review fix — next-day ride-note plan cards (`cyclotron/coach/_flow.py`, 216 lines; `cyclotron/coach/_checks.py`, 192 lines; commit `defffc4`):**
+  - `_flow._context` now builds `package["plan"]` with `_package.today(athlete_id)` (real today) while keeping the ride's date for everything else in the note.
+  - `_checks.action` (`plan` branch) now runs `check_plan` against `date.fromisoformat(package["plan"]["window"]["from"])` (real today) so a ride coached on a later day produces a valid, acceptable plan card.
 - **E. Slice 4 review fixes (commits `9f1a10c`, `dbbed65`):**
   - **E1 (`cyclotron/web/_plan_card.py`, 206 lines):** in `build_view` (called by `enrich_card`), set `show_decline = True` in the `if is_stale:` branch so a stale open plan card keeps its notice, hides Accept, and offers Decline; posting Decline closes the card as `declined` without touching the Calendar.
   - **E2 (`cyclotron/coach/_chat.py`, 135 lines):** in `_apply` (`kind == "test"` with `date` and `workout`), catch `calendar.Stale`, mark the card `superseded`, log it, and raise `CoachError` with the plain stale message.
@@ -40,7 +43,7 @@ Built by Gemini on branch `gemini/m3-slice5` from `origin/claude/project-thread-
   4. Post-ride note at `suggestions` level carries a plan card with `package["plan"]["rides"]` and 6,000 tokens; `questions` and `reviews only` send a byte-identical `activity_package` without `"plan"` and 3,000 tokens.
   5. `plan_part` and 6,000-token allowance only at `suggestions` level and in `plan` threads.
   6. E2 unit test: dated `test` card whose `calendar.accept` raises `calendar.Stale` raises `CoachError` with the plain stale message, supersedes the card, and schedules nothing.
-- `tests/test_plan_slice5_e2e.py` (134 lines): end-to-end fake client → `/coach` POST → plan card → `/cards/<id>` Accept → session appears on `/calendar`. (Placed in `tests/` so `cyclotron/web/tests/` stays strictly on public `api.py` imports for `lint-imports`.)
+- `tests/test_plan_slice5_e2e.py` (196 lines): end-to-end fake client → `/coach` POST → plan card → `/cards/<id>` Accept → session appears on `/calendar`, plus next-day ride-note plan card test (Monday 5 Jan ride coached on Tuesday 6 Jan: sent window starts `2026-01-06`, card view shows Accept with no notice, and Accept puts the session on the Calendar). (Placed in `tests/` so `cyclotron/web/tests/` stays strictly on public `api.py` imports for `lint-imports`.)
 - `cyclotron/web/tests/test_plan_slice5_web.py` (125 lines): E1 stale plan card shows stale notice, no Accept, and Decline button; Decline closes card as `declined`, removes Calendar band, and leaves Calendar unchanged; fresh card shows both buttons; E2 dated test card `calendar.Stale` via `/cards/<id>` shows plain stale flash message (no error page), supersedes card, and schedules nothing.
 - Updated existing tests for slice 5 behaviour: `test_plan_slice2.py` (asserts `PLAN_ON is True` and monkeypatches `False` to test the guard), `test_plan_slice3.py` (`"check"` in `plan_capable`), and `test_plan_card.py` (E1 stale card shows `>Decline<`).
 
@@ -53,15 +56,19 @@ Built by Gemini on branch `gemini/m3-slice5` from `origin/claude/project-thread-
 6. `f7c963c` — `Add fake-client and web tests for M3 slice 5 and E1/E2 fixes`
 7. `c7a1262` — `Bump version to 2.3.0 for Milestone 3 slice 5`
 8. `ddf638d` — `Apply ruff formatting and import order to slice 5 tests`
-9. *(this commit)* — `Add m3-slice5 report and update HANDOFF and TRACKER`
+9. `35f7d12` — `Add m3-slice5 report and update HANDOFF and TRACKER`
+10. `defffc4` — `Build and check ride-note plan cards against real today, not the ride date`
+11. `18aec02` — `Clarify D3 section 12 plan token numbers are fake-client placeholders`
+12. `5fbf1ee` — `Test ride-note plan card coached on the next day uses real today`
+13. *(this commit)* — `Update m3-slice5 report and TRACKER with review fix outputs`
 
 ## 6. Checks run (real output)
 All run from the repo root:
-- `ruff format .`: `320 files left unchanged`
+- `ruff format .`: `321 files left unchanged`
 - `ruff check .`: `All checks passed!`
 - `lint-imports`: `Analyzed 270 files, 1037 dependencies. Contracts: 6 kept, 0 broken.`
-- `pytest -q`: `418 passed, 1 warning in 119.07s (0:01:59)`
-- **Files above 280 lines (touched/added):** none among code or test files (largest is `cyclotron/web/tests/test_plan_card.py` at 255 lines, `test_plan_slice3.py` 250, `test_plan_slice5.py` 232, `_flow.py` 216, `_plan_card.py` 206, `_checks.py` 191, `_client.py` 175, `_chat.py` 135, `test_plan_slice5_e2e.py` 134, `test_plan_slice5_web.py` 125). Pre-existing `docs/d3/technical-design.md` is 546 lines.
+- `pytest -q`: `419 passed, 1 warning in 118.13s (0:01:58)`
+- **Files above 280 lines (touched/added):** none among code or test files (largest is `cyclotron/web/tests/test_plan_card.py` at 255 lines, `test_plan_slice3.py` 250, `test_plan_slice5.py` 233, `_flow.py` 216, `_plan_card.py` 206, `test_plan_slice5_e2e.py` 196, `_checks.py` 192, `_client.py` 175, `_chat.py` 135, `test_plan_slice5_web.py` 125). Pre-existing `docs/d3/technical-design.md` is 546 lines.
 - **Browser click-through (laptop 1280×800 and phone 390×844, seeded via `tools/seed_plan_card.py`, zero console errors, zero horizontal overflow):**
   - `/coach?thread=1` at 1280×800 and 390×844: plan card (`"Two-week aerobic and VO2 build"`) rendered inside the coach reply with Added (3 interactive step charts), Moved or changed (`your own session` + reason), Removed, and Accept/Decline buttons; 0 overflowing elements.
   - `/calendar` at 1280×800 and 390×844: `"The coach proposed a plan"` band rendered above the month grid; clicking Accept flashed `"Plan accepted: 3 sessions added."`, removed the band, and placed the 3 added + 1 moved sessions on the month grid (removed session cleared).

@@ -37,7 +37,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m3-slice2.md | Gemini's M3 slice 2 build report (migration `0002_plan.sql`, `_store` supersede & message actions, conversation `card` status, `house.md` + `methods.md`/D2 Q2–Q4 + wording tidy, `EFFORTS["plan"]="high"`, `ACTION_KINDS` + `PLAN_ON = False`, v2.2.3) | built, merged into rtr81y as PR #28 (a31abb0) |
 | m3-slice3.md | Gemini's M3 slice 3 build report (`_plan.py`, `_plan_checks.py` + `store_plan_card`, `_plan_part.py` + `house.md` plan shape & basis rule, 6000-token plan reply allowance & `max_tokens` cut-off message, v2.2.4) | built, merged into rtr81y as PR #29 (4d02eec) |
 | m3-slice4.md | Gemini's M3 slice 4 build report (hard-ride count fix, atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`, v2.2.5) | built, merged into rtr81y as PR #31 (8d727b4) |
-| m3-slice5.md | Gemini's M3 slice 5 build report (`PLAN_ON = True`, plan cards in Coach chat and ride notes at `suggestions`, `plan` call kind, D3 §12 fake-client tokens, E1 stale-card Decline, E2 dated test `Stale`, v2.3.0) | built on gemini/m3-slice5, draft PR into rtr81y waiting for Claude's review |
+| m3-slice5.md | Gemini's M3 slice 5 build report (`PLAN_ON = True`, plan cards in Coach chat and ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 fake-client placeholder note, E1 stale-card Decline, E2 dated test `Stale`, v2.3.0) | built on gemini/m3-slice5, draft PR #33 into rtr81y waiting for Claude's review |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -52,7 +52,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 9. M3 slice 2 (v2.2.3) | built by Gemini on gemini/m3-slice2 (v2.2.3) and merged into rtr81y as PR #28 (a31abb0) |
 | 10. M3 slice 3 (v2.2.4) | built by Gemini on gemini/m3-slice3 (v2.2.4) and merged into rtr81y as PR #29 (4d02eec) |
 | 11. M3 slice 4 (v2.2.5) | built by Gemini on gemini/m3-slice4 (v2.2.5) and merged into rtr81y as PR #31 (8d727b4) |
-| 12. M3 slice 5 (v2.3.0) | built by Gemini on gemini/m3-slice5 (v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, D3 §12 token line, E1 stale-card Decline, E2 dated test `Stale`; draft PR into rtr81y waiting for Claude's review |
+| 12. M3 slice 5 (v2.3.0) | built by Gemini on gemini/m3-slice5 (v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 placeholder note, E1 stale-card Decline, E2 dated test `Stale`; draft PR #33 into rtr81y waiting for Claude's review |
 | 13. M3 slice 6 (v2.3.1) | job file written 16 Dec (docs/gemini/task-m3-slice6.md); not built; needs slice 5 merged first |
 
 ## Later items (not built)
@@ -66,7 +66,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
-| gemini/m3-slice5 | M3 slice 5 build (Gemini, v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, D3 §12 token line, E1 stale-card Decline, E2 dated test `Stale`; draft PR into rtr81y waiting for Claude's review |
+| gemini/m3-slice5 | M3 slice 5 build (Gemini, v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 placeholder note, E1 stale-card Decline, E2 dated test `Stale`; draft PR #33 into rtr81y waiting for Claude's review |
 | gemini/m3-slice4 | M3 slice 4 build (Gemini, v2.2.5): E1 hard-ride count, E2 atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`; merged into rtr81y as PR #31 |
 | gemini/m3-slice3 | M3 slice 3 build (Gemini, v2.2.4): `_plan.py`, `_plan_checks.py` + `store_plan_card`, `_plan_part.py` + `house.md` plan shape & basis rule, 6000-token plan reply allowance & `max_tokens` cut-off; merged into rtr81y as PR #29 |
 | gemini/m3-slice2 | M3 slice 2 build (Gemini, v2.2.3): migration `0002_plan.sql`, `_store` supersede & message actions, conversation `card` status, `house.md` + `methods.md`/D2 Q2–Q4 + wording tidy, `EFFORTS["plan"]="high"`, `ACTION_KINDS` + `PLAN_ON = False`; merged into rtr81y as PR #28 |
