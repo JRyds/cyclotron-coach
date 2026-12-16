@@ -43,12 +43,12 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 6. Progress page | built by Gemini on gemini/progress-page (v2.2.0): 15 kJ/kg step + PROCESSING_VERSION 7, goal histories + target_value, calendar.consistency(), Recent wins (stripped from coach), /progress page + menu + /settings/rider redirect; draft PR into rtr81y waiting for Claude's review |
 | 7. Coach wording (v2.2.1) | built by Gemini on gemini/coach-wording (v2.2.1): 7 approved pieces in methods.md & D2 (Option A, +546 words / ~764 net tokens), SSR §11 & §18 sources, 6 tests in test_methods_text.py; reviewed 16 Dec (sound), merged into rtr81y as PR #23 on JP's "merge" |
 
-## Agreed, not built (later)
+## Later items (not built)
 
 | Item | State | Note |
 |---|---|---|
-| Coach wording tidy | agreed by JP 16 Dec; bundle with the next coach text change | In `cyclotron/coach/methods.md` and `docs/d2/coaching-methods.md`: "next to hard rides" becomes "next to rides with Above threshold work"; "reviews of heavy lifting" becomes "a review of heavy lifting" (only one review was read in full). Update the "next to hard rides" exception in `cyclotron/coach/tests/test_methods_text.py` |
-| This week's rides with intensity band in the coach package | agreed by JP 16 Dec; for milestone 3 planning | The coach is not sent this week's rides with their intensity band, so it cannot count sessions with Above threshold work ("when the week already holds two", methods.md 67 and 130) |
+| Coach wording tidy | proposed in Claude's review 16 Dec; bundle with the next coach text change | In `cyclotron/coach/methods.md` and `docs/d2/coaching-methods.md`: "next to hard rides" becomes "next to rides with Above threshold work"; "reviews of heavy lifting" becomes "a review of heavy lifting" (only one review was read in full). Update the "next to hard rides" exception in `cyclotron/coach/tests/test_methods_text.py` |
+| This week's rides with intensity band in the coach package | proposed in Claude's review 16 Dec; for milestone 3 planning | The coach is not sent this week's rides with their intensity band, so it cannot count sessions with Above threshold work ("when the week already holds two", methods.md 67 and 130) |
 
 ## Branches
 
