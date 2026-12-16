@@ -1,43 +1,23 @@
 """Web end-to-end tests for M3 slice 4: plan card in Coach chat & Calendar band, Accept/Decline, stale, test cards."""
 
-import json
 import re
 from datetime import date, datetime, timedelta
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import api as coach
-from cyclotron.platform import api as platform
 from cyclotron.web.tests.conftest import post
 from tools import seed_plan_card
 
 
-def _action_status(action_id: int) -> str:
-    with platform.connect() as conn:
-        row = conn.execute("SELECT status FROM coach_actions WHERE id = ?", (action_id,)).fetchone()
-    assert row is not None
-    return row["status"]
-
-
-def _insert_action(athlete_id: int, thread_id: int, kind: str, proposal: dict, text: str = "Card.") -> int:
-    with platform.connect() as conn:
-        mid = conn.execute(
-            "INSERT INTO coach_messages (thread_id, athlete_id, role, kind, text, created_utc) "
-            "VALUES (?, ?, 'coach', 'chat', ?, ?)",
-            (thread_id, athlete_id, text, platform.utc_now()),
-        ).lastrowid
-        return conn.execute(
-            "INSERT INTO coach_actions (athlete_id, message_id, kind, proposal_json) VALUES (?, ?, ?, ?)",
-            (athlete_id, mid, kind, json.dumps(proposal)),
-        ).lastrowid
-
-
-def _new_thread(athlete_id: int, kind: str = "general") -> int:
-    with platform.connect() as conn:
-        return conn.execute(
-            "INSERT INTO coach_threads (athlete_id, kind, created_utc) VALUES (?, ?, ?)",
-            (athlete_id, kind, platform.utc_now()),
-        ).lastrowid
+def _action_status(athlete_id: int, thread_id: int, action_id: int) -> str:
+    t = coach.thread(athlete_id, thread_id=thread_id)
+    assert t is not None
+    for m in t["messages"]:
+        for a in m.get("actions") or []:
+            if a["id"] == action_id:
+                return a["status"]
+    raise AssertionError(f"Action {action_id} not found in thread {thread_id}")
 
 
 def _today(athlete_id: int = 1) -> date:
@@ -111,7 +91,7 @@ def test_calendar_band_and_accept_from_calendar_adds_sessions_and_flashes(signed
     assert len(sessions) == 4  # 3 added + 1 moved (1 removed)
     changes = [c for c in calendar.changes(1) if c["via"] == "coach_card" and c["coach_action_id"] == action_id]
     assert len(changes) == 5
-    assert _action_status(action_id) == "accepted"
+    assert _action_status(1, thread_id, action_id) == "accepted"
 
     # Second Accept of the same card applies nothing twice
     signed_in.post(
@@ -124,7 +104,7 @@ def test_calendar_band_and_accept_from_calendar_adds_sessions_and_flashes(signed
 
 def test_decline_stale_and_unapplicable_plan_cards(signed_in):
     # Decline leaves calendar untouched and closes card
-    _, a1 = seed_plan_card.seed(1)
+    t1, a1 = seed_plan_card.seed(1)
     today = _today(1)
     _, win_end = calendar.window(today)
     before = len(calendar.sessions(1, today, win_end, today))
@@ -139,7 +119,7 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
     assert "Declined." in resp.text
     assert "The coach proposed a plan" not in resp.text
     assert len(calendar.sessions(1, today, win_end, today)) == before
-    assert _action_status(a1) == "declined"
+    assert _action_status(1, t1, a1) == "declined"
 
     # Stale: change calendar after card is stored -> Calendar band shows stale notice & no buttons; POST flashes stale
     thread_id, a2 = seed_plan_card.seed(1)
@@ -156,7 +136,7 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
         follow_redirects=True,
     )
     assert "Your calendar changed since the coach wrote this. Ask the coach again." in resp_stale.text
-    assert _action_status(a2) == "superseded"
+    assert _action_status(1, thread_id, a2) == "superseded"
 
     # Unapplicable (preview problems, not stale): e.g. plan window in the past -> no Accept button
     past = today - timedelta(days=5)
@@ -183,7 +163,7 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
         },
         "base_change_id": calendar.latest_change_id(1),
     }
-    _insert_action(1, thread_id, "plan", bad_proposal, "Old plan")
+    seed_plan_card.seed_action(1, "plan", bad_proposal, "Old plan", thread_id=thread_id)
     chat_bad = signed_in.get(f"/coach?thread={thread_id}")
     assert "This plan can no longer be applied:" in chat_bad.text
     assert ">Accept<" not in chat_bad.text
@@ -191,7 +171,6 @@ def test_decline_stale_and_unapplicable_plan_cards(signed_in):
 
 def test_dated_and_undated_test_cards_via_web(signed_in):
     today = _today(1)
-    tid = _new_thread(1, "general")
     test_workout = {
         "name": "20-Min FTP Test",
         "intent": "test_20min",
@@ -216,7 +195,7 @@ def test_dated_and_undated_test_cards_via_web(signed_in):
             "workout": test_workout,
         },
     }
-    a_dated = _insert_action(1, tid, "test", dated_proposal, "Time for a test.")
+    tid, a_dated = seed_plan_card.seed_action(1, "test", dated_proposal, "Time for a test.")
 
     undated_proposal = {
         "kind": "test",
@@ -224,7 +203,7 @@ def test_dated_and_undated_test_cards_via_web(signed_in):
         "reason": "Copy by hand.",
         "content": {"test": "ramp", "how": "Increase power every minute."},
     }
-    a_undated = _insert_action(1, tid, "test", undated_proposal, "Manual test.")
+    _, a_undated = seed_plan_card.seed_action(1, "test", undated_proposal, "Manual test.", thread_id=tid)
 
     chat = signed_in.get(f"/coach?thread={tid}")
     csrf = _csrf(chat.text)
@@ -237,7 +216,7 @@ def test_dated_and_undated_test_cards_via_web(signed_in):
 
 
 def test_other_athlete_cannot_see_or_accept_plan_card(signed_in):
-    _, a1 = seed_plan_card.seed(1)
+    t1, a1 = seed_plan_card.seed(1)
     # Log out athlete 1 and sign up athlete 2
     post(signed_in, "/logout", {}, "/calendar")
     post(
@@ -272,5 +251,5 @@ def test_other_athlete_cannot_see_or_accept_plan_card(signed_in):
         data={"csrf_token": _csrf(cal2.text), "accept": "1", "back": "/calendar"},
         follow_redirects=True,
     )
-    assert _action_status(a1) == "open"
+    assert _action_status(1, t1, a1) == "open"
     assert coach.open_plan(2) is None

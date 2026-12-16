@@ -224,6 +224,16 @@ def seed(athlete_id: int = 1) -> tuple[int, int]:
     return thread_id, action_id
 
 
+def seed_action(
+    athlete_id: int, kind: str, proposal: dict, text: str = "Card.", thread_id: int | None = None
+) -> tuple[int, int]:
+    """Seed one coach message + action card for manual/test inspection (no API call)."""
+    tid = thread_id if thread_id is not None else _store.new_thread(athlete_id, "general")
+    mid = _store.add_message(athlete_id, tid, "coach", "chat", text)
+    aid = _store.add_action(athlete_id, mid, kind, proposal)
+    return tid, aid
+
+
 def main() -> None:
     data_dir = _guard_data_dir()
     print(f"Touching test data folder: {data_dir}")
