@@ -10,7 +10,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | one-stop-activity-page.md | built; Activity page merged (PR #3); the 7 extras are built on claude/project-thread-754ybx in a draft PR, with four follow-ups (Bodyweight, % max, Calendar link after save, remembered units); JP approved merging it 15 Dec | Called the Activity page. Review 15 Dec: sound. JP said yes 15 Dec to the 7 extras (W/kg, zone colours, Sets, L/R, Calendar link, kJ/kg + Z2 temperature, climb power/HR); job file docs/gemini/task-activity-page-extras.md |
 | progress-page.md | built on gemini/progress-page (v2.2.0, draft PR into rtr81y) | Rewritten 16 Dec with the review fixes and JP's answers (reviews/progress-page-review-16-dec.md). Older personal bests: no table or form, All time labelled "since your first stored day". JP said yes to build 16 Dec; job file docs/gemini/task-progress-page.md |
 | m2-planned-sessions.md | built on gemini/m2-planned-sessions (7a26b82); reviewed 16 Dec (sound; Unmatch does not stick, fix in the next build); PR into rtr81y, JP said yes to merge once CI is green | Opus review 16 Dec (docs/reviews/m2-planned-sessions-review-16-dec.md); fixes and JP's four decisions are written into the draft (sections 8 to 14); D3 and traceability.md brought into line. Build starts only on JP's separate yes |
-| m3-coach-month.md | waiting | Review 15 Dec: fix (coach package scope, unchecked outside numbers); build after M2 is live |
+| m3-coach-month.md | rewritten 16 Dec (docs only, PR into rtr81y), waiting for JP's yes to Q1-Q4 and to build | One or two weeks at a time, each tied to a ride and figure; plan card with one Accept step and a stale-card check; coach told accept/decline; six build slices for Gemini (section 9). Review: docs/reviews/m3-coach-month-review-16-dec.md |
 
 ## Reports (docs/reports/)
 
@@ -30,6 +30,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | activity-page.md | Claude's build report for the Activity page | built, merged in PR #3 (:preview) |
 | m2-fixes.md | Gemini's M2 fixes report (Unmatch sticks, sync new rides only, optional Weight on /setup, v2.1.1) | built, in draft PR into rtr81y |
 | progress-page.md | Gemini's Progress page build report (15 kJ/kg step, goal histories + target_value, calendar.consistency, Recent wins stripped from coach, /progress page, v2.2.0) | built, in draft PR into rtr81y |
+| ../reviews/m3-coach-month-review-16-dec.md | Opus review of the first M3 draft: 3 high, 5 medium findings | done; all applied in the rewritten draft |
 | ../reviews/coaching-wording-16-dec.md, ../reviews/coaching-proposals-16-dec.md | Approved coach wording and the reading behind it (copied from the project files) | agreed by JP 16 Dec; built in queue item 7 |
 | coach-wording.md | Gemini's coach wording build report (7 approved pieces in methods.md & D2, SSR §11 & §18 sources, 6 tests, +546 words / ~764 tokens, v2.2.1) | built, merged into rtr81y as PR #23 (79f1cc3); Claude's review: project file reviews/coach-wording-review-16-dec.md |
 
@@ -54,6 +55,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
+| claude/project-thread-yf049h | docs only: M3 draft rewritten (docs/drafts/m3-coach-month.md) + Opus review copied to docs/reviews; PR into rtr81y, waiting for JP's merge |
 | claude/project-thread-33yhrg | docs only: drafts review; its content is now in rtr81y via PR #4, branch done |
 | claude/project-thread-fj5yvg | PR rules check in CI, PR #4, merged into rtr81y |
 | claude/project-thread-qyoqlm | stricter PR rules (required Test steps, both handover files) and content-hashed static URLs; PR into rtr81y, merged (PR #6) |
