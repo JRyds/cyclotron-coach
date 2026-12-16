@@ -27,7 +27,10 @@ def rides(athlete_id: int, until: date | None = None) -> list[dict]:
             s, c = b.get("session") or {}, b.get("cycling") or {}
             out.append({
                 "id": item["id"], "day": date.fromisoformat(item["local_date"]), "sport": b["sport"],
-                "indoor": bool(b.get("indoor")), "duration_s": s.get("total_timer_time_s") or 0,
+                "name": item.get("name") or "Ride", "indoor": bool(b.get("indoor")),
+                "duration_s": s.get("total_timer_time_s") or 0,
+                "distance_m": item.get("distance_m") if item.get("distance_m") is not None else s.get("total_distance_m"),
+                "ascent_m": item.get("ascent_m") if item.get("ascent_m") is not None else s.get("total_ascent_m"),
                 "load": b["hr"].get("trimp"), "intent": given.get("label"), "kind": kind, "session": s,
                 "cycling": c, "best": {p["duration_s"]: p for p in c.get("best_power", [])},
                 "efforts": c.get("efforts", []) + c.get("cp_efforts", []) + c.get("matches", []),

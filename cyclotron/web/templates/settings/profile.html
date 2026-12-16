@@ -52,6 +52,7 @@
     {{ text('goal' ~ n ~ '_text', 'Your goal in your words', 'Clear the words and target to remove this goal.' if v['goal' ~ n ~ '_text'] else '', 2) }}
     {{ pick('goal' ~ n ~ '_measure', 'For a figure goal, which figure', measures.keys() | list, measures) }}
     {{ text('goal' ~ n ~ '_target', 'Target', 'For example 250 W or a sportive name.') }}
+    {% call row('goal' ~ n ~ '_target_value', 'Target number', 'Optional number for a figure goal (in W or kg), used for the chart target line.') %}<input id="goal{{ n }}_target_value" name="goal{{ n }}_target_value" type="text" class="field-short" inputmode="decimal" value="{{ v['goal' ~ n ~ '_target_value'] or '' }}" aria-describedby="goal{{ n }}_target_value-help">{% endcall %}
     {% call row('goal' ~ n ~ '_by', 'By') %}<input id="goal{{ n }}_by" name="goal{{ n }}_by" type="date" class="field-date" value="{{ v['goal' ~ n ~ '_by'] or '' }}">{% endcall %}</fieldset>{% endfor %}
   <p class="settings-help">Save to get a row for another goal.</p>
 

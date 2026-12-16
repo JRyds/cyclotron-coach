@@ -48,6 +48,10 @@ DIFFERENT = {
     ("profile.py", "MIXES"): "the list moved from v1 intensity.py to science (D3 section 1.1); same value",
     ("tools/fit_profile.py", "OUT"): "v1's developer tool that wrote a FIT reference page; no screen or figure uses it",
     ("metrics.py", "BEST_EFFORT_SECONDS"): "v1's 18 durations plus 3, 7 and 12 minutes (annex Part B 3)",
+    (
+        "metrics.py",
+        "DURABILITY_KJ_PER_KG",
+    ): "v1's [10, 20, 30, 40] plus 15 kJ/kg (JP yes 16 Dec 2026; 4-of-20 real-ride evidence)",
     ("onboarding.py", "NUMBER_INPUTS"): "no weight on the form: weight comes from Garmin weigh-ins (JP, 10 Dec)",
     ("fit_store.py", "FIT_READER_VERSION"): "v2's reader is new and counts from 1 (fit READER_VERSION)",
     ("fit_store.py", "_FIT_EPOCH"): "the same value lives in fit/_read.py, which reads the files",

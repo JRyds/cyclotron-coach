@@ -37,9 +37,18 @@ def test_hr_drift_positive_when_heart_rate_rises():
 def test_durability_after_work_per_kg():
     power = [200] * 9000  # 1800 kJ in 2.5 hours: 25.7 kJ/kg at 70 kg
     result = metrics.durability(power, 70.0)
-    assert set(result) == {10, 20}
+    assert set(result) == {10, 15, 20}
     assert result[10] == {300: 200, 1200: 200}
+    assert result[15] == {300: 200, 1200: 200}
     assert metrics.durability(power, None) == {}  # no weight on record: no per-kg figures
+
+
+def test_durability_15_kj_per_kg_step():
+    # 70 kg rider: 15 kJ/kg = 1050 kJ (5250 s at 200 W); total 6600 s = 1320 kJ (18.9 kJ/kg, crosses 15 not 20)
+    power = [200] * 5250 + [230] * 1350
+    result = metrics.durability(power, 70.0)
+    assert set(result) == {10, 15}
+    assert result[15] == {300: 230, 1200: 230}
 
 
 def test_tss_and_if_from_np_timer_time_and_the_days_ftp():

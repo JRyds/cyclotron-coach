@@ -76,9 +76,10 @@ def build(
     places: int = 1,
     extra: list[tuple[str, str, bool, list[tuple[date, float]]]] | None = None,
     main_label: str = "",
+    goal: tuple[str, float] | None = None,
 ) -> dict | None:
     """The chart for points dated from start to end: SVG path and grid, optional overlay lines (trend / usual /
-    multi-series), a dot per point when sparse, and the cursor's points.
+    multi-series), optional horizontal goal target line, a dot per point when sparse, and the cursor's points.
     Steps: a value set by someone holds until the next one, drawn flat then straight up or down."""
     if not points:
         return None
@@ -86,7 +87,8 @@ def build(
     all_pts = points + [p for _, _, _, pts in overlays for p in pts]
     first, last = min(start, min(d for d, _ in all_pts)), max(end, max(d for d, _ in all_pts))
     span = max((last - first).days, 1)
-    low, high = min(v for _, v in all_pts), max(v for _, v in all_pts)
+    vals = [v for _, v in all_pts] + ([goal[1]] if goal is not None else [])
+    low, high = min(vals), max(vals)
     least = max(abs(high) * MIN_SPAN_SHARE, SMALL_MIN_SPAN if places >= 2 else MIN_SPAN)
     if high - low < least:  # one value, or values a hair apart: centre them in a readable axis
         middle = (low + high) / 2
@@ -102,8 +104,23 @@ def build(
 
     main_path = _path(points, x, y, steps, last)
     lines = [{"path": _path(pts, x, y, False, last), "stroke": col, "dashed": dash} for _, col, dash, pts in overlays]
-    key = ([{"label": main_label or "Value", "color": "var(--accent)", "dashed": False}]
-           + [{"label": lbl, "color": col, "dashed": dash} for lbl, col, dash, _ in overlays]) if overlays else []  # fmt: skip
+    goal_line = {"path": f"M0,{y(goal[1])}H{WIDTH}", "label": goal[0]} if goal is not None else None
+    key = (
+        (
+            [{"label": main_label or "Value", "color": "var(--accent)", "dashed": False, "cls": ""}]
+            + [
+                {"label": lbl, "color": col, "dashed": dash, "cls": "k-dash" if dash else ""}
+                for lbl, col, dash, _ in overlays
+            ]
+            + (
+                [{"label": goal[0], "color": "var(--text)", "dashed": True, "cls": "k-goal"}]
+                if goal is not None
+                else []
+            )
+        )
+        if (overlays or goal is not None)
+        else []
+    )
     grid = " ".join(f"M0,{y(t)}H{WIDTH}" for t in ticks)
     long = span > LONG_PERIOD_DAYS
     days = (last - first).days  # 0 when every point is today: one label, never a date past the end
@@ -120,6 +137,7 @@ def build(
         cursor.append(item)
     multi_solid = any(not dash for _, _, dash, _ in overlays)
     show_dots = len(points) <= MAX_DOTS and not (multi_solid and len(points) > 15)
-    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": main_path, "lines": lines, "key": key, "grid": grid,
+    return {"viewbox": f"0 0 {WIDTH} {HEIGHT}", "path": main_path, "lines": lines, "goal": goal_line, "key": key,
+            "grid": grid,
             "dots": [(round(100 * x(d) / WIDTH, 2), round(100 * y(v) / HEIGHT, 2)) for d, v in points] if show_dots else [],
             "ys": [tick_text(t) for t in reversed(ticks)], "xs": xs, "cursor": cursor}  # fmt: skip

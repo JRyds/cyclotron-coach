@@ -31,6 +31,7 @@
     {{ navlink('/', 'Home', path == '/' or path.startswith('/history/')) }}
     {{ navlink('/activities', 'Activities', path.startswith('/activities')) }}
     {{ navlink('/calendar', 'Calendar', path.startswith('/calendar')) }}
+    {{ navlink('/progress', 'Progress', path.startswith('/progress')) }}
     {{ navlink('/coach', 'Coach', path.startswith('/coach')) }}
     {{ navlink('/settings', 'Settings', path.startswith('/settings')) }}
     <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
