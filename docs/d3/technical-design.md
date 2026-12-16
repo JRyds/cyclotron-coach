@@ -58,8 +58,8 @@ cyclotron/
 | `web` | 2.0 | Pages and forms. Displays only; no figures or coaching logic. Only importer of FastAPI | the FastAPI app |
 | `suggestions` | 2.1 | FTP, max HR and test suggestions from `analysis` signals and `trends`; test labels (20-minute and 5-minute tests); accept or decline; Garmin copy reminders | `refresh()`, `open()`, `accept()`, `dismiss()`, `set_test_label()` |
 | `flags` | 2.1 | v1's nine flag rules, levels, weekly limit and repeat rules; finds flags and gives Home the app's own text. `coach` words a flag only when the athlete presses "Ask the coach" (D4), reading it through `flags.api` | `due(athlete)`, `record()`, `answer()` |
-| `calendar` | 2.2 | Goals, phases, weeks, planned sessions, workouts with targets as %, ride-to-session matching and label copy, plan versions | `current()`, `propose()`, `accept()`, `match()` |
-| `dispatch` | 2.3 | python-garminconnect sign-in, v1's job queue to send, move and remove workouts, the Connect workout and schedule ids, reading the Connect calendar. It finds what to send by comparing `calendar`'s session versions with what it last sent, so `calendar` never calls `dispatch`. Only importer of `garminconnect` | `sign_in()`, `sync_plan()`, `run_queue()`, `calendar()` |
+| `calendar` | 2.2 | Planned sessions (each with `source`, athlete or coach), workouts with targets as %, ride-to-session matching and intent copy, Unmatch, calendar notes, a record of each accepted plan change. Goals stay in `athletes` (the coach profile, field `by`); `calendar` only reads them. Phases and weeks are not stored in 2.2 (Milestone 3 decides). Interface: the function groups in `docs/drafts/m2-planned-sessions.md` section 10; D3's first names map as `current()` = `sessions()`, `propose()` not in 2.2, `accept()` added in Milestone 3, `match()` = `match()`, `match_by_hand()`, `unmatch()` | `sessions()`, `schedule()`, `move()`, `save_workout()`, `match()`, `unmatch()`, `changes()` (full list in the draft) |
+| `dispatch` | 2.3 | python-garminconnect sign-in, v1's job queue to send, move and remove workouts, the Connect workout and schedule ids, reading the Connect calendar (dropped under the Intervals.icu route, JP 16 Dec: it cannot read the Garmin calendar). It finds what to send by comparing `calendar`'s session versions and its change record (`calendar_changes`) with what it last sent, so `calendar` never calls `dispatch`. Only importer of `garminconnect` | `sign_in()`, `sync_plan()`, `run_queue()`, `calendar()` |
 
 **Release placement.** 2.0 holds everything a coached ride needs, including the tag check (it holds back coaching),
 breaks, the data profile and workout execution. 2.1 holds what changes FTP or max HR from a ride (suggestions and
@@ -221,7 +221,7 @@ are dated too and frozen into each bundle the first time it is processed (annex 
 | `sync` | `sync_state` (athlete_id, health_done_date, last_open_sync_utc, history_done) · `sync_runs` (athlete_id, kind, started_utc, finished_utc, result, text) |
 | `suggestions` (2.1) | `suggestions_items` (athlete_id, kind, value, activity_id, evidence_json, status open/accepted/dismissed, created_utc, decided_utc) · `suggestions_tests` (activity_id, athlete_id, label, test_date, result_value, lap_json, confirmed_utc) |
 | `flags` (2.1) | `flags_rules` (rule, priority, kind, every_level, weekly_exempt: v1's nine rows) · `flags_items` (athlete_id, rule, direction, measure, found_date, figures_json, status, answer, suggestion_id, created_utc, answered_utc) |
-| `calendar` (2.2) | `calendar_goals`, `calendar_versions`, `calendar_sessions`, `calendar_workouts`, `calendar_workout_steps`, `calendar_matches` (each with athlete_id) |
+| `calendar` (2.2) | `calendar_workouts` · `calendar_workout_versions` · `calendar_workout_steps` · `calendar_workout_targets` · `calendar_sessions` (with `source` athlete/coach) · `calendar_matches` · `calendar_notes` · `calendar_changes` (what changed, who asked, where from); each with athlete_id, columns in `docs/drafts/m2-planned-sessions.md` section 9. Goals are not here: `athletes` owns them (revised 16 Dec; before, this row listed `calendar_goals` and `calendar_versions`) |
 | `dispatch` (2.3) | `dispatch_sessions` (athlete_id, session_encrypted, updated_utc) · `dispatch_jobs` (athlete_id, kind send/move/remove, session_id, session_version, status, attempts, last_error) · `dispatch_workouts` (athlete_id, session_id, connect_workout_id, connect_schedule_id, workout_version_id, sent_utc) · `dispatch_calendar_items` (athlete_id, date, item_json, read_utc) |
 
 **FIT storage.** The original file stays on disk at `/data/fit/athlete_<id>/<garmin_activity_id>.fit` (v1's
@@ -404,7 +404,7 @@ Prompt caching matches the start of the request byte for byte, so the parts that
 | --- | --- | --- | --- |
 | 1 | House rules and the Coaching methods text (D2) | A new app version | Yes |
 | 2 | The athlete: coach settings, coach profile, values in force with dates and methods (D2 12 part 1) | A value, setting or the profile changes | Yes |
-| 3 | The package: D2 12 parts 2-11 (this activity, efforts, aerobic and durability, load for 6 weeks, the last 14 mornings with overnight HR, breathing rate and steps against usual, the Day section of annex C.14.6 (4- and 6-week bands, set HR, watts at set HR, EF, fitness line, recovery signal, conditions table), comparables, same workout, history, the whole data profile as of the activity's day (annex Part B 19) with power records trimmed to 8 durations (5 s, 1, 5, 20, 60 min, 2, 4, 6 h; D2 12 part 8), execution, signals and flags, memory and recent threads, and from 2.2 the current plan and this week's sessions) | New data | Yes |
+| 3 | The package: D2 12 parts 2-11 (this activity, efforts, aerobic and durability, load for 6 weeks, the last 14 mornings with overnight HR, breathing rate and steps against usual, the Day section of annex C.14.6 (4- and 6-week bands, set HR, watts at set HR, EF, fitness line, recovery signal, conditions table), comparables, same workout, history, the whole data profile as of the activity's day (annex Part B 19) with power records trimmed to 8 durations (5 s, 1, 5, 20, 60 min, 2, 4, 6 h; D2 12 part 8), execution, signals and flags, memory and recent threads, and from Milestone 3 the current plan and this week's sessions; the plan is not in the package in Milestone 2, which adds no AI call (JP, 16 Dec)) | New data | Yes |
 | 4 | The thread so far and the new message | Every call | Automatic caching on the tail |
 
 Full notes go to rides, runs, hikes and walks of 6 km or 90 minutes; others get a short note, which leaves out the
@@ -476,8 +476,8 @@ Kept from v1, which runs on JP's ZimaOS server today:
   `analysis.reprocess_from()`. `flags` runs v1's nine rules and limits (annex C.13); Home shows them as app text and `coach` words one only on
   "Ask the coach" (D4). The
   weekly summary is a `coach` thread kind. The zone check reads Garmin's HR zones through `garmin`.
-- **2.2** `calendar` holds goals, phases, weeks, sessions and workouts (targets as %, annex C.17.1-2), versions, matching
-  rides to sessions and copying the label (annex C.5.10, E.25). Each session change raises its version; `dispatch`
+- **2.2** `calendar` holds sessions and workouts (targets as %, annex C.17.1-2), versions, matching
+  rides to sessions and copying the intent only while the ride has no coach note (annex C.5.10, E.25; JP, 16 Dec), Unmatch, notes and a record of each accepted plan change. Goals stay in `athletes`. Each session change raises its version; `dispatch`
   (2.3) reads those versions to queue send, move and remove, so `calendar` needs nothing above it. `coach` proposes changes through `calendar`; nothing
   changes without the athlete's yes.
 - **2.3** `dispatch` holds the python-garminconnect session and v1's job queue (annex C.17.3-4, E.26). If the library
