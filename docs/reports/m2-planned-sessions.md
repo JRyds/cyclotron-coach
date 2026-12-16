@@ -25,10 +25,11 @@ Built by Gemini (4a + 4b) on branch `gemini/m2-planned-sessions` from `claude/pr
 2. `28a2329` — Add /workouts library and builder UI (4a)
 3. `facbf08` — Add Calendar planned-session UI, chooser, pop-ups, notes, goals, and planned totals (4b)
 4. `a9aae21` — Polish M2 calendar cards (inline icon + compact `"15:00+"`), interactive step chart (time x-axis + hover/tap bar tooltips), and compact workout builder (single-line step rows + sticky right-hand actions) (JP review fixes)
+5. `148bc86`, `7a26b82` — Standardise calendar card rhythm: single-line `[icon] Title` header (ellipsised with hover title) and flush-left details underneath (signed off by JP 16 Dec)
 
 ## 3. Checks run and results
 
-All run from repo root on `a9aae21`:
+All run from repo root on `7a26b82`:
 - `ruff format .`: pass (269 files left unchanged)
 - `ruff check .`: pass (All checks passed)
 - `lint-imports`: pass (6 contracts kept, 0 broken)
