@@ -58,7 +58,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | Item | State | Note |
 |---|---|---|
 | Coach wording tidy | built on gemini/m3-slice2 (v2.2.3, draft PR into rtr81y) | In `cyclotron/coach/methods.md` and `docs/d2/coaching-methods.md`: "next to hard rides" became "next to rides with Above threshold work"; "reviews of heavy lifting" became "a review of heavy lifting" (only one review was read in full). Updated `cyclotron/coach/tests/test_methods_text.py` (exception removed) |
-| This week's rides with intensity band in the coach package | built in `_plan_part.py` on gemini/m3-slice3 (v2.2.4, attached in slice 5) | `plan_part` sends `this_week_above_threshold_rides`; slice 3 counted any ride with `bands.above_s > 0` (nearly every ride), so slice 4 (section E) changes it to rides with a stored `vo2max` or `anaerobic` effort, or, with no power, at least 60 s of heart rate above the band (`null` if neither is stored) so the coach can follow the two-sessions guide (`methods.md` 67 and 130) |
+| This week's rides with intensity band in the coach package | updated in `_plan_part.py` on gemini/m3-slice4 (v2.2.5, attached in slice 5) | `plan_part` sends `this_week_above_threshold_rides`: power + FTP rides count when `cycling.efforts` has a `vo2max` or `anaerobic` effort (30 s power >= 95% FTP for >= 60 s, avg > 105% FTP; sprints excluded); rides without power/FTP count when HR `bands.above_s >= 60` s (`EFFORT_MIN_S`, >= 90% max HR); `null` when no ride this week has either figure (our own 60 s / 105% rule; Stöggl and Sperlich 2015 sources only the ~2 hard sessions/week guide in `methods.md` 67 and 130) |
 
 ## Branches
 

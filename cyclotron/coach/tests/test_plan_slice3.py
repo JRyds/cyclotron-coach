@@ -192,9 +192,10 @@ def test_plan_part_seeded_athlete_and_above_threshold_count(ride):  # noqa: F811
     assert r0["intent"] == "Steady" and r0["rpe"] == 5
     assert r0["minutes"] is not None and "tss" in r0["load"] and "trimp" in r0["load"]
 
-    # Stored bands.above_s drives this_week_above_threshold_rides
+    # Stored efforts / HR bands drive this_week_above_threshold_rides
     bundle = analysis.bundle(1, ride)[0]
-    expected_above = 1 if (bundle.get("bands") or {}).get("above_s", 0) > 0 else 0
+    efforts = (bundle.get("cycling") or {}).get("efforts") or []
+    expected_above = 1 if any(e.get("kind") in ("vo2max", "anaerobic") for e in efforts) else 0
     assert part["this_week_above_threshold_rides"] == expected_above
 
     # Plan part is kept out of activity_package and general_package until slice 5
@@ -202,13 +203,17 @@ def test_plan_part_seeded_athlete_and_above_threshold_count(ride):  # noqa: F811
     assert "plan" not in _package.activity_package(1, activities.get(1, ride))
 
 
-def test_plan_part_above_threshold_count_with_positive_and_missing_bands(ride, monkeypatch):  # noqa: F811
+def test_plan_part_above_threshold_count_with_vo2max_and_missing_figures(ride, monkeypatch):  # noqa: F811
     real_bundle = analysis.bundle
     monkeypatch.setattr(
         analysis,
         "bundle",
         lambda aid, act_id: [
-            {**real_bundle(aid, act_id)[0], "bands": {"basis": "power", "low_s": 600, "high_s": 300, "above_s": 120}}
+            {
+                **real_bundle(aid, act_id)[0],
+                "cycling": {**(real_bundle(aid, act_id)[0].get("cycling") or {}), "efforts": [{"kind": "vo2max"}]},
+                "bands": {"basis": "power", "low_s": 600, "high_s": 300, "above_s": 180},
+            }
         ],
     )
     assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 1
@@ -216,7 +221,7 @@ def test_plan_part_above_threshold_count_with_positive_and_missing_bands(ride, m
     monkeypatch.setattr(
         analysis,
         "bundle",
-        lambda aid, act_id: [{**real_bundle(aid, act_id)[0], "bands": None}],
+        lambda aid, act_id: [{"cycling": {}, "hr": {}, "bands": None}],
     )
     assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] is None
 
