@@ -58,6 +58,7 @@ Each item below runs in its own fresh chat window. When a window finishes its it
 - [x] **4a. Build Milestone 2 part 1 — `calendar` module & Workout Builder (`gemini/m2-planned-sessions`):** Done on `gemini/m2-planned-sessions` (`11cc3f5`, `28a2329`; `341 passed`, `lint-imports` 6/6 kept, laptop & phone click-through verified). Ready for 4b.
 - [x] **4b. Build Milestone 2 part 2 — Calendar planned-session UI (`gemini/m2-planned-sessions`):** Done on `gemini/m2-planned-sessions` (`facbf08`; `344 passed`, `lint-imports` 6/6 kept, laptop & phone click-through verified); local preview running at `http://127.0.0.1:8743/`, report in `docs/reports/m2-planned-sessions.md`. Held for Claude's review.
 - [x] **5. M2 fixes (`gemini/m2-fixes`, v2.1.1):** Done on `gemini/m2-fixes` (`baeea09`, `bbb1eb7`, `2c6af68`, `18e639e`; `354 passed`, `lint-imports` 6/6 kept, laptop & phone click-through verified); report in `docs/reports/m2-fixes.md`, draft PR into `claude/project-thread-rtr81y` waiting for Claude's review.
+- [ ] **6. Progress page (`gemini/progress-page`, v2.2.0):** job file `docs/gemini/task-progress-page.md` (spec: `docs/drafts/progress-page.md`; mockup on `gemini/progress-mockup`). JP said yes to build on 16 Dec. Not started.
 
 ## 6. Gotchas
 - Only `api.py` is importable; tables are `<module>_<name>`, STRICT, with `athlete_id`; migrations live in the
