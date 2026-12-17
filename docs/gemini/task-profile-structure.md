@@ -22,7 +22,8 @@ activities) have no cap; three boxes hold 5,000 characters each. Nothing in the 
 the profile as a new version and the old one is kept), but the free text is long, overlaps and cannot be checked.
 
 ## Step 0: handover first
-Open your first message with one line per file on what it says:
+Read every file below before you build. Put one line per file on what it says at the top of your report
+(`docs/reports/profile-structure.md`), then **carry on building without stopping or waiting for a go-ahead**:
 1. `docs/gemini/rules.md` and this file. 2. `docs/HANDOFF.md`, `docs/TRACKER.md`, `docs/reports/plan-ask-first.md`.
 3. `cyclotron/athletes/_profile_models.py`, `_profile_clean.py`, `_coach_profile.py`, `_profile.py`, `api.py`, `migrations/0001_athletes.sql`, and `cyclotron/athletes/tests/test_coach_profile.py`.
 4. `cyclotron/web/_profile.py`, `web/templates/settings/profile.html`, `web/templates/profile.html`, `web/tests/test_profile_form.py`.
@@ -154,4 +155,4 @@ call with the new rows (Claude and JP check this)."
 4. Tell JP in at most 4 numbered items what only he can judge, ending with Next:.
 
 ## The one line JP pastes into Antigravity
-> Read `docs/gemini/task-profile-structure.md` on branch `claude/project-thread-rtr81y` in JRyds/cyclotron-coach, then do Step 0 (send me the list of files you read) before you build anything.
+> Read `docs/gemini/task-profile-structure.md` on branch `claude/project-thread-rtr81y` in JRyds/cyclotron-coach, then read every file in Step 0, list them at the top of your report, and build without waiting for a go-ahead.
