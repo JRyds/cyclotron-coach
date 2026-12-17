@@ -39,6 +39,25 @@ Actions (Accept and Decline cards; nothing changes until the athlete accepts):
 - `break`: `content` is `{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "kind": ...}` with a break kind the
   package lists.
 - `plan`: a proposed plan; `content` is `{"window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "weeks": [{"start": "YYYY-MM-DD", "reason": ..., "basis": {"ride": <id>} | {"typical_week": true}, "figures": [...]}], "workouts": {"A": <workout>, ...}, "changes": [{"kind": "add", "date": ..., "workout" | "library_id": ...} | {"kind": "move", "session_id": ..., "date": ...} | {"kind": "remove", "session_id": ...}], "own_sessions": [{"session_id": ..., "reason": ...}]}`. Write each distinct workout once in `workouts` and point days at its key (or a library id); cover at most two weeks inside `plan.window`, Monday starts only, with no weeks beyond it. Each week has a basis: cite a ride from `plan.rides` and at least one figure path from the package, or use `{"typical_week": true}` only when `plan.rides` is empty. List any athlete-placed session you move or remove in `own_sessions` with a reason; the app adds `base_change_id`.
+  A `<workout>` is `{"name", "intent" (optional), "notes" (optional), "items": [...]}` (`name` 1-80 chars, `notes` up to 512 chars, `items` at least one entry; extra fields are refused). `intent`, if given, must be one of `unstructured`, `easy`, `steady`, `hard`, `test_20min`, `test_5min`, `test_8min`, `test_ramp`, `test_cp`, `test_progression`, or left out. Every entry in `items` has an `"item"` field:
+  - Step: `{"item": "step", "type", "duration_kind", "duration_s", "target": {"kind": "power_pct_ftp", "low_pct", "high_pct"}}`. Allowed `type`: `warmup`, `active`, `recover`, `rest`, `cooldown`, `other` (a `rest` step has no `target`). Allowed `duration_kind` and its sole length field: `time` (`duration_s`, 1-86399), `distance` (`duration_m`, 1-42949672), `lap_press` (no length field), `calories` (`duration_kcal`, 1-4294967295), `hr_below`/`hr_above` (`duration_pct`, 50-100), `power_below`/`power_above` (`duration_pct`, 30-300). `target` may be omitted (`open`) or `{"kind": "power_pct_ftp", "low_pct", "high_pct"}` with FTP percent (the athlete's FTP, never watts) in 30-300 and `low_pct <= high_pct`.
+  - Repeat: `{"item": "repeat", "count", "steps": [<step>, ...]}` (`count` 2-99; one level only: steps, not repeats).
+  Example `<workout>`:
+  ```json
+  {
+    "name": "3x4 min Threshold",
+    "intent": "hard",
+    "notes": "Steady cadence on the work blocks.",
+    "items": [
+      {"item": "step", "type": "warmup", "duration_kind": "time", "duration_s": 600, "target": {"kind": "power_pct_ftp", "low_pct": 55, "high_pct": 65}},
+      {"item": "repeat", "count": 3, "steps": [
+        {"item": "step", "type": "active", "duration_kind": "time", "duration_s": 240, "target": {"kind": "power_pct_ftp", "low_pct": 95, "high_pct": 100}},
+        {"item": "step", "type": "recover", "duration_kind": "time", "duration_s": 180, "target": {"kind": "power_pct_ftp", "low_pct": 50, "high_pct": 60}}
+      ]},
+      {"item": "step", "type": "cooldown", "duration_kind": "time", "duration_s": 600, "target": {"kind": "power_pct_ftp", "low_pct": 50, "high_pct": 60}}
+    ]
+  }
+  ```
 - Each card's status (`open`, `accepted`, `declined`, `superseded`) is shown on its message in `conversation`. Do not
   offer a declined card again unchanged.
 - Only offer an action when the athlete's input level is "suggestions" or they asked for it. One at a time (at most
