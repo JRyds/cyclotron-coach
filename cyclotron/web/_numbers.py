@@ -14,6 +14,7 @@ from cyclotron.web import _sections
 from cyclotron.web._common import flash, go, need_user, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
+FTP_CHECK_FACTOR = 1.2  # our own (matches coach._plan_part.FTP_CHECK_FACTOR)
 SOURCES = {"settings": "set by you here", "onboarding": "set by you at setup", "manual": "set by you here",
            "test": "from a test ride", "ride": "from a ride you confirmed", "suggestion": "from a suggestion you "
            "accepted", "coach": "from the coach, accepted by you", "chat": "from your setup chat"}  # fmt: skip
@@ -62,8 +63,12 @@ def context(me: dict) -> dict:
     day = trends.day(me["id"], today) or {}
     override = athletes.settings_on(me["id"], today).get("set_hr")
     set_hr = int(override) if override else (day.get("set_hr") or _default_set_hr(max_hr and max_hr["value"]))
+    est = day.get("estimated_ftp")
+    ftp_suggestion = None
+    if ftp and isinstance(est, dict) and est.get("value") and ftp["value"] > FTP_CHECK_FACTOR * est["value"]:
+        ftp_suggestion = {"from_rides": est["value"], "date": est.get("from")}
     return {"ftp": ftp, "max_hr": max_hr, "cp": cp, "w_prime": values.get("w_prime"), "set_hr": set_hr,
-            "override": override, "suggested_hr": trends.suggested_hr(me["id"]),
+            "override": override, "suggested_hr": trends.suggested_hr(me["id"]), "ftp_suggestion": ftp_suggestion,
             "zones": _zones(ftp and ftp["value"], max_hr and max_hr["value"])}  # fmt: skip
 
 
