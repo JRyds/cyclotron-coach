@@ -8,7 +8,7 @@ Coach settings live in their own table (athletes_coach_settings) and are shown a
 
 import json
 
-from cyclotron.athletes import _profile_models
+from cyclotron.athletes import _profile_migrate, _profile_models, _profile_v2
 from cyclotron.athletes._profile_clean import COACH_SETTINGS, DAYS, SOURCES, clean
 from cyclotron.platform import api as platform
 
@@ -53,6 +53,9 @@ DEFAULT_SETTINGS = {"input_level": "suggestions", "detail": "standard", "encoura
 
 def check_section(section: str, content) -> dict:
     """A section's content in its checked form. Raises ValueError if it can't be read or doesn't fit."""
+    if section in _profile_v2.V2_MODELS:
+        data = content if isinstance(content, dict) else json.loads(content)
+        return _profile_v2.check_v2(section, data)
     if section in DATA_SECTIONS:
         data = clean(section, content if isinstance(content, dict) else json.loads(content))
         if data is None:
@@ -63,7 +66,7 @@ def check_section(section: str, content) -> dict:
 
 
 def current(athlete_id: int) -> dict | None:
-    """The newest profile version: {version, sections, source, created_utc, confirmed_utc}, or None."""
+    """The newest profile version: {version, schema_version, sections, source, created_utc, confirmed_utc}, or None."""
     with platform.connect() as conn:
         row = conn.execute(
             "SELECT * FROM athletes_coach_profiles WHERE athlete_id = ? AND replaced_utc IS NULL "
@@ -74,6 +77,7 @@ def current(athlete_id: int) -> dict | None:
         return None
     return {
         "version": row["version"],
+        "schema_version": row["schema_version"],
         "sections": json.loads(row["sections_json"]),
         "source": row["source"],
         "created_utc": row["created_utc"],
@@ -84,18 +88,31 @@ def current(athlete_id: int) -> dict | None:
 def save(athlete_id: int, changes: dict, source: str, confirmed: bool = False) -> int:
     """Save a new version with the changed sections checked and merged into the current ones. Returns
     the new version number. coach_settings goes to its own table."""
-    if source not in SOURCES:
+    if source not in (*SOURCES, "migration"):
         raise ValueError(f"Unknown source {source!r}")
-    if "coach_settings" in changes:
-        set_settings(
-            athlete_id, _profile_models.check("coach_settings", clean("coach_settings", changes.pop("coach_settings")))
-        )
-    unknown = set(changes) - set(SECTIONS)
+    pending = dict(changes)
+    new_settings = None
+    if "coach_settings" in pending:
+        new_settings = _profile_models.check("coach_settings", clean("coach_settings", pending.pop("coach_settings")))
+    allowed = set(SECTIONS) | set(_profile_v2.V2_MODELS)
+    unknown = set(pending) - allowed
     if unknown:
         raise ValueError(f"Unknown sections {sorted(unknown)}")
     now_row = current(athlete_id)
     sections = dict(now_row["sections"]) if now_row else {}
-    sections.update({key: check_section(key, value) for key, value in changes.items()})
+    if source == "migration":
+        sections = dict(pending)
+    else:
+        sections.update({key: check_section(key, value) for key, value in pending.items()})
+    settings_changed = False
+    if new_settings is not None:
+        before = settings(athlete_id)
+        set_settings(athlete_id, new_settings)
+        settings_changed = settings(athlete_id) != before
+    if now_row and source in ("onboarding", "settings") and sections == now_row["sections"] and not settings_changed:
+        return now_row["version"]
+    is_v2 = any(k in _profile_v2.V2_MODELS for k in sections)
+    schema_ver = _profile_v2.SCHEMA_VERSION_V2 if is_v2 else _profile_models.SCHEMA_VERSION
     version = (now_row["version"] if now_row else 0) + 1
     now = platform.utc_now()
     with platform.connect() as conn:
@@ -109,7 +126,7 @@ def save(athlete_id: int, changes: dict, source: str, confirmed: bool = False) -
             (
                 athlete_id,
                 version,
-                _profile_models.SCHEMA_VERSION,
+                schema_ver,
                 json.dumps(sections, sort_keys=True),
                 source,
                 now,
@@ -117,6 +134,40 @@ def save(athlete_id: int, changes: dict, source: str, confirmed: bool = False) -
             ),
         )
     return version
+
+
+def migrate_to_v2(athlete_id: int) -> int | None:
+    """Convert a stored v1 profile into a new v2 version (source='migration'). Idempotent."""
+    now_row = current(athlete_id)
+    if now_row is None or now_row["schema_version"] >= _profile_v2.SCHEMA_VERSION_V2:
+        return None
+    converted = _profile_migrate.migrate_v1_to_v2(now_row["sections"])
+    return save(athlete_id, converted, "migration", confirmed=False)
+
+
+def profile_start(athlete_id: int) -> str | None:
+    """UTC timestamp of the latest onboarding or settings profile save (old-notes cutoff, onboarding.md §6)."""
+    with platform.connect() as conn:
+        row = conn.execute(
+            "SELECT MAX(created_utc) FROM athletes_coach_profiles "
+            "WHERE athlete_id = ? AND source IN ('onboarding', 'settings')",
+            (athlete_id,),
+        ).fetchone()
+    return row[0] if row and row[0] else None
+
+
+def compact(athlete_id: int) -> dict | None:
+    """Compact coach-facing profile JSON for coach packages."""
+    now_row = current(athlete_id)
+    return _profile_v2.compact_for_coach(now_row["sections"]) if now_row else None
+
+
+def clear_all(athlete_id: int) -> int:
+    """Delete all coach profile versions and reset coach settings for one athlete (Start again)."""
+    with platform.connect() as conn:
+        cur = conn.execute("DELETE FROM athletes_coach_profiles WHERE athlete_id = ?", (athlete_id,))
+        conn.execute("DELETE FROM athletes_coach_settings WHERE athlete_id = ?", (athlete_id,))
+        return cur.rowcount
 
 
 def history(athlete_id: int) -> list[dict]:

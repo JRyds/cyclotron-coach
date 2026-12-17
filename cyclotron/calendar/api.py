@@ -48,7 +48,15 @@ from cyclotron.calendar._limits import (
 )
 from cyclotron.calendar._matching import match, match_by_hand, rides_to_match, unmatch
 from cyclotron.calendar._notes import add_note, delete_note, edit_note, note, notes
-from cyclotron.calendar._sessions import delete_workout, future_sessions, move, remove, save_workout, schedule
+from cyclotron.calendar._sessions import (
+    clear_future_coach_sessions,
+    delete_workout,
+    future_sessions,
+    move,
+    remove,
+    save_workout,
+    schedule,
+)
 from cyclotron.calendar._view import Session, earliest_date, session, sessions
 from cyclotron.calendar._workout_store import Saved, Stored
 from cyclotron.platform import api as platform
@@ -59,7 +67,7 @@ __all__ = [
     "MAX_STEP_M", "MAX_STEP_S", "NAME_MAX", "NON_ERG_MIN_S", "NOTES_MAX", "NOTE_MAX", "POWER_PCT_RANGE", "POWER_ZONES",
     "Plan", "Preview", "Problem", "REPEAT_COUNT_RANGE", "Refused", "Repeat", "STEP_TYPES", "Saved", "Session", "Stale",
     "Step", "Stored", "TARGET_KINDS", "Target", "Workout", "Z7_CEILING_W", "absolute", "accept", "add_note", "changes",
-    "chart", "check_workout", "consistency", "delete_note", "delete_workout", "duplicate_workout", "duration_absolute",
+    "chart", "check_workout", "clear_future_coach_sessions", "consistency", "delete_note", "delete_workout", "duplicate_workout", "duration_absolute",
     "duration_text", "earliest_date", "edit_note", "flat_steps", "future_sessions", "latest_change_id", "match",
     "match_by_hand", "move", "new_workout", "note", "notes", "planned_seconds", "preview", "remove", "rides_to_match",
     "save_workout", "schedule", "session", "sessions", "step_duration_text", "target_text", "total_time", "unmatch",

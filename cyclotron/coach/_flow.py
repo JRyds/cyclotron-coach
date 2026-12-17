@@ -161,10 +161,16 @@ def answered_without_note(msgs: list[dict]) -> bool:
     return bool(kinds) and kinds[-1] == "answer"
 
 
+def _active_messages(athlete_id: int, thread_id: int) -> list[dict]:
+    msgs = _store.messages(athlete_id, thread_id)
+    cutoff = athletes.profile_start(athlete_id)
+    return [m for m in msgs if m["created_utc"] >= cutoff] if cutoff else msgs
+
+
 def start(athlete_id: int, activity_id: int) -> str:
     """Get coaching: the check call. Returns "questions" or "note"."""
     item, thread_id, package, day = _context(athlete_id, activity_id)
-    msgs = _store.messages(athlete_id, thread_id)
+    msgs = _active_messages(athlete_id, thread_id)
     if open_questions(msgs):
         raise CoachError("The coach's questions are waiting: answer them, or write the note without answers.")
     if answered_without_note(msgs):
@@ -189,11 +195,11 @@ def start(athlete_id: int, activity_id: int) -> str:
 def answer(athlete_id: int, activity_id: int, answers: dict[int, str]) -> None:
     """The athlete's answers by question message id (blank ones skipped), then the note call."""
     item, thread_id, package, day = _context(athlete_id, activity_id)
-    waiting = {m["id"]: m for m in open_questions(_store.messages(athlete_id, thread_id))}
+    waiting = {m["id"]: m for m in open_questions(_active_messages(athlete_id, thread_id))}
     for qid, q in waiting.items():
         said = (answers.get(qid) or "").strip()[:MAX_LENGTH] or None
         _store.add_message(athlete_id, thread_id, "athlete", "answer", said or "(skipped)", {"question": q["text"]})
-    msgs = _store.messages(athlete_id, thread_id)
+    msgs = _active_messages(athlete_id, thread_id)
     reply, package_id, call_id = ask(
         athlete_id,
         "note",
@@ -220,7 +226,7 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
         raise CoachError("Write something for the coach first.")
     item, thread_id, package, day = _context(athlete_id, activity_id)
     said = {"role": "athlete", "kind": "reply", "text": text, "body": None, "created_utc": platform.utc_now()}
-    msgs = [*_store.messages(athlete_id, thread_id), said]
+    msgs = [*_active_messages(athlete_id, thread_id), said]
     answer_, package_id, call_id = ask(
         athlete_id,
         "reply",

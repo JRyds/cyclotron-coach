@@ -259,3 +259,26 @@ def noted_activities(athlete_id: int) -> frozenset[int]:
             (athlete_id,),
         ).fetchall()
     return frozenset(r[0] for r in rows)
+
+
+def supersede_before(athlete_id: int, cutoff_utc: str) -> int:
+    """Mark all open action cards created before cutoff_utc as superseded (old-notes cutoff, onboarding.md §6)."""
+    with platform.connect() as conn:
+        cur = conn.execute(
+            "UPDATE coach_actions SET status = 'superseded', decided_utc = ? "
+            "WHERE athlete_id = ? AND status = 'open' AND message_id IN ("
+            "SELECT id FROM coach_messages WHERE athlete_id = ? AND created_utc < ?)",
+            (platform.utc_now(), athlete_id, athlete_id, cutoff_utc),
+        )
+        return cur.rowcount
+
+
+def clear_for_restart(athlete_id: int) -> dict[str, int]:
+    """Delete threads, messages, cards and packages for one athlete while keeping coach_calls for spending."""
+    with platform.connect() as conn:
+        actions_n = conn.execute("DELETE FROM coach_actions WHERE athlete_id = ?", (athlete_id,)).rowcount
+        msgs_n = conn.execute("DELETE FROM coach_messages WHERE athlete_id = ?", (athlete_id,)).rowcount
+        threads_n = conn.execute("DELETE FROM coach_threads WHERE athlete_id = ?", (athlete_id,)).rowcount
+        conn.execute("UPDATE coach_calls SET package_id = NULL WHERE athlete_id = ?", (athlete_id,))
+        pkgs_n = conn.execute("DELETE FROM coach_packages WHERE athlete_id = ?", (athlete_id,)).rowcount
+    return {"actions": actions_n, "messages": msgs_n, "threads": threads_n, "packages": pkgs_n}
