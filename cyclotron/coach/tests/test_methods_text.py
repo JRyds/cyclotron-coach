@@ -12,26 +12,60 @@ HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 # - methods.md before 16 Dec coach-wording edits: 2968 (coach-wording added 547 -> 3515).
 # - M3 slice 2 added Q2-Q4 planning rules + tidy (102 words -> 3617) and +43 words in house.md (587 -> 630).
 # - M3 slice 3 added the plan content shape and basis rule to house.md (+118 words -> 748, under its +150 cap).
-# - plan-workout-wording adds the <workout> format and worked JSON example to house.md (+236 words -> 984, cap +260).
-OLD_METHODS_WORDS = 3515
-MAX_SLICE2_METHODS_WORDS = 130
-SLICE3_HOUSE_WORDS = 748
-MAX_WORKOUT_WORDING_HOUSE_WORDS = 260
+# - plan-workout-wording added the <workout> format and worked JSON example to house.md (+236 words -> 984, cap +260).
+# - plan-fixes updates voice/planning rules in methods.md (+51 words -> 3668) and house.md (+121 words -> 1105).
+SLICE2_METHODS_WORDS = 3617
+MAX_PLAN_FIXES_METHODS_WORDS = 80
+WORKOUT_WORDING_HOUSE_WORDS = 984
+MAX_PLAN_FIXES_HOUSE_WORDS = 150
 
 UNIQUE_PHRASES = (
     "when the week already holds two",
     "never promise a gain",
     "rehearsal for an event",
     "**Staying tired.**",
-    "No published rule I can cite gives the shape of the week",
+    "Decide as a coach and give the reason in one sentence",
     "which days they lift",
     "never give an event power target",
-    "about two sessions a week with Above threshold work at most",
+    "Plan at most two sessions a week with Above threshold work.",
+    "Build each week from the athlete's training days and their riding in the last 6 weeks",
     "With no dated goal, alternate base and build",
     "Suggest a test only when the signs say so",
     "A missed session with Above threshold work is dropped",
-    "next to rides with Above threshold work",
     "a review of heavy lifting",
+    "Never write a figure's path, a workout key or a section number in the text",
+    "Never mention sources, studies, published rules or",
+    "In a chat or plan reply use at most three numbers",
+    "Easy rides of 30 minutes or less are one step with one target.",
+    "A plan reply says in a few sentences what the plan does and why, about 150 words.",
+    "When `plan.ftp_check.on` is true",
+)
+
+REMOVED_METHODS_PHRASES = (
+    "Coach in an autonomy-supportive way",
+    "the athlete chooses.",
+    "no published rule says how long to rest",
+    "(the app's rule)",
+    "The athlete decides",
+    "no published rule ranks events",
+    "No published rule I can cite gives the shape of the week",
+    "No published rule says where strength fits",
+    "No published rule gives block lengths",
+    "This is our way of working, not a published rule",
+    "let the athlete choose",
+)
+
+HOUSE_REQUIRED_PHRASES = (
+    "Paths go only in `figures` lists, never in `text`, a note, a card summary or reason, or a week reason.",
+    "Workout keys are `w1`, `w2`, ...",
+    "In text, call each workout by its `name`.",
+    "Without ERG (`ride_settings.erg` not true), every step with `duration_kind` `time` lasts at least 180 seconds",
+    "`plan.ride_minutes_by_week`",
+    "`plan.max_week_ride_minutes`",
+    "`plan.above_threshold_rides_by_week`",
+    "`plan.ftp_check`",
+    "`day.usual_load` and `load` count every sport, walks included.",
+    '"workouts": {"w1": <workout>, ...}',
 )
 
 FORBIDDEN_SOURCES = (
@@ -52,8 +86,8 @@ NEW_PIECE_MARKERS = (
     "never promise a gain",
     "rehearsal for an event",
     "**Staying tired.**",
-    "about two sessions a week with Above threshold work at most",
-    "No published rule I can cite gives the shape of the week",
+    "Plan at most two sessions a week with Above threshold work.",
+    "Build each week from the athlete's training days",
     "which days they lift",
     "With an event goal that has a date",
     "never give an event power target",
@@ -102,8 +136,20 @@ def test_new_pieces_avoid_age_and_unapproved_hard():
 def test_methods_and_house_word_counts_within_token_budget():
     methods_words = len(_methods_text().split())
     house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
-    assert methods_words <= OLD_METHODS_WORDS + MAX_SLICE2_METHODS_WORDS
-    assert house_words <= SLICE3_HOUSE_WORDS + MAX_WORKOUT_WORDING_HOUSE_WORDS
+    assert methods_words <= SLICE2_METHODS_WORDS + MAX_PLAN_FIXES_METHODS_WORDS
+    assert house_words <= WORKOUT_WORDING_HOUSE_WORDS + MAX_PLAN_FIXES_HOUSE_WORDS
+
+
+def test_removed_methods_phrases_gone_and_house_updates_present():
+    methods = _methods_text()
+    for phrase in REMOVED_METHODS_PHRASES:
+        assert phrase not in methods, f"removed phrase still in methods.md: {phrase!r}"
+    house = HOUSE_PATH.read_text(encoding="utf-8")
+    for phrase in HOUSE_REQUIRED_PHRASES:
+        assert phrase in house, f"expected phrase missing in house.md: {phrase!r}"
+    assert '"workouts": {"A":' not in house
+    d2 = (Path(__file__).resolve().parents[3] / "docs" / "d2" / "coaching-methods.md").read_text(encoding="utf-8")
+    assert d2.split("---\n\n", 1)[1] == methods
 
 
 def test_system_note_includes_staying_tired_break_and_plan_house_rules():
