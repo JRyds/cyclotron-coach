@@ -20,7 +20,7 @@ NEXT_MONDAY = date(2026, 1, 12)
 WINDOW_END = date(2026, 1, 18)
 
 
-def _easy_workout(name: str = "Easy Spin") -> dict:
+def _easy_workout(name: str = "Easy Spin", duration_s: int = 1200) -> dict:
     return {
         "name": name,
         "intent": "easy",
@@ -29,7 +29,7 @@ def _easy_workout(name: str = "Easy Spin") -> dict:
                 "item": "step",
                 "type": "active",
                 "duration_kind": "time",
-                "duration_s": 1800,
+                "duration_s": duration_s,
                 "target": {"kind": "power_pct_ftp", "low_pct": 55, "high_pct": 65},
             }
         ],
@@ -53,10 +53,10 @@ def _good_plan_dict(ride_id: int, figure: str = "plan.rides.0.load.tss") -> dict
                 "figures": [figure],
             },
         ],
-        "workouts": {"A": _easy_workout("Easy Aerobic")},
+        "workouts": {"w1": _easy_workout("Easy Aerobic")},
         "changes": [
-            {"kind": "add", "date": "2026-01-07", "workout": "A"},
-            {"kind": "add", "date": "2026-01-14", "workout": "A"},
+            {"kind": "add", "date": "2026-01-07", "workout": "w1"},
+            {"kind": "add", "date": "2026-01-14", "workout": "w1"},
         ],
         "own_sessions": [],
     }
@@ -120,8 +120,8 @@ def test_typical_week_allowed_without_rides_and_midweek_monday_start_accepted():
                 "figures": [],
             }
         ],
-        "workouts": {"A": _easy_workout()},
-        "changes": [{"kind": "add", "date": "2026-01-08", "workout": "A"}],
+        "workouts": {"w1": _easy_workout()},
+        "changes": [{"kind": "add", "date": "2026-01-08", "workout": "w1"}],
     }
     coach_plan, problems = _plan_checks.check_plan(1, raw, package, known, wednesday)
     assert problems == [] and coach_plan is not None
@@ -184,7 +184,7 @@ def test_plan_part_seeded_athlete_and_above_threshold_count(ride):  # noqa: F811
     by_sid = {s["id"]: s for s in part["sessions"]}
     assert by_sid[past_sid]["missed"] is True and by_sid[past_sid]["source"] == "athlete"
     assert by_sid[future_sid]["missed"] is False and by_sid[future_sid]["source"] == "coach"
-    assert by_sid[future_sid]["planned_minutes"] == 30
+    assert by_sid[future_sid]["planned_minutes"] == 20
 
     assert len(part["rides"]) == 1
     r0 = part["rides"][0]

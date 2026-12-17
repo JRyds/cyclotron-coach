@@ -13,7 +13,7 @@ from cyclotron.coach.tests.test_plan_slice3 import MONDAY, _good_plan_dict
 
 HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 EXPECTED_ITEM_HINT = (
-    'workouts.A.items.0: every workout item needs "item": "step" or "item": "repeat". '
+    'workouts.w1.items.0: every workout item needs "item": "step" or "item": "repeat". '
     "A step also needs type, duration_kind, a duration and a target; a repeat needs count and steps."
 )
 
@@ -39,9 +39,9 @@ def test_house_workout_example_works_in_full_plan_reply(fake, ride, monkeypatch)
     monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
     example = _extract_house_workout_example()
     plan_dict = _good_plan_dict(ride)
-    plan_dict["workouts"] = {"A": example}
-    plan_dict["weeks"] = [plan_dict["weeks"][0]]
-    plan_dict["changes"] = [{"kind": "add", "date": "2026-01-07", "workout": "A"}]
+    plan_dict["workouts"] = {"w1": example}
+    plan_dict["weeks"] = [plan_dict["weeks"][1]]
+    plan_dict["changes"] = [{"kind": "add", "date": "2026-01-14", "workout": "w1"}]
 
     fake.replies = [
         _schema.Reply(
@@ -53,14 +53,14 @@ def test_house_workout_example_works_in_full_plan_reply(fake, ride, monkeypatch)
     card = api.open_plan(1)
     assert card is not None
     assert card["kind"] == "plan"
-    assert card["proposal"]["content"]["plan"]["workouts"]["A"]["name"] == example["name"]
+    assert card["proposal"]["content"]["plan"]["workouts"]["w1"]["name"] == example["name"]
 
 
 def test_missing_item_tag_refused_with_plain_message_in_retry_and_coach_error(fake, ride, monkeypatch):  # noqa: F811
     monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
     bad_plan = _good_plan_dict(ride)
     bad_plan["workouts"] = {
-        "A": {
+        "w1": {
             "name": "Missing Tag",
             "items": [
                 {
@@ -92,7 +92,7 @@ def test_invalid_item_tag_gets_plain_message_and_other_errors_unchanged(ride):  
 
     # Unknown item tag -> plain sentence
     invalid_tag = _good_plan_dict(ride)
-    invalid_tag["workouts"]["A"]["items"] = [
+    invalid_tag["workouts"]["w1"]["items"] = [
         {"item": "block", "type": "active", "duration_kind": "time", "duration_s": 600}
     ]
     _, probs_tag = _plan_checks.check_plan(1, invalid_tag, package, known, MONDAY)
@@ -100,6 +100,6 @@ def test_invalid_item_tag_gets_plain_message_and_other_errors_unchanged(ride):  
 
     # Non-tag validation error -> original Pydantic message preserved
     bad_intent = _good_plan_dict(ride)
-    bad_intent["workouts"]["A"]["intent"] = "turbo_blast"
+    bad_intent["workouts"]["w1"]["intent"] = "turbo_blast"
     _, probs_intent = _plan_checks.check_plan(1, bad_intent, package, known, MONDAY)
-    assert probs_intent == ["workouts.A: Choose a valid workout intent or test."]
+    assert probs_intent == ["workouts.w1: Choose a valid workout intent or test."]

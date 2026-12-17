@@ -4,12 +4,15 @@ from datetime import date, timedelta
 
 from pydantic import ValidationError
 
+from cyclotron.activities import api as activities
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import _checks, _plan, _store
-from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RideBasis
+from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RemoveChange, RideBasis
 from cyclotron.platform import api as platform
 
 MAX_WEEKS = 2
+MAX_HARD_SESSIONS_PER_WEEK = 2
+HARD_POWER_HIGH_PCT = 105
 _ITEM_TAG_HINT = (
     'every workout item needs "item": "step" or "item": "repeat". '
     "A step also needs type, duration_kind, a duration and a target; a repeat needs count and steps."
@@ -46,6 +49,101 @@ def _package_ride_ids(package: dict) -> set[int]:
     return {r["id"] for r in rides if isinstance(r, dict) and isinstance(r.get("id"), int)}
 
 
+def _workout_is_hard(workout: calendar.Workout | None) -> bool:
+    """True when a workout has intent 'hard' or any step with a power target high_pct > 105."""
+    if workout is None:
+        return False
+    if workout.intent == "hard":
+        return True
+    for step, _, _ in calendar.flat_steps(workout):
+        for target in step.targets:
+            if target.is_power and target.high_pct is not None and target.high_pct > HARD_POWER_HIGH_PCT:
+                return True
+    return False
+
+
+def _week_minutes_and_hard(
+    athlete_id: int,
+    coach_plan: CoachPlan,
+    package: dict,
+    today: date,
+) -> list[str]:
+    """Check weekly riding minutes against max_week_ride_minutes and hard sessions against 2/week."""
+    plan_section = (package.get("plan") or {}) if isinstance(package, dict) else {}
+    cap = plan_section.get("max_week_ride_minutes")
+    ride_minutes_by_week = plan_section.get("ride_minutes_by_week") or {}
+    above_by_week = plan_section.get("above_threshold_rides_by_week") or {}
+
+    win_start, win_end = calendar.window(today)
+    existing = calendar.sessions(athlete_id, win_start, win_end, today)
+    removed_ids = {c.session_id for c in coach_plan.changes if isinstance(c, RemoveChange)}
+    moved_dates = {c.session_id: c.date for c in coach_plan.changes if isinstance(c, MoveChange)}
+
+    planned_min_by_wk: dict[str, int] = {}
+    planned_hard_by_wk: dict[str, int] = {}
+
+    for s in existing:
+        if s.missed or s.activity_id is not None or s.id in removed_ids:
+            continue
+        eff_date = moved_dates.get(s.id, date.fromisoformat(s.local_date))
+        if eff_date < today:
+            continue
+        wk_iso = (eff_date - timedelta(days=eff_date.weekday())).isoformat()
+        planned_min_by_wk[wk_iso] = planned_min_by_wk.get(wk_iso, 0) + round(s.planned_s / 60)
+        is_hard = s.intent == "hard"
+        if not is_hard and s.workout_id:
+            stored = calendar.workout(athlete_id, s.workout_id)
+            is_hard = _workout_is_hard(stored.workout if stored else None)
+        if is_hard:
+            planned_hard_by_wk[wk_iso] = planned_hard_by_wk.get(wk_iso, 0) + 1
+
+    for c in coach_plan.changes:
+        if not isinstance(c, AddChange) or c.date < today:
+            continue
+        if c.workout is not None:
+            w = coach_plan.workouts.get(c.workout)
+        elif c.library_id is not None:
+            stored = calendar.workout(athlete_id, c.library_id)
+            w = stored.workout if stored else None
+        else:
+            w = None
+        if w is None:
+            continue
+        wk_iso = (c.date - timedelta(days=c.date.weekday())).isoformat()
+        planned_min_by_wk[wk_iso] = planned_min_by_wk.get(wk_iso, 0) + round(calendar.planned_seconds(w) / 60)
+        if _workout_is_hard(w):
+            planned_hard_by_wk[wk_iso] = planned_hard_by_wk.get(wk_iso, 0) + 1
+
+    out: list[str] = []
+    for week in coach_plan.weeks:
+        wk_iso = week.start.isoformat()
+        label = f"Week starting {wk_iso}"
+        if wk_iso in ride_minutes_by_week:
+            ridden_min = ride_minutes_by_week[wk_iso] or 0
+        elif week.start <= today:
+            wk_end = min(week.start + timedelta(days=6), today)
+            rides = [
+                a
+                for a in activities.list(athlete_id, start=wk_iso, end=wk_end.isoformat())
+                if a.get("sport") == "cycling"
+            ]
+            ridden_min = round(sum(a.get("timer_s") or 0 for a in rides) / 60)
+        else:
+            ridden_min = 0
+        total_min = ridden_min + planned_min_by_wk.get(wk_iso, 0)
+        if cap is not None and total_min > cap:
+            out.append(f"{label} plans {total_min} riding minutes, above the cap of {cap} minutes.")
+
+        done_hard = above_by_week.get(wk_iso) or 0
+        total_hard = done_hard + planned_hard_by_wk.get(wk_iso, 0)
+        if total_hard > MAX_HARD_SESSIONS_PER_WEEK:
+            out.append(
+                f"{label} has {total_hard} hard sessions; plan at most {MAX_HARD_SESSIONS_PER_WEEK} sessions "
+                "a week with Above threshold work."
+            )
+    return out
+
+
 def check_plan(
     athlete_id: int,
     raw_content: dict,
@@ -76,6 +174,7 @@ def check_plan(
     for week in coach_plan.weeks:
         week_end = week.start + timedelta(days=6)
         label = f"Week starting {week.start.isoformat()}"
+        problems.extend(_checks.voice_problems(f"week {week.start.isoformat()} reason", week.reason, known))
         if (
             week.start > win_end
             or week_end < win_start
@@ -116,6 +215,7 @@ def check_plan(
             problems.append(
                 f"Removed session {removed.session_id} on {removed.date.isoformat()} does not fall within a listed week."
             )
+    problems.extend(_week_minutes_and_hard(athlete_id, coach_plan, package, today))
     return coach_plan, problems
 
 

@@ -62,7 +62,7 @@ def test_refuses_third_week_and_window_violations(ride):  # noqa: F811
 
     # 7. Change date outside the window
     outside_change = _good_plan_dict(ride)
-    outside_change["changes"].append({"kind": "add", "date": "2026-01-20", "workout": "A"})
+    outside_change["changes"].append({"kind": "add", "date": "2026-01-20", "workout": "w1"})
     probs = _check(1, outside_change, package)
     assert any("2026-01-20" in p for p in probs)
 
@@ -83,14 +83,14 @@ def test_refuses_invalid_workout_and_stores_nothing(ride):  # noqa: F811
 
     # Non-ERG step shorter than 3 minutes fails calendar.check_workout via preview
     bad_wkt = _good_plan_dict(ride)
-    bad_wkt["workouts"]["A"]["items"][0]["duration_s"] = 60
+    bad_wkt["workouts"]["w1"]["items"][0]["duration_s"] = 60
     probs = _check(1, bad_wkt, package)
-    assert any("Workout A" in p for p in probs)
+    assert any("Workout w1" in p for p in probs)
     assert _store.actions(1) == []
 
     # Structural failure (unknown intent) fails Pydantic validation
     bad_intent = _good_plan_dict(ride)
-    bad_intent["workouts"]["A"]["intent"] = "turbo_blast"
+    bad_intent["workouts"]["w1"]["intent"] = "turbo_blast"
     assert _check(1, bad_intent, package) != []
     assert _store.actions(1) == []
 
