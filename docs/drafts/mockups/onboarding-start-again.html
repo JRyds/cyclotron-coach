@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>Start again? · CycloTron Coach</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="/onboarding.html">CycloTron</a>
+    <span class="spacer"></span>
+  </header>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="/onboarding.html">Mock-up index</a>
+    <a href="/onboarding-step1.html">Onboarding steps</a>
+    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-old-chat.html">Old chat</a>
+    <a href="/onboarding-removed.html">What was removed</a>
+  </nav>
+
+  <main id="main">
+    <div class="mock-bar">
+      <div class="mock-bar-links"><a href="/onboarding.html">← All mock-up pages</a></div>
+      <div class="mock-bar-links">
+        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+      </div>
+    </div>
+
+    <section class="panel error" aria-labelledby="h-start">
+      <h1 id="h-start" style="margin-top:0;">Start again? <span class="ctag new">New: confirmation page, not a pop-up</span></h1>
+
+      <p>This deletes what the coach knows about you, every coach note and chat, and every coach plan card. Coach sessions planned from tomorrow on are removed from your Calendar.</p>
+
+      <p>Your rides, health data, FTP, max heart rate and weight stay as they are.</p>
+
+      <p>This can't be undone in the app. Last night's backup still has the old data.</p>
+
+      <form id="start-form" novalidate>
+        <div class="form-row">
+          <label for="confirm-word">Type START to confirm</label>
+          <div class="form-field">
+            <input id="confirm-word" type="text" class="field-date" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btn-confirm" class="danger" disabled>Start again</button>
+          <a class="button-link" href="/onboarding-settings.html">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="/onboarding-store.js"></script>
+  <script>
+    ONB.initShell();
+    const input = document.getElementById('confirm-word');
+    const btn = document.getElementById('btn-confirm');
+    input.addEventListener('input', () => {
+      btn.disabled = input.value !== 'START';
+    });
+    document.getElementById('start-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (input.value !== 'START') return;
+      ONB.clearForRestart();
+      location.href = '/onboarding-step2.html?restarted=1';
+    });
+  </script>
+</body>
+</html>
