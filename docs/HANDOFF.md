@@ -4,12 +4,12 @@ Updated 17 Dec 2026 after development switched from Claude to Gemini.
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
-- **JP (owner):** sets priorities; gives an explicit "yes" to a short "what I will do" summary before any code or doc change; approves visible changes and scope cuts; merges pull requests on GitHub after CI is green; backs up `/DATA/AppData/cyclotron-coach` and updates the ZimaOS container.
-- **Gemini (builder and project manager):** proposes designs, pushes back on flaws or scope jumps, finishes one slice before opening the next, builds on `gemini/<task>` branches, runs local checks and click-through tests, runs an independent read-only Gemini review pass before opening a PR via `gh`, and confirms both CI and the post-merge Docker image build are green.
+- **JP (owner):** sets priorities; gives an explicit "yes" to a short "what I will do" summary before any code or doc change; approves visible changes and scope cuts; says "merge" in chat after CI is green; backs up `/DATA/AppData/cyclotron-coach` and updates the ZimaOS container.
+- **Gemini (builder and project manager):** proposes designs, pushes back on flaws or scope jumps, finishes one slice before opening the next, builds on `gemini/<task>` branches, runs local checks and click-through tests (using the built-in browser), runs an independent read-only Gemini review pass before opening a PR via `gh`, merges via `gh` only after JP says "merge" in chat, and confirms both CI and the post-merge Docker image build are green.
 - **Working rules:** JP's working rules and product decisions are recorded in `docs/handover/switch-plan.md` (§4 and §5), with these updates for the switch:
   - Gemini has direct repo access (no separate manager/worker chat split).
-  - Independent review is done by a fresh, read-only Gemini session (separate context from the builder) plus CI and `tools/pr_check.py`. JP checks only the 1–4 "Only JP can judge" items.
-  - `gh` is used to open PRs and monitor CI and post-merge image builds; JP still performs every merge on GitHub.
+  - Independent review is done by a fresh, read-only Gemini session (separate context from the builder) plus CI and `tools/pr_check.py`. JP checks only the 1–4 "Only JP can judge" items, explained in plain English in chat.
+  - `gh` is used to open PRs, monitor CI and post-merge image builds, and merge PRs once JP gives an explicit "merge" in chat.
   - Keep written drafts and JP sign-off for multi-step features; skip separate `docs/gemini/task-*.md` files for small fixes (a short "what I will do" summary and JP's "yes" is enough).
 
 ## 2. Milestones (JP, 11 Dec)
@@ -49,7 +49,7 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 17 Dec, Gemini: Handover cleanup (`gemini/handover-cleanup`, docs only) — updated `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow, `gh` PR/CI monitoring, live v2.4.1 state, and Option B sequence.
+- 17 Dec, Gemini: Handover cleanup (`gemini/handover-cleanup`, docs only) — updated `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow, `gh` PR/CI/merge on JP's go-ahead, live v2.4.1 state, and Option B sequence.
 - 17 Dec, Claude: Handover folder merged into `claude/project-thread-rtr81y` (PR #44, `25cca88`, docs only); Claude stopped.
 - 17 Dec, Gemini: Onboarding mock-up built on `gemini/onboarding-mockup` (PR #43, docs/mock-up only); layout approved by JP, kept open pending coaching module input contract.
 - 17 Dec, Gemini: Ask first, then plan (`gemini/plan-ask-first`, v2.4.1) merged into `claude/project-thread-rtr81y` (PR #41, `e0bebf6`).

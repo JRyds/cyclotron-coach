@@ -6,7 +6,7 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 
 | Order | Item | State | Note |
 |---|---|---|---|
-| 1 | Handover cleanup (`gemini/handover-cleanup`) | in progress (docs PR) | Updates `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow (`gh` for PR/CI checks, JP merges), live `v2.4.1` state, and Option B sequence |
+| 1 | Handover cleanup (`gemini/handover-cleanup`) | in progress (docs PR) | Updates `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow (`gh` for PR/CI and merging on JP's go-ahead), live `v2.4.1` state, and Option B sequence |
 | 2 | Modular coaching architecture (design only) | agreed next | Design from first principles: discrete trigger-loaded modules, input contract, verified cycling sources only. `docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md` treated as untrusted reference notes |
 | 3 | Onboarding redo build (`docs/drafts/onboarding.md`) | waiting on item 2 | Layout approved in PR #43 (`gemini/onboarding-mockup`, kept open); adjust fields to match coaching module inputs before building |
 | 4 | Coaching modules build (vertical slices) | waiting on item 2 | Build slice by slice (core + planning principles + first discipline), verified with a real Plan ahead call (ask JP first, ~$0.30) |
@@ -22,7 +22,7 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `docs/drafts/m2-planned-sessions.md` | built | Planned sessions and Workout Builder; merged in PR #12, version bumped to v2.1.0 in PR #14, fixes in PR #16 (v2.1.1) |
 | `docs/drafts/m3-coach-month.md` | built | 6 slices merged in PR #27, #28, #29, #31, #33, #34 (v2.2.2–v2.3.1), plus plan fixes in PR #36 (v2.3.2), PR #38 (v2.4.0), PR #41 (v2.4.1); real Plan ahead verification still required after plan changes |
 | `docs/drafts/onboarding.md` | agreed layout (PR #43 open) | 8-step onboarding, Start again, 500-char notes, up to 3 goals, event-type updates (1–10,000 km, tour days, no time trial). Held until coaching module inputs are confirmed |
-| `docs/handover/switch-plan.md` | agreed with changes | Switch from Claude to Gemini; agreed 17 Dec with fresh-context Gemini review, `gh` installed for PR/CI reporting (JP merges), Option B order, and no separate task files for small fixes |
+| `docs/handover/switch-plan.md` | agreed with changes | Switch from Claude to Gemini; agreed 17 Dec with fresh-context Gemini review, `gh` installed for PR/CI reporting and merging on JP's go-ahead in chat, Option B order, and no separate task files for small fixes |
 | `docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md` | unapproved | Four superseded/unapproved Claude drafts (`coaching-modules-spec.md`, `events.md`, `planning-rules.md`, `coach-knowledge-split-17-dec.md`). Do not build from these; audit in `docs/handover/reviews/modules-spec-audit-17-dec.md` |
 
 ## Merged build reports (`docs/reports/`)
