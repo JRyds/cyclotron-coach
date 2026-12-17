@@ -1,6 +1,6 @@
 # New onboarding for CycloTron Coach: draft, 17 Dec 2026
 
-**State: JP said yes to all six decisions in section 9 on 17 Dec (recommendations taken). Next: a clickable mock-up by Gemini (`docs/gemini/task-onboarding-mockup.md`). The app is not built until JP approves the mock-up.**
+**State: JP approved the mock-up layout and locked the Step 5 goal/event fields on 17 Dec alongside the modular coaching architecture (`docs/d2/coaching-architecture.md`). Next: merge PR #43 (docs/mock-up), then build Onboarding.**
 
 Draft only. Nothing is built. Written for what today's coach (v2.4.1) needs. Where this differs from the profile task file
 in PR 40 (`docs/gemini/task-profile-structure.md`), this draft wins.
@@ -116,27 +116,27 @@ At most **5 rows**. Rows whose end date has passed are hidden from this screen b
 
 ### Step 5. Goals
 
-At most **3 goals**. Every goal needs a date. Exactly one is "Main" when there are any goals. A tick box "No goal for now" lets you skip this step.
+At most **3 goals**. Every goal needs a date. Exactly one is "Main" when there are any goals. A tick box **"Maintenance"** lets you skip dated goals (hold current fitness, steady riding, no peak or taper).
 
 | Field | Label | Type | Limits | Required | Default |
 |---|---|---|---|---|---|
-| kind | Kind of goal | choice: A figure, An event, Something else | | yes | A figure |
-| measure | Which figure | choice: FTP, Best 5-minute power, Best 20-minute power, Watts at the middle of Power Z2, Weight | | figure only | none |
-| target | Target | number, unit shown (W or kg) | FTP and powers 30-600 W; weight 30-200 kg | figure only | none |
+| kind | Kind of goal | choice: A figure, An event | | yes | A figure |
+| measure | Which figure | choice: FTP, Best 5-minute power, Best 20-minute power, Watts at the middle of Power Z2 | | figure only | none |
+| target | Target | number, unit shown (W) | 30-600 W | figure only | none |
 | event_name | Event name | short text | 60 characters | event only | empty |
-| event_type | Type of event | choice: Sportive or gran fondo, Race, Multi-day tour, Time trial, Other | | event only | Sportive |
-| distance | Distance (km) | number | 1-1,000 | no | empty |
+| event_type | Type of event | choice: Gran fondo, Race, Brevet, Multi-day | | event only | Gran fondo |
+| days | Number of days | number | 2-30 | Multi-day only | empty |
+| distance | Distance (km) | number | 1-10,000 | no | empty |
 | climbing | Climbing (m) | number | 0-20,000 | no | empty |
-| text | Your goal in a few words | short text | 120 characters | "something else" only | empty |
 | by | By (date) | date | after today | yes | none |
 | main | Main goal | choice (one across all goals) | | yes if any goal | first goal |
 
 - Specific goals lead to better results than vague "do your best" goals: Locke and Latham 2002, https://goal-lab.psych.umn.edu/orgpsych/2020/readings/5.%20Motivation/Locke%20&%20Latham%20(2002).pdf . That is why every goal needs a figure or an event, and a date. [Published]
 - Plan back from the event date and taper about two weeks before it, cutting volume 41-60% and keeping intensity: Bosquet 2007, https://pubmed.ncbi.nlm.nih.gov/17762369/ . This is already in `methods.md`. [Published]
-- "Main goal" answers the coach's own question "with several events, ask which one matters most" (`methods.md`), so it is not asked again. The question itself is [Our own], as `sports-science-reference.md` line 235 says.
-- "Other" figure and free "target" text are dropped. A goal that is not a figure or an event goes under "Something else", 120 characters. [Our own]
-- The target limits come from today's FTP and weight limits. [Today]
-- With no goal, the coach alternates base and build (already in `methods.md`). [Today]
+- "Main goal" answers the coach's own question "with several events, ask which one matters most" (`methods.md`), so it is not asked again, and selects the active discipline module (`docs/d2/coaching-architecture.md`). [Our own]
+- `Weight`, `Something else`, `Time trial` and `Other` are dropped (JP, 17 Dec): every goal choice maps directly to a coaching mode or discipline module, and the coach never sets weight targets. [Our own]
+- The target limits come from today's FTP limits. [Today]
+- With **Maintenance** ticked, the coach plans steady maintenance riding with no peak or taper. [Our own]
 
 ### Step 6. Injuries
 
@@ -284,7 +284,7 @@ Why this rule: it is simple to test, and it means a topic removed from the profi
 Automatic tests (made-up athletes, fake coach):
 1. Each step refuses a missing required field and each over-limit value with a plain message, and keeps what was typed.
 2. Caps: 7th other-session row, 6th away range, 4th goal, 6th injury, notes over 500 characters, each refused.
-3. Goals: a goal without a date refused; two "main" goals refused; "No goal for now" saves with no goals.
+3. Goals: a goal without a date refused; two "main" goals refused; "Maintenance" saves with no dated goals; Multi-day without Number of days refused.
 4. Draft: leaving at step 4 sends nothing to the coach; step 8 Save sends it all.
 5. Conversion: an old-format profile with every old section filled converts as in section 3; run twice changes nothing; the old version is still stored.
 6. Start again: deletes exactly the "clears" list and nothing in the "keeps" list (count rows in every table before and after); goes to step 2; a second athlete's data is untouched.

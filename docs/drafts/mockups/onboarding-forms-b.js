@@ -17,42 +17,39 @@ window.ONB_FORMS = window.ONB_FORMS || {};
       no_goal: Boolean(data.no_goal),
       main_index: typeof data.main_index === 'number' ? data.main_index : 0,
       goals: (data.goals || []).map(g => Object.assign({
-        kind: 'A figure', measure: '', target: '', event_name: '', event_type: 'Sportive or gran fondo',
-        distance: '', climbing: '', text: '', by: ''
+        kind: 'A figure', measure: '', target: '', event_name: '', event_type: 'Gran fondo',
+        days: '', distance: '', climbing: '', by: ''
       }, g))
     };
     const render = () => {
       if (state.main_index >= state.goals.length) state.main_index = 0;
       root.innerHTML = `
-        <p><label class="check"><input type="checkbox" id="s5-nogoal"${state.no_goal ? ' checked' : ''}> No goal for now ${O.ctag('New', 'lets you skip goals')}</label></p>
+        <p><label class="check"><input type="checkbox" id="s5-nogoal"${state.no_goal ? ' checked' : ''}> Maintenance (hold current fitness, no dated peak or taper) ${O.ctag('New', 'explicit maintenance mode')}</label></p>
         <div id="s5-rows"${state.no_goal ? ' hidden' : ''}>
           ${state.goals.map((g, i) => {
-            const unit = g.measure === 'Weight' ? 'kg' : 'W';
             return `<fieldset class="item-group" data-idx="${i}">
               <div class="item-head"><legend>Goal ${i + 1}</legend>
                 <button type="button" class="secondary" data-del="${i}">Remove</button></div>
-              <div class="form-row"><label for="g-kind-${i}">Goal type ${O.ctag('Changed', 'A figure, An event, Something else')}</label>
+              <div class="form-row"><label for="g-kind-${i}">Goal type ${O.ctag('Changed', 'A figure or An event')}</label>
                 <div class="form-field"><select id="g-kind-${i}" data-f="kind">${opts(O.GOAL_KINDS, g.kind)}</select>${optDesc('goal_kind', g.kind)}</div></div>
               <div${g.kind === 'A figure' ? '' : ' hidden'}>
-                <div class="form-row"><label for="g-m-${i}">Metric ${O.ctag('Changed', 'Other dropped')}</label>
+                <div class="form-row"><label for="g-m-${i}">Metric ${O.ctag('Changed', 'power metrics only')}</label>
                   <div class="form-field"><select id="g-m-${i}" data-f="measure">${opts(O.GOAL_MEASURES, g.measure, 'Choose')}</select></div></div>
                 <div class="form-row"><label for="g-t-${i}">Target ${O.ctag('Changed', 'number with unit, limits checked')}</label>
-                  <div class="form-field"><span class="with-unit"><input id="g-t-${i}" type="text" class="field-short" inputmode="decimal" data-f="target" value="${O.esc(g.target)}"><span class="unit" aria-hidden="true">${unit}</span></span>
-                    <p class="field-help">${unit === 'kg' ? '30–200 kg' : '30–600 W'}</p></div></div>
+                  <div class="form-field"><span class="with-unit"><input id="g-t-${i}" type="text" class="field-short" inputmode="decimal" data-f="target" value="${O.esc(g.target)}"><span class="unit" aria-hidden="true">W</span></span>
+                    <p class="field-help">30–600 W</p></div></div>
               </div>
               <div${g.kind === 'An event' ? '' : ' hidden'}>
                 <div class="form-row"><label for="g-en-${i}">Event name ${O.ctag('New', '60 chars')}</label>
                   <div class="form-field"><input id="g-en-${i}" type="text" data-f="event_name" value="${O.esc(g.event_name)}"></div></div>
-                <div class="form-row"><label for="g-et-${i}">Event type ${O.ctag('New', 'includes Brevet')}</label>
+                <div class="form-row"><label for="g-et-${i}">Event type ${O.ctag('Changed', 'Gran fondo, Race, Brevet, Multi-day')}</label>
                   <div class="form-field"><select id="g-et-${i}" data-f="event_type">${opts(O.EVENT_TYPES, g.event_type)}</select>${optDesc('event_type', g.event_type)}</div></div>
-                <div class="form-row"><label for="g-dist-${i}">Distance ${O.ctag('New', 'optional, 1–1,000 km')}</label>
+                <div class="form-row"${g.event_type === 'Multi-day' ? '' : ' hidden'}><label for="g-days-${i}">Number of days ${O.ctag('New', 'required for Multi-day')}</label>
+                  <div class="form-field"><input id="g-days-${i}" type="text" class="field-short" inputmode="numeric" data-f="days" value="${O.esc(g.days)}"><p class="field-help">2–30 days</p></div></div>
+                <div class="form-row"><label for="g-dist-${i}">Distance ${O.ctag('Changed', 'optional, 1–10,000 km')}</label>
                   <div class="form-field"><span class="with-unit"><input id="g-dist-${i}" type="text" class="field-short" inputmode="numeric" data-f="distance" value="${O.esc(g.distance)}"><span class="unit" aria-hidden="true">km</span></span></div></div>
                 <div class="form-row"><label for="g-cl-${i}">Climbing ${O.ctag('New', 'optional, 0–20,000 m')}</label>
                   <div class="form-field"><span class="with-unit"><input id="g-cl-${i}" type="text" class="field-short" inputmode="numeric" data-f="climbing" value="${O.esc(g.climbing)}"><span class="unit" aria-hidden="true">m</span></span></div></div>
-              </div>
-              <div${g.kind === 'Something else' ? '' : ' hidden'}>
-                <div class="form-row"><label for="g-txt-${i}">Goal summary ${O.ctag('Changed', '120 chars max')}</label>
-                  <div class="form-field"><input id="g-txt-${i}" type="text" data-f="text" value="${O.esc(g.text)}"><p class="field-help">Up to 120 characters.</p></div></div>
               </div>
               <div class="form-row"><label for="g-by-${i}">Date ${O.ctag('Changed', 'now required, after today')}</label>
                 <div class="form-field"><input id="g-by-${i}" type="date" class="field-date" data-f="by" value="${O.esc(g.by)}"></div></div>
@@ -84,7 +81,7 @@ window.ONB_FORMS = window.ONB_FORMS || {};
       if (add) add.addEventListener('click', () => {
         if (state.goals.length >= 3) { O.showErrors(errBoxId, ['You can add at most 3 goals.']); return; }
         O.showErrors(errBoxId, []);
-        state.goals.push({ kind: 'A figure', measure: '', target: '', event_name: '', event_type: 'Sportive or gran fondo', distance: '', climbing: '', text: '', by: '' });
+        state.goals.push({ kind: 'A figure', measure: '', target: '', event_name: '', event_type: 'Gran fondo', days: '', distance: '', climbing: '', by: '' });
         onChange(state); render();
       });
     };
@@ -94,24 +91,24 @@ window.ONB_FORMS = window.ONB_FORMS || {};
       validate: () => {
         if (state.no_goal) return [];
         const errs = [], today = O.todayISO();
-        if (!state.goals.length) errs.push('Add at least one goal, or tick "No goal for now".');
+        if (!state.goals.length) errs.push('Add at least one goal, or tick "Maintenance".');
         if (state.goals.length > 3) errs.push('At most 3 goals are allowed.');
         state.goals.forEach((g, i) => {
           const n = i + 1;
           if (g.kind === 'A figure') {
             if (!g.measure) errs.push(`Goal ${n}: choose a metric.`);
             const v = Number(g.target);
-            const [lo, hi, u] = g.measure === 'Weight' ? [30, 200, 'kg'] : [30, 600, 'W'];
-            if (!g.target.trim() || Number.isNaN(v) || v < lo || v > hi) errs.push(`Goal ${n}: target must be between ${lo} and ${hi} ${u}.`);
-          } else if (g.kind === 'An event') {
+            if (!g.target.trim() || Number.isNaN(v) || v < 30 || v > 600) errs.push(`Goal ${n}: target must be between 30 and 600 W.`);
+          } else {
             if (!g.event_name.trim()) errs.push(`Goal ${n}: enter the event name.`);
             else if (g.event_name.trim().length > 60) errs.push(`Goal ${n}: event name must be 60 characters or fewer.`);
             if (!g.event_type) errs.push(`Goal ${n}: choose the event type.`);
-            if (g.distance.trim()) { const d = Number(g.distance); if (Number.isNaN(d) || d < 1 || d > 1000) errs.push(`Goal ${n}: distance must be 1 to 1,000 km.`); }
+            if (g.event_type === 'Multi-day') {
+              const nd = Number(g.days);
+              if (!g.days.trim() || !Number.isInteger(nd) || nd < 2 || nd > 30) errs.push(`Goal ${n}: enter Number of days (2 to 30).`);
+            }
+            if (g.distance.trim()) { const d = Number(g.distance); if (Number.isNaN(d) || d < 1 || d > 10000) errs.push(`Goal ${n}: distance must be 1 to 10,000 km.`); }
             if (g.climbing.trim()) { const c = Number(g.climbing); if (Number.isNaN(c) || c < 0 || c > 20000) errs.push(`Goal ${n}: climbing must be 0 to 20,000 m.`); }
-          } else {
-            if (!g.text.trim()) errs.push(`Goal ${n}: write a short goal summary.`);
-            else if (g.text.trim().length > 120) errs.push(`Goal ${n}: goal summary must be 120 characters or fewer.`);
           }
           if (!g.by) errs.push(`Goal ${n}: enter a Date.`);
           else if (g.by <= today) errs.push(`Goal ${n}: Date must be after today.`);

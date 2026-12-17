@@ -90,19 +90,20 @@
 
     const s5 = d.step5 || {};
     let s5Html = '';
-    if (s5.no_goal) s5Html = row('Goals', 'No goal for now');
+    if (s5.no_goal) s5Html = row('Goals', 'Maintenance (hold current fitness)');
     else if (s5.goals && s5.goals.length) {
       s5Html = s5.goals.map((g, i) => {
         const tag = i === s5.main_index ? ' <strong>(Main)</strong>' : '';
         if (g.kind === 'A figure') {
-          const u = g.measure === 'Weight' ? 'kg' : 'W';
-          return row(`Goal ${i + 1}`, `${esc(g.measure)} → ${esc(g.target)} ${u} · ${esc(g.by)}${tag}`);
+          return row(`Goal ${i + 1}`, `${esc(g.measure)} → ${esc(g.target)} W · ${esc(g.by)}${tag}`);
         }
-        if (g.kind === 'An event') {
-          const extra = [g.event_type, g.distance ? g.distance + ' km' : '', g.climbing ? g.climbing + ' m' : ''].filter(Boolean).join(', ');
-          return row(`Goal ${i + 1}`, `${esc(g.event_name)} (${esc(extra)}) · ${esc(g.by)}${tag}`);
-        }
-        return row(`Goal ${i + 1}`, `${esc(g.text)} · ${esc(g.by)}${tag}`);
+        const extra = [
+          g.event_type,
+          g.event_type === 'Multi-day' && g.days ? g.days + ' days' : '',
+          g.distance ? g.distance + ' km' : '',
+          g.climbing ? g.climbing + ' m' : ''
+        ].filter(Boolean).join(', ');
+        return row(`Goal ${i + 1}`, `${esc(g.event_name)} (${esc(extra)}) · ${esc(g.by)}${tag}`);
       }).join('');
     } else s5Html = row('Goals', '<span class="muted">None entered</span>');
 

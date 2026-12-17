@@ -6,10 +6,10 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 
 | Order | Item | State | Note |
 |---|---|---|---|
-| 1 | Handover cleanup (`gemini/handover-cleanup`) | in progress (docs PR) | Updates `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow (`gh` for PR/CI and merging on JP's go-ahead), live `v2.4.1` state, and Option B sequence |
-| 2 | Modular coaching architecture (design only) | agreed next | Design from first principles: discrete trigger-loaded modules, input contract, verified cycling sources only. `docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md` treated as untrusted reference notes |
-| 3 | Onboarding redo build (`docs/drafts/onboarding.md`) | waiting on item 2 | Layout approved in PR #43 (`gemini/onboarding-mockup`, kept open); adjust fields to match coaching module inputs before building |
-| 4 | Coaching modules build (vertical slices) | waiting on item 2 | Build slice by slice (core + planning principles + first discipline), verified with a real Plan ahead call (ask JP first, ~$0.30) |
+| 1 | Handover cleanup (`gemini/handover-cleanup`) | built (PR #45) | Updated `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow (`gh` for PR/CI and merging on JP's go-ahead), live `v2.4.1` state, and Option B sequence |
+| 2 | Modular coaching architecture (design only) | agreed (PR #43) | Approved 3-layer modular design in `docs/d2/coaching-architecture.md` (4 disciplines: `Gran fondo`, `Race`, `Brevet`, `Multi-day`; `Gran fondo` first; `Maintenance` mode; `Weight`/`Something else`/`Time trial`/`Other` dropped) |
+| 3 | Onboarding redo build (`docs/drafts/onboarding.md`) | ready after PR #43 | Layout and locked Step 5 fields in PR #43 (`gemini/onboarding-mockup`); ready to build once PR #43 merges |
+| 4 | Coaching modules build (vertical slices) | waiting on item 3 | Slice 2: 3-layer loader + clean split; Slice 3: `planning_core` + `gran_fondo` (verified cycling sources + real Plan ahead call, ~$0.30); Slice 4+: `race`, `brevet`, `multi_day` |
 | 5 | Later items | waiting | 4 x 8 min VO2 session; strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
 
 ## Drafts (`docs/drafts/` and `docs/handover/`)
@@ -21,7 +21,8 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `docs/drafts/progress-page.md` | built | Progress page, 15 kJ/kg durability step, goal histories; merged in PR #19 (v2.2.0) |
 | `docs/drafts/m2-planned-sessions.md` | built | Planned sessions and Workout Builder; merged in PR #12, version bumped to v2.1.0 in PR #14, fixes in PR #16 (v2.1.1) |
 | `docs/drafts/m3-coach-month.md` | built | 6 slices merged in PR #27, #28, #29, #31, #33, #34 (v2.2.2–v2.3.1), plus plan fixes in PR #36 (v2.3.2), PR #38 (v2.4.0), PR #41 (v2.4.1); real Plan ahead verification still required after plan changes |
-| `docs/drafts/onboarding.md` | agreed layout (PR #43 open) | 8-step onboarding, Start again, 500-char notes, up to 3 goals, event-type updates (1–10,000 km, tour days, no time trial). Held until coaching module inputs are confirmed |
+| `docs/drafts/onboarding.md` | agreed (PR #43) | 8-step onboarding, Start again, 500-char notes, up to 3 goals, locked Step 5 (`Gran fondo`, `Race`, `Brevet`, `Multi-day`; power figures only; `Maintenance`; 1–10,000 km; Multi-day days). Aligned with `docs/d2/coaching-architecture.md` |
+| `docs/d2/coaching-architecture.md` | agreed (PR #43) | Approved 3-layer modular coaching blueprint (Core, Call-kind, Discipline + Context add-ons), Onboarding input contract, goal-switching behaviour, and vertical-slice plan |
 | `docs/handover/switch-plan.md` | agreed with changes | Switch from Claude to Gemini; agreed 17 Dec with fresh-context Gemini review, `gh` installed for PR/CI reporting and merging on JP's go-ahead in chat, Option B order, and no separate task files for small fixes |
 | `docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md` | unapproved | Four superseded/unapproved Claude drafts (`coaching-modules-spec.md`, `events.md`, `planning-rules.md`, `coach-knowledge-split-17-dec.md`). Do not build from these; audit in `docs/handover/reviews/modules-spec-audit-17-dec.md` |
 
@@ -45,8 +46,7 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 
 | Branch | State |
 |---|---|
-| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.4.1, latest merge PR #44) |
-| `gemini/onboarding-mockup` | Open PR #43 (docs/mock-up only); approved layout, held open until coaching module inputs are confirmed |
-| `gemini/handover-cleanup` | Docs-only PR updating `docs/HANDOFF.md` and `docs/TRACKER.md` |
+| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.4.1, latest merge PR #45) |
+| `gemini/onboarding-mockup` | Open PR #43 (docs/mock-up only); updated with locked Step 5 fields and `docs/d2/coaching-architecture.md` |
 
-Older `claude/*` and `gemini/*` branches from PRs #2–#44 (other than open PR #43) are merged or superseded (including PR #40 `claude/project-thread-3p94in`, closed).
+Older `claude/*` and `gemini/*` branches from PRs #2–#45 (other than open PR #43) are merged or superseded (including PR #40 `claude/project-thread-3p94in`, closed).

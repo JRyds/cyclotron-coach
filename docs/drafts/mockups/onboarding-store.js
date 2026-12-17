@@ -14,11 +14,11 @@ window.ONB = (() => {
   const LEG_KINDS = ['Strength or bodyweight', 'Running', 'Hiking'];
   const SESSION_MINS = ['15', '20', '30', '45', '60', '90', '120'];
   const AWAY_KINDS = ['Holiday or travel', 'Busy with work or family', 'Other'];
-  const GOAL_KINDS = ['A figure', 'An event', 'Something else'];
+  const GOAL_KINDS = ['A figure', 'An event'];
   const GOAL_MEASURES = [
-    'FTP', 'Best 5-minute power', 'Best 20-minute power', 'Watts at the middle of Power Z2', 'Weight'
+    'FTP', 'Best 5-minute power', 'Best 20-minute power', 'Watts at the middle of Power Z2'
   ];
-  const EVENT_TYPES = ['Sportive or gran fondo', 'Brevet', 'Race', 'Multi-day tour', 'Time trial', 'Other'];
+  const EVENT_TYPES = ['Gran fondo', 'Race', 'Brevet', 'Multi-day'];
   const INJURY_AREAS = ['Knee', 'Hip', 'Lower back', 'Neck or shoulder', 'Hand or wrist', 'Foot or ankle', 'Other'];
   const FTP_METHODS = [
     'A 20-minute test', 'A ramp test', 'Another test', 'From a hard ride or race', 'My own guess'
@@ -60,17 +60,14 @@ window.ONB = (() => {
       'Other': 'Any other planned spell where you cannot ride.'
     },
     goal_kind: {
-      'A figure': 'Track a specific power or weight target with a target line on your Progress charts.',
-      'An event': 'Plan training back from the event date and taper in the final two weeks.',
-      'Something else': 'A specific riding goal in your own words with a target date.'
+      'A figure': 'Track a specific power target with a target line on your Progress charts.',
+      'An event': 'Plan training back from the event date and taper in the final two weeks.'
     },
     event_type: {
-      'Sportive or gran fondo': 'Long mass-start ride focused on steady endurance and sustained climbs.',
-      'Brevet': 'Long-distance randonneuring event (200 km+) built around all-day endurance and pacing.',
+      'Gran fondo': 'Long mass-start ride focused on steady endurance, sustained climbs, and late-ride durability.',
       'Race': 'Competitive event with surges, threshold efforts, and repeated hard attacks.',
-      'Multi-day tour': 'Back-to-back long days requiring durability and day-to-day recovery.',
-      'Time trial': 'Sustained solo effort near threshold power.',
-      'Other': 'Any other dated cycling event.'
+      'Brevet': 'Long-distance randonneuring event (200 km+) built around all-day endurance and pacing.',
+      'Multi-day': 'Back-to-back long days requiring durability and day-to-day recovery.'
     },
     input_level: {
       'Reviews only': 'Reviews your rides and answers questions, without proposing plan or profile changes.',
@@ -139,8 +136,8 @@ window.ONB = (() => {
         no_goal: false,
         main_index: 1,
         goals: [
-          { kind: 'A figure', measure: 'FTP', target: '255', event_name: '', event_type: 'Sportive or gran fondo', distance: '', climbing: '', text: '', by: '2027-06-01' },
-          { kind: 'An event', measure: '', target: '', event_name: 'Spring 200 km Brevet', event_type: 'Brevet', distance: '205', climbing: '2400', text: '', by: '2027-06-20' }
+          { kind: 'A figure', measure: 'FTP', target: '255', event_name: '', event_type: 'Gran fondo', days: '', distance: '', climbing: '', by: '2027-06-01' },
+          { kind: 'An event', measure: '', target: '', event_name: 'Spring 200 km Brevet', event_type: 'Brevet', days: '', distance: '205', climbing: '2400', by: '2027-06-20' }
         ]
       },
       step6: {
