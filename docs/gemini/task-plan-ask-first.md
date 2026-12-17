@@ -6,18 +6,15 @@ live until Claude has reviewed it, CI and the PR checklist are green, and the PR
 **JP said yes on 17 Dec** ("forget 2, go") to the items below. Do not widen or narrow any item. If something here
 clashes with the code, **stop and tell JP**. You cannot read project files, so everything you need is in this file.
 
-Do not write JP's health, illness or care anywhere: not in code, tests, comments, reports, PR text or test data.
-Where this file says "the athlete's own background", it means whatever the profile already holds.
+Do not write anything about JP's health or care anywhere: not in code, tests, comments, reports, PR text or test data.
 
 ## Why (short)
 JP ran a real Plan ahead call on v2.4.0 (about $0.21). The plan mostly passed, but:
 1. The coach drew the plan and only then asked questions that would have changed it (strength days, other
    activities). JP: asking after the plan is "cockeyed". The questions must come first.
 2. The reply was one big block of text.
-3. The reply still named the athlete's care and called a week a rest week. JP is fed up with that. The coach must
-   plan around it **silently** (use what the profile already says; never name or discuss it).
-4. The 3-minute rule does not cover steps measured by distance or calories.
-5. Check that "What the coach saw" lists refused tries; check the VO2 rep and easy-ride targets against a low FTP.
+3. The 3-minute rule does not cover steps measured by distance or calories.
+4. Check that "What the coach saw" lists refused tries; check the VO2 rep and easy-ride targets against a low FTP.
 
 Dropped (not bugs): "Two weeks to 27 Dec" and "Week of 14 December" are correct (the window is this week from Monday
 plus next week). Do not touch them.
@@ -33,7 +30,7 @@ Open your first message with one line per file on what it says:
 
 ## Branch
 `gemini/plan-ask-first` from `origin/claude/project-thread-rtr81y` (v2.4.0 or later). Draft PR into
-`claude/project-thread-rtr81y`. Do not merge. One part per commit (A to E below), plus one for version, docs, report.
+`claude/project-thread-rtr81y`. Do not merge. One part per commit (A to D below), plus one for version, docs, report.
 
 ## A. Ask first, in code (`coach/_schema.py`, `_checks.py`, `_chat.py`, `_store.py`, `web/`)
 How it works: a plan chat reply is **either** questions **or** a plan card, never both.
@@ -60,21 +57,13 @@ Add at the end of Planning:
 **methods.md, How you write** (add):
 - "Write a chat or plan reply as three or four short paragraphs, each separated by a blank line. A reply with questions is one sentence, then the questions."
 
-**methods.md, Never** (add):
-- "Never name, discuss or hint at the athlete's health, medical care or its schedule, and never call a week a "rest week" (say "easier week"), in any reply, card summary or reason. Use what the profile says to plan around it quietly."
-
 **house.md**: in the `chat` stage line add: "In a planning chat, send `questions` and no `action`, or send the `action` and no `questions`; never both."
 
 Update `test_methods_text.py`: new phrases present; old Strength bullet gone; word baselines with named constants for
 this task. **Cap: methods.md + house.md together grow by at most 150 words (about 200 tokens).** If the wording needs
 more, cut words elsewhere in the same files and say which. Report words and tokens added per call.
 
-## C. Voice check additions (`coach/_checks.py` `voice_problems`)
-Refuse, ignoring case, any user-visible text (reply `text`, `questions`, card summary, reason, week reasons) that holds
-"rest week" or "treatment". One constant list; the message names the field and what to remove, in one plain sentence.
-Tests use made-up text only.
-
-## D. 3-minute rule for steps measured by distance or calories (`calendar/_check_steps.py`)
+## C. 3-minute rule for steps measured by distance or calories (`calendar/_check_steps.py`)
 Without ERG (`ride_settings.erg` not true; unknown counts as off), refuse every step whose `duration_kind` is
 `distance` or `calories`, inside repeats too, with or without a target. Message: "Without ERG every step must last at
 least 3 minutes. Use time steps of 3 minutes or more, not distance or calories." Same rule for JP's own workout
@@ -82,7 +71,7 @@ builder (JP: "no step under 3 minutes ever in non-ERG workouts"). With ERG on, b
 `hr_*` and `power_*` ends are not measured by time and stay as they are. List the places that change in the report.
 Also add "distance and calorie steps are refused without ERG" to the `<workout>` line in `house.md` (one short clause).
 
-## E. Checks you only report on (build only what is stated)
+## D. Checks you only report on (build only what is stated)
 1. **What the coach saw.** A request retried after a refusal must list both tries ("Refused" mark on the first) and the
    total. Add a test for it. Then answer in the report: when both tries are refused and nothing is saved, are those
    tries visible anywhere (event log, What the coach saw)? If a call's cost is not shown anywhere, add one event log
@@ -103,7 +92,6 @@ Also add "distance and calorie steps are refused without ERG" to the `<workout>`
   twice, exactly **2 calls** are made, then the existing `CoachError` (no third call, nothing saved).
 - A plan thread: questions reply first, athlete answers, plan card reply accepted (two calls in order).
 - `questions` outside a `plan` call is refused.
-- "rest week" and "treatment" refused in text, summary, reason and questions; a clean reply accepted.
 - Distance and calorie steps refused without ERG (also inside a repeat, also with a target), accepted with ERG; time
   steps under 180 s still refused; the builder shows the new message.
 - What the coach saw lists a refused try and an accepted try with the total.
@@ -121,18 +109,16 @@ Use made-up athletes and rides only.
 ## Not done until a real call passes
 After merge, Claude and JP run one real Plan ahead call (JP's yes; about $0.20-0.30 for the questions reply plus the
 plan reply; JP runs it, say so in the PR). Claude checks: the first reply asks all questions that would change the plan
-and has no card; no question the profile already answers; three or four short paragraphs; no naming of health, care or
-rest weeks; plan after the answers fits the size and hard-session caps. Write under "What I could not check":
+and has no card; no question the profile already answers; three or four short paragraphs; plan after the answers fits the size and hard-session caps. Write under "What I could not check":
 "A real Plan ahead call (Claude and JP check this)."
 
 ## Report and handover
 1. `docs/reports/plan-ask-first.md`: files read, each part with files and lines, tests, commits, check outputs, words
-   and tokens added per call, answers to E1-E3, the E2 proposal, differences from this file, what you could not check.
+   and tokens added per call, answers to D1-D3, the D2 proposal, differences from this file, what you could not check.
 2. `docs/TRACKER.md` rows (job file, report, branch); `docs/HANDOFF.md` queue item 16 ticked and a section 7 line.
 3. Draft PR with the full template: both handover files listed, numbered "click this, expect that" steps, all six boxes
    true, "Visible changes agreed by JP: 17 Dec, 'forget 2, go' in the test thread". Only JP can judge: (1) the
-   question list in a real plan chat, (2) the paragraph look, (3) distance and calorie steps refused without ERG,
-   (4) that the coach no longer names his care. Wait for CI and "PR rules" green. Do not merge.
+   question list in a real plan chat, (2) the paragraph look, (3) distance and calorie steps refused without ERG. Wait for CI and "PR rules" green. Do not merge.
 4. Tell JP in at most 4 numbered items what only he can judge, ending with Next:.
 
 ## The one line JP pastes into Antigravity
