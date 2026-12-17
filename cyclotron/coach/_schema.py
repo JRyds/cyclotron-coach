@@ -74,7 +74,7 @@ class Reply(BaseModel):
         default_factory=list,
         max_length=MAX_QUESTIONS,
         description=(
-            "Planning chat only: every question whose answer would change the plan, "
+            "Only in a chat with a `plan` part: every question whose answer would change the plan, "
             "one short question each. No `action` in the same reply."
         ),
     )

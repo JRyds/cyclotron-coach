@@ -70,7 +70,7 @@ HOUSE_REQUIRED_PHRASES = (
     "`plan.ftp_check`",
     "`day.usual_load` and `load` count every sport, walks included.",
     '"workouts": {"w1": <workout>, ...}',
-    "In a planning chat, send `questions` and no `action`, or send the `action` and no `questions`; never both.",
+    "With a `plan` part, send `questions` and no `action`, or send the `action` and no `questions`; never both.",
     "distance and calorie steps are refused without ERG",
 )
 

@@ -5,6 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from cyclotron.athletes import api as athletes
 from cyclotron.coach import _package, _schema, _store, api
 from cyclotron.coach.tests.test_coach import DAY, fake, ride  # noqa: F401 - pytest fixtures
 
@@ -116,21 +117,33 @@ def test_plan_thread_questions_first_then_answer_then_plan_card(fake, ride, monk
     assert coach_msgs[1]["actions"][0]["kind"] == "plan"
 
 
-def test_questions_refused_outside_plan_call(fake, ride, monkeypatch):  # noqa: F811
+def test_questions_refused_without_plan_part(fake, ride, monkeypatch):  # noqa: F811
     monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
     bad = _schema.Reply(text="Quick question.", figures=[], questions=["Which days do you lift?"])
-    # General chat
+    # General chat below the suggestions level: no plan part, so no questions
+    athletes.set_coach_settings(1, {"input_level": "questions"})
     fake.replies = [bad, bad]
-    with pytest.raises(api.CoachError, match="Questions belong in a planning chat only."):
+    with pytest.raises(api.CoachError, match="Questions belong only in a chat with a `plan` part."):
         api.chat(1, "How is my fitness?", kind="general")
     assert len(fake.sent) == 2
 
     # Activity reply
     fake.sent.clear()
     fake.replies = [bad, bad]
-    with pytest.raises(api.CoachError, match="Questions belong in a planning chat only."):
+    with pytest.raises(api.CoachError, match="Questions belong only in a chat with a `plan` part."):
         api.reply(1, ride, "How did that ride look?")
     assert len(fake.sent) == 2
+
+
+def test_questions_accepted_in_general_chat_at_suggestions_level(fake, ride, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
+    athletes.set_coach_settings(1, {"input_level": "suggestions"})
+    questions = ["Which days do you lift?"]
+    fake.replies = [_schema.Reply(text="Before I plan, one question.", figures=[], questions=questions)]
+    tid = api.chat(1, "Plan my week", kind="general")
+    assert len(fake.sent) == 1
+    coach_msgs = [m for m in _store.messages(1, tid) if m["role"] == "coach"]
+    assert coach_msgs[0]["body"]["questions"] == questions
 
 
 def test_questions_checked_by_voice_check(fake, ride, monkeypatch):  # noqa: F811

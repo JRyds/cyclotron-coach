@@ -36,7 +36,7 @@ Built by Gemini on 17 Dec 2026 on branch `gemini/plan-ask-first` (from `origin/c
 ### Part A — Ask first, in code
 - `cyclotron/coach/_schema.py` (80 lines): added `Reply.questions: list[Annotated[str, Field(min_length=1, max_length=300)]]` with default `[]`, `max_length=MAX_QUESTIONS`, and the planning-only description.
 - `cyclotron/coach/_checks.py` (251 lines): added `call_kind: str | None = None` to `reply()`. When `r.questions` is non-empty:
-  - refuses outside `plan` calls with `"Questions belong in a planning chat only."`;
+  - refuses unless the call is a chat (Plan ahead or Coach chat) whose package has a `plan` part, with `"Questions belong only in a chat with a `plan` part."` (changed in review: Coach chat at the suggestions level also carries the plan part);
   - refuses when `r.action is not None` with `"Ask your questions first, or send the plan, not both."`;
   - runs `voice_problems(f"question {idx}", q, known)` on every question.
   Uses the existing `TRIES = 2` refusal/retry path in `_flow.ask()` with no new loop or retry.
@@ -48,7 +48,7 @@ Built by Gemini on 17 Dec 2026 on branch `gemini/plan-ask-first` (from `origin/c
   - Replaced the Strength bullet in Planning with: `"Strength: ask which days they lift and how the legs feel before you plan, as above, and plan rides around the answer."`
   - Added the `"Ask before you plan..."` bullet at the end of Planning.
   - Added the `"Write a chat or plan reply as three or four short paragraphs..."` bullet at the end of How you write.
-- `cyclotron/coach/house.md` (70 lines): added `"In a planning chat, send \`questions\` and no \`action\`, or send the \`action\` and no \`questions\`; never both."` to the `chat` stage line.
+- `cyclotron/coach/house.md` (70 lines): added `"With a `plan` part, send \`questions\` and no \`action\`, or send the \`action\` and no \`questions\`; never both."` to the `chat` stage line.
 - `cyclotron/coach/tests/test_methods_text.py` (168 lines): added required/removed phrase checks and named baseline constants (`PLAN_FIXES_METHODS_WORDS = 3668`, `PLAN_FIXES_HOUSE_WORDS = 1105`, `MAX_PLAN_ASK_FIRST_TOTAL_WORDS = 150`).
 
 ### Part C — 3-minute rule for steps measured by distance or calories

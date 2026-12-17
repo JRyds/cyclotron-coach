@@ -232,8 +232,8 @@ def reply(
 ) -> list[str]:
     out = _figures("the reply", r.figures, known) + voice_problems("the reply", r.text, known)
     if r.questions:
-        if call_kind != "plan":
-            out.append("Questions belong in a planning chat only.")
+        if call_kind not in ("plan", "chat") or "plan" not in package:
+            out.append("Questions belong only in a chat with a `plan` part.")
         if r.action is not None:
             out.append("Ask your questions first, or send the plan, not both.")
         for idx, q in enumerate(r.questions, 1):
