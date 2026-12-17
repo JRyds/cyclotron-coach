@@ -62,9 +62,16 @@
 {% set coach_card %}
 <section id="coach" class="panel coach-notes" aria-labelledby="coach-h">
   <h2 id="coach-h" class="gcard-title">{{ card_icon('coach') }}Coach notes</h2>
+  {% if thread and thread.before_profile_start %}
+  <p class="cutoff-note">Written before your profile changed on {{ thread.profile_start_utc | day }}. The coach doesn't see this conversation any more.</p>
+  {% endif %}
   {% set back = '/activities/' ~ item.id ~ '#coach' %}
   {% if thread %}{% include "_thread.html" %}{% endif %}
-  {% if thread and thread.questions %}
+  {% if thread and thread.before_profile_start %}
+  <form method="post" action="/activities/{{ item.id }}/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="choices"><button type="submit">Get coaching again</button></div>
+    <p class="working muted" hidden>The coach is reading the {{ noun }}. This usually takes one to three minutes; keep this page open.</p></form>
+  {% elif thread and thread.questions %}
   <form method="post" action="/activities/{{ item.id }}/answers" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <h3>Before the note</h3>
     <p class="text-body">{{ 'The coach has a question' if thread.questions | length == 1 else 'The coach has ' ~ thread.questions | length ~ ' questions' }} about this ride. Answer what you can; a blank answer is skipped.</p>
@@ -78,7 +85,7 @@
   {% elif thread and thread.note_due %}<p class="muted">Your answers are saved but the note wasn't written. Press Save and write the note in Your log.</p>
   {% elif not thread %}<p class="muted">No notes yet for this {{ noun }}.</p>
   {% endif %}
-  {% if thread and thread.has_note and not thread.questions %}
+  {% if thread and thread.has_note and not thread.questions and not thread.before_profile_start %}
   <form method="post" action="/activities/{{ item.id }}/reply" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label for="reply">Reply to the coach</label><textarea id="reply" name="text" rows="3"></textarea>
     <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p></form>

@@ -57,10 +57,14 @@ def _best_effort(seconds: int):
 
 def _goal_target(athlete_id: int, key: str, unit: str, places: int) -> tuple[str, float] | None:
     """First figure goal matching `key` that has a numeric target_value, for the dotted .ln-goal line."""
-    profile = athletes.coach_profile(athlete_id) or {}
-    goals = ((profile.get("sections") or {}).get("goals") or {}).get("goals") or []
+    sections = (athletes.coach_profile(athlete_id) or {}).get("sections") or {}
+    goals = (sections.get("goals_v2") or {}).get("goals") or (sections.get("goals") or {}).get("goals") or []
     for g in goals:
-        if g.get("type") == "metric" and g.get("measure") == key and g.get("target_value") is not None:
+        if (
+            (g.get("kind") or g.get("type")) == "metric"
+            and g.get("measure") == key
+            and g.get("target_value") is not None
+        ):
             tv = g["target_value"]
             return f"Goal target ({_chart.value_text(tv, unit, places)})", float(tv)
     return None

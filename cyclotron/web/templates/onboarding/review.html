@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{# Onboarding Step 8: read-only summary of Steps 2–7 with Change links, then Save and go to Home. #}
+{% from "_form.html" import csrf with context %}
+{% block title %}Step 8 of 8: Check and save · CycloTron Coach{% endblock %}
+{% block content %}
+<div class="step-meta"><span>Step 8 of 8</span><span>Nothing reaches the coach until you press Save</span></div>
+<div class="step-progress" aria-hidden="true">
+  {% for n in range(1, 9) %}<span class="{{ 'done' if n < 8 else 'now' }}"></span>{% endfor %}
+</div>
+<h1>Check and save</h1>
+<p class="page-help">Review what you entered in steps 2 to 7. Press Change on any section to edit it before saving.</p>
+{% for e in errors %}<div class="panel error">{{ e }}</div>{% endfor %}
+{% for g in groups %}
+<section class="panel profile-card">
+  <div class="review-head">
+    <h2>{{ g.title }}</h2>
+    <a href="/setup/step/{{ g.step }}?from=review">Change</a>
+  </div>
+  <dl class="review-dl">
+    {% for k, v in g.rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+  </dl>
+</section>
+{% endfor %}
+<form method="post" action="/setup/step/8" data-busy>{{ csrf() }}
+  <div class="step-actions">
+    <a class="button-link" href="/setup/step/7">Back</a>
+    <button type="submit">Save and go to Home</button>
+  </div>
+  <p class="field-help">The coach reads this with every ride and plan. You can change it any time in Settings, What the coach knows.</p>
+</form>
+{% endblock %}

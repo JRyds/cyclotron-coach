@@ -32,7 +32,8 @@ def signed_in(client):
     post(client, "/signup", {"username": "jp", "password": "a long password 1", "again": "a long password 1"},
          "/signup")  # fmt: skip
     page = post(client, "/setup", {"name": "JP", "time_zone": "Europe/Berlin", "sex": "male",
-                                   "birth_date": "1980-05-01", "weight": "74", "ftp": "250", "max_hr": "185",
-                                   "garmin_key": "garmin-key", "power_meter": "1"}, "/setup")  # fmt: skip
-    assert "About your riding" in page.text
+                                   "birth_date": "1980-05-01", "weight": "74", "ftp": "250", "ftp_method": "test_20m",
+                                   "max_hr": "185", "max_hr_method": "hard_ride", "garmin_key": "garmin-key",
+                                   "power_meter": "1"}, "/setup")  # fmt: skip
+    assert "Step 2 of 8" in page.text
     return client

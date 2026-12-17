@@ -9,14 +9,21 @@
 <a class="back-link" href="/coach">{{ ui('prev', 'icon') }}All conversations</a>
 <section class="panel coach-notes" aria-labelledby="chat-h">
   <h2 id="chat-h" class="gcard-title">{{ card_icon('coach') }}{{ 'Plan ahead' if thread.kind == 'plan' else 'Conversation' }}</h2>
+  {% if thread.before_profile_start %}
+  <p class="cutoff-note">Written before your profile changed on {{ thread.profile_start_utc | day }}. The coach doesn't see this conversation any more.</p>
+  {% endif %}
   {% set back = '/coach?thread=' ~ thread.id %}
   {% include "_thread.html" %}
+  {% if thread.before_profile_start %}
+  <div class="choices"><a class="button-link" href="/coach">Start a new conversation</a></div>
+  {% else %}
   <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="thread" value="{{ thread.id }}">
     <label for="text">{{ 'Message' if thread.kind == 'plan' and not thread.messages else 'Reply' }}</label><textarea id="text" name="text" rows="3"></textarea>
     {% if thread.kind == 'plan' %}<p class="figure-sub">Ask the coach to plan up to the end of next week. Nothing is sent until you press Send.</p>{% endif %}
     <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
   </form>
+  {% endif %}
 </section>
 {% else %}
 {% if chats %}

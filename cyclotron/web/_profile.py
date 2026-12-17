@@ -1,161 +1,279 @@
-"""The coach profile as a plain form (JP, 10 Dec: the setup questions are determinate, so no coach call): at first
-login after the setup form, and later in Settings as What the coach knows. No tokens are spent here."""
+"""8-step Onboarding wizard (Steps 2–8), Settings > What the coach knows, and Start again."""
 
-import re
+import json
+from datetime import date, datetime
+from pathlib import Path
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Form, Request
 
 from cyclotron.athletes import api as athletes
-from cyclotron.science import api as science
-from cyclotron.web import _sections
+from cyclotron.coach import api as coach
+from cyclotron.platform import api as platform
+from cyclotron.web import _profile_labels as labels, _profile_v2 as pv2, _sections
 from cyclotron.web._common import HELP, flash, go, need_user, render, verify_csrf
 
 router = APIRouter(dependencies=[Depends(verify_csrf)])
-DAYS = athletes.DAYS
-# Bikes, injuries, goals and other activities have no cap (v1): the form shows each saved one plus one empty row
-# to add another, and a saved row cleared of its name is removed.
-CHOICES = {
-    "company": athletes.COMPANY,
-    "style": athletes.STYLES,
-    "intensity_mix": science.MIXES,
-    "goal_type": ("general", "event", "metric"),
-}
-MEASURES = {**athletes.MEASURES, "watts_at_z2": "Watts at the middle of Power Z2"}  # the form names the zone fully
+STEP_SECTIONS = {2: "week", 3: "other_sessions", 4: "away", 5: "goals_v2", 6: "injuries_v2", 7: "preferences"}
 
 
-def _rows(f: dict, prefix: str) -> list[int]:
-    """The row numbers the form sent for a repeated group (bike0, bike1, ...), in order."""
-    found = (re.match(rf"{prefix}(\d+)(?:_|$)", k) for k in f)
-    return sorted({int(m.group(1)) for m in found if m})
+def _draft_path(athlete_id: int) -> Path:
+    return platform.data_path() / "onboarding_drafts" / f"{athlete_id}.json"
 
 
-def _goal(f: dict, n: int) -> dict:
-    goal = {"type": f.get(f"goal{n}_type") or "general", "measure": f.get(f"goal{n}_measure") or None,
-            "target": f.get(f"goal{n}_target", ""), "target_value": f.get(f"goal{n}_target_value") or None,
-            "by": f.get(f"goal{n}_by") or None, "text": f.get(f"goal{n}_text", "")}  # fmt: skip
-    if goal["type"] != "metric":
-        goal["measure"] = None
-        goal["target_value"] = None
-    return goal
+def _save_draft(athlete_id: int, draft: dict) -> None:
+    path = _draft_path(athlete_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(draft), encoding="utf-8")
 
 
-def sections(form: dict) -> dict:
-    """The form's answers as coach profile sections, in the shapes athletes checks."""
-    f = {k: str(v).strip() for k, v in form.items()}
-    bikes = [{"name": f[f"bike{n}"], "power_meter": f.get(f"bike{n}_power") == "yes",
-              "notes": f.get(f"bike{n}_notes", ""), "fit": f.get(f"bike{n}_fit", "")}
-             for n in _rows(f, "bike") if f.get(f"bike{n}")]  # fmt: skip
-    has_injuries = f.get("has_injuries") or ""
-    if has_injuries == "no":
-        injuries, no_injuries = [], True
-    else:
-        injuries = [{"area": f[f"injury{n}"], "status": f.get(f"injury{n}_status") or "current",
-                     "notes": f.get(f"injury{n}_notes", "")} for n in _rows(f, "injury") if f.get(f"injury{n}")]  # fmt: skip
-        no_injuries = False if has_injuries == "yes" else (f.get("no_injuries") == "1" and not injuries)
-    goals = [g for g in (_goal(f, n) for n in _rows(f, "goal") if f"goal{n}_type" in f or f"goal{n}_text" in f)
-             if g["text"] or g["target"] or g["measure"] or g["target_value"]]  # fmt: skip
-    others = []
-    for n in _rows(f, "other"):
-        name = f.get(f"other{n}")
-        if not name:
-            continue
-        if len(name) > 60:
-            raise ValueError("Other activity name must be up to 60 characters.")
-        others.append({"name": name, "notes": f.get(f"other{n}_notes", "")})
-    out = {
-        "background": f.get("background", ""),
-        "current_training": {"company": f.get("company") or None, "notes": f.get("current_notes", "")},
-        "availability": {"days": [d for d in DAYS if f.get(f"day_{d}") == "1"], "long_day": f.get("long_day") or None},
-        "indoor_setup": {"trainer": f.get("trainer", ""), "power_source": f.get("power_source", ""),
-                         "erg": {"yes": True, "no": False}.get(f.get("erg", ""))},
-        "kit": {"bikes": bikes},
-        "injuries": {"injuries": injuries, "none": no_injuries, "notes": f.get("injury_notes", "")},
-        "training_preferences": {"style": f.get("style") or None, "intensity_mix": f.get("intensity_mix") or None,
-                                 "notes": f.get("preference_notes", "")},
-        "other_activities": {"activities": others},
-        "goals": {"goals": goals},
-        "biomechanics": f.get("biomechanics", ""),
-        "notes": f.get("notes", ""),
-        "coach_settings": {k: f[k] for k in ("input_level", "detail", "encouragement") if f.get(k)},
-    }  # fmt: skip
-    return out
+def _clear_draft(athlete_id: int) -> None:
+    path = _draft_path(athlete_id)
+    if path.exists():
+        path.unlink()
 
 
-def flat(p: dict, settings: dict) -> dict:
-    """The stored profile as the form's field values (the reverse of sections())."""
-    v: dict = {k: (p.get(k) or {}).get("text", "") for k in ("background", "biomechanics", "notes")}
-    ct, ind, tp = p.get("current_training") or {}, p.get("indoor_setup") or {}, p.get("training_preferences") or {}
-    v |= {"company": ct.get("company") or "", "current_notes": ct.get("notes", ""), "trainer": ind.get("trainer", ""),
-          "power_source": ind.get("power_source", ""), "erg": {True: "yes", False: "no"}.get(ind.get("erg"), ""),
-          "style": tp.get("style") or "", "intensity_mix": tp.get("intensity_mix") or "",
-          "preference_notes": tp.get("notes", "")}  # fmt: skip
-    for d in (p.get("availability") or {}).get("days", []):
-        v[f"day_{d}"] = "1"
-    v["long_day"] = (p.get("availability") or {}).get("long_day") or ""
-    bikes = (p.get("kit") or {}).get("bikes", [])
-    for n, b in enumerate(bikes):
-        v |= {f"bike{n}": b["name"], f"bike{n}_power": "yes" if b.get("power_meter") else "no",
-              f"bike{n}_notes": b.get("notes", ""), f"bike{n}_fit": b.get("fit", "")}  # fmt: skip
-    inj = p.get("injuries") or {}
-    inj_list = inj.get("injuries", [])
-    for n, i in enumerate(inj_list):
-        v |= {f"injury{n}": i["area"], f"injury{n}_status": i["status"], f"injury{n}_notes": i.get("notes", "")}
-    has_inj = "no" if inj.get("none") else ("yes" if inj_list else "")
-    v |= {"has_injuries": has_inj, "no_injuries": "1" if inj.get("none") else "", "injury_notes": inj.get("notes", "")}
-    others = (p.get("other_activities") or {}).get("activities", [])
-    for n, a in enumerate(others):
-        v |= {f"other{n}": a["name"], f"other{n}_notes": a.get("notes", "")}
-    goals = (p.get("goals") or {}).get("goals", [])
-    for n, g in enumerate(goals):
-        tv = g.get("target_value")
-        v |= {f"goal{n}_type": g.get("type") or "", f"goal{n}_measure": g.get("measure") or "",
-              f"goal{n}_target": g.get("target", ""), f"goal{n}_target_value": "" if tv is None else str(tv),
-              f"goal{n}_by": g.get("by") or "", f"goal{n}_text": g.get("text", "")}  # fmt: skip
-    v["_counts"] = {"bikes": len(bikes), "injuries": len(inj.get("injuries", [])), "others": len(others),
-                    "goals": len(goals)}  # fmt: skip
-    return v | {k: settings.get(k) or "" for k in ("input_level", "detail", "encouragement")}
+def _today(athlete_id: int) -> date:
+    return datetime.now(athletes.zone(athlete_id)).date()
 
 
-def _page(request: Request, me: dict, first: bool, errors: list[str] | None = None, values: dict | None = None):
-    current = athletes.coach_profile(me["id"])
-    v = values if values is not None else flat((current or {}).get("sections") or {}, athletes.coach_settings(me["id"]))
-    counts = v.get("_counts") or {}
-    ctx = {"first": first, "errors": errors or [], "days": DAYS, "choices": CHOICES, "measures": MEASURES,
-           "options": athletes.COACH_SETTINGS, "v": v, "help": HELP, "bikes": range(counts.get("bikes", 0) + 1),
-           "injuries": range(counts.get("injuries", 0) + 1), "others": range(counts.get("others", 0) + 1),
-           "goals": range(counts.get("goals", 0) + 1)}  # fmt: skip
-    if first:
-        return render(request, "profile.html", me=me, **ctx)
-    return _sections.page(request, me, "profile", **ctx)
+def _default_draft(athlete_id: int) -> dict:
+    cs = athletes.coach_settings(athlete_id)
+    return {
+        "week": {"days": {}, "trainer": None, "trainer_other": "", "erg": None},
+        "other_sessions": {"sessions": []},
+        "away": {"ranges": []},
+        "goals_v2": {"maintenance": False, "goals": []},
+        "injuries_v2": {"has_injury": None, "injuries": []},
+        "preferences": {"intensity_mix": "not_sure", "notes": ""},
+        "coach_settings": cs,
+    }
+
+
+def _get_draft(athlete_id: int) -> dict:
+    base = _default_draft(athlete_id)
+    path = _draft_path(athlete_id)
+    if path.exists():
+        try:
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(stored, dict):
+                base.update(stored)
+        except (OSError, ValueError):
+            pass
+    return base
+
+
+def _parse(
+    step: int, form: dict, today: date, existing_starts: set[str] | None = None
+) -> tuple[dict, dict | None, list[str]]:
+    if step == 2:
+        data, errs = pv2.parse_week(form)
+        return data, None, errs
+    if step == 3:
+        data, errs = pv2.parse_other_sessions(form)
+        return data, None, errs
+    if step == 4:
+        data, errs = pv2.parse_away(form, today, existing_starts)
+        return data, None, errs
+    if step == 5:
+        data, errs = pv2.parse_goals(form, today)
+        return data, None, errs
+    if step == 6:
+        data, errs = pv2.parse_injuries(form)
+        return data, None, errs
+    pref, cs, errs = pv2.parse_preferences(form)
+    return pref, cs, errs
+
+
+def _split_away(away_sec: dict, today: date) -> tuple[list[dict], list[dict]]:
+    past, active = [], []
+    for r in away_sec.get("ranges") or []:
+        try:
+            if date.fromisoformat(str(r.get("to_date"))[:10]) < today:
+                past.append(r)
+            else:
+                active.append(r)
+        except ValueError:
+            active.append(r)
+    return past, active
+
+
+def _step_ctx(me: dict, step: int, draft: dict, errors: list[str], from_review: bool) -> dict:
+    title, subtitle = labels.STEP_META[step]
+    return {
+        "me": me,
+        "step": step,
+        "title": title,
+        "subtitle": subtitle,
+        "draft": draft,
+        "errors": errors,
+        "from_review": from_review,
+        "help": HELP,
+        **labels.CHOICES_CTX,
+    }
 
 
 @router.get("/setup/profile")
-def first_profile(request: Request):
-    return _page(request, need_user(request), first=True)
+def setup_profile_redirect(request: Request):
+    need_user(request)
+    return go("/setup/step/2")
+
+
+@router.get("/setup/step/{step}")
+def onboarding_step_page(request: Request, step: int):
+    me = need_user(request)
+    if step not in range(2, 9):
+        return go("/setup/step/2")
+    draft = _get_draft(me["id"])
+    if step == 8:
+        return render(
+            request,
+            "onboarding/review.html",
+            me=me,
+            step=8,
+            groups=labels.summary_sections(draft),
+            errors=[],
+        )
+    from_review = request.query_params.get("from") == "review"
+    return render(request, "onboarding/step.html", **_step_ctx(me, step, draft, [], from_review))
+
+
+@router.post("/setup/step/{step}")
+async def onboarding_step_post(request: Request, step: int):
+    me = need_user(request)
+    if step not in range(2, 9):
+        return go("/setup/step/2")
+    today = _today(me["id"])
+    draft = _get_draft(me["id"])
+    if step == 8:
+        changes, errs = {}, []
+        for s_num, sec_key in STEP_SECTIONS.items():
+            try:
+                changes[sec_key] = athletes.check_section(sec_key, draft[sec_key])
+            except ValueError as exc:
+                errs.append(f"Step {s_num} ({labels.STEP_META[s_num][0]}): {exc}")
+        if errs:
+            return render(
+                request,
+                "onboarding/review.html",
+                me=me,
+                step=8,
+                groups=labels.summary_sections(draft),
+                errors=errs,
+            )
+        changes["coach_settings"] = draft["coach_settings"]
+        athletes.save_coach_profile(me["id"], changes, "onboarding", confirmed=True)
+        mix = changes["preferences"]["intensity_mix"]
+        athletes.save_profile(me["id"], intensity_mix=None if mix == "not_sure" else mix)
+        pv2.sync_away_breaks(me["id"], changes["away"]["ranges"], today)
+        coach.supersede_old_cards(me["id"])
+        _clear_draft(me["id"])
+        flash(request, "Saved. The coach reads this with every ride and plan.")
+        return go("/")
+
+    form = {k: str(v) for k, v in (await request.form()).items()}
+    from_review = form.get("from_review") == "1"
+    data, cs, errs = _parse(step, form, today)
+    sec_key = STEP_SECTIONS[step]
+    draft[sec_key] = data
+    if cs is not None:
+        draft["coach_settings"] = cs
+    if errs:
+        return render(request, "onboarding/step.html", **_step_ctx(me, step, draft, errs, from_review))
+    _save_draft(me["id"], draft)
+    return go("/setup/step/8" if from_review else f"/setup/step/{step + 1}")
+
+
+def _settings_profile_state(athlete_id: int) -> tuple[dict, list[str], list[dict]]:
+    athletes.migrate_coach_profile(athlete_id)
+    current = athletes.coach_profile(athlete_id)
+    sections = dict((current or {}).get("sections") or {})
+    state = _default_draft(athlete_id)
+    for k in STEP_SECTIONS.values():
+        if k in sections:
+            state[k] = sections[k]
+    past_away, active_away = _split_away(state["away"], _today(athlete_id))
+    state["away"] = {"ranges": active_away}
+    state["coach_settings"] = athletes.coach_settings(athlete_id)
+    return state, pv2.migration_warnings(sections), past_away
+
+
+def _render_settings_profile(request: Request, me: dict, state: dict, warnings: list[str], step_errors: dict):
+    return _sections.page(
+        request,
+        me,
+        "profile",
+        draft=state,
+        warnings=warnings,
+        step_errors=step_errors,
+        step_meta=labels.STEP_META,
+        help=HELP,
+        **labels.CHOICES_CTX,
+    )
 
 
 @router.get("/settings/profile")
-def profile_page(request: Request):
-    return _page(request, need_user(request), first=False)
-
-
-@router.get("/setup/chat")
-def old_chat(request: Request):
-    return go("/setup/profile")
-
-
-@router.post("/settings/profile")
-async def save(request: Request):
+def profile_section(request: Request):
     me = need_user(request)
-    form = {k: v for k, v in (await request.form()).items() if k != "csrf_token"}
+    state, warnings, _ = _settings_profile_state(me["id"])
+    return _render_settings_profile(request, me, state, warnings, {})
+
+
+@router.post("/settings/profile/{step}")
+async def save_profile_section(request: Request, step: int):
+    me = need_user(request)
+    if step not in STEP_SECTIONS:
+        return go("/settings/profile")
+    today = _today(me["id"])
+    state, warnings, past_away = _settings_profile_state(me["id"])
+    form = {k: str(v) for k, v in (await request.form()).items()}
+    ongoing_starts = {r["from_date"] for r in state["away"]["ranges"]} if step == 4 else None
+    data, cs, errs = _parse(step, form, today, ongoing_starts)
+    sec_key = STEP_SECTIONS[step]
+    if errs:
+        state[sec_key] = data
+        if cs is not None:
+            state["coach_settings"] = cs
+        return _render_settings_profile(request, me, state, warnings, {step: errs})
+    to_save = data
+    if step == 4 and past_away:
+        keep_past = past_away[-(max(0, 5 - len(data["ranges"]))) :] if len(data["ranges"]) < 5 else []
+        to_save = {"ranges": keep_past + data["ranges"]}
+    changes = {sec_key: to_save}
+    if cs is not None:
+        changes["coach_settings"] = cs
+    before = (athletes.coach_profile(me["id"]) or {}).get("version")
     try:
-        changes = sections(form)
-        athletes.save_coach_profile(me["id"], changes, "onboarding" if form.get("first") else "settings",
-                                    confirmed=True)  # fmt: skip
-        mix = changes["training_preferences"]["intensity_mix"]
-        if mix:
-            athletes.save_profile(me["id"], intensity_mix=mix)
+        after = athletes.save_coach_profile(me["id"], changes, "settings", confirmed=True)
     except ValueError as exc:
-        return _page(request, me, bool(form.get("first")), [str(exc)])
-    flash(request, "Saved. The coach reads this with every ride.")
-    return go("/" if form.get("first") else "/settings/profile")
+        state[sec_key] = data
+        if cs is not None:
+            state["coach_settings"] = cs
+        return _render_settings_profile(request, me, state, warnings, {step: [str(exc)]})
+    if after == before:
+        flash(request, f"No changes in {labels.STEP_META[step][0]}. Earlier coach notes stay active.")
+    else:
+        if step == 4:
+            pv2.sync_away_breaks(me["id"], data["ranges"], today)
+        if step == 7:
+            mix = data["intensity_mix"]
+            athletes.save_profile(me["id"], intensity_mix=None if mix == "not_sure" else mix)
+        coach.supersede_old_cards(me["id"])
+        flash(request, f"Saved {labels.STEP_META[step][0]}. Earlier coach notes won't be sent any more.")
+    return go(f"/settings/profile#sec-{step}")
+
+
+@router.get("/settings/start-again")
+def start_again_page(request: Request):
+    me = need_user(request)
+    return render(request, "start_again.html", me=me, error=None)
+
+
+@router.post("/settings/start-again")
+def start_again_post(request: Request, confirm: str = Form("")):
+    me = need_user(request)
+    if confirm.strip() != "START":
+        return render(request, "start_again.html", me=me, error="Type START in capitals to confirm.")
+    coach.start_again(me["id"], _today(me["id"]))
+    _clear_draft(me["id"])
+    flash(request, "Cleared. Complete steps 2 to 8 to set up the coach again.")
+    return go("/setup/step/2")

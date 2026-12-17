@@ -1,0 +1,49 @@
+{# Step 2: Your week (riding days + time per day, indoor trainer, conditional ERG). #}
+{% from "_form.html" import row with context %}
+{% set wk = draft.week or {} %}
+{% set wdays = wk.days or {} %}
+<div data-onb-step="2">
+  <fieldset class="choice-grid days-grid">
+    <legend>Days you can usually ride</legend>
+    {% for d in days %}
+    <label class="choice">
+      <input type="checkbox" name="day_{{ d }}" value="1" data-day-toggle="{{ d }}"{% if d in wdays %} checked{% endif %}>
+      <abbr title="{{ d }}">{{ d[:3] }}</abbr>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <div class="day-time-list" data-day-times>
+    {% for d in days %}
+    {% set chosen = wdays.get(d) %}
+    <div class="day-time-row" data-day-row="{{ d }}"{% if d not in wdays %} hidden{% endif %}>
+      <label for="min_{{ d }}">{{ d }}</label>
+      <select id="min_{{ d }}" name="min_{{ d }}"{% if d not in wdays %} disabled{% endif %}>
+        <option value="">Choose time</option>
+        {% for m, lbl in day_minutes %}
+        <option value="{{ m }}"{% if chosen == m or (chosen is none and d not in wdays and m == 60) %} selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  {% call row('trainer', 'Indoor trainer') %}
+  <select id="trainer" name="trainer" data-trainer-select>
+    <option value="">Not set</option>
+    {% for k, lbl in trainers %}<option value="{{ k }}"{% if wk.trainer == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  <div data-trainer-other{% if wk.trainer != 'other' %} hidden{% endif %}>
+    {% call row('trainer_other', 'Which trainer', 'Up to 40 characters.') %}
+    <input id="trainer_other" name="trainer_other" type="text" maxlength="40" value="{{ wk.trainer_other or '' }}">
+    {% endcall %}
+  </div>
+  <div data-trainer-erg{% if wk.trainer != 'smart_trainer' %} hidden{% endif %}>
+    {% call row('erg', 'Do you ride workouts in ERG mode?', help.erg) %}
+    <select id="erg" name="erg" aria-describedby="erg-help">
+      <option value="">Not set</option>
+      <option value="yes"{% if wk.erg is sameas true %} selected{% endif %}>Yes</option>
+      <option value="no"{% if wk.erg is sameas false %} selected{% endif %}>No</option>
+    </select>
+    {% endcall %}
+  </div>
+</div>

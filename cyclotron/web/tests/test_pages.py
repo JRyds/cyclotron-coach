@@ -76,18 +76,20 @@ def test_settings_and_coach_pages_open(signed_in):
 
 
 def test_profile_form_saves_the_mix_and_shows_it_again(signed_in):
-    data = {"first": "1", "intensity_mix": "pyramidal", "company": "solo", "day_Monday": "1", "day_Saturday": "1",
-            "long_day": "Saturday", "bike0": "Roubaix", "bike0_power": "yes", "bike1": "Tarmac", "bike2": "Gravel",
-            "no_injuries": "1", "goal0_type": "general", "goal0_text": "Ride stronger", "goal1_type": "event",
-            "goal1_text": "Mallorca 312", "input_level": "suggestions", "other0": "Strength work",
-            "other0_notes": "twice a week", "other1": "Walking"}  # fmt: skip
-    page = post(signed_in, "/settings/profile", data, "/setup/profile")
-    assert "Finish setup" not in page.text and "No mix chosen" not in page.text  # back on Home with the mix set
+    post(signed_in, "/setup/step/2", {"day_Monday": "1", "min_Monday": "60", "day_Saturday": "1",
+                                      "min_Saturday": "180", "trainer": "smart_trainer", "erg": "yes"}, "/setup/step/2")  # fmt: skip
+    post(signed_in, "/setup/step/3", {"other0_activity": "strength", "other0_times": "2", "other0_minutes": "45",
+                                      "other0_legs": "yes"}, "/setup/step/3")  # fmt: skip
+    post(signed_in, "/setup/step/4", {}, "/setup/step/4")
+    post(signed_in, "/setup/step/5", {"maintenance": "1"}, "/setup/step/5")
+    post(signed_in, "/setup/step/6", {"has_injury": "no"}, "/setup/step/6")
+    post(signed_in, "/setup/step/7", {"input_level": "suggestions", "detail": "standard", "encouragement": "measured",
+                                      "intensity_mix": "pyramidal", "notes": "Keep Saturday long."}, "/setup/step/7")  # fmt: skip
+    page = post(signed_in, "/setup/step/8", {}, "/setup/step/8")
+    assert "Finish setup" not in page.text and "No mix chosen" not in page.text
     again = signed_in.get("/settings/profile").text
-    assert 'value="pyramidal" selected' in again and "Roubaix" in again and "Strength work" in again
-    assert "Gravel" in again and "Mallorca 312" in again and "twice a week" in again  # no cap on the lists
-    assert 'name="bike3"' in again and 'name="goal2_text"' in again  # one empty row to add another
-    assert "Reviews only: reviews your rides" in again  # every option explained
+    assert 'value="pyramidal" selected' in again and "Keep Saturday long." in again
+    assert "proposes specific workouts and plan changes" in again
 
 
 def test_sign_up_closes_itself_at_the_second_account(signed_in):
@@ -123,7 +125,9 @@ def _setup_data(**extra):
         "sex": "male",
         "birth_date": "1980-05-01",
         "ftp": "250",
+        "ftp_method": "test_20m",
         "max_hr": "185",
+        "max_hr_method": "hard_ride",
         "garmin_key": "garmin-key",
     }
     return {**base, **extra}
@@ -136,7 +140,7 @@ def test_setup_weight_decimal_and_garmin_weigh_in_supersedes(client):
     assert 'name="weight"' in setup_html and "required" in setup_html
 
     page = post(client, "/setup", _setup_data(weight="72,5"), "/setup")
-    assert "About your riding" in page.text
+    assert "Step 2 of 8" in page.text
     today = date.today()
     rows = athletes.history(1, "weight")
     assert len(rows) == 1

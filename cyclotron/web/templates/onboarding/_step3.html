@@ -1,0 +1,62 @@
+{# Step 3: Other regular sessions (up to 6 unique activity rows, conditional legs question). #}
+{% from "_form.html" import row with context %}
+{% set rows = (draft.other_sessions or {}).get('sessions') or [] %}
+{% macro other_row(n, s) %}
+<fieldset class="item-group" data-row>
+  <div class="item-head">
+    <legend>Regular session</legend>
+    <button type="button" class="secondary" data-remove-row>Remove</button>
+  </div>
+  {% call row('other' ~ n ~ '_activity', 'Kind') %}
+  <select id="other{{ n }}_activity" name="other{{ n }}_activity" data-other-act>
+    <option value="">Choose</option>
+    {% for k, lbl in activities %}<option value="{{ k }}"{% if s.activity == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  <div data-other-name{% if s.activity != 'other' %} hidden{% endif %}>
+    {% call row('other' ~ n ~ '_name', 'Which activity', 'Up to 40 characters.') %}
+    <input id="other{{ n }}_name" name="other{{ n }}_name" type="text" maxlength="40" value="{{ s.name or '' }}">
+    {% endcall %}
+  </div>
+  <fieldset class="choice-grid days-grid">
+    <legend>Usual days (leave unticked if days vary)</legend>
+    {% for d in days %}
+    <label class="choice">
+      <input type="checkbox" name="other{{ n }}_day_{{ d }}" value="1" data-other-day{% if d in (s.days or []) %} checked{% endif %}>
+      <abbr title="{{ d }}">{{ d[:3] }}</abbr>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <div data-other-times{% if s.days %} hidden{% endif %}>
+    {% call row('other' ~ n ~ '_times', 'Times a week', 'Shown when no fixed days are ticked.') %}
+    <select id="other{{ n }}_times" name="other{{ n }}_times">
+      {% for t in range(1, 8) %}<option value="{{ t }}"{% if (s.times or 1) == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+  </div>
+  {% call row('other' ~ n ~ '_minutes', 'Usual length') %}
+  <select id="other{{ n }}_minutes" name="other{{ n }}_minutes">
+    {% for m, lbl in session_minutes %}<option value="{{ m }}"{% if (s.minutes or 30) == m %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  <div data-other-legs{% if s.activity not in leg_activities %} hidden{% endif %}>
+    {% call row('other' ~ n ~ '_legs', 'Does it tire your legs?') %}
+    <select id="other{{ n }}_legs" name="other{{ n }}_legs">
+      <option value="">Choose</option>
+      {% for k, lbl in leg_fatigue %}<option value="{{ k }}"{% if s.legs == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+  </div>
+</fieldset>
+{% endmacro %}
+<div data-list="other" data-max="6">
+  <div data-rows>
+    {% for s in rows %}{{ other_row(loop.index0, s) }}{% endfor %}
+  </div>
+  <p class="empty-hint" data-empty{% if rows %} hidden{% endif %}>No other regular sessions added. You can skip this step if cycling is all you do.</p>
+  <div class="item-add-row">
+    <button type="button" class="secondary" data-add-row>+ Add a regular session</button>
+    <span class="field-help" data-cap-hint>Up to 6 sessions, each kind once.</span>
+  </div>
+  <template data-row-tpl>{{ other_row('__IDX__', {'activity': '', 'name': '', 'times': 1, 'days': [], 'minutes': 30, 'legs': ''}) }}</template>
+</div>

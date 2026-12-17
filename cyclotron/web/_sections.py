@@ -8,7 +8,7 @@ from cyclotron.accounts import api as accounts
 from cyclotron.web._common import render
 
 SECTIONS = (
-    (None, (("numbers", "Your numbers"), ("coach", "Coach settings"), ("profile", "Coach profile"),
+    (None, (("numbers", "Your numbers"), ("coach", "Coach settings"), ("profile", "What the coach knows"),
             ("garmin", "Garmin key"), ("log", "Event log"))),
     ("Admin", (("anthropic", "Anthropic key and model"),)),
 )  # fmt: skip

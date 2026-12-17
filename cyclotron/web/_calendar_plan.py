@@ -84,8 +84,8 @@ def _goal_label(goal: dict) -> str:
 
 def dated_goals(athlete_id: int, start: date, end: date) -> dict[date, list[str]]:
     """Goals with a `by` date in [start, end], read directly from athletes.coach_profile() (single source of truth)."""
-    profile = athletes.coach_profile(athlete_id)
-    items = ((profile or {}).get("sections") or {}).get("goals", {}).get("goals") or []
+    sections = (athletes.coach_profile(athlete_id) or {}).get("sections") or {}
+    items = (sections.get("goals_v2") or {}).get("goals") or (sections.get("goals") or {}).get("goals") or []
     out: dict[date, list[str]] = {}
     for g in items:
         raw_by = g.get("by")
@@ -96,7 +96,15 @@ def dated_goals(athlete_id: int, start: date, end: date) -> dict[date, list[str]
         except ValueError:
             continue
         if start <= d <= end:
-            out.setdefault(d, []).append(_goal_label(g))
+            if g.get("event_name"):
+                label = g["event_name"]
+            elif g.get("kind") == "metric" and g.get("target_value") is not None:
+                m = g.get("measure") or "Goal"
+                m_lbl = m.upper() if len(m) <= 3 else m.replace("_", " ").title()
+                label = f"{m_lbl}: {g['target_value']} W"
+            else:
+                label = _goal_label(g)
+            out.setdefault(d, []).append(label)
     return out
 
 
