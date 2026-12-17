@@ -101,13 +101,42 @@ def test_repeat_and_intent_validation():
 
 
 def test_non_erg_three_minute_rule():
+    expected = (
+        "Without ERG every step must last at least 3 minutes. "
+        "Use longer efforts and recoveries, not steps without a target."
+    )
     short_target = _workout(
         items=[_step(duration_s=120, target={"kind": "power_pct_ftp", "low_pct": 100, "high_pct": 110})]
     )
-    assert len(calendar.check_workout(short_target, erg_on=False)) == 1
+    probs = calendar.check_workout(short_target, erg_on=False)
+    assert len(probs) == 1
+    assert probs[0].message == expected
     assert calendar.check_workout(short_target, erg_on=True) == []
 
-    # 180s exactly is allowed; recover < 180s is allowed; cadence-only < 180s is allowed
+    # 2-minute no-target recover refused without ERG, accepted with ERG
+    short_recover = _workout(items=[_step(type="recover", duration_s=120)])
+    probs_rec = calendar.check_workout(short_recover, erg_on=False)
+    assert len(probs_rec) == 1
+    assert probs_rec[0].message == expected
+    assert calendar.check_workout(short_recover, erg_on=True) == []
+
+    # Inside a repeat: short no-target step refused without ERG, accepted with ERG
+    short_repeat = _workout(
+        items=[
+            {
+                "item": "repeat",
+                "count": 3,
+                "steps": [_step(duration_s=180), _step(type="recover", duration_s=120)],
+            }
+        ]
+    )
+    probs_rep = calendar.check_workout(short_repeat, erg_on=False)
+    assert len(probs_rep) == 1
+    assert probs_rep[0].item == 0 and probs_rep[0].step == 1
+    assert probs_rep[0].message == expected
+    assert calendar.check_workout(short_repeat, erg_on=True) == []
+
+    # 180s exactly and untimed steps are allowed without ERG
     assert (
         calendar.check_workout(
             _workout(items=[_step(duration_s=180, target={"kind": "power_zone", "zone": 4})]), erg_on=False
@@ -116,15 +145,7 @@ def test_non_erg_three_minute_rule():
     )
     assert (
         calendar.check_workout(
-            _workout(items=[_step(type="recover", duration_s=60, target={"kind": "power_zone", "zone": 1})]),
-            erg_on=False,
-        )
-        == []
-    )
-    assert (
-        calendar.check_workout(
-            _workout(items=[_step(duration_s=60, target={"kind": "cadence", "low_rpm": 95, "high_rpm": 105})]),
-            erg_on=False,
+            _workout(items=[{"item": "step", "type": "warmup", "duration_kind": "lap_press"}]), erg_on=False
         )
         == []
     )
