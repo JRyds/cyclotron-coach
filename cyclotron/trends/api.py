@@ -14,7 +14,7 @@ from cyclotron.trends._progress import (
     watts_at_z2_summary,
 )
 
-__all__ = ["BREAK_KINDS", "answer_break", "best_effort_series", "breaks", "day", "direction", "durability_series",
+__all__ = ["BREAK_KINDS", "answer_break", "best_effort_series", "breaks", "clear_future_away_breaks", "day", "direction", "durability_series",
            "mark_break", "power_curve", "refresh_from", "series", "suggested_hr", "vo2max_series",
            "watts_at_z2_summary"]  # fmt: skip
 
@@ -52,3 +52,8 @@ def answer_break(athlete_id: int, break_id: int, kind: str, notes: str | None = 
 def suggested_hr(athlete_id: int) -> int | None:
     """A set heart rate suggested from the athlete's Endurance minutes, or None too early (v1)."""
     return _aerobic.suggested_hr(_history.load(athlete_id))
+
+
+def clear_future_away_breaks(athlete_id: int, from_date: date) -> int:
+    """Remove future athlete-entered away dates from from_date onward (Start again)."""
+    return _breaks.clear_future_away(athlete_id, from_date)

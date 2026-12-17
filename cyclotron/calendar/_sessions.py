@@ -236,3 +236,17 @@ def delete_workout(athlete_id: int, workout_id: int, today: date, source: str = 
         for row in rows:
             _remove_conn(conn, athlete_id, row["id"], source=source, via="delete")
         return True
+
+
+def clear_future_coach_sessions(athlete_id: int, from_date: date) -> int:
+    """Remove unmatched coach-planned sessions from from_date onward (Start again, onboarding.md §4)."""
+    with platform.connect() as conn:
+        rows = conn.execute(
+            """SELECT p.id FROM calendar_sessions p
+               WHERE p.athlete_id = ? AND p.source = 'coach' AND p.replaced_utc IS NULL AND p.local_date >= ?
+                 AND NOT EXISTS (SELECT 1 FROM calendar_matches m WHERE m.session_id = p.id)""",
+            (athlete_id, from_date.isoformat()),
+        ).fetchall()
+        for row in rows:
+            _remove_conn(conn, athlete_id, row["id"], source="athlete", via="delete")
+    return len(rows)

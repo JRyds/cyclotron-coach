@@ -119,7 +119,10 @@ def settings_on(athlete_id: int, day: date) -> dict:
         from cyclotron.athletes import _coach_profile
 
         current = _coach_profile.current(athlete_id)
-        erg = ((current or {}).get("sections") or {}).get("indoor_setup", {}).get("erg")
+        sections = (current or {}).get("sections") or {}
+        erg = sections.get("week", {}).get("erg")
+        if erg is None:
+            erg = sections.get("indoor_setup", {}).get("erg")
         if erg is not None:
             out["erg"] = bool(erg)
     return out

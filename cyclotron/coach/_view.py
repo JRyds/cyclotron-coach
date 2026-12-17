@@ -18,6 +18,9 @@ def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | Non
     row = _store.thread_row(athlete_id, thread_id) if thread_id else None
     if row is None:
         return None
+    cutoff = athletes.profile_start(athlete_id)
+    if cutoff:
+        _store.supersede_before(athlete_id, cutoff)
     msgs = _store.messages(athlete_id, row["id"])
     cards: dict[int, list] = {}
     for a in _store.actions(athlete_id):
@@ -35,8 +38,10 @@ def thread(athlete_id: int, activity_id: int | None = None, thread_id: int | Non
     if notes and current is not None and notes[-1]["sources"] != current:
         notes[-1]["stale"] = True
     _pair(msgs)
+    before_start = bool(cutoff and msgs and all(m["created_utc"] < cutoff for m in msgs))
     return {**row, "messages": msgs, "questions": _flow.open_questions(msgs), "has_note": bool(notes),
-            "note_stale": bool(notes) and notes[-1]["stale"], "note_due": _flow.answered_without_note(msgs)}  # fmt: skip
+            "note_stale": bool(notes) and notes[-1]["stale"], "note_due": _flow.answered_without_note(msgs),
+            "before_profile_start": before_start, "profile_start_utc": cutoff}  # fmt: skip
 
 
 def _pair(msgs: list[dict]) -> None:
@@ -64,17 +69,22 @@ def thread_id(athlete_id: int, kind: str) -> int | None:
 
 def chats(athlete_id: int) -> list[dict]:
     """Coach chat conversations, newest first, each with its opening words and display title."""
+    cutoff = athletes.profile_start(athlete_id)
     out = []
     for row in _store.threads(athlete_id, ("general", "plan")):
         msgs = _store.messages(athlete_id, row["id"])
         first = msgs[0]["text"] if msgs else ""
         title = (f"Plan ahead: {first}" if first else "Plan ahead") if row["kind"] == "plan" else first
-        out.append({**row, "first": first, "title": title, "count": len(msgs)})
+        before_start = bool(cutoff and msgs and all(m["created_utc"] < cutoff for m in msgs))
+        out.append({**row, "first": first, "title": title, "count": len(msgs), "before_profile_start": before_start})
     return out
 
 
 def open_plan(athlete_id: int) -> dict | None:
     """The athlete's open plan card with its coach message, or None."""
+    cutoff = athletes.profile_start(athlete_id)
+    if cutoff:
+        _store.supersede_before(athlete_id, cutoff)
     cards = _store.open_actions(athlete_id, "plan")
     if not cards:
         return None
@@ -139,8 +149,11 @@ def needs_you(athlete_id: int) -> list[dict]:
         elif t is None or not (t["has_note"] or t["questions"]):
             if _flow.processed(athlete_id, item):
                 out.append({**base, "kind": "ready", "text": f"{name}: ready for coaching"})
+    cutoff = athletes.profile_start(athlete_id)
     for row in _store.threads(athlete_id, ("activity", "general", "onboarding")):
         msgs = _store.messages(athlete_id, row["id"])
+        if cutoff:
+            msgs = [m for m in msgs if m["created_utc"] >= cutoff]
         last = next((m for m in reversed(msgs) if m["role"] == "coach"), None)
         if last is None or (row["seen_utc"] and row["seen_utc"] >= last["created_utc"]):
             continue

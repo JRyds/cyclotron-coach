@@ -95,3 +95,13 @@ def answer(athlete_id: int, break_id: int, kind: str, notes: str | None = None) 
         conn.execute("UPDATE trends_breaks SET kind = ?, notes = ?, answered_utc = ? WHERE id = ?",
                      (kind, notes, platform.utc_now(), break_id))  # fmt: skip
     return date.fromisoformat(row["end_date"])
+
+
+def clear_future_away(athlete_id: int, from_date: date) -> int:
+    """Delete athlete-entered future away ranges starting on or after from_date (Start again)."""
+    with platform.connect() as conn:
+        cur = conn.execute(
+            "DELETE FROM trends_breaks WHERE athlete_id = ? AND found_by = 'athlete' AND start_date >= ?",
+            (athlete_id, from_date.isoformat()),
+        )
+        return cur.rowcount

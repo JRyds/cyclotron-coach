@@ -24,7 +24,11 @@ def _talk(
 ) -> int:
     day = _package.today(athlete_id)
     said = {"role": "athlete", "kind": "chat", "text": text, "body": None, "created_utc": platform.utc_now()}
-    msgs = [*_store.messages(athlete_id, thread_id), said]
+    cutoff = athletes.profile_start(athlete_id)
+    prev = _store.messages(athlete_id, thread_id)
+    if cutoff:
+        prev = [m for m in prev if m["created_utc"] >= cutoff]
+    msgs = [*prev, said]
     package = _package.general_package(athlete_id, day)
     if allow_plan:
         package["plan"] = _package.plan_part(athlete_id, day)
@@ -84,6 +88,9 @@ def onboarding(athlete_id: int, text: str | None = None) -> int:
 
 def decide(athlete_id: int, action_id: int, accept: bool) -> bool:
     """Accept or Decline on an action card. Nothing changes without Accept; every card and answer is kept."""
+    cutoff = athletes.profile_start(athlete_id)
+    if cutoff:
+        _store.supersede_before(athlete_id, cutoff)
     found = next((a for a in _store.actions(athlete_id, "open") if a["id"] == action_id), None)
     if found is None:
         return False

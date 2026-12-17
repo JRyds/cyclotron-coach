@@ -20,15 +20,45 @@ from cyclotron.athletes._profile import (
     zone,
 )
 from cyclotron.athletes._profile_clean import COMPANY, DAYS, MEASURE_UNITS, MEASURES, STYLES
+from cyclotron.athletes._profile_v2 import (
+    AWAY_KINDS,
+    DAY_MINUTES,
+    EVENT_TYPES,
+    FTP_METHODS,
+    INJURY_AREAS,
+    INTENSITY_MIXES,
+    LEG_ACTIVITIES,
+    LEG_FATIGUE,
+    MAX_HR_METHODS,
+    OTHER_ACTIVITIES,
+    POWER_MEASURES,
+    SESSION_MINUTES,
+    TRAINERS,
+    V2_SECTIONS,
+)
 from cyclotron.athletes._values import VALUE_KINDS, add_value, critical_power, from_test, replace_test, store_weigh_ins
 
 __all__ = [
+    "AWAY_KINDS",
     "COACH_SETTINGS",
     "COMPANY",
+    "DAY_MINUTES",
     "DAYS",
+    "EVENT_TYPES",
+    "FTP_METHODS",
+    "INJURY_AREAS",
+    "INTENSITY_MIXES",
+    "LEG_ACTIVITIES",
+    "LEG_FATIGUE",
+    "MAX_HR_METHODS",
     "MEASURE_UNITS",
     "MEASURES",
+    "OTHER_ACTIVITIES",
+    "POWER_MEASURES",
+    "SESSION_MINUTES",
     "STYLES",
+    "TRAINERS",
+    "V2_SECTIONS",
     "FTP_W",
     "MAX_HR_BPM",
     "SECTIONS",
@@ -39,14 +69,18 @@ __all__ = [
     "athlete_ids",
     "birth_date",
     "check_section",
+    "clear_coach_profile",
     "coach_profile",
     "coach_settings",
+    "compact_coach_profile",
     "critical_power",
     "from_test",
     "history",
     "mark_onboarded",
+    "migrate_coach_profile",
     "number",
     "profile",
+    "profile_start",
     "replace_test",
     "save_coach_profile",
     "save_profile",
@@ -86,3 +120,19 @@ def coach_settings(athlete_id: int) -> dict:
 
 def set_coach_settings(athlete_id: int, values: dict) -> None:
     _coach_profile.set_settings(athlete_id, values)
+
+
+def compact_coach_profile(athlete_id: int) -> dict | None:
+    return _coach_profile.compact(athlete_id)
+
+
+def profile_start(athlete_id: int) -> str | None:
+    return _coach_profile.profile_start(athlete_id)
+
+
+def migrate_coach_profile(athlete_id: int) -> int | None:
+    return _coach_profile.migrate_to_v2(athlete_id)
+
+
+def clear_coach_profile(athlete_id: int) -> int:
+    return _coach_profile.clear_all(athlete_id)

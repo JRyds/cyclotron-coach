@@ -43,10 +43,9 @@ def form(item: dict) -> str:
 
 def athlete_part(athlete_id: int, day: date) -> dict:
     values = athletes.values_on(athlete_id, day)
-    current = athletes.coach_profile(athlete_id)
     return {
         "coach_settings": athletes.coach_settings(athlete_id),
-        "coach_profile": current["sections"] if current else None,
+        "coach_profile": athletes.compact_coach_profile(athlete_id),
         "values": values,
         "ride_settings": athletes.settings_on(athlete_id, day),
     }
@@ -71,13 +70,18 @@ def sources(athlete_id: int, activity_id: int) -> dict:
 
 
 def _notes(athlete_id: int, item: dict | None) -> tuple[list[dict], list[dict]]:
-    """The last notes on this sport and the last question threads on other activities."""
+    """The last notes on this sport and the last question threads on other activities since profile_start."""
+    cutoff = athletes.profile_start(athlete_id)
     notes, asked = [], []
     for t in _store.threads(athlete_id):
         other = activities.get(athlete_id, t["activity_id"])
         if other is None or (item and (other["id"] == item["id"] or other["start_utc"] >= item["start_utc"])):
             continue
         msgs = _store.messages(athlete_id, t["id"])
+        if cutoff:
+            msgs = [m for m in msgs if m["created_utc"] >= cutoff]
+        if not msgs:
+            continue
         last_note = next((m for m in reversed(msgs) if m["kind"] == "note"), None)
         if last_note and (item is None or other["sport"] == item["sport"]) and len(notes) < _parts.RECENT_NOTES:
             body = last_note["body"] or {}
