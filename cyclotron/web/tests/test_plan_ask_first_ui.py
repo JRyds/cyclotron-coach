@@ -73,3 +73,30 @@ def test_coach_chat_renders_questions_as_numbered_list_and_keeps_paragraphs(sign
         '<div class="bubble-text">First paragraph explaining the week.\n\n'
         "Second paragraph on recovery.\n\nThird paragraph on pacing.</div>" in resp.text
     )
+
+
+def test_saw_page_lists_refused_and_accepted_tries_with_total(signed_in):
+    from cyclotron.platform import api as platform
+
+    pkg_id = _store.save_package(1, {"stage": "chat", "package": {"date": "2026-12-17"}}, "raw-pkg")
+    with platform.connect() as conn:
+        c1 = conn.execute(
+            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
+            "cache_read_tokens, cache_write_tokens, started_utc) "
+            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 1000, 200, 500, 0, '2026-12-17T10:00:00Z')"
+        ).lastrowid
+        c2 = conn.execute(
+            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
+            "cache_read_tokens, cache_write_tokens, started_utc) "
+            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 1200, 300, 600, 0, '2026-12-17T10:00:10Z')"
+        ).lastrowid
+    _store.link_calls_to_package(1, pkg_id, [(c1, True), (c2, False)])
+
+    resp = signed_in.get(f"/saw/{pkg_id}")
+    assert resp.status_code == 200
+    assert resp.text.count('<span class="tag-chip">Refused</span>') == 1
+    assert "2026-12-17 10:00" in resp.text
+    assert "Total (about $0.02)" in resp.text
+    assert "<td>2,200</td>" in resp.text
+    assert "<td>1,100</td>" in resp.text
+    assert "<td>500</td>" in resp.text
