@@ -1,28 +1,36 @@
-{# Step 7: How the coach works with you (coach settings, intensity mix, 500-char notes). #}
+{# Step 7: Coaching preferences (live per-option explanation under each dropdown + 500-char notes). #}
 {% from "_form.html" import row with context %}
 {% set pref = draft.preferences or {} %}
 {% set cs = draft.coach_settings or {} %}
 {% set notes_txt = pref.notes or '' %}
+{% set cur_level = cs.input_level or 'suggestions' %}
+{% set cur_detail = cs.detail or 'standard' %}
+{% set cur_enc = cs.encouragement or 'measured' %}
+{% set cur_mix = pref.intensity_mix or 'not_sure' %}
 <div data-onb-step="7">
-  {% call row('input_level', 'What the coach does', help.input_level) %}
-  <select id="input_level" name="input_level" aria-describedby="input_level-help">
-    {% for k, lbl in input_levels %}<option value="{{ k }}"{% if (cs.input_level or 'suggestions') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  {% call row('input_level', 'What the coach does') %}
+  <select id="input_level" name="input_level" data-desc-select aria-describedby="input_level-desc">
+    {% for k, lbl in input_levels %}<option value="{{ k }}"{% if cur_level == k %} selected{% endif %} data-desc="{{ opt_descs.input_level[k] }}">{{ lbl }}</option>{% endfor %}
   </select>
+  <p class="field-help" id="input_level-desc" data-desc-out>{{ opt_descs.input_level[cur_level] }}</p>
   {% endcall %}
-  {% call row('detail', 'Detail', help.detail) %}
-  <select id="detail" name="detail" aria-describedby="detail-help">
-    {% for k, lbl in details %}<option value="{{ k }}"{% if (cs.detail or 'standard') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  {% call row('detail', 'Note detail') %}
+  <select id="detail" name="detail" data-desc-select aria-describedby="detail-desc">
+    {% for k, lbl in details %}<option value="{{ k }}"{% if cur_detail == k %} selected{% endif %} data-desc="{{ opt_descs.detail[k] }}">{{ lbl }}</option>{% endfor %}
   </select>
+  <p class="field-help" id="detail-desc" data-desc-out>{{ opt_descs.detail[cur_detail] }}</p>
   {% endcall %}
-  {% call row('encouragement', 'Encouragement', help.encouragement) %}
-  <select id="encouragement" name="encouragement" aria-describedby="encouragement-help">
-    {% for k, lbl in encouragements %}<option value="{{ k }}"{% if (cs.encouragement or 'measured') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  {% call row('encouragement', 'Encouragement') %}
+  <select id="encouragement" name="encouragement" data-desc-select aria-describedby="encouragement-desc">
+    {% for k, lbl in encouragements %}<option value="{{ k }}"{% if cur_enc == k %} selected{% endif %} data-desc="{{ opt_descs.encouragement[k] }}">{{ lbl }}</option>{% endfor %}
   </select>
+  <p class="field-help" id="encouragement-desc" data-desc-out>{{ opt_descs.encouragement[cur_enc] }}</p>
   {% endcall %}
-  {% call row('intensity_mix', 'Intensity mix', help.intensity_mix) %}
-  <select id="intensity_mix" name="intensity_mix" aria-describedby="intensity_mix-help">
-    {% for k, lbl in intensity_mixes %}<option value="{{ k }}"{% if (pref.intensity_mix or 'not_sure') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  {% call row('intensity_mix', 'Intensity mix') %}
+  <select id="intensity_mix" name="intensity_mix" data-desc-select aria-describedby="intensity_mix-desc">
+    {% for k, lbl in intensity_mixes %}<option value="{{ k }}"{% if cur_mix == k %} selected{% endif %} data-desc="{{ opt_descs.intensity_mix[k] }}">{{ lbl }}</option>{% endfor %}
   </select>
+  <p class="field-help" id="intensity_mix-desc" data-desc-out>{{ opt_descs.intensity_mix[cur_mix] }}</p>
   {% endcall %}
   {% call row('notes', 'Anything else the coach should know', 'Optional. Up to 500 characters.') %}
   <textarea id="notes" name="notes" rows="4" data-notes-box aria-describedby="notes-help">{{ notes_txt }}</textarea>

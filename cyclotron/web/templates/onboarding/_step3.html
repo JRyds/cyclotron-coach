@@ -18,20 +18,22 @@
     <input id="other{{ n }}_name" name="other{{ n }}_name" type="text" maxlength="40" value="{{ s.name or '' }}">
     {% endcall %}
   </div>
-  {% call row('other' ~ n ~ '_times', 'Times a week') %}
-  <select id="other{{ n }}_times" name="other{{ n }}_times">
-    {% for t in range(1, 8) %}<option value="{{ t }}"{% if (s.times or 1) == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
-  </select>
-  {% endcall %}
   <fieldset class="choice-grid days-grid">
-    <legend>Usual days (optional)</legend>
+    <legend>Usual days (leave unticked if days vary)</legend>
     {% for d in days %}
     <label class="choice">
-      <input type="checkbox" name="other{{ n }}_day_{{ d }}" value="1"{% if d in (s.days or []) %} checked{% endif %}>
+      <input type="checkbox" name="other{{ n }}_day_{{ d }}" value="1" data-other-day{% if d in (s.days or []) %} checked{% endif %}>
       <abbr title="{{ d }}">{{ d[:3] }}</abbr>
     </label>
     {% endfor %}
   </fieldset>
+  <div data-other-times{% if s.days %} hidden{% endif %}>
+    {% call row('other' ~ n ~ '_times', 'Times a week', 'Shown when no fixed days are ticked.') %}
+    <select id="other{{ n }}_times" name="other{{ n }}_times">
+      {% for t in range(1, 8) %}<option value="{{ t }}"{% if (s.times or 1) == t %} selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+  </div>
   {% call row('other' ~ n ~ '_minutes', 'Usual length') %}
   <select id="other{{ n }}_minutes" name="other{{ n }}_minutes">
     {% for m, lbl in session_minutes %}<option value="{{ m }}"{% if (s.minutes or 30) == m %} selected{% endif %}>{{ lbl }}</option>{% endfor %}

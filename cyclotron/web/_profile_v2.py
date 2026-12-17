@@ -68,15 +68,16 @@ def parse_other_sessions(form: dict) -> tuple[dict, list[str]]:
             errors.append("Tell us which other activity you do.")
         elif len(name) > 40:
             errors.append("Other activity name must be 40 characters or fewer.")
-        try:
-            times = int(form.get(f"other{n}_times") or "1")
-        except ValueError:
-            times = 0
-        if not (1 <= times <= 7):
-            errors.append("Times a week must be between 1 and 7.")
         days = [d for d in athletes.DAYS if form.get(f"other{n}_day_{d}") == "1"]
-        if len(days) > times:
-            errors.append("You ticked more usual days than times a week.")
+        if days:
+            times = len(days)
+        else:
+            try:
+                times = int(form.get(f"other{n}_times") or "1")
+            except ValueError:
+                times = 0
+            if not (1 <= times <= 7):
+                errors.append("Times a week must be between 1 and 7.")
         try:
             minutes = int(form.get(f"other{n}_minutes") or "30")
         except ValueError:
@@ -263,7 +264,7 @@ def migration_warnings(sections: dict) -> list[str]:
     pref_notes = (sections.get("preferences") or {}).get("notes") or ""
     if len(pref_notes) > 500:
         notes.append(
-            f"Your old profile notes ({len(pref_notes)} characters) were kept whole; shorten them to 500 characters or fewer before saving How the coach works with you."
+            f"Your old profile notes ({len(pref_notes)} characters) were kept whole; shorten them to 500 characters or fewer before saving Coaching preferences."
         )
     return notes
 

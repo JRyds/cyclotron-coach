@@ -83,9 +83,33 @@ STEP_META = {
     5: ("Goals", "Up to 3 dated goals with one Main goal the coach plans towards, or Maintenance mode."),
     6: ("Current injuries", "Current injuries or pain that affect riding now. Remove an entry once it heals."),
     7: (
-        "How the coach works with you",
-        "How the coach writes ride notes, how proactive it is, and your intensity mix.",
+        "Coaching preferences",
+        "Choose how the coach writes ride notes, how proactive it is, and your target intensity mix.",
     ),
+}
+
+OPT_DESCS = {
+    "input_level": {
+        "reviews": "Reviews your rides and answers your questions, without suggesting workouts or plan changes.",
+        "questions": "Reviews your rides and asks follow-up questions to help you decide what to ride next.",
+        "suggestions": "Reviews your rides and proposes specific workouts and plan changes for you to accept or decline.",
+    },
+    "detail": {
+        "brief": "Short note — headline, opening summary, and one key takeaway.",
+        "standard": "Balanced note — covers the main ride figures plus two focused sections.",
+        "full": "In-depth note — detailed breakdown across three sections plus looking ahead.",
+    },
+    "encouragement": {
+        "measured": "Highlights genuine breakthroughs and records, backed by the numbers.",
+        "moderate": "Also acknowledges steady, consistent training weeks.",
+        "plenty": "Regularly calls out good sessions and positive momentum.",
+    },
+    "intensity_mix": {
+        "pyramidal": "Mostly easy riding, some tempo and threshold work, and a small amount of very hard riding.",
+        "polarised": "Mostly easy riding, the rest very hard, with very little moderate tempo in between.",
+        "threshold": "Higher share of steady tempo and threshold efforts alongside easy riding.",
+        "not_sure": "No target split yet — Home won't score your week against a fixed mix until you choose one.",
+    },
 }
 
 CHOICES_CTX = {
@@ -104,6 +128,7 @@ CHOICES_CTX = {
     "input_levels": INPUT_LEVEL_LABELS,
     "details": DETAIL_LABELS,
     "encouragements": ENCOURAGEMENT_LABELS,
+    "opt_descs": OPT_DESCS,
 }
 
 

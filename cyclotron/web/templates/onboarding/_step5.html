@@ -11,12 +11,12 @@
   </div>
   {% call row('goal' ~ n ~ '_kind', 'Kind of goal') %}
   <select id="goal{{ n }}_kind" name="goal{{ n }}_kind" data-goal-kind>
-    <option value="metric"{% if kind == 'metric' %} selected{% endif %}>A figure</option>
-    <option value="event"{% if kind == 'event' %} selected{% endif %}>An event</option>
+    <option value="metric"{% if kind == 'metric' %} selected{% endif %}>Performance target</option>
+    <option value="event"{% if kind == 'event' %} selected{% endif %}>Event</option>
   </select>
   {% endcall %}
   <div data-goal-metric{% if kind != 'metric' %} hidden{% endif %}>
-    {% call row('goal' ~ n ~ '_measure', 'Which figure') %}
+    {% call row('goal' ~ n ~ '_measure', 'Which metric') %}
     <select id="goal{{ n }}_measure" name="goal{{ n }}_measure">
       <option value="">Choose</option>
       {% for k, lbl in measures %}<option value="{{ k }}"{% if g.measure == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}

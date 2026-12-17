@@ -89,7 +89,7 @@ def test_profile_form_saves_the_mix_and_shows_it_again(signed_in):
     assert "Finish setup" not in page.text and "No mix chosen" not in page.text
     again = signed_in.get("/settings/profile").text
     assert 'value="pyramidal" selected' in again and "Keep Saturday long." in again
-    assert "Reviews only: reviews your rides" in again
+    assert "proposes specific workouts and plan changes" in again
 
 
 def test_sign_up_closes_itself_at_the_second_account(signed_in):

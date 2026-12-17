@@ -40,6 +40,15 @@
       };
       act.addEventListener('change', sync);
     }
+    const dayCbs = row.querySelectorAll('[data-other-day]');
+    const timesBox = row.querySelector('[data-other-times]');
+    if (dayCbs.length && timesBox) {
+      const syncDays = () => {
+        timesBox.hidden = Array.from(dayCbs).some(cb => cb.checked);
+      };
+      dayCbs.forEach(cb => cb.addEventListener('change', syncDays));
+      syncDays();
+    }
     const gkind = row.querySelector('[data-goal-kind]');
     if (gkind) {
       const mBox = row.querySelector('[data-goal-metric]');
@@ -128,7 +137,17 @@
     radios.forEach(r => r.addEventListener('change', sync));
   });
 
-  // Step 7: Live 500-char notes counter
+  // Step 7: Live per-option explanation under dropdowns + 500-char notes counter
+  document.querySelectorAll('[data-desc-select]').forEach(sel => {
+    const out = sel.parentElement && sel.parentElement.querySelector('[data-desc-out]');
+    if (!out) return;
+    const sync = () => {
+      const opt = sel.options[sel.selectedIndex];
+      out.textContent = (opt && opt.dataset.desc) || '';
+    };
+    sel.addEventListener('change', sync);
+    sync();
+  });
   document.querySelectorAll('[data-notes-box]').forEach(box => {
     const count = box.parentElement && box.parentElement.querySelector('[data-char-count]');
     if (!count) return;
