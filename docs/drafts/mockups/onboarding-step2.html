@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>Step 2 of 8: Your week · CycloTron Coach</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="/onboarding.html">CycloTron</a>
+    <span class="spacer"></span>
+  </header>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="/onboarding.html">Mock-up index</a>
+    <a href="/onboarding-step2.html" class="here" aria-current="page">Onboarding (Step 2)</a>
+    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-old-chat.html">Old chat</a>
+    <a href="/onboarding-removed.html">What was removed</a>
+  </nav>
+
+  <main id="main">
+    <div class="mock-bar">
+      <div class="mock-bar-links">
+        <a href="/onboarding.html">← All mock-up pages</a>
+        <a href="/onboarding-removed.html">What was removed from today's form</a>
+      </div>
+      <div class="mock-bar-links">
+        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+      </div>
+    </div>
+
+    <div class="flash" id="restart-flash" hidden>Started again. Your rides, health data, FTP, max heart rate and weight are untouched. Fill in steps 2 to 8 below.</div>
+
+    <div class="step-meta"><span>Step 2 of 8</span><span>Saved as draft until step 8</span></div>
+    <div class="step-progress" aria-hidden="true">
+      <span class="done"></span><span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <h1>Your week</h1>
+    <p class="page-help">The coach plans rides only on these days and never longer than the time you have that day. ERG decides whether short steps are allowed.</p>
+    <div id="errors" hidden></div>
+
+    <section class="settings-section">
+      <form id="step-form" novalidate>
+        <div id="form-mount"></div>
+        <div class="step-actions">
+          <a class="button-link" id="btn-back" href="/onboarding-step1.html">Back</a>
+          <button type="submit" id="btn-next">Next</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="/onboarding-store.js"></script>
+  <script src="/onboarding-forms-a.js"></script>
+  <script>
+    ONB.initShell();
+    if (new URLSearchParams(location.search).get('restarted') === '1') {
+      document.getElementById('restart-flash').hidden = false;
+    }
+    const draft = ONB.loadDraft();
+    const ctl = ONB_FORMS.mountStep2(document.getElementById('form-mount'), draft.step2, val => {
+      draft.step2 = val; ONB.saveDraft(draft);
+    });
+    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to check)';
+    document.getElementById('btn-back').addEventListener('click', () => { draft.step2 = ctl.get(); ONB.saveDraft(draft); });
+    document.getElementById('step-form').addEventListener('submit', e => {
+      e.preventDefault();
+      draft.step2 = ctl.get(); ONB.saveDraft(draft);
+      const errs = ctl.validate();
+      if (errs.length) { ONB.showErrors('errors', errs); return; }
+      location.href = ONB.isFromReview() ? '/onboarding-step8.html' : '/onboarding-step3.html';
+    });
+  </script>
+</body>
+</html>
