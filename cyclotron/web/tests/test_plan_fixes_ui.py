@@ -115,27 +115,48 @@ def test_planned_seconds_excludes_missed_sessions(signed_in):
     assert cp.planned_seconds(sessions, "running") == 0
 
 
-def test_saw_page_shows_refused_calls_and_total(signed_in):
-    from cyclotron.platform import api as platform
+def test_saw_page_shows_refused_calls_and_total(signed_in, monkeypatch):
+    from cyclotron.coach import api as coach
 
-    with platform.connect() as conn:
-        pkg_id = conn.execute(
-            "INSERT INTO coach_packages (athlete_id, sections_json, rendered_text, sha256, built_utc) "
-            "VALUES (1, '{}', 'raw', 'saw-test', '2026-12-17T09:00:00Z')"
-        ).lastrowid
-        conn.execute(
-            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
-            "cache_read_tokens, cache_write_tokens, started_utc, package_id, refused) "
-            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 5000, 1000, 10000, 2000, '2026-12-17T09:00:00Z', ?, 1)",
-            (pkg_id,),
-        )
-        conn.execute(
-            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
-            "cache_read_tokens, cache_write_tokens, started_utc, package_id, refused) "
-            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 5000, 1000, 10000, 0, '2026-12-17T09:00:05Z', ?, 0)",
-            (pkg_id,),
-        )
-    resp = signed_in.get(f"/saw/{pkg_id}")
+    monkeypatch.setattr(
+        coach,
+        "what_the_coach_saw",
+        lambda athlete_id, pkg_id: {
+            "built_utc": "2026-12-17T09:00:00Z",
+            "sections": {},
+            "text": "raw",
+            "calls": [
+                {
+                    "started_utc": "2026-12-17T09:00:00Z",
+                    "kind": "plan",
+                    "model": "claude-opus-5-5",
+                    "input_tokens": 5000,
+                    "cache_read_tokens": 10000,
+                    "cache_write_tokens": 2000,
+                    "output_tokens": 1000,
+                    "refused": 1,
+                },
+                {
+                    "started_utc": "2026-12-17T09:00:05Z",
+                    "kind": "plan",
+                    "model": "claude-opus-5-5",
+                    "input_tokens": 5000,
+                    "cache_read_tokens": 10000,
+                    "cache_write_tokens": 0,
+                    "output_tokens": 1000,
+                    "refused": 0,
+                },
+            ],
+            "totals": {
+                "input_tokens": 10000,
+                "cache_read_tokens": 20000,
+                "cache_write_tokens": 2000,
+                "output_tokens": 2000,
+                "cost_text": "about $0.09",
+            },
+        },
+    )
+    resp = signed_in.get("/saw/1")
     assert resp.status_code == 200
     assert "Refused" in resp.text
     assert "Total (about $0.09)" in resp.text

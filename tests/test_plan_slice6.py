@@ -81,7 +81,7 @@ def _plan_reply(today: date) -> _schema.Reply:
             }
         ],
         "workouts": {
-            "A": {
+            "w1": {
                 "name": "Plan Ahead Spin",
                 "intent": "easy",
                 "items": [
@@ -95,7 +95,7 @@ def _plan_reply(today: date) -> _schema.Reply:
                 ],
             }
         },
-        "changes": [{"kind": "add", "date": target_day.isoformat(), "workout": "A"}],
+        "changes": [{"kind": "add", "date": target_day.isoformat(), "workout": "w1"}],
         "own_sessions": [],
     }
     return _schema.Reply(
