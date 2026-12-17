@@ -63,6 +63,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 15. Plan fixes (v2.4.0) | built by Gemini on gemini/plan-fixes (v2.4.0): parts A–H (30 agreed items from first real plan); report in docs/reports/plan-fixes.md; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes Claude's check) |
 | 16. Ask first, then plan (v2.4.1) | built by Gemini on gemini/plan-ask-first (v2.4.1): Parts A–D; report in docs/reports/plan-ask-first.md; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes) |
 | 17. Onboarding mock-up | job file written (docs only); Gemini builds the clickable mock-up on gemini/onboarding-mockup; build task file waits for JP's approval |
+| 18. Handover to Gemini (17 Dec) | docs/handover/: README, switch-plan.md (proposal for Gemini to comment on), coaching drafts and reviews copied word for word; the coaching modules spec is NOT approved by JP |
 
 ## Later items (not built)
 
