@@ -10,12 +10,13 @@ HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 
 # Baseline word counts:
 # - methods.md before 16 Dec coach-wording edits: 2968 (coach-wording added 547 -> 3515).
-# - M3 slice 2 added Q2-Q4 planning rules + tidy (~102 words) and +43 words in house.md (587 -> 630).
-# - M3 slice 3 adds the plan content shape and basis rule to house.md (cap +150 words over 630).
+# - M3 slice 2 added Q2-Q4 planning rules + tidy (102 words -> 3617) and +43 words in house.md (587 -> 630).
+# - M3 slice 3 added the plan content shape and basis rule to house.md (+118 words -> 748, under its +150 cap).
+# - plan-workout-wording adds the <workout> format and worked JSON example to house.md (+236 words -> 984, cap +260).
 OLD_METHODS_WORDS = 3515
 MAX_SLICE2_METHODS_WORDS = 130
-SLICE2_HOUSE_WORDS = 630
-MAX_SLICE3_HOUSE_WORDS = 150
+SLICE3_HOUSE_WORDS = 748
+MAX_WORKOUT_WORDING_HOUSE_WORDS = 260
 
 UNIQUE_PHRASES = (
     "when the week already holds two",
@@ -102,7 +103,7 @@ def test_methods_and_house_word_counts_within_token_budget():
     methods_words = len(_methods_text().split())
     house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
     assert methods_words <= OLD_METHODS_WORDS + MAX_SLICE2_METHODS_WORDS
-    assert house_words <= SLICE2_HOUSE_WORDS + MAX_SLICE3_HOUSE_WORDS
+    assert house_words <= SLICE3_HOUSE_WORDS + MAX_WORKOUT_WORDING_HOUSE_WORDS
 
 
 def test_system_note_includes_staying_tired_break_and_plan_house_rules():
