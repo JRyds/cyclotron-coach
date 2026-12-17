@@ -36,13 +36,13 @@ def _talk(
         package,
         msgs,
         Reply,
-        lambda r, pkg, known: _checks.reply(r, pkg, known, stage, athlete_id, day),
+        lambda r, pkg, known: _checks.reply(r, pkg, known, stage, athlete_id, day, call_kind=call_kind),
         allow_plan=allow_plan,
     )
     _store.add_message(athlete_id, thread_id, "athlete", "chat", text)  # kept only once the coach has answered
     platform.log(athlete_id, "coach", "ok", f"Coach answered in the {call_kind} chat", "coach")
-    message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, {"figures": reply.figures, "choices": reply.choices},
-                                    package_id, call_id)  # fmt: skip
+    body = {"figures": reply.figures, "choices": reply.choices, "questions": reply.questions}
+    message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, body, package_id, call_id)
     if reply.action:
         save_action(athlete_id, message_id, reply.action)
     return message_id

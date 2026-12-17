@@ -214,7 +214,7 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
         package,
         msgs,
         Reply,
-        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day),
+        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day, call_kind="reply"),
         allow_plan=_allow_plan(athlete_id),
     )
     _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered

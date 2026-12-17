@@ -228,8 +228,16 @@ def reply(
     stage: str,
     athlete_id: int | None = None,
     today: date | None = None,
+    call_kind: str | None = None,
 ) -> list[str]:
     out = _figures("the reply", r.figures, known) + voice_problems("the reply", r.text, known)
+    if r.questions:
+        if call_kind != "plan":
+            out.append("Questions belong in a planning chat only.")
+        if r.action is not None:
+            out.append("Ask your questions first, or send the plan, not both.")
+        for idx, q in enumerate(r.questions, 1):
+            out += voice_problems(f"question {idx}", q, known)
     if r.action is not None and _choice(r.action.kind, ACTION_KINDS) == "plan":
         words = len((r.text or "").split())
         if words > MAX_PLAN_REPLY_WORDS:

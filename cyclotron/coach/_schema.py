@@ -5,6 +5,8 @@ may change the case of an enum value (v1 EXT-ANT-004); a Literal would refuse th
 Free-form objects (an action's content) are sent as a JSON string, as v1 did: structured outputs can't describe one.
 """
 
+from typing import Annotated
+
 from pydantic import BaseModel, ConfigDict, Field, Json
 
 GROUPS = ("load", "aerobic", "pacing", "efforts", "technique", "pattern")
@@ -68,3 +70,11 @@ class Reply(BaseModel):
     note: Note | None = Field(None, description="reply stage only: the whole rewritten note, when it changes")
     action: Action | None = None
     choices: list[str] = Field(default_factory=list, description="First-login chat: buttons for a fixed answer")
+    questions: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        default_factory=list,
+        max_length=MAX_QUESTIONS,
+        description=(
+            "Planning chat only: every question whose answer would change the plan, "
+            "one short question each. No `action` in the same reply."
+        ),
+    )
