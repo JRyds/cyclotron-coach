@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>Step 1 of 8: Account &amp; Garmin · CycloTron Coach</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body class="hide-tags">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="/onboarding.html">CycloTron</a>
+    <span class="spacer"></span>
+  </header>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="/onboarding.html">Mock-up index</a>
+    <a href="/onboarding-step1.html" class="here" aria-current="page">Onboarding (Step 1)</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
+    <a href="/onboarding-old-chat.html">Old chat</a>
+    <a href="/onboarding-removed.html">What was removed</a>
+  </nav>
+
+  <main id="main">
+    <div class="mock-bar">
+      <div class="mock-bar-links"><a href="/onboarding.html">← All mock-up pages</a></div>
+      <div class="mock-bar-links">
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
+        <button type="button" class="secondary" id="btn-fill-sample">Fill sample</button>
+      </div>
+    </div>
+
+    <div class="step-meta"><span>Step 1 of 8</span><span>Start again never touches step 1</span></div>
+    <div class="step-progress" aria-hidden="true">
+      <span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <h1>Account &amp; Garmin</h1>
+    <p class="page-help">Used to calculate your zones, training load, and ride figures, and to sync rides from Garmin Connect.</p>
+    <div id="errors" hidden></div>
+
+    <section class="settings-section">
+      <form id="step1-form" novalidate>
+        <div class="form-row"><label for="name">Name <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="name" type="text" autocomplete="name"><p class="field-help">1–60 characters.</p></div></div>
+        <div class="form-row"><label for="time_zone">Time zone <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><select id="time_zone"></select></div></div>
+        <div class="form-row"><label for="sex">Sex <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><select id="sex"><option value="">Choose</option><option value="Female">Female</option><option value="Male">Male</option></select>
+            <p class="field-help">Used only for heart-rate training load (TRIMP) constants.</p></div></div>
+        <div class="form-row"><label for="birth_date">Birth date <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="birth_date" type="date" class="field-date"></div></div>
+        <div class="form-row"><label for="weight">Weight <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><span class="with-unit"><input id="weight" type="text" class="field-short" inputmode="decimal"><span class="unit" aria-hidden="true">kg</span></span>
+            <p class="field-help">30–200 kg.</p></div></div>
+        <div class="form-row"><label for="ftp">FTP <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><span class="with-unit"><input id="ftp" type="text" class="field-short" inputmode="numeric"><span class="unit" aria-hidden="true">W</span></span>
+            <p class="field-help">Optional (30–600 W). Leave blank if you do not have a reliable figure yet.</p></div></div>
+        <div class="form-row"><label for="ftp_method">How do you know your FTP? <span class="ctag changed">Changed: was free text, now a choice</span></label>
+          <div class="form-field"><select id="ftp_method"></select><p class="opt-desc" id="ftp_method_desc"></p></div></div>
+        <div class="form-row"><label for="max_hr">Max heart rate <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><span class="with-unit"><input id="max_hr" type="text" class="field-short" inputmode="numeric"><span class="unit" aria-hidden="true">bpm</span></span>
+            <p class="field-help">120–230 bpm.</p></div></div>
+        <div class="form-row"><label for="max_hr_method">How do you know your max HR? <span class="ctag changed">Changed: was free text, now a choice; required</span></label>
+          <div class="form-field"><select id="max_hr_method"></select><p class="opt-desc" id="max_hr_method_desc"></p></div></div>
+        <div class="form-row"><label for="power_meter">I ride with a power meter <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="power_meter" type="checkbox"></div></div>
+        <div class="form-row"><label for="chest_strap">I wear a chest strap <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="chest_strap" type="checkbox"></div></div>
+        <div class="form-row"><label for="garmin_key">Garmin Personal API key <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="garmin_key" type="password" autocomplete="off"></div></div>
+        <div class="form-row"><label for="key_expires">Key expiry date <span class="ctag same">Same as today</span></label>
+          <div class="form-field"><input id="key_expires" type="date" class="field-date"><p class="field-help">Optional.</p></div></div>
+
+        <div class="step-actions">
+          <a class="button-link" id="btn-back" href="/onboarding.html">Back</a>
+          <button type="submit">Next</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="/onboarding-store.js"></script>
+  <script>
+    ONB.initShell();
+    const draft = ONB.loadDraft(), s = draft.step1;
+    const fillSel = (id, list, blank) => {
+      document.getElementById(id).innerHTML = (blank ? `<option value="">${blank}</option>` : '') +
+        list.map(v => `<option value="${ONB.esc(v)}">${ONB.esc(v)}</option>`).join('');
+    };
+    fillSel('time_zone', ONB.TIME_ZONES);
+    fillSel('ftp_method', ONB.FTP_METHODS, 'Choose');
+    fillSel('max_hr_method', ONB.HR_METHODS, 'Choose');
+
+    const ids = ['name','time_zone','sex','birth_date','weight','ftp','ftp_method','max_hr','max_hr_method','garmin_key','key_expires'];
+    ids.forEach(id => { document.getElementById(id).value = s[id] || ''; });
+    if (!s.time_zone) document.getElementById('time_zone').value = 'Europe/Berlin';
+    document.getElementById('power_meter').checked = Boolean(s.power_meter);
+    document.getElementById('chest_strap').checked = Boolean(s.chest_strap);
+
+    function updateDescs() {
+      const f = document.getElementById('ftp_method').value;
+      const h = document.getElementById('max_hr_method').value;
+      document.getElementById('ftp_method_desc').textContent = ONB.descFor('ftp_method', f);
+      document.getElementById('max_hr_method_desc').textContent = ONB.descFor('max_hr_method', h);
+    }
+    updateDescs();
+
+    function sync() {
+      ids.forEach(id => { draft.step1[id] = document.getElementById(id).value; });
+      draft.step1.power_meter = document.getElementById('power_meter').checked;
+      draft.step1.chest_strap = document.getElementById('chest_strap').checked;
+      updateDescs();
+      ONB.saveDraft(draft);
+    }
+    document.getElementById('step1-form').addEventListener('input', sync);
+    document.getElementById('step1-form').addEventListener('change', sync);
+    document.getElementById('btn-back').addEventListener('click', sync);
+
+    document.getElementById('step1-form').addEventListener('submit', e => {
+      e.preventDefault(); sync();
+      const v = draft.step1, errs = [], today = ONB.todayISO();
+      const name = v.name.trim();
+      if (!name) errs.push('Name is required.');
+      else if (name.length > 60) errs.push('Name must be 60 characters or fewer.');
+      if (!v.time_zone) errs.push('Time zone is required.');
+      if (!v.sex) errs.push('Choose Sex.');
+      if (!v.birth_date) errs.push('Birth date is required.');
+      else if (v.birth_date < '1900-01-01' || v.birth_date >= today) errs.push('Birth date must be between 1900 and before today.');
+      const w = Number(v.weight);
+      if (!v.weight.trim() || Number.isNaN(w) || w < 30 || w > 200) errs.push('Weight must be between 30 and 200 kg.');
+      if (v.ftp.trim()) {
+        const f = Number(v.ftp);
+        if (Number.isNaN(f) || f < 30 || f > 600) errs.push('FTP must be between 30 and 600 W.');
+        if (!v.ftp_method) errs.push('Choose how you know your FTP (or leave FTP empty).');
+      }
+      const hr = Number(v.max_hr);
+      if (!v.max_hr.trim() || Number.isNaN(hr) || hr < 120 || hr > 230) errs.push('Max heart rate must be between 120 and 230 bpm.');
+      if (!v.max_hr_method) errs.push('Choose how you know your max heart rate.');
+      if (!v.garmin_key.trim()) errs.push('Garmin Personal API key is required.');
+      if (errs.length) { ONB.showErrors('errors', errs); return; }
+      location.href = '/onboarding-step2.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>Onboarding mock-up · CycloTron Coach</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body class="hide-tags">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="/onboarding.html">CycloTron</a>
+    <span class="spacer"></span>
+  </header>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="/onboarding.html" class="here" aria-current="page">Onboarding mock-up</a>
+    <a href="/onboarding-step1.html">Start step 1</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
+    <a href="/onboarding-old-chat.html">Old chat (before profile change)</a>
+    <a href="/onboarding-removed.html">What was removed</a>
+  </nav>
+
+  <main id="main">
+    <div class="mock-bar">
+      <div class="mock-bar-links"><span>Onboarding mock-up</span></div>
+      <div class="mock-bar-links">
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
+        <button type="button" class="secondary" id="btn-fill-sample">Fill sample data</button>
+        <button type="button" class="secondary" id="btn-clear-draft">Clear draft</button>
+      </div>
+    </div>
+
+    <h1>Onboarding mock-up</h1>
+    <p class="page-help">Static, clickable mock-up using v2's stylesheet and form layout. Nothing here changes the real app or sends anything to a server.</p>
+
+    <h2>Onboarding steps (1 to 8)</h2>
+    <div class="index-list">
+      <a class="index-row" href="/onboarding-step1.html"><div><strong>Step 1 of 8 — Account &amp; Garmin</strong><span>Name, time zone, sex, birth date, weight, FTP and max HR (with how known), sensors, Garmin key.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step2.html"><div><strong>Step 2 of 8 — Weekly riding schedule</strong><span>Days you can ride, time available each day, indoor trainer choice, and ERG mode.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step3.html"><div><strong>Step 3 of 8 — Other regular training</strong><span>Up to 6 structured non-cycling activities: activity, times per week, usual days, length, leg fatigue.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step4.html"><div><strong>Step 4 of 8 — Holidays &amp; time off</strong><span>Up to 5 future periods (max 60 days each) when you can't ride so the coach leaves those days blank.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step5.html"><div><strong>Step 5 of 8 — Training goals</strong><span>Up to 3 dated goals (power figure or Gran fondo / Race / Brevet / Multi-day event) with one Main goal, or Maintenance.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step6.html"><div><strong>Step 6 of 8 — Current injuries</strong><span>Required Yes / No, then up to 5 current injuries or pains that affect riding and what to avoid.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step7.html"><div><strong>Step 7 of 8 — Coaching preferences</strong><span>Coaching style, note detail, encouragement, intensity balance, and one 500-character notes box.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-step8.html"><div><strong>Step 8 of 8 — Review &amp; save</strong><span>Read-only summary of steps 2 to 7 with Change links and "Save and go to Home".</span></div><span aria-hidden="true">→</span></a>
+    </div>
+
+    <h2>Settings, Start again, and related screens</h2>
+    <div class="index-list">
+      <a class="index-row" href="/onboarding-settings.html"><div><strong>Settings &gt; Athlete profile</strong><span>Steps 2 to 7 as sections, each with its own Save, plus the red Start again button at the bottom.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-start-again.html"><div><strong>Start again confirmation</strong><span>Warning wording, "Type START to confirm" guard, Cancel, and landing on step 2.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-old-chat.html"><div><strong>Old conversation (before profile change)</strong><span>Cutoff notice, superseded card, and replaced reply box for Coach chat and ride notes.</span></div><span aria-hidden="true">→</span></a>
+      <a class="index-row" href="/onboarding-removed.html"><div><strong>What was removed</strong><span>Sections dropped from today's profile form, each with its reason.</span></div><span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+
+  <script src="/onboarding-store.js"></script>
+  <script>ONB.initShell();</script>
+</body>
+</html>

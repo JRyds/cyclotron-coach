@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191919">
+  <title>Step 8 of 8: Review &amp; save · CycloTron Coach</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/onboarding.css">
+</head>
+<body class="hide-tags">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="/onboarding.html">CycloTron</a>
+    <span class="spacer"></span>
+  </header>
+  <nav class="drawer" id="drawer" aria-label="Main" hidden>
+    <a href="/onboarding.html">Mock-up index</a>
+    <a href="/onboarding-step8.html" class="here" aria-current="page">Onboarding (Step 8)</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
+    <a href="/onboarding-old-chat.html">Old chat</a>
+    <a href="/onboarding-removed.html">What was removed</a>
+  </nav>
+
+  <main id="main">
+    <div class="mock-bar">
+      <div class="mock-bar-links"><a href="/onboarding.html">← All mock-up pages</a></div>
+      <div class="mock-bar-links">
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
+        <button type="button" class="secondary" id="btn-fill-sample">Fill sample</button>
+      </div>
+    </div>
+
+    <div class="step-meta"><span>Step 8 of 8</span><span>Nothing reaches the coach until you press Save</span></div>
+    <div class="step-progress" aria-hidden="true">
+      <span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="now"></span>
+    </div>
+
+    <h1>Review &amp; save <span class="ctag new">New: read-only check before saving</span></h1>
+    <p class="page-help">Check your answers from steps 2 to 7. Use Change on any section to edit it before saving.</p>
+
+    <div class="flash" id="home-note" hidden>
+      <strong>Saved (mock-up Home note)</strong><br>
+      In the real app, you would now land on Home. Garmin keeps sending your last 90 days in the background. Nothing is coached automatically: press <strong>Get coaching</strong> on a ride, or <strong>Plan ahead</strong> on the Calendar.<br>
+      <a href="/onboarding-settings.html">View saved answers in Settings &gt; Athlete profile</a> · <a href="/onboarding.html">Back to mock-up index</a>
+    </div>
+
+    <div id="review-mount"></div>
+
+    <div class="step-actions">
+      <a class="button-link" href="/onboarding-step7.html">Back</a>
+      <button type="button" id="btn-save">Save and go to Home</button>
+    </div>
+    <p class="field-help">The coach reads this with every ride and plan. You can change it any time in Settings &gt; Athlete profile.</p>
+  </main>
+
+  <script src="/onboarding-store.js"></script>
+  <script>
+    ONB.initShell();
+    const O = ONB, d = O.loadDraft(), esc = O.esc;
+
+    function row(k, v) { return `<dt>${esc(k)}</dt><dd>${v || '<span class="muted">Not set</span>'}</dd>`; }
+    function card(title, step, body) {
+      return `<section class="panel"><div class="review-head"><h2>${esc(title)}</h2>
+        <a href="/onboarding-step${step}.html?from=review">Change</a></div><dl class="review-dl">${body}</dl></section>`;
+    }
+
+    const s2 = d.step2 || {};
+    const daysList = O.DAYS.filter(x => s2.days && s2.days[x]).map(x => `${x.slice(0,3)}: ${esc(s2.days[x])}`).join(', ');
+    const trainerVal = s2.trainer === 'Other' ? `Other (${esc(s2.trainer_other)})` : esc(s2.trainer);
+    const s2Html = row('Days & time', daysList) + row('Indoor trainer', trainerVal) +
+      (s2.trainer === 'Smart trainer' ? row('ERG mode', esc(s2.erg)) : '');
+
+    const s3Rows = (d.step3 && d.step3.rows || []).filter(r => r.activity);
+    const s3Html = s3Rows.length ? s3Rows.map(r => {
+      const label = r.activity === 'Other' ? `Other (${r.name})` : r.activity;
+      const bits = [`${r.times}×/wk`, `${r.minutes} min`];
+      if (r.days && r.days.length) bits.push(r.days.map(x => x.slice(0,3)).join('/'));
+      if (r.legs) bits.push(`tires legs: ${r.legs}`);
+      return row(label, esc(bits.join(' · ')));
+    }).join('') : row('Other training', '<span class="muted">None</span>');
+
+    const s4Rows = (d.step4 && d.step4.rows) || [];
+    const s4Html = s4Rows.length ? s4Rows.map(r => row(`${r.from} to ${r.to}`, esc(r.kind))).join('')
+      : row('Holidays & time off', '<span class="muted">None</span>');
+
+    const s5 = d.step5 || {};
+    let s5Html = '';
+    if (s5.no_goal) s5Html = row('Goals', 'Maintenance (hold current fitness)');
+    else if (s5.goals && s5.goals.length) {
+      s5Html = s5.goals.map((g, i) => {
+        const tag = i === s5.main_index ? ' <strong>(Main)</strong>' : '';
+        if (g.kind === 'A figure') {
+          return row(`Goal ${i + 1}`, `${esc(g.measure)} → ${esc(g.target)} W · ${esc(g.by)}${tag}`);
+        }
+        const extra = [
+          g.event_type,
+          g.event_type === 'Multi-day' && g.days ? g.days + ' days' : '',
+          g.distance ? g.distance + ' km' : '',
+          g.climbing ? g.climbing + ' m' : ''
+        ].filter(Boolean).join(', ');
+        return row(`Goal ${i + 1}`, `${esc(g.event_name)} (${esc(extra)}) · ${esc(g.by)}${tag}`);
+      }).join('');
+    } else s5Html = row('Goals', '<span class="muted">None entered</span>');
+
+    const s6 = d.step6 || {};
+    let s6Html = row('Current injury or pain?', esc(s6.has_injury));
+    if (s6.has_injury === 'Yes' && s6.rows && s6.rows.length) {
+      s6Html += s6.rows.map(r => {
+        const where = r.area === 'Other' ? `Other (${r.area_other})` : r.area;
+        return row(where || 'Injury', r.note ? esc(r.note) : '<span class="muted">No specific restriction</span>');
+      }).join('');
+    }
+
+    const s7 = d.step7 || {};
+    const s7Html = row('Coaching style', esc(s7.input_level)) + row('Note detail', esc(s7.detail)) +
+      row('Encouragement', esc(s7.encouragement)) + row('Intensity balance', esc(s7.intensity_mix)) +
+      row('Extra notes', s7.notes ? esc(s7.notes) : '<span class="muted">None</span>');
+
+    document.getElementById('review-mount').innerHTML =
+      card('Step 2. Weekly riding schedule', 2, s2Html) +
+      card('Step 3. Other regular training', 3, s3Html) +
+      card('Step 4. Holidays & time off', 4, s4Html) +
+      card('Step 5. Training goals', 5, s5Html) +
+      card('Step 6. Current injuries', 6, s6Html) +
+      card('Step 7. Coaching preferences', 7, s7Html);
+
+    document.getElementById('btn-save').addEventListener('click', () => {
+      O.saveSaved(d);
+      const note = document.getElementById('home-note');
+      note.hidden = false;
+      note.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  </script>
+</body>
+</html>
