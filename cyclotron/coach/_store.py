@@ -77,13 +77,31 @@ def package(athlete_id: int, package_id: int) -> dict | None:
     return {"sections": json.loads(row["sections_json"]), "text": row["rendered_text"], "built_utc": row["built_utc"]}
 
 
+def link_calls_to_package(athlete_id: int, package_id: int, calls: list[tuple[int, bool]]) -> None:
+    """Link every call made for one request (refused tries included) to its saved package."""
+    if not calls:
+        return
+    with platform.connect() as conn:
+        for call_id, refused in calls:
+            conn.execute(
+                "UPDATE coach_calls SET package_id = ?, refused = ? WHERE id = ? AND athlete_id = ?",
+                (package_id, int(refused), call_id, athlete_id),
+            )
+
+
+def mark_call_refused(athlete_id: int, call_id: int) -> None:
+    """Mark a call row as refused even if no package is saved."""
+    with platform.connect() as conn:
+        conn.execute("UPDATE coach_calls SET refused = 1 WHERE id = ? AND athlete_id = ?", (call_id, athlete_id))
+
+
 def calls_for_package(athlete_id: int, package_id: int) -> list[dict]:
-    """Each call that was sent this package, oldest first, with its token counts."""
+    """Each call that was sent this package (refused tries included), oldest first, with its token counts."""
     with platform.connect() as conn:
         rows = conn.execute(
-            "SELECT DISTINCT c.* FROM coach_calls c JOIN coach_messages m ON m.call_id = c.id "
-            "WHERE m.package_id = ? AND c.athlete_id = ? ORDER BY c.started_utc",
-            (package_id, athlete_id),
+            "SELECT DISTINCT c.* FROM coach_calls c LEFT JOIN coach_messages m ON m.call_id = c.id "
+            "WHERE (c.package_id = ? OR m.package_id = ?) AND c.athlete_id = ? ORDER BY c.started_utc, c.id",
+            (package_id, package_id, athlete_id),
         ).fetchall()
     return [dict(r) for r in rows]
 

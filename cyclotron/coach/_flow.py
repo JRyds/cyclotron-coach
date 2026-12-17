@@ -43,19 +43,30 @@ def ask(
     is_plan_capable = allow_plan and _client.plan_capable(kind)
     reply_tokens = _client.PLAN_REPLY_TOKENS if is_plan_capable else _client.REPLY_TOKENS
     sent = content
+    tried: list[tuple[int, bool]] = []
     for attempt in range(TRIES):
+        call_id: int | None = None
         try:
             reply, call_id = _client.call(
                 athlete_id, kind, _package.system(kind), sent, shape, reply_tokens=reply_tokens
             )
             found = problems(reply, package, known)
         except BadReply as exc:
+            if exc.call_id is not None:
+                call_id = exc.call_id
             if is_plan_capable and exc.stop_reason == "max_tokens":
                 raise CoachError(PLAN_CUTOFF_MESSAGE) from None
             found = [str(exc)]
         if not found:
-            return reply, _store.save_package(athlete_id, {"stage": stage, "package": package}, rendered), call_id
-        platform.log(athlete_id, "coach", "warning", f"Coach {stage} reply refused (try {attempt + 1}): "
+            package_id = _store.save_package(athlete_id, {"stage": stage, "package": package}, rendered)
+            if call_id is not None:
+                tried.append((call_id, False))
+            _store.link_calls_to_package(athlete_id, package_id, tried)
+            return reply, package_id, call_id
+        if call_id is not None:
+            tried.append((call_id, True))
+            _store.mark_call_refused(athlete_id, call_id)
+        platform.log(athlete_id, "coach", "warning", f"Coach {kind} reply refused (try {attempt + 1}): "
                      + "; ".join(found), "coach")  # fmt: skip
         # the retry says what was wrong, so the coach fixes that rather than guessing again
         sent = [*content, {"type": "text", "text": "The app refused your last reply: " + "; ".join(found)

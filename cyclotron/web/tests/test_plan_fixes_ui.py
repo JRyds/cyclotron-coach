@@ -113,3 +113,30 @@ def test_planned_seconds_excludes_missed_sessions(signed_in):
     assert cp.planned_seconds(sessions, None) == 1800
     assert cp.planned_seconds(sessions, "cycling") == 1800
     assert cp.planned_seconds(sessions, "running") == 0
+
+
+def test_saw_page_shows_refused_calls_and_total(signed_in):
+    from cyclotron.platform import api as platform
+
+    with platform.connect() as conn:
+        pkg_id = conn.execute(
+            "INSERT INTO coach_packages (athlete_id, sections_json, rendered_text, sha256, built_utc) "
+            "VALUES (1, '{}', 'raw', 'saw-test', '2026-12-17T09:00:00Z')"
+        ).lastrowid
+        conn.execute(
+            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
+            "cache_read_tokens, cache_write_tokens, started_utc, package_id, refused) "
+            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 5000, 1000, 10000, 2000, '2026-12-17T09:00:00Z', ?, 1)",
+            (pkg_id,),
+        )
+        conn.execute(
+            "INSERT INTO coach_calls (athlete_id, kind, model, effort, input_tokens, output_tokens, "
+            "cache_read_tokens, cache_write_tokens, started_utc, package_id, refused) "
+            "VALUES (1, 'plan', 'claude-opus-5-5', 'high', 5000, 1000, 10000, 0, '2026-12-17T09:00:05Z', ?, 0)",
+            (pkg_id,),
+        )
+    resp = signed_in.get(f"/saw/{pkg_id}")
+    assert resp.status_code == 200
+    assert "Refused" in resp.text
+    assert "Total (about $0.09)" in resp.text
+    assert "10,000" in resp.text and "2,000" in resp.text
