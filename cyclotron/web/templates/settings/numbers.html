@@ -6,6 +6,7 @@
 <form method="post" action="/settings/numbers">{{ csrf() }}
   <h3 class="settings-sub">FTP</h3>
   <p>{% if ftp %}CycloTron uses <b>{{ ftp.value }} W</b> since {{ ftp.valid_from | day }}, {{ ftp.how }}.{% else %}No FTP set yet, so no zones or intervals are worked out from power.{% endif %}</p>
+  {% if ftp_suggestion %}<p class="settings-help">Your rides suggest about {{ ftp_suggestion.from_rides }} W (95% of your best 20 minutes on {{ ftp_suggestion.date | day }}).</p>{% endif %}
   <p class="settings-help">Garmin's estimate is never used. A test ride or a suggestion you accept can replace it. <a data-pop href="/history/ftp">History</a></p>
   {% call row('ftp', 'New FTP', '', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric">{% endcall %}
   {% call row('ftp_method', 'How is it known?', 'Optional, for example a 20-minute test today.') %}<input id="ftp_method" name="ftp_method" type="text" aria-describedby="ftp_method-help">{% endcall %}

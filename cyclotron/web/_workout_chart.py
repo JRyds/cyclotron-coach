@@ -7,6 +7,74 @@ from cyclotron.calendar import api as calendar
 from cyclotron.science import api as science
 from cyclotron.web._workout_form import SLOTS, step_data, whole
 
+# Plain display names for CycloTron pages only (stored values and Garmin export keep calendar._limits names).
+PLAIN_STEP_TYPES = {
+    "warmup": "Warm-up",
+    "active": "Work",
+    "recover": "Recovery",
+    "rest": "Rest",
+    "cooldown": "Cool-down",
+    "other": "Other",
+}
+PLAIN_TARGET_KINDS = {
+    **calendar.TARGET_KINDS,
+    "open": "No target",
+    "power_pct_ftp": "Power",
+}
+
+
+def plain_target(text: str) -> str:
+    """Plain target wording for CycloTron pages: 'Power ...' for 'Custom Power ...', 'No target' for 'No Target'."""
+    if text == "No Target":
+        return "No target"
+    if text.startswith("Custom Power "):
+        return "Power " + text.removeprefix("Custom Power ")
+    return text
+
+
+def plain_steps(items: list[dict]) -> list[dict]:
+    """Convert workout_figures()['steps'] to plain CycloTron step and target names."""
+
+    def one(step: dict) -> dict:
+        return {
+            **step,
+            "type": PLAIN_STEP_TYPES.get(step.get("step_type"), step.get("type", "")),
+            "target": plain_target(step["target"]),
+            "secondary": plain_target(step["secondary"]) if step.get("secondary") else None,
+        }
+
+    out = []
+    for item in items:
+        if item.get("item") == "repeat":
+            out.append({**item, "steps": [one(s) for s in item["steps"]]})
+        else:
+            out.append(one(item))
+    return out
+
+
+def plan_steps(workout: calendar.Workout | None, figures: dict) -> list[dict]:
+    """Plain step lines for under a plan card's step chart (repeats shown once as '4 x')."""
+    if workout is None:
+        return []
+    ftp, max_hr = figures.get("ftp"), figures.get("max_hr")
+
+    def line(step: calendar.Step) -> str:
+        name = PLAIN_STEP_TYPES.get(step.type, step.type)
+        dur = calendar.step_duration_text(step, ftp, max_hr)
+        tgt = plain_target(calendar.target_text(step.target, ftp, max_hr))
+        parts = [name, dur, tgt]
+        if step.secondary.is_range:
+            parts.append(plain_target(calendar.target_text(step.secondary, ftp, max_hr)))
+        return " · ".join(parts)
+
+    out = []
+    for item in workout.items:
+        if isinstance(item, calendar.Step):
+            out.append({"item": "step", "line": line(item)})
+        else:
+            out.append({"item": "repeat", "label": f"{item.count} x", "steps": [line(s) for s in item.steps]})
+    return out
+
 
 def figures_for(athlete_id: int, today: date) -> dict:
     """Today's FTP, max HR, and ERG flag for the builder and workout page."""
@@ -35,8 +103,8 @@ def summary(d: dict, figures: dict) -> dict:
         except ValueError:
             continue
         if t.is_range:
-            targets.append(calendar.target_text(t, figures["ftp"], figures["max_hr"]))
-    return {"type": calendar.STEP_TYPES.get(d["type"], "Step"), "line": line, "targets": " · ".join(targets)}
+            targets.append(plain_target(calendar.target_text(t, figures["ftp"], figures["max_hr"])))
+    return {"type": PLAIN_STEP_TYPES.get(d["type"], "Step"), "line": line, "targets": " · ".join(targets)}
 
 
 def beside(d: dict, figures: dict) -> dict:
@@ -116,16 +184,21 @@ def chart_view(workout: calendar.Workout | None, figures: dict) -> dict:
             seen_open = True
             span = ""
         align = "left" if bar.x_pct < 18 else ("right" if bar.x_pct + bar.width_pct > 82 else "center")
+        title = PLAIN_STEP_TYPES.get(step.type, calendar.STEP_TYPES[step.type])
+        dur = calendar.step_duration_text(step, ftp, max_hr)
         bars.append(
             {
                 "width_pct": bar.width_pct,
                 "height_pct": bar.height_pct,
                 "step_type": bar.step_type,
-                "label": bar.label,
-                "title": calendar.STEP_TYPES[step.type],
-                "duration": calendar.step_duration_text(step, ftp, max_hr),
-                "target": calendar.target_text(step.target, ftp, max_hr),
-                "secondary": calendar.target_text(step.secondary, ftp, max_hr) if step.secondary.is_range else "",
+                "no_target": bar.no_target,
+                "label": f"{title}, {dur}",
+                "title": title,
+                "duration": dur,
+                "target": plain_target(calendar.target_text(step.target, ftp, max_hr)),
+                "secondary": plain_target(calendar.target_text(step.secondary, ftp, max_hr))
+                if step.secondary.is_range
+                else "",
                 "note": step.note,
                 "span": span,
                 "align": align,

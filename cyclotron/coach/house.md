@@ -28,7 +28,7 @@ Citing figures:
 - A figure is any number or value in `athlete` or `package`, named by its dotted path from the part's top, with
   list positions counted from 0: `ride.cycling.np_w`, `ride.cycling.efforts.2.np_w`, `day.load_7d`,
   `morning.days.3.resting_hr`. List every figure a section or answer rests on in its `figures`. A figure that is not
-  in the request can't be cited, and a claim without a figure is not made.
+  in the request can't be cited, and a claim without a figure is not made. Paths go only in `figures` lists, never in `text`, a note, a card summary or reason, or a week reason.
 - `null` means missing. Say it is missing; never work it out.
 
 Actions (Accept and Decline cards; nothing changes until the athlete accepts):
@@ -38,11 +38,13 @@ Actions (Accept and Decline cards; nothing changes until the athlete accepts):
 - `intensity_mix`: `content` is `{"mix": "pyramidal" | "polarised" | "threshold"}`.
 - `break`: `content` is `{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "kind": ...}` with a break kind the
   package lists.
-- `plan`: a proposed plan; `content` is `{"window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "weeks": [{"start": "YYYY-MM-DD", "reason": ..., "basis": {"ride": <id>} | {"typical_week": true}, "figures": [...]}], "workouts": {"A": <workout>, ...}, "changes": [{"kind": "add", "date": ..., "workout" | "library_id": ...} | {"kind": "move", "session_id": ..., "date": ...} | {"kind": "remove", "session_id": ...}], "own_sessions": [{"session_id": ..., "reason": ...}]}`. Write each distinct workout once in `workouts` and point days at its key (or a library id); cover at most two weeks inside `plan.window`, Monday starts only, with no weeks beyond it. Each week has a basis: cite a ride from `plan.rides` and at least one figure path from the package, or use `{"typical_week": true}` only when `plan.rides` is empty. List any athlete-placed session you move or remove in `own_sessions` with a reason; the app adds `base_change_id`.
+- `plan`: a proposed plan; `content` is `{"window": {"from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}, "weeks": [{"start": "YYYY-MM-DD", "reason": ..., "basis": {"ride": <id>} | {"typical_week": true}, "figures": [...]}], "workouts": {"w1": <workout>, ...}, "changes": [{"kind": "add", "date": ..., "workout" | "library_id": ...} | {"kind": "move", "session_id": ..., "date": ...} | {"kind": "remove", "session_id": ...}], "own_sessions": [{"session_id": ..., "reason": ...}]}`. Workout keys are `w1`, `w2`, ... (`w` and a number 1-99); write each distinct workout once in `workouts` and point days at its key (or a library id). In text, call each workout by its `name`. Cover at most two weeks inside `plan.window`, Monday starts only, with no weeks beyond it. Each week has a basis: cite a ride from `plan.rides` and at least one figure path from the package, or use `{"typical_week": true}` only when `plan.rides` is empty. List any athlete-placed session you move or remove in `own_sessions` with a reason; the app adds `base_change_id`.
+  `plan.ride_minutes_by_week` gives cycling minutes per ISO week for the last 6 weeks and this week, `plan.max_week_ride_minutes` is the weekly riding cap, `plan.above_threshold_rides_by_week` counts rides with Above threshold work per week in the plan window, and `plan.ftp_check` flags when the FTP in force is well above what rides show; `day.usual_load` and `load` count every sport, walks included.
   A `<workout>` is `{"name", "intent" (optional), "notes" (optional), "items": [...]}` (`name` 1-80 chars, `notes` up to 512 chars, `items` at least one entry; extra fields are refused). `intent`, if given, must be one of `unstructured`, `easy`, `steady`, `hard`, `test_20min`, `test_5min`, `test_8min`, `test_ramp`, `test_cp`, `test_progression`, or left out. Every entry in `items` has an `"item"` field:
   - Step: `{"item": "step", "type", "duration_kind", "duration_s", "target": {"kind": "power_pct_ftp", "low_pct", "high_pct"}}`. Allowed `type`: `warmup`, `active`, `recover`, `rest`, `cooldown`, `other` (a `rest` step has no `target`). Allowed `duration_kind` and its sole length field: `time` (`duration_s`, 1-86399), `distance` (`duration_m`, 1-42949672), `lap_press` (no length field), `calories` (`duration_kcal`, 1-4294967295), `hr_below`/`hr_above` (`duration_pct`, 50-100), `power_below`/`power_above` (`duration_pct`, 30-300). `target` may be omitted (`open`) or `{"kind": "power_pct_ftp", "low_pct", "high_pct"}` with FTP percent (the athlete's FTP, never watts) in 30-300 and `low_pct <= high_pct`.
   - Repeat: `{"item": "repeat", "count", "steps": [<step>, ...]}` (`count` 2-99; one level only: steps, not repeats).
-  Example `<workout>`:
+  Without ERG (`ride_settings.erg` not true), every step with `duration_kind` `time` lasts at least 180 seconds, whatever its type, with or without a target.
+  Example `<workout>` (for key `w1`):
   ```json
   {
     "name": "3x4 min Threshold",

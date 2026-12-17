@@ -40,6 +40,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m3-slice5.md | Gemini's M3 slice 5 build report (`PLAN_ON = True`, plan cards in Coach chat and ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 fake-client placeholder note, E1 stale-card Decline, E2 dated test `Stale`, v2.3.0) | built, merged into rtr81y as PR #33 (7e8abe8) |
 | m3-slice6.md | Gemini's M3 slice 6 build report (`Plan ahead` button on Calendar, `POST /calendar/plan-ahead`, `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` titles in `coach.chats`, v2.3.1) | built on gemini/m3-slice6, draft PR into rtr81y waiting for Claude's review |
 | plan-workout-wording.md | Gemini's report for the plan workout wording fix (v2.3.2): `<workout>` format + worked JSON example in `house.md` (+236 words / ~330 tokens), plain item-tag message in `_plan_checks.py`, 4 new tests | built on gemini/plan-workout-wording, draft PR into rtr81y waiting for Claude's review |
+| plan-fixes.md | Gemini's report for plan-fixes (v2.4.0): parts A–H (coach voice/text, 3-minute rule for every step, voice/size/hard-session checks, 42-day lookback & ftp_check, Settings FTP line, plan card/zone chart/plain names/compact Calendar band/missed excluded, CP hidden filter/profile form/ERG fallback, refused calls & totals in What the coach saw + event log kind) | built on gemini/plan-fixes, draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes) |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -57,7 +58,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 12. M3 slice 5 (v2.3.0) | built by Gemini on gemini/m3-slice5 (v2.3.0) and merged into rtr81y as PR #33 (7e8abe8) |
 | 13. M3 slice 6 (v2.3.1) | built by Gemini on gemini/m3-slice6 (v2.3.1): `Plan ahead` button on Calendar (`POST /calendar/plan-ahead`), `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` chat titles; draft PR into rtr81y waiting for Claude's review |
 | 14. Plan workout wording (v2.3.2) | built by Gemini on gemini/plan-workout-wording (v2.3.2): `<workout>` format + worked JSON example in `house.md` (+236 words / ~330 tokens), plain item-tag message in `_plan_checks.py`, 4 new tests; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call on JP's server yields a card) |
-| 15. Plan fixes (v2.4.0) | agreed: JP said yes 17 Dec to all 30 build items from the first real plan (investigation: project file reviews/plan-card-investigation-17-dec.md); job file docs/gemini/task-plan-fixes.md; not built. Not in it: strength on the card, short-effort and VO2 max session guidance (research note first), the treatment items (dropped by JP) |
+| 15. Plan fixes (v2.4.0) | built by Gemini on gemini/plan-fixes (v2.4.0): parts A–H (30 agreed items from first real plan); report in docs/reports/plan-fixes.md; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes Claude's check) |
 
 ## Later items (not built)
 
@@ -70,6 +71,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
+| gemini/plan-fixes | plan fixes build (Gemini, v2.4.0): parts A–H (coach voice/text, 3-minute rule for every step, voice/key/200-word/size/hard checks, 42-day lookback & ftp_check, Settings FTP line, plan card/zone chart/plain names/compact band, CP hidden filter/profile form/ERG fallback, refused calls & totals on What the coach saw); draft PR into rtr81y waiting for Claude's review |
 | gemini/m3-slice6 | M3 slice 6 build (Gemini, v2.3.1): `Plan ahead` button on Calendar (`POST /calendar/plan-ahead`), `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` titles in `coach.chats`; draft PR into rtr81y waiting for Claude's review |
 | claude/project-thread-ciu60m | docs only: job file docs/gemini/task-plan-fixes.md, HANDOFF queue item 15, this tracker; PR into rtr81y |
 | claude/project-thread-nn8mdo | docs only: job file docs/gemini/task-plan-workout-wording.md, HANDOFF queue item 14, this tracker; PR into rtr81y |

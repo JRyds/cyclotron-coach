@@ -154,25 +154,20 @@ class Problem:
 
 
 def athlete_problems(workout: Workout, erg_on: bool) -> list[Problem]:
-    """Rules that depend on the athlete: the 3-minute minimum for athletes not on ERG (annex C.17.2)."""
+    """Rules that depend on the athlete: the 3-minute minimum for every timed step without ERG."""
     if erg_on:
         return []
     out = []
     for i, item in enumerate(workout.items):
         steps = [(None, item)] if isinstance(item, Step) else list(enumerate(item.steps))
         for j, step in steps:
-            if (
-                step.type == "active"
-                and any(t.is_power or t.is_hr for t in step.targets)
-                and step.duration_kind == "time"
-                and step.duration_s < NON_ERG_MIN_S
-            ):
+            if step.duration_kind == "time" and step.duration_s < NON_ERG_MIN_S:
                 out.append(
                     Problem(
                         i,
                         j,
-                        "Without ERG, a Bike step with a power or heart rate target needs at least 3 minutes, so gear "
-                        "changes and spin-up fit inside it.",
+                        "Without ERG every step must last at least 3 minutes. "
+                        "Use longer efforts and recoveries, not steps without a target.",
                     )
                 )
     return out

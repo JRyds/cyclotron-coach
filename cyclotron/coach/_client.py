@@ -38,9 +38,10 @@ class CoachPaused(Exception):
 class BadReply(Exception):
     """The reply was cut short, declined or not in the right shape. Nothing is saved."""
 
-    def __init__(self, message: str, *, stop_reason: str | None = None) -> None:
+    def __init__(self, message: str, *, stop_reason: str | None = None, call_id: int | None = None) -> None:
         super().__init__(message)
         self.stop_reason = stop_reason
+        self.call_id = call_id
 
 
 def plan_capable(kind: str) -> bool:
@@ -140,8 +141,8 @@ def call(
             reply = stream.get_final_message()
     except (anthropic.APIError, pydantic.ValidationError, ValueError) as exc:
         if isinstance(exc, pydantic.ValidationError | ValueError):
-            _record(athlete_id, kind, used_model, level, started, t0, error=f"shape: {exc}"[:1000])
-            raise BadReply(str(exc)) from None
+            call_id = _record(athlete_id, kind, used_model, level, started, t0, error=f"shape: {exc}"[:1000])
+            raise BadReply(str(exc), call_id=call_id) from None
         reason, pause = classify(exc)
         _record(athlete_id, kind, used_model, level, started, t0, error=f"{type(exc).__name__}: {exc}"[:1000])
         platform.log(athlete_id, "coach", "error" if pause else "warning", reason, "coach")
@@ -159,7 +160,7 @@ def call(
         platform.log(athlete_id, "coach", "ok", "Coach running again", "coach")
     if reply.stop_reason in ("refusal", "max_tokens") or reply.parsed_output is None:
         platform.log(athlete_id, "coach", "warning", f"Coach reply unusable: stop reason {reply.stop_reason}", "coach")
-        raise BadReply(f"stop reason {reply.stop_reason}", stop_reason=reply.stop_reason)
+        raise BadReply(f"stop reason {reply.stop_reason}", stop_reason=reply.stop_reason, call_id=call_id)
     return reply.parsed_output, call_id
 
 

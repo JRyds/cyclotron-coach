@@ -80,7 +80,7 @@ def test_bad_plan_cards_retry_once_and_two_failures_save_nothing(fake, ride, mon
     good = _good_plan_dict(ride)
 
     # 1. Bad workout -> retried once with reason, second succeeds
-    bad_workout = {**good, "workouts": {"A": {**_easy_workout(), "intent": "bogus_intent"}}}
+    bad_workout = {**good, "workouts": {"w1": {**_easy_workout(), "intent": "bogus_intent"}}}
     fake.replies = [
         _schema.Reply(text="Try 1", figures=[], action=_plan_action(bad_workout)),
         _schema.Reply(text="Fixed", figures=["plan.rides.0.load.tss"], action=_plan_action(good)),
@@ -94,7 +94,7 @@ def test_bad_plan_cards_retry_once_and_two_failures_save_nothing(fake, ride, mon
     no_basis = {
         **good,
         "weeks": [{**good["weeks"][0], "figures": []}],
-        "changes": [{"kind": "add", "date": "2026-01-07", "workout": "A"}],
+        "changes": [{"kind": "add", "date": "2026-01-07", "workout": "w1"}],
     }
     before_actions = len(_store.actions(1))
     fake.replies = [

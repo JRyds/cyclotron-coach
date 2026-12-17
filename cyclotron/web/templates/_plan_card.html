@@ -26,6 +26,19 @@
       <li class="plan-item">
         <p class="plan-item-line"><strong>{{ item.day }}</strong> · {{ item.name }}{% if item.intent %} <span class="tag-chip">{{ item.intent }}</span>{% endif %}{% if item.duration %} <span class="muted">· {{ item.duration }}</span>{% endif %}</p>
         {% set bars = item.bars %}{% set duration = item.duration %}{% include "_step_chart.html" %}
+        {% if item.steps %}
+        <ul class="plan-steps">
+          {% for s in item.steps %}
+          {% if s.item == 'repeat' %}
+          <li>{{ s.label }}
+            <ul class="plan-steps-sub">{% for line in s.steps %}<li>{{ line }}</li>{% endfor %}</ul>
+          </li>
+          {% else %}
+          <li>{{ s.line }}</li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>

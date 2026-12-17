@@ -3,6 +3,7 @@
 import json
 from datetime import date, timedelta
 
+from cyclotron.activities import api as activities
 from cyclotron.platform import api as platform
 from cyclotron.science import api as science
 
@@ -99,9 +100,14 @@ def best_efforts(athlete_id: int, duration_s: int, start: date, end: date) -> li
 def cp_from_rides(athlete_id: int, as_of: date) -> dict | None:
     """CP and W' fitted on the best 3, 7 and 12 minutes of the 90 days up to the day before `as_of`; kept per day."""
     start, end = as_of - timedelta(days=CP_FROM_RIDES_DAYS), as_of - timedelta(days=1)
+    hidden_ids = {
+        a["id"]
+        for a in activities.list(athlete_id, start=start.isoformat(), end=end.isoformat(), hidden=True)
+        if a.get("hidden")
+    }
     points = []
     for seconds in CP_POINTS_S:
-        found = best_efforts(athlete_id, seconds, start, end)
+        found = [r for r in best_efforts(athlete_id, seconds, start, end) if r["activity_id"] not in hidden_ids]
         if found:
             points.append({"duration_s": seconds, "watts": found[0]["watts"], "date": found[0]["local_date"]})
     fitted = science.fit_cp([(p["duration_s"], p["watts"]) for p in points]) if len(points) == 3 else None

@@ -99,8 +99,8 @@ def test_chat_plan_card_accept_appears_on_calendar_end_to_end(monkeypatch):
                     "figures": [],
                 }
             ],
-            "workouts": {"A": _easy_workout()},
-            "changes": [{"kind": "add", "date": target_day.isoformat(), "workout": "A"}],
+            "workouts": {"w1": _easy_workout()},
+            "changes": [{"kind": "add", "date": target_day.isoformat(), "workout": "w1"}],
             "own_sessions": [],
         }
         card = _schema.Action(
@@ -167,8 +167,8 @@ def test_ride_note_plan_card_coached_next_day_uses_real_today(monkeypatch):
                 "figures": ["plan.rides.0.load.tss"],
             }
         ],
-        "workouts": {"A": _easy_workout("Next-Day Easy Spin")},
-        "changes": [{"kind": "add", "date": "2026-01-07", "workout": "A"}],
+        "workouts": {"w1": _easy_workout("Next-Day Easy Spin")},
+        "changes": [{"kind": "add", "date": "2026-01-07", "workout": "w1"}],
         "own_sessions": [],
     }
     card_action = _schema.Action(

@@ -1,11 +1,14 @@
 """Typed coach plan model and conversion to calendar.Plan + stored proposal shape (M3 slice 3)."""
 
+import re
 from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from cyclotron.calendar import api as calendar
+
+WORKOUT_KEY_RE = re.compile(r"^w[1-9][0-9]?$")
 
 
 class PlanWindow(BaseModel):
@@ -24,7 +27,7 @@ class PlanWindow(BaseModel):
 
 
 class RideBasis(BaseModel):
-    """A week backed by a ride from the last 14 days."""
+    """A week backed by a ride from the last 6 weeks."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -32,7 +35,7 @@ class RideBasis(BaseModel):
 
 
 class TypicalWeekBasis(BaseModel):
-    """A week backed by the athlete's typical week when no ride was logged in the last 14 days."""
+    """A week backed by the athlete's typical week when no ride was logged in the last 6 weeks."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -120,6 +123,9 @@ class CoachPlan(BaseModel):
 
     @model_validator(mode="after")
     def _unique_weeks(self) -> "CoachPlan":
+        for key in self.workouts:
+            if not WORKOUT_KEY_RE.match(key):
+                raise ValueError(f"Workout key '{key}' must be w1 to w99.")
         seen: set[date] = set()
         for w in self.weeks:
             if w.start in seen:

@@ -98,6 +98,21 @@ def test_cp_from_rides_needs_all_three_durations(add, athlete):
     assert _store.cp_from_rides(1, date(2026, 1, 1)) is None  # the day's own rides don't count
 
 
+def test_cp_from_rides_excludes_hidden_activities(add, athlete):
+    aid = add(fit_samples.ride())
+    ride_day = activities.get(1, aid)["local_date"]
+    with platform.connect() as conn:
+        for seconds, watts in ((180, 410), (420, 340), (720, 310)):
+            conn.execute(
+                "INSERT INTO analysis_best_efforts VALUES (?, 1, 0, ?, ?, 0, ?, NULL, NULL, NULL)",
+                (aid, ride_day, seconds, watts),
+            )
+    as_of = date(2026, 1, 6)
+    assert api.cp_from_rides(1, as_of) is not None
+    activities.hide(1, aid, hidden=True)
+    assert api.cp_from_rides(1, as_of) is None
+
+
 def test_an_older_processing_version_is_worked_out_again(add, athlete):
     aid = add(fit_samples.ride())
     api.process(1, aid)

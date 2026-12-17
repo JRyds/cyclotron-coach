@@ -133,7 +133,7 @@
   {{ errors_for('workout') }}
 
   {% include "_step_chart.html" %}
-  <p class="text-label">Targets are your own zones and percentages. {% if figures.ftp %}Watts from your FTP of {{ figures.ftp }} W{% else %}Set your FTP in Settings to see watts{% endif %}; {% if figures.max_hr %}bpm from your max heart rate of {{ figures.max_hr }}{% else %}set your max heart rate to see bpm{% endif %}.{% if not figures.erg %} Without ERG, Bike steps with a target need at least 3 minutes.{% endif %}</p>
+  <p class="text-label">Targets are your own zones and percentages. {% if figures.ftp %}Watts from your FTP of {{ figures.ftp }} W{% else %}Set your FTP in Settings to see watts{% endif %}; {% if figures.max_hr %}bpm from your max heart rate of {{ figures.max_hr }}{% else %}set your max heart rate to see bpm{% endif %}.{% if not figures.erg %} Without ERG, every timed step needs at least 3 minutes.{% endif %}</p>
 
   <h2>Steps</h2>
   <ol class="step-list">

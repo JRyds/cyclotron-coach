@@ -158,10 +158,10 @@ def enrich_days(
 
 
 def planned_seconds(sessions: list[calendar.Session], totals_sport: str | None) -> int:
-    """Sum of timed intervals for planned cycling sessions (decision 1: approximate when open steps exist)."""
+    """Sum of timed intervals for planned cycling sessions, excluding missed sessions."""
     if totals_sport not in (None, "cycling"):
         return 0
-    return sum(s.planned_s for s in sessions)
+    return sum(s.planned_s for s in sessions if not s.missed)
 
 
 def format_totals_with_plan(totals: cv.Totals, planned_s: int) -> dict[str, str]:

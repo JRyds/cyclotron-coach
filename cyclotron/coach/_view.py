@@ -86,11 +86,42 @@ def seen(athlete_id: int, thread_id: int) -> None:
     _store.mark_seen(athlete_id, thread_id)
 
 
+# Anthropic price list, read 17 Dec 2026: USD per million tokens for claude-opus-5-5 only.
+OPUS_55_USD_PER_M = {"model": "claude-opus-5-5", "input": 4.0, "output": 20.0, "cache_read": 0.20, "cache_write": 5.0}
+
+
+def _call_totals(calls: list[dict]) -> dict | None:
+    if not calls:
+        return None
+    inp = sum(c.get("input_tokens") or 0 for c in calls)
+    crd = sum(c.get("cache_read_tokens") or 0 for c in calls)
+    cwr = sum(c.get("cache_write_tokens") or 0 for c in calls)
+    out = sum(c.get("output_tokens") or 0 for c in calls)
+    cost_text = None
+    if all(c.get("model") == OPUS_55_USD_PER_M["model"] for c in calls):
+        usd = (
+            inp * OPUS_55_USD_PER_M["input"]
+            + out * OPUS_55_USD_PER_M["output"]
+            + crd * OPUS_55_USD_PER_M["cache_read"]
+            + cwr * OPUS_55_USD_PER_M["cache_write"]
+        ) / 1_000_000
+        cost_text = f"about ${usd:.2f}"
+    return {
+        "input_tokens": inp,
+        "cache_read_tokens": crd,
+        "cache_write_tokens": cwr,
+        "output_tokens": out,
+        "cost_text": cost_text,
+    }
+
+
 def what_the_coach_saw(athlete_id: int, package_id: int) -> dict | None:
-    """The package as sent, with the token counts of the calls that sent it (D3 7.2)."""
+    """The package as sent, with the token counts (refused tries included) and totals (D3 7.2)."""
     found = _store.package(athlete_id, package_id)
     if found is not None:
-        found["calls"] = _store.calls_for_package(athlete_id, package_id)
+        calls = _store.calls_for_package(athlete_id, package_id)
+        found["calls"] = calls
+        found["totals"] = _call_totals(calls)
     return found
 
 

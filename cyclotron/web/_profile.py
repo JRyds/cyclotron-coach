@@ -45,12 +45,23 @@ def sections(form: dict) -> dict:
     bikes = [{"name": f[f"bike{n}"], "power_meter": f.get(f"bike{n}_power") == "yes",
               "notes": f.get(f"bike{n}_notes", ""), "fit": f.get(f"bike{n}_fit", "")}
              for n in _rows(f, "bike") if f.get(f"bike{n}")]  # fmt: skip
-    injuries = [{"area": f[f"injury{n}"], "status": f.get(f"injury{n}_status") or "current",
-                 "notes": f.get(f"injury{n}_notes", "")} for n in _rows(f, "injury") if f.get(f"injury{n}")]  # fmt: skip
+    has_injuries = f.get("has_injuries") or ""
+    if has_injuries == "no":
+        injuries, no_injuries = [], True
+    else:
+        injuries = [{"area": f[f"injury{n}"], "status": f.get(f"injury{n}_status") or "current",
+                     "notes": f.get(f"injury{n}_notes", "")} for n in _rows(f, "injury") if f.get(f"injury{n}")]  # fmt: skip
+        no_injuries = False if has_injuries == "yes" else (f.get("no_injuries") == "1" and not injuries)
     goals = [g for g in (_goal(f, n) for n in _rows(f, "goal") if f"goal{n}_type" in f or f"goal{n}_text" in f)
              if g["text"] or g["target"] or g["measure"] or g["target_value"]]  # fmt: skip
-    others = [{"name": f[f"other{n}"][:60], "notes": f.get(f"other{n}_notes", "")}
-              for n in _rows(f, "other") if f.get(f"other{n}")]  # fmt: skip
+    others = []
+    for n in _rows(f, "other"):
+        name = f.get(f"other{n}")
+        if not name:
+            continue
+        if len(name) > 60:
+            raise ValueError("Other activity name must be up to 60 characters.")
+        others.append({"name": name, "notes": f.get(f"other{n}_notes", "")})
     out = {
         "background": f.get("background", ""),
         "current_training": {"company": f.get("company") or None, "notes": f.get("current_notes", "")},
@@ -58,8 +69,7 @@ def sections(form: dict) -> dict:
         "indoor_setup": {"trainer": f.get("trainer", ""), "power_source": f.get("power_source", ""),
                          "erg": {"yes": True, "no": False}.get(f.get("erg", ""))},
         "kit": {"bikes": bikes},
-        "injuries": {"injuries": injuries, "none": f.get("no_injuries") == "1" and not injuries,
-                     "notes": f.get("injury_notes", "")},
+        "injuries": {"injuries": injuries, "none": no_injuries, "notes": f.get("injury_notes", "")},
         "training_preferences": {"style": f.get("style") or None, "intensity_mix": f.get("intensity_mix") or None,
                                  "notes": f.get("preference_notes", "")},
         "other_activities": {"activities": others},
@@ -87,9 +97,11 @@ def flat(p: dict, settings: dict) -> dict:
         v |= {f"bike{n}": b["name"], f"bike{n}_power": "yes" if b.get("power_meter") else "no",
               f"bike{n}_notes": b.get("notes", ""), f"bike{n}_fit": b.get("fit", "")}  # fmt: skip
     inj = p.get("injuries") or {}
-    for n, i in enumerate(inj.get("injuries", [])):
+    inj_list = inj.get("injuries", [])
+    for n, i in enumerate(inj_list):
         v |= {f"injury{n}": i["area"], f"injury{n}_status": i["status"], f"injury{n}_notes": i.get("notes", "")}
-    v |= {"no_injuries": "1" if inj.get("none") else "", "injury_notes": inj.get("notes", "")}
+    has_inj = "no" if inj.get("none") else ("yes" if inj_list else "")
+    v |= {"has_injuries": has_inj, "no_injuries": "1" if inj.get("none") else "", "injury_notes": inj.get("notes", "")}
     others = (p.get("other_activities") or {}).get("activities", [])
     for n, a in enumerate(others):
         v |= {f"other{n}": a["name"], f"other{n}_notes": a.get("notes", "")}
