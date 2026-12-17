@@ -57,6 +57,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 12. M3 slice 5 (v2.3.0) | built by Gemini on gemini/m3-slice5 (v2.3.0) and merged into rtr81y as PR #33 (7e8abe8) |
 | 13. M3 slice 6 (v2.3.1) | built by Gemini on gemini/m3-slice6 (v2.3.1): `Plan ahead` button on Calendar (`POST /calendar/plan-ahead`), `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` chat titles; draft PR into rtr81y waiting for Claude's review |
 | 14. Plan workout wording (v2.3.2) | built by Gemini on gemini/plan-workout-wording (v2.3.2): `<workout>` format + worked JSON example in `house.md` (+236 words / ~330 tokens), plain item-tag message in `_plan_checks.py`, 4 new tests; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call on JP's server yields a card) |
+| 15. Plan fixes (v2.4.0) | agreed: JP said yes 17 Dec to all 30 build items from the first real plan (investigation: project file reviews/plan-card-investigation-17-dec.md); job file docs/gemini/task-plan-fixes.md; not built. Not in it: strength on the card, short-effort and VO2 max session guidance (research note first), the treatment items (dropped by JP) |
 
 ## Later items (not built)
 
@@ -70,8 +71,9 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | Branch | State |
 |---|---|
 | gemini/m3-slice6 | M3 slice 6 build (Gemini, v2.3.1): `Plan ahead` button on Calendar (`POST /calendar/plan-ahead`), `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` titles in `coach.chats`; draft PR into rtr81y waiting for Claude's review |
+| claude/project-thread-ciu60m | docs only: job file docs/gemini/task-plan-fixes.md, HANDOFF queue item 15, this tracker; PR into rtr81y |
 | claude/project-thread-nn8mdo | docs only: job file docs/gemini/task-plan-workout-wording.md, HANDOFF queue item 14, this tracker; PR into rtr81y |
-| gemini/plan-workout-wording | plan workout wording build (Gemini, v2.3.2): `<workout>` format + worked JSON example in `house.md`, plain item-tag message in `_plan_checks.py`, 4 new tests; draft PR into rtr81y waiting for Claude's review |
+| gemini/plan-workout-wording | plan workout wording build (Gemini, v2.3.2): `<workout>` format + worked JSON example in `house.md`, plain item-tag message in `_plan_checks.py`, 4 new tests; draft PR into rtr81y merged into rtr81y as PR #36 (1a0976a) |
 | gemini/m3-slice5 | M3 slice 5 build (Gemini, v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 placeholder note, E1 stale-card Decline, E2 dated test `Stale`; merged into rtr81y as PR #33 |
 | gemini/m3-slice4 | M3 slice 4 build (Gemini, v2.2.5): E1 hard-ride count, E2 atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`; merged into rtr81y as PR #31 |
 | gemini/m3-slice3 | M3 slice 3 build (Gemini, v2.2.4): `_plan.py`, `_plan_checks.py` + `store_plan_card`, `_plan_part.py` + `house.md` plan shape & basis rule, 6000-token plan reply allowance & `max_tokens` cut-off; merged into rtr81y as PR #29 |
