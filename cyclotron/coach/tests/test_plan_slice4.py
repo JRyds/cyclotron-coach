@@ -34,7 +34,7 @@ def test_above_threshold_count_power_spike_vs_intervals_and_hr_fallback(ride, mo
             }
         ],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 0
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 0
 
     # Ride with 3 x 3 min at 110% FTP (275 W) separated by 3 min easy -> 3 vo2max efforts, DOES count
     interval_power = [150.0] * 300
@@ -55,7 +55,7 @@ def test_above_threshold_count_power_spike_vs_intervals_and_hr_fallback(ride, mo
             }
         ],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 1
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 1
 
     # Sprints alone do not count
     monkeypatch.setattr(
@@ -69,7 +69,7 @@ def test_above_threshold_count_power_spike_vs_intervals_and_hr_fallback(ride, mo
             }
         ],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 0
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 0
 
     # Power-less ride: 90 s HR above band counts; 20 s does not
     monkeypatch.setattr(
@@ -77,18 +77,18 @@ def test_above_threshold_count_power_spike_vs_intervals_and_hr_fallback(ride, mo
         "bundle",
         lambda aid, act_id: [{"cycling": {"efforts": []}, "hr": {}, "bands": {"basis": "hr", "above_s": 90}}],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 1
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 1
 
     monkeypatch.setattr(
         analysis,
         "bundle",
         lambda aid, act_id: [{"cycling": {"efforts": []}, "hr": {}, "bands": {"basis": "hr", "above_s": 20}}],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 0
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 0
 
     # Nothing stored -> None
     monkeypatch.setattr(analysis, "bundle", lambda aid, act_id: [])
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] is None
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] is None
 
 
 def test_store_plan_card_is_atomic_when_supersede_fails(ride, monkeypatch):  # noqa: F811

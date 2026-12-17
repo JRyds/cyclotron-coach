@@ -86,7 +86,7 @@ def check_plan(
 
         if isinstance(week.basis, RideBasis):
             if week.basis.ride not in ride_ids:
-                problems.append(f"{label} cites ride {week.basis.ride}, which is not in the last 14 days of rides.")
+                problems.append(f"{label} cites ride {week.basis.ride}, which is not in the last 6 weeks of rides.")
             if not week.figures:
                 problems.append(f"{label} must cite at least one figure from the package.")
             else:
@@ -94,7 +94,7 @@ def check_plan(
         else:
             if ride_ids:
                 problems.append(
-                    f"{label} uses typical_week, which is only allowed when there is no ride in the last 14 days."
+                    f"{label} uses typical_week, which is only allowed when there is no ride in the last 6 weeks."
                 )
             if week.figures:
                 problems.extend(_checks._figures(label, week.figures, known))

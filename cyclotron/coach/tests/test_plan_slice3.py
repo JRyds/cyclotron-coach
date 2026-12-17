@@ -192,11 +192,11 @@ def test_plan_part_seeded_athlete_and_above_threshold_count(ride):  # noqa: F811
     assert r0["intent"] == "Steady" and r0["rpe"] == 5
     assert r0["minutes"] is not None and "tss" in r0["load"] and "trimp" in r0["load"]
 
-    # Stored efforts / HR bands drive this_week_above_threshold_rides
+    # Stored efforts / HR bands drive above_threshold_rides_by_week
     bundle = analysis.bundle(1, ride)[0]
     efforts = (bundle.get("cycling") or {}).get("efforts") or []
     expected_above = 1 if any(e.get("kind") in ("vo2max", "anaerobic") for e in efforts) else 0
-    assert part["this_week_above_threshold_rides"] == expected_above
+    assert part["above_threshold_rides_by_week"] == {MONDAY.isoformat(): expected_above, "2026-01-12": 0}
 
     # Plan part is kept out of activity_package and general_package until slice 5
     assert "plan" not in _package.general_package(1, MONDAY)
@@ -216,14 +216,14 @@ def test_plan_part_above_threshold_count_with_vo2max_and_missing_figures(ride, m
             }
         ],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] == 1
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] == 1
 
     monkeypatch.setattr(
         analysis,
         "bundle",
         lambda aid, act_id: [{"cycling": {}, "hr": {}, "bands": None}],
     )
-    assert _plan_part.plan_part(1, MONDAY)["this_week_above_threshold_rides"] is None
+    assert _plan_part.plan_part(1, MONDAY)["above_threshold_rides_by_week"][MONDAY.isoformat()] is None
 
 
 def test_reply_allowance_6000_only_when_plan_capable(fake, ride):  # noqa: F811

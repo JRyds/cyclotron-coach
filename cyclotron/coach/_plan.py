@@ -24,7 +24,7 @@ class PlanWindow(BaseModel):
 
 
 class RideBasis(BaseModel):
-    """A week backed by a ride from the last 14 days."""
+    """A week backed by a ride from the last 6 weeks."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -32,7 +32,7 @@ class RideBasis(BaseModel):
 
 
 class TypicalWeekBasis(BaseModel):
-    """A week backed by the athlete's typical week when no ride was logged in the last 14 days."""
+    """A week backed by the athlete's typical week when no ride was logged in the last 6 weeks."""
 
     model_config = ConfigDict(extra="forbid")
 
