@@ -122,3 +122,22 @@ def test_ride_settings_are_dated():
     assert api.settings_on(1, date(2026, 11, 21))["set_hr"] is None
     with pytest.raises(ValueError):
         api.set_ride_setting(1, "spin_up_s", 90, date(2026, 11, 1))  # 0 to 60 only
+
+
+def test_settings_on_falls_back_to_coach_profile_erg():
+    day = date(2026, 11, 15)
+    assert api.settings_on(1, day)["erg"] is None
+
+    api.save_coach_profile(
+        1, {"indoor_setup": {"trainer": "Smart", "power_source": "Trainer", "erg": True}}, "settings", True
+    )
+    assert api.settings_on(1, day)["erg"] is True
+
+    api.save_coach_profile(
+        1, {"indoor_setup": {"trainer": "Rollers", "power_source": "Pedals", "erg": False}}, "settings", True
+    )
+    assert api.settings_on(1, day)["erg"] is False
+
+    # Explicit ride_setting overrides profile fallback
+    api.set_ride_setting(1, "erg", 1, date(2026, 11, 10))
+    assert api.settings_on(1, day)["erg"] == 1

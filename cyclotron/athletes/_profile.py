@@ -102,7 +102,10 @@ def set_ride_setting(athlete_id: int, kind: str, value: float | None, valid_from
 
 
 def settings_on(athlete_id: int, day: date) -> dict:
-    """Each ride setting in force on a day (the newest entry from on or before it), or None."""
+    """Each ride setting in force on a day (the newest entry from on or before it), or None.
+
+    When ride_settings.erg is null, fall back to the coach profile's indoor_setup.erg so checks and packages agree.
+    """
     out = dict.fromkeys(RIDE_SETTINGS)
     with platform.connect() as conn:
         for kind in RIDE_SETTINGS:
@@ -112,4 +115,11 @@ def settings_on(athlete_id: int, day: date) -> dict:
                 (athlete_id, kind, day.isoformat()),
             ).fetchone()
             out[kind] = row["value"] if row else None
+    if out["erg"] is None:
+        from cyclotron.athletes import _coach_profile
+
+        current = _coach_profile.current(athlete_id)
+        erg = ((current or {}).get("sections") or {}).get("indoor_setup", {}).get("erg")
+        if erg is not None:
+            out["erg"] = bool(erg)
     return out
