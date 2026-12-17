@@ -10,13 +10,28 @@ from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RideBasis
 from cyclotron.platform import api as platform
 
 MAX_WEEKS = 2
+_ITEM_TAG_HINT = (
+    'every workout item needs "item": "step" or "item": "repeat". '
+    "A step also needs type, duration_kind, a duration and a target; a repeat needs count and steps."
+)
+
+
+def _is_workout_item_tag_error(err: dict) -> bool:
+    loc = err.get("loc", ())
+    return (
+        err.get("type") in ("union_tag_not_found", "union_tag_invalid")
+        and len(loc) == 4
+        and loc[0] == "workouts"
+        and loc[2] == "items"
+        and isinstance(loc[3], int)
+    )
 
 
 def _validation_messages(exc: ValidationError) -> list[str]:
     out: list[str] = []
     for err in exc.errors(include_url=False, include_input=False):
         loc = ".".join(str(part) for part in err.get("loc", ()))
-        msg = err["msg"].removeprefix("Value error, ")
+        msg = _ITEM_TAG_HINT if _is_workout_item_tag_error(err) else err["msg"].removeprefix("Value error, ")
         out.append(f"{loc}: {msg}" if loc else msg)
     return out
 
