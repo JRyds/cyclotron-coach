@@ -11,7 +11,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | progress-page.md | built on gemini/progress-page (v2.2.0, draft PR into rtr81y) | Rewritten 16 Dec with the review fixes and JP's answers (reviews/progress-page-review-16-dec.md). Older personal bests: no table or form, All time labelled "since your first stored day". JP said yes to build 16 Dec; job file docs/gemini/task-progress-page.md |
 | m2-planned-sessions.md | built on gemini/m2-planned-sessions (7a26b82); reviewed 16 Dec (sound; Unmatch does not stick, fix in the next build); PR into rtr81y, JP said yes to merge once CI is green | Opus review 16 Dec (docs/reviews/m2-planned-sessions-review-16-dec.md); fixes and JP's four decisions are written into the draft (sections 8 to 14); D3 and traceability.md brought into line. Build starts only on JP's separate yes |
 | m3-coach-month.md | rewritten 16 Dec (docs only, PR into rtr81y), JP said yes to Q1-Q4 on 16 Dec; JP said yes to build 16 Dec; slice 1 merged into rtr81y (PR #27, v2.2.2); slice 2 merged into rtr81y (PR #28, v2.2.3); slice 3 merged into rtr81y (PR #29, v2.2.4); slice 4 merged into rtr81y (PR #31, v2.2.5); slice 5 merged into rtr81y (PR #33, v2.3.0); slice 6 built on gemini/m3-slice6 (v2.3.1, draft PR into rtr81y); job files for slices 1 to 6 are docs/gemini/task-m3-slice1.md to slice6.md (one slice at a time, each reviewed and merged before the next) | One or two weeks at a time, each tied to a ride and figure; plan card with one Accept step and a stale-card check; coach told accept/decline; six build slices for Gemini (section 9). Review: docs/reviews/m3-coach-month-review-16-dec.md |
-| onboarding.md | agreed 17 Dec (JP yes to all six decisions); mock-up by Gemini next, build waits for JP's approval of the mock-up | 8-step onboarding, Start again, old-notes rule, 500-character notes, up to 3 goals. Replaces PR 40's task file (closed). Job file docs/gemini/task-onboarding-mockup.md |
+| onboarding.md | agreed 17 Dec (JP yes to all six decisions); clickable mock-up built on gemini/onboarding-mockup (docs/drafts/mockups/onboarding.html), waiting for JP's review before real build | 8-step onboarding, Start again, old-notes rule, 500-character notes, up to 3 goals. Replaces PR 40's task file (closed). Job file docs/gemini/task-onboarding-mockup.md |
 
 ## Reports (docs/reports/)
 
@@ -43,6 +43,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | plan-workout-wording.md | Gemini's report for the plan workout wording fix (v2.3.2): `<workout>` format + worked JSON example in `house.md` (+236 words / ~330 tokens), plain item-tag message in `_plan_checks.py`, 4 new tests | built on gemini/plan-workout-wording, draft PR into rtr81y waiting for Claude's review |
 | plan-fixes.md | Gemini's report for plan-fixes (v2.4.0): parts A–H (coach voice/text, 3-minute rule for every step, voice/size/hard-session checks, 42-day lookback & ftp_check, Settings FTP line, plan card/zone chart/plain names/compact Calendar band/missed excluded, CP hidden filter/profile form/ERG fallback, refused calls & totals in What the coach saw + event log kind) | built on gemini/plan-fixes, draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes) |
 | plan-ask-first.md | Gemini's report for ask-first planning (v2.4.1): Parts A–D (ask-first `questions` vs `action`, coach wording +149 words / ~200 tokens, non-ERG distance/calorie refusal, double-refusal token log line, D2 VO2 target proposal, paragraph display confirmed) | built on gemini/plan-ask-first, draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes) |
+| onboarding-mockup.md | Gemini's report for the clickable onboarding mock-up (12 HTML pages + shared CSS/JS in docs/drafts/mockups/, 18/18 click-through at 1280 px & 390 px, no app code changed) | built on gemini/onboarding-mockup, pushed to origin (no `gh` CLI; Claude opens draft PR) |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -62,7 +63,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | 14. Plan workout wording (v2.3.2) | built by Gemini on gemini/plan-workout-wording (v2.3.2): `<workout>` format + worked JSON example in `house.md` (+236 words / ~330 tokens), plain item-tag message in `_plan_checks.py`, 4 new tests; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call on JP's server yields a card) |
 | 15. Plan fixes (v2.4.0) | built by Gemini on gemini/plan-fixes (v2.4.0): parts A–H (30 agreed items from first real plan); report in docs/reports/plan-fixes.md; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes Claude's check) |
 | 16. Ask first, then plan (v2.4.1) | built by Gemini on gemini/plan-ask-first (v2.4.1): Parts A–D; report in docs/reports/plan-ask-first.md; draft PR into rtr81y waiting for Claude's review (not done until a real Plan ahead call passes) |
-| 17. Onboarding mock-up | job file written (docs only); Gemini builds the clickable mock-up on gemini/onboarding-mockup; build task file waits for JP's approval |
+| 17. Onboarding mock-up | built by Gemini on gemini/onboarding-mockup (12 clickable HTML pages in docs/drafts/mockups/, 18/18 click-through at 1280 px & 390 px); report in docs/reports/onboarding-mockup.md; pushed to origin (Claude opens draft PR); real build waits for JP's approval |
 
 ## Later items (not built)
 
@@ -75,7 +76,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 
 | Branch | State |
 |---|---|
-| gemini/onboarding-mockup | onboarding mock-up (Gemini, docs and mock-up only): to be pushed; draft PR into rtr81y |
+| gemini/onboarding-mockup | onboarding mock-up (Gemini, docs and mock-up only): pushed to origin (6864dfb, 0164355, 71b78c3, 4158596 + report/docs commit); no `gh` CLI on local machine, Claude opens draft PR into rtr81y |
 | claude/project-thread-3p94in | old task file for the structured profile (PR 40): closed, superseded by docs/drafts/onboarding.md; branch could not be deleted from the cloud session |
 | gemini/plan-ask-first | ask-first planning build (Gemini, v2.4.1): Parts A–D (`Reply.questions` vs `action`, coach wording +149 words, non-ERG distance/calorie refusal, double-refusal token log line, D2 VO2 target proposal); draft PR into rtr81y waiting for Claude's review |
 | claude/project-thread-x9yfn5 | docs only: job file docs/gemini/task-plan-ask-first.md, HANDOFF item 16, tracker rows; PR into rtr81y |
