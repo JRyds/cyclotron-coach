@@ -39,6 +39,7 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | m3-slice4.md | Gemini's M3 slice 4 build report (hard-ride count fix, atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`, v2.2.5) | built, merged into rtr81y as PR #31 (8d727b4) |
 | m3-slice5.md | Gemini's M3 slice 5 build report (`PLAN_ON = True`, plan cards in Coach chat and ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 fake-client placeholder note, E1 stale-card Decline, E2 dated test `Stale`, v2.3.0) | built, merged into rtr81y as PR #33 (7e8abe8) |
 | m3-slice6.md | Gemini's M3 slice 6 build report (`Plan ahead` button on Calendar, `POST /calendar/plan-ahead`, `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` titles in `coach.chats`, v2.3.1) | built on gemini/m3-slice6, draft PR into rtr81y waiting for Claude's review |
+| (planned) plan-workout-wording.md | Gemini's report for the plan workout wording fix (v2.3.2) | not started; job file docs/gemini/task-plan-workout-wording.md |
 
 ## Queue in docs/HANDOFF.md (section 5)
 
@@ -68,6 +69,8 @@ One place to check. States: **agreed** (JP said yes, not built), **built** (in t
 | Branch | State |
 |---|---|
 | gemini/m3-slice6 | M3 slice 6 build (Gemini, v2.3.1): `Plan ahead` button on Calendar (`POST /calendar/plan-ahead`), `coach.new_plan_thread`, planning chat heading & help line, `Plan ahead: <first words>` titles in `coach.chats`; draft PR into rtr81y waiting for Claude's review |
+| claude/project-thread-nn8mdo | docs only: job file docs/gemini/task-plan-workout-wording.md, HANDOFF queue item 14, this tracker; PR into rtr81y |
+| gemini/plan-workout-wording | (planned) plan workout wording build (Gemini, v2.3.2): defines the workout format for the coach, plain plan-shape message; not started |
 | gemini/m3-slice5 | M3 slice 5 build (Gemini, v2.3.0): `PLAN_ON = True`, plan cards in Coach chat & ride notes at `suggestions`, `plan` call kind, next-day ride-note real-today fix, D3 §12 placeholder note, E1 stale-card Decline, E2 dated test `Stale`; merged into rtr81y as PR #33 |
 | gemini/m3-slice4 | M3 slice 4 build (Gemini, v2.2.5): E1 hard-ride count, E2 atomic `store_plan_card`, `coach.decide` plan & dated test cards, `coach.open_plan`, plan card UI & Calendar band, `tools/seed_plan_card.py`; merged into rtr81y as PR #31 |
 | gemini/m3-slice3 | M3 slice 3 build (Gemini, v2.2.4): `_plan.py`, `_plan_checks.py` + `store_plan_card`, `_plan_part.py` + `house.md` plan shape & basis rule, 6000-token plan reply allowance & `max_tokens` cut-off; merged into rtr81y as PR #29 |
