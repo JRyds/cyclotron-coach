@@ -3,7 +3,7 @@
   {% if bars and bars['bars'] %}
   <div class="step-chart-bars">
     {% for b in bars['bars'] %}
-    <button type="button" class="sbar step-{{ b.step_type }}" style="width: {{ b.width_pct }}%; height: {{ b.height_pct }}%" aria-label="{{ b.title }}, {{ b.duration }}, {{ b.target }}">
+    <button type="button" class="sbar step-{{ b.step_type }}{% if b.no_target %} sbar-open{% endif %}" style="width: {{ b.width_pct }}%; height: {{ b.height_pct }}%" aria-label="{{ b.title }}, {{ b.duration }}, {{ b.target }}">
       <span class="step-tip tip-{{ b.align }}" role="tooltip">
         <strong>{{ b.title }}</strong>{% if b.span %} <span class="tip-span">{{ b.span }}</span>{% endif %}
         <span>{{ b.duration }}</span>

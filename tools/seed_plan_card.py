@@ -166,7 +166,7 @@ def seed(athlete_id: int = 1) -> tuple[int, int]:
     remove_wid = calendar.save_workout(athlete_id, None, _tempo_workout(), today, source="coach")
     remove_sid = calendar.schedule(athlete_id, remove_wid, next_monday + timedelta(days=4), today, source="coach")
 
-    lookback = (today - timedelta(days=14)).isoformat()
+    lookback = (today - timedelta(days=42)).isoformat()
     recent_rides = [
         a for a in activities.list(athlete_id, start=lookback, end=today.isoformat()) if a.get("sport") == "cycling"
     ]
@@ -189,11 +189,11 @@ def seed(athlete_id: int = 1) -> tuple[int, int]:
                     "figures": [],
                 },
             ],
-            "workouts": {"A": _easy_workout(), "B": _tempo_workout(), "C": _vo2_workout()},
+            "workouts": {"w1": _easy_workout(), "w2": _tempo_workout(), "w3": _vo2_workout()},
             "changes": [
-                {"kind": "add", "date": today.isoformat(), "workout": "A"},
-                {"kind": "add", "date": next_monday.isoformat(), "workout": "B"},
-                {"kind": "add", "date": (next_monday + timedelta(days=3)).isoformat(), "workout": "C"},
+                {"kind": "add", "date": today.isoformat(), "workout": "w1"},
+                {"kind": "add", "date": next_monday.isoformat(), "workout": "w2"},
+                {"kind": "add", "date": (next_monday + timedelta(days=3)).isoformat(), "workout": "w3"},
                 {"kind": "move", "session_id": move_sid, "date": (next_monday + timedelta(days=2)).isoformat()},
                 {"kind": "remove", "session_id": remove_sid},
             ],

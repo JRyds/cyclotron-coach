@@ -17,7 +17,7 @@ def _intent_name(intent: str | None) -> str:
     return activities.LABEL_NAMES.get(intent, intent.replace("_", " ").capitalize())
 
 
-def _week_lines(athlete_id: int, weeks: list[dict], today: date) -> list[str]:
+def _week_lines(weeks: list[dict]) -> list[str]:
     lines: list[str] = []
     for w in weeks:
         try:
@@ -26,22 +26,7 @@ def _week_lines(athlete_id: int, weeks: list[dict], today: date) -> list[str]:
         except (KeyError, ValueError, TypeError):
             start_text = str(w.get("start") or "")
         reason = str(w.get("reason") or "").strip().rstrip(".")
-        basis = w.get("basis") or {}
-        if isinstance(basis, dict) and "ride" in basis:
-            ride = activities.get(athlete_id, basis["ride"])
-            if ride:
-                rname = ride.get("name") or (ride.get("sport") or "Ride").capitalize()
-                try:
-                    rdate = date.fromisoformat(ride["local_date"])
-                    rdate_text = f"{rdate.day} {rdate:%b}" if rdate.year == today.year else f"{rdate.day} {rdate:%b %Y}"
-                except (KeyError, ValueError, TypeError):
-                    rdate_text = str(ride.get("local_date") or "")
-                basis_text = f"{rname} ({rdate_text})"
-            else:
-                basis_text = f"ride #{basis['ride']}"
-        else:
-            basis_text = "your typical week of the last six weeks"
-        lines.append(f"Week of {start_text}: {reason}. Because of {basis_text}.")
+        lines.append(f"Week of {start_text}: {reason}.")
     return lines
 
 
@@ -74,6 +59,7 @@ def _fallback_lists(
                     "intent": _intent_name(w_obj.intent),
                     "duration": calendar.duration_text(w_obj),
                     "bars": wchart.chart_view(w_obj, figures),
+                    "steps": wchart.plan_steps(w_obj, figures),
                 }
             )
         elif kind == "move":
@@ -115,7 +101,7 @@ def build_view(athlete_id: int, action: dict, today: date) -> dict:
     proposal = action.get("proposal") or {}
     content = proposal.get("content") or {}
     plan_data = content.get("plan") or {}
-    weeks = _week_lines(athlete_id, content.get("weeks") or [], today)
+    weeks = _week_lines(content.get("weeks") or [])
     figures = wchart.figures_for(athlete_id, today)
     status = action.get("status", "open")
 
@@ -135,6 +121,7 @@ def build_view(athlete_id: int, action: dict, today: date) -> dict:
                 "intent": _intent_name(item.intent),
                 "duration": item.duration,
                 "bars": wchart.chart_view(item.workout, figures),
+                "steps": wchart.plan_steps(item.workout, figures),
             }
             for item in prev.added
         ]

@@ -164,28 +164,29 @@ class Bar:
     height_pct: float
     step_type: str
     label: str
+    no_target: bool = False
 
 
 def _height(target: Target) -> float:
-    if not (target.is_power or target.is_hr):
-        return 20.0
     if target.is_power:
         if target.kind == "power_zone":
-            edges = (0, *science.POWER_PERCENTS, 170)
-            mid = (edges[target.zone - 1] + edges[target.zone]) / 2
+            level = target.zone
         else:
             mid = (target.low_pct + target.high_pct) / 2
-        return max(10.0, min(100.0, mid / 160 * 100))
-    if target.kind == "hr_zone":
-        floors = (*science.HR_PERCENTS, 100)
-        mid = (floors[target.zone - 1] + floors[target.zone]) / 2
-    else:
-        mid = (target.low_pct + target.high_pct) / 2
-    return max(10.0, min(100.0, (mid - 40) / 60 * 100))
+            level = 1 + sum(1 for edge in science.POWER_PERCENTS if mid >= edge)
+        return level / science.POWER_ZONES * 100
+    if target.is_hr:
+        if target.kind == "hr_zone":
+            level = target.zone
+        else:
+            mid = (target.low_pct + target.high_pct) / 2
+            level = 1 + sum(1 for edge in science.HR_PERCENTS[1:] if mid >= edge)
+        return level / science.HR_ZONES * 100
+    return 1 / science.POWER_ZONES * 100
 
 
 def chart(workout: Workout) -> list[Bar]:
-    """One bar per step as ridden: width by time (untimed steps CHART_OPEN_S), height by power or HR target."""
+    """One bar per step as ridden: width by time (untimed steps CHART_OPEN_S), height by power or HR zone."""
     flat = flat_steps(workout)
     widths = [s.duration_s if s.duration_kind == "time" else CHART_OPEN_S for s, _, _ in flat]
     total = sum(widths) or 1
@@ -193,13 +194,15 @@ def chart(workout: Workout) -> list[Bar]:
     for (step, _, _), w in zip(flat, widths, strict=True):
         width = w / total * 100
         length = step_duration_text(step)
+        chosen = next((t for t in step.targets if t.is_power or t.is_hr), step.target)
         out.append(
             Bar(
                 round(x, 3),
                 round(width, 3),
-                round(_height(next((t for t in step.targets if t.is_power or t.is_hr), step.target)), 1),
+                round(_height(chosen), 1),
                 step.type,
                 f"{STEP_TYPES[step.type]}, {length}",
+                no_target=not step.targets,
             )
         )
         x += width

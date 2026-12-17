@@ -50,9 +50,29 @@
 </details>
 
 {% if open_plan %}
+{% set a = open_plan %}{% set pv = a.plan_view %}
 <section class="panel plan-band" aria-labelledby="plan-band-h">
   <h2 id="plan-band-h" class="gcard-title">{{ card_icon('coach') }}The coach proposed a plan</h2>
-  {% set a = open_plan %}{% set in_band = true %}{% include "_plan_card.html" %}
+  <div class="plan-card">
+    <p class="plan-head">
+      <strong>{{ a.proposal.summary }}</strong>
+      {% if a.proposal.reason %}<br><span class="muted">{{ a.proposal.reason }}</span>{% endif %}
+    </p>
+    {% if pv.notice %}<p class="text-label warning plan-notice">{{ pv.notice }}</p>{% endif %}
+    <div class="button-row plan-actions">
+      {% if pv.show_accept %}
+      <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="accept" value="1"><input type="hidden" name="back" value="{{ back }}">
+        <button type="submit" class="compact">Accept</button></form>
+      {% endif %}
+      {% if pv.show_decline %}
+      <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="accept" value="0"><input type="hidden" name="back" value="{{ back }}">
+        <button type="submit" class="secondary compact">Decline</button></form>
+      {% endif %}
+      <a class="button-link compact" href="/coach{% if a.message and a.message.thread_id %}?thread={{ a.message.thread_id }}{% endif %}">See the plan</a>
+    </div>
+  </div>
 </section>
 {% endif %}
 <h2 class="visually-hidden">Days</h2>

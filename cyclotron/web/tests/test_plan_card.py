@@ -56,23 +56,28 @@ def test_calendar_band_and_accept_from_calendar_adds_sessions_and_flashes(signed
     thread_id, action_id = seed_plan_card.seed(1)
     assert coach.open_plan(1)["id"] == action_id
 
-    # Calendar band appears with all three lists, step charts, own-session reason, and Accept/Decline
+    # Calendar band is compact: summary, reason, Accept/Decline, and "See the plan" link to Coach chat
     cal = signed_in.get("/calendar")
     assert cal.status_code == 200
     assert "The coach proposed a plan" in cal.text
-    assert "Added" in cal.text and "Moved or changed" in cal.text and "Removed" in cal.text
-    assert "Easy Aerobic Spin" in cal.text and "Steady Tempo 2x12" in cal.text and "VO2 Max 4x3" in cal.text
-    assert "step-chart-bars" in cal.text
-    assert "your own session" in cal.text
-    assert "keep a recovery day" in cal.text
+    assert "Two-week aerobic and VO2 build" in cal.text
+    assert "Balances easy riding this week" in cal.text
+    assert f'/coach?thread={thread_id}">See the plan</a>' in cal.text
+    assert "step-chart-bars" not in cal.text
     assert f"/cards/{action_id}" in cal.text
     assert ">Accept<" in cal.text and ">Decline<" in cal.text
 
-    # Coach chat shows the same card
+    # Coach chat shows the full card (week lines without "Because of", all lists, step charts, step lists)
     chat = signed_in.get(f"/coach?thread={thread_id}")
     assert chat.status_code == 200
     assert "Two-week aerobic and VO2 build" in chat.text
+    assert "Because of" not in chat.text
+    assert "Added" in chat.text and "Moved or changed" in chat.text and "Removed" in chat.text
+    assert "Easy Aerobic Spin" in chat.text and "Steady Tempo 2x12" in chat.text and "VO2 Max 4x3" in chat.text
     assert "step-chart-bars" in chat.text
+    assert "plan-steps" in chat.text
+    assert "your own session" in chat.text
+    assert "keep a recovery day" in chat.text
 
     # Accept from Calendar: adds sessions, flashes count, band disappears
     csrf = _csrf(cal.text)
