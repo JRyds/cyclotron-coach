@@ -185,7 +185,7 @@ def _coach(request: Request, activity_id: int, work) -> object:
 def get_coaching(request: Request, activity_id: int):
     me = need_user(request)
     t = coach.thread(me["id"], activity_id=activity_id)
-    if t and t["note_stale"]:
+    if t and t["has_note"] and (t["note_stale"] or t.get("before_profile_start")):
         return _coach(request, activity_id, lambda: coach.write_again(me["id"], activity_id))
     return _coach(request, activity_id, lambda: coach.start(me["id"], activity_id))
 

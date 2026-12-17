@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (17 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.4.1** (PR #41 live; PR #44 added `docs/handover/`).
-- **Open PR:** PR #43 (`gemini/onboarding-mockup`, docs/mock-up only) — kept open as the approved onboarding layout; its fields will be adjusted after the coaching module design confirms what inputs the coach needs.
+- **Live:** `claude/project-thread-rtr81y`, version **2.4.2** (PR #47 live: Onboarding backend Slice 1a).
+- **In PR:** `gemini/onboarding-screens` (v2.5.0, Slice 1b: 8-step Onboarding wizard, Settings > What the coach knows, Start again screen, old-chat banner).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 17 Dec, Gemini: Handover cleanup (`gemini/handover-cleanup`, docs only) — updated `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow, `gh` PR/CI/merge on JP's go-ahead, live v2.4.1 state, and Option B sequence.
+- 17 Dec, Gemini: Onboarding screens — Slice 1b (`gemini/onboarding-screens`, v2.5.0) — 8-step Onboarding wizard, Settings > What the coach knows, Start again confirmation screen, old-notes cutoff banner, and browser click-through.
+- 17 Dec, Gemini: Onboarding backend — Slice 1a (`gemini/onboarding-backend`, v2.4.2) merged into `claude/project-thread-rtr81y` (PR #47, `69cd5d8`).
+- 17 Dec, Gemini: Onboarding mock-up (locked Step 5) and modular coaching architecture blueprint merged (PR #46, `e5dae4c`).
+- 17 Dec, Gemini: Handover cleanup (`gemini/handover-cleanup`, docs only) merged (PR #45, `5dca7c5`).
 - 17 Dec, Claude: Handover folder merged into `claude/project-thread-rtr81y` (PR #44, `25cca88`, docs only); Claude stopped.
-- 17 Dec, Gemini: Onboarding mock-up built on `gemini/onboarding-mockup` (PR #43, docs/mock-up only); layout approved by JP, kept open pending coaching module input contract.
-- 17 Dec, Gemini: Ask first, then plan (`gemini/plan-ask-first`, v2.4.1) merged into `claude/project-thread-rtr81y` (PR #41, `e0bebf6`).
-- 17 Dec, Gemini: Plan fixes from the first real plan (`gemini/plan-fixes`, v2.4.0) merged into `claude/project-thread-rtr81y` (PR #38, `86f7619`).

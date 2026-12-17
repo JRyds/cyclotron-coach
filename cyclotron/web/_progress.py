@@ -49,19 +49,19 @@ def _countdown(target_day: date, today: date) -> tuple[str, str]:
 
 
 def _goal_cards(athlete_id: int, today: date, dp: dict | None, trend_day: dict | None) -> list[dict]:
-    profile = athletes.coach_profile(athlete_id) or {}
-    raw_goals = ((profile.get("sections") or {}).get("goals") or {}).get("goals") or []
+    sections = (athletes.coach_profile(athlete_id) or {}).get("sections") or {}
+    raw_goals = (sections.get("goals_v2") or {}).get("goals") or (sections.get("goals") or {}).get("goals") or []
     values = athletes.values_on(athlete_id, today)
     records_all = ((dp or {}).get("records") or {}).get("all") or {}
     z2 = trends.watts_at_z2_summary(athlete_id, today)
     eftp = (trend_day or {}).get("estimated_ftp")
     cards = []
     for g in raw_goals:
-        kind = g.get("type") or "general"
+        kind = g.get("kind") or g.get("type") or "general"
         measure = g.get("measure")
         by_str = g.get("by")
         by_date = date.fromisoformat(by_str) if by_str else None
-        text = g.get("text") or ""
+        text = g.get("event_name") or g.get("text") or ""
         target_text = g.get("target") or ""
         tv = g.get("target_value")
 

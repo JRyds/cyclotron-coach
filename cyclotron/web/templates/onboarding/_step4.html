@@ -1,0 +1,33 @@
+{# Step 4: Days away (up to 5 future date ranges, <= 60 days each). #}
+{% from "_form.html" import row with context %}
+{% set ranges = (draft.away or {}).get('ranges') or [] %}
+{% macro away_row(n, r) %}
+<fieldset class="item-group" data-row>
+  <div class="item-head">
+    <legend>Days away</legend>
+    <button type="button" class="secondary" data-remove-row>Remove</button>
+  </div>
+  {% call row('away' ~ n ~ '_from', 'From') %}
+  <input id="away{{ n }}_from" name="away{{ n }}_from" type="date" class="field-date" value="{{ r.from_date or '' }}">
+  {% endcall %}
+  {% call row('away' ~ n ~ '_to', 'To', 'At most 60 days after From.') %}
+  <input id="away{{ n }}_to" name="away{{ n }}_to" type="date" class="field-date" value="{{ r.to_date or '' }}">
+  {% endcall %}
+  {% call row('away' ~ n ~ '_kind', 'Why') %}
+  <select id="away{{ n }}_kind" name="away{{ n }}_kind">
+    {% for k, lbl in away_kinds %}<option value="{{ k }}"{% if (r.kind or 'holiday') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+</fieldset>
+{% endmacro %}
+<div data-list="away" data-max="5">
+  <div data-rows>
+    {% for r in ranges %}{{ away_row(loop.index0, r) }}{% endfor %}
+  </div>
+  <p class="empty-hint" data-empty{% if ranges %} hidden{% endif %}>No upcoming days away added.</p>
+  <div class="item-add-row">
+    <button type="button" class="secondary" data-add-row>+ Add days away</button>
+    <span class="field-help" data-cap-hint>Up to 5 upcoming ranges. Past dates drop off automatically.</span>
+  </div>
+  <template data-row-tpl>{{ away_row('__IDX__', {'from_date': '', 'to_date': '', 'kind': 'holiday'}) }}</template>
+</div>

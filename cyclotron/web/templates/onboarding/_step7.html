@@ -1,0 +1,31 @@
+{# Step 7: How the coach works with you (coach settings, intensity mix, 500-char notes). #}
+{% from "_form.html" import row with context %}
+{% set pref = draft.preferences or {} %}
+{% set cs = draft.coach_settings or {} %}
+{% set notes_txt = pref.notes or '' %}
+<div data-onb-step="7">
+  {% call row('input_level', 'What the coach does', help.input_level) %}
+  <select id="input_level" name="input_level" aria-describedby="input_level-help">
+    {% for k, lbl in input_levels %}<option value="{{ k }}"{% if (cs.input_level or 'suggestions') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  {% call row('detail', 'Detail', help.detail) %}
+  <select id="detail" name="detail" aria-describedby="detail-help">
+    {% for k, lbl in details %}<option value="{{ k }}"{% if (cs.detail or 'standard') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  {% call row('encouragement', 'Encouragement', help.encouragement) %}
+  <select id="encouragement" name="encouragement" aria-describedby="encouragement-help">
+    {% for k, lbl in encouragements %}<option value="{{ k }}"{% if (cs.encouragement or 'measured') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  {% call row('intensity_mix', 'Intensity mix', help.intensity_mix) %}
+  <select id="intensity_mix" name="intensity_mix" aria-describedby="intensity_mix-help">
+    {% for k, lbl in intensity_mixes %}<option value="{{ k }}"{% if (pref.intensity_mix or 'not_sure') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  {% call row('notes', 'Anything else the coach should know', 'Optional. Up to 500 characters.') %}
+  <textarea id="notes" name="notes" rows="4" data-notes-box aria-describedby="notes-help">{{ notes_txt }}</textarea>
+  <p class="char-count{% if notes_txt | length > 500 %} over{% endif %}" data-char-count>{{ notes_txt | length }} / 500 characters</p>
+  {% endcall %}
+</div>

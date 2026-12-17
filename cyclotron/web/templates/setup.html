@@ -1,28 +1,34 @@
 {% extends "base.html" %}
-{# First-login setup (once only), in v1's settings form layout (_form.html rows: label beside the field on a laptop,
-   above it on a phone; units joined to the field). #}
+{# First-login setup (Step 1 of 8): account numbers and Garmin key. #}
 {% from "_form.html" import row, csrf with context %}
-{% block title %}First-login setup · CycloTron Coach{% endblock %}
+{% block title %}Step 1 of 8: Account &amp; Garmin · CycloTron Coach{% endblock %}
 {% block content %}
-<h1>First-login setup</h1>
+<div class="step-meta"><span>Step 1 of 8</span><span>Start again never touches step 1</span></div>
+<div class="step-progress" aria-hidden="true">
+  <span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<h1>Account &amp; Garmin</h1>
+<p class="page-help">Used to calculate your zones, training load, and ride figures, and to sync rides from Garmin Connect.</p>
 <section class="settings-section">
 {% for e in errors %}<div class="panel error">{{ e }}</div>{% endfor %}
 <form method="post" action="/setup" data-busy>{{ csrf() }}
-  {% call row('name', 'Name') %}<input id="name" name="name" type="text" value="{{ values.name or '' }}" required>{% endcall %}
-  {% call row('time_zone', 'Time zone') %}<select id="time_zone" name="time_zone">{% for z in zones %}<option{% if values.time_zone == z %} selected{% endif %}>{{ z }}</option>{% endfor %}</select>{% endcall %}
+  {% call row('name', 'Name', '1–60 characters.') %}<input id="name" name="name" type="text" maxlength="60" value="{{ values.name or '' }}" required aria-describedby="name-help">{% endcall %}
+  {% call row('time_zone', 'Time zone') %}<select id="time_zone" name="time_zone">{% for z in zones %}<option{% if (values.time_zone or 'Europe/Berlin') == z %} selected{% endif %}>{{ z }}</option>{% endfor %}</select>{% endcall %}
   {% call row('sex', 'Sex', 'Used only for the heart-rate load (TRIMP) constants.') %}<select id="sex" name="sex" aria-describedby="sex-help"><option value="">Choose</option>
       {% for s in ('female', 'male') %}<option value="{{ s }}"{% if values.sex == s %} selected{% endif %}>{{ s | capitalize }}</option>{% endfor %}</select>{% endcall %}
   {% call row('birth_date', 'Birth date') %}<input id="birth_date" name="birth_date" type="date" class="field-date" value="{{ values.birth_date or '' }}" required>{% endcall %}
-  {% call row('weight', 'Weight', '', 'kg') %}<input id="weight" name="weight" type="text" class="field-short" inputmode="decimal" value="{{ values.weight or '' }}" required>{% endcall %}
-  {% call row('ftp', 'FTP', 'Leave empty if you have no figure you trust.', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric" value="{{ values.ftp or '' }}" aria-describedby="ftp-help">{% endcall %}
-  {% call row('ftp_method', 'How is your FTP known?', 'For example a 20-minute test in March.') %}<input id="ftp_method" name="ftp_method" type="text" value="{{ values.ftp_method or '' }}" aria-describedby="ftp_method-help">{% endcall %}
-  {% call row('max_hr', 'Max heart rate', '', 'bpm') %}<input id="max_hr" name="max_hr" type="text" class="field-short" inputmode="numeric" value="{{ values.max_hr or '' }}" required>{% endcall %}
-  {% call row('max_hr_method', 'How is your max HR known?', 'For example the highest seen on a hard climb.') %}<input id="max_hr_method" name="max_hr_method" type="text" value="{{ values.max_hr_method or '' }}" aria-describedby="max_hr_method-help">{% endcall %}
+  {% call row('weight', 'Weight', '30–200 kg.', 'kg') %}<input id="weight" name="weight" type="text" class="field-short" inputmode="decimal" value="{{ values.weight or '' }}" required aria-describedby="weight-help">{% endcall %}
+  {% call row('ftp', 'FTP', 'Optional (30–600 W). Leave empty if you have no figure you trust.', 'W') %}<input id="ftp" name="ftp" type="text" class="field-short" inputmode="numeric" value="{{ values.ftp or '' }}" aria-describedby="ftp-help">{% endcall %}
+  {% call row('ftp_method', 'How do you know your FTP?', 'Required if you enter an FTP.') %}<select id="ftp_method" name="ftp_method" aria-describedby="ftp_method-help"><option value="">Choose</option>
+      {% for k, label in ftp_methods %}<option value="{{ k }}"{% if values.ftp_method == k %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endcall %}
+  {% call row('max_hr', 'Max heart rate', '120–230 bpm.', 'bpm') %}<input id="max_hr" name="max_hr" type="text" class="field-short" inputmode="numeric" value="{{ values.max_hr or '' }}" required aria-describedby="max_hr-help">{% endcall %}
+  {% call row('max_hr_method', 'How do you know your max HR?') %}<select id="max_hr_method" name="max_hr_method" required><option value="">Choose</option>
+      {% for k, label in max_hr_methods %}<option value="{{ k }}"{% if values.max_hr_method == k %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endcall %}
   {% call row('power_meter', 'I ride with a power meter') %}<input id="power_meter" type="checkbox" name="power_meter" value="1"{% if values.power_meter %} checked{% endif %}>{% endcall %}
   {% call row('chest_strap', 'I wear a chest strap') %}<input id="chest_strap" type="checkbox" name="chest_strap" value="1"{% if values.chest_strap %} checked{% endif %}>{% endcall %}
   {% call row('garmin_key', 'Garmin Personal API key') %}<input id="garmin_key" name="garmin_key" type="password" autocomplete="off" required>{% endcall %}
   {% call row('key_expires', 'Key expiry date', 'Optional.') %}<input id="key_expires" name="key_expires" type="date" class="field-date" value="{{ values.key_expires or '' }}" aria-describedby="key_expires-help">{% endcall %}
-  <div class="form-actions"><button type="submit">Save and fetch my last 90 days</button></div>
+  <div class="form-actions"><button type="submit">Save and continue</button></div>
   <p class="working muted" hidden>Checking the key with Garmin…</p>
 </form>
 </section>

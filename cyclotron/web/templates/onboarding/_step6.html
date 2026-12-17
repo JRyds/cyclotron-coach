@@ -1,0 +1,44 @@
+{# Step 6: Current injuries (Yes/No required; up to 5 current injuries). #}
+{% from "_form.html" import row with context %}
+{% set isec = draft.injuries_v2 or {} %}
+{% set items = isec.get('injuries') or [] %}
+{% macro injury_row(n, inj) %}
+<fieldset class="item-group" data-row>
+  <div class="item-head">
+    <legend>Current injury</legend>
+    <button type="button" class="secondary" data-remove-row>Remove</button>
+  </div>
+  {% call row('inj' ~ n ~ '_area', 'Where') %}
+  <select id="inj{{ n }}_area" name="inj{{ n }}_area" data-inj-area>
+    <option value="">Choose</option>
+    {% for k, lbl in injury_areas %}<option value="{{ k }}"{% if inj.area == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+  </select>
+  {% endcall %}
+  <div data-inj-other{% if inj.area != 'other' %} hidden{% endif %}>
+    {% call row('inj' ~ n ~ '_area_other', 'Where exactly', 'Up to 40 characters.') %}
+    <input id="inj{{ n }}_area_other" name="inj{{ n }}_area_other" type="text" maxlength="40" value="{{ inj.area_other or '' }}">
+    {% endcall %}
+  </div>
+  {% call row('inj' ~ n ~ '_note', 'What makes it worse, or what to avoid', 'Optional, up to 100 characters.') %}
+  <input id="inj{{ n }}_note" name="inj{{ n }}_note" type="text" maxlength="100" value="{{ inj.note or '' }}">
+  {% endcall %}
+</fieldset>
+{% endmacro %}
+<div data-injuries-wrap>
+  <fieldset class="choice-grid two-col">
+    <legend>Any current injury or pain that affects your riding?</legend>
+    <label class="choice"><input type="radio" name="has_injury" value="no" data-has-injury{% if isec.has_injury is sameas false %} checked{% endif %}> No</label>
+    <label class="choice"><input type="radio" name="has_injury" value="yes" data-has-injury{% if isec.has_injury is sameas true %} checked{% endif %}> Yes</label>
+  </fieldset>
+  <div data-list="inj" data-max="5" data-inj-list{% if isec.has_injury is not sameas true %} hidden{% endif %}>
+    <div data-rows>
+      {% for inj in items %}{{ injury_row(loop.index0, inj) }}{% endfor %}
+    </div>
+    <p class="empty-hint" data-empty{% if items %} hidden{% endif %}>Add at least one current injury, or choose No above.</p>
+    <div class="item-add-row">
+      <button type="button" class="secondary" data-add-row>+ Add an injury</button>
+      <span class="field-help" data-cap-hint>Up to 5 current injuries. Remove an entry once it heals.</span>
+    </div>
+    <template data-row-tpl>{{ injury_row('__IDX__', {'area': '', 'area_other': '', 'note': ''}) }}</template>
+  </div>
+</div>

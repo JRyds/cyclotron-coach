@@ -1,0 +1,79 @@
+{# Step 5: Goals (Maintenance mode OR up to 3 dated goals with locked choices and one Main). #}
+{% from "_form.html" import row with context %}
+{% set gsec = draft.goals_v2 or {} %}
+{% set goals = gsec.get('goals') or [] %}
+{% macro goal_row(n, g) %}
+{% set kind = g.kind or 'metric' %}
+<fieldset class="item-group" data-row data-goal-row>
+  <div class="item-head">
+    <legend>Goal</legend>
+    <button type="button" class="secondary" data-remove-row>Remove</button>
+  </div>
+  {% call row('goal' ~ n ~ '_kind', 'Kind of goal') %}
+  <select id="goal{{ n }}_kind" name="goal{{ n }}_kind" data-goal-kind>
+    <option value="metric"{% if kind == 'metric' %} selected{% endif %}>A figure</option>
+    <option value="event"{% if kind == 'event' %} selected{% endif %}>An event</option>
+  </select>
+  {% endcall %}
+  <div data-goal-metric{% if kind != 'metric' %} hidden{% endif %}>
+    {% call row('goal' ~ n ~ '_measure', 'Which figure') %}
+    <select id="goal{{ n }}_measure" name="goal{{ n }}_measure">
+      <option value="">Choose</option>
+      {% for k, lbl in measures %}<option value="{{ k }}"{% if g.measure == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    {% call row('goal' ~ n ~ '_target_value', 'Target', '30–600 W.', 'W') %}
+    <input id="goal{{ n }}_target_value" name="goal{{ n }}_target_value" type="text" class="field-short" inputmode="decimal" value="{{ g.target_value if g.target_value is not none else '' }}">
+    {% endcall %}
+  </div>
+  <div data-goal-event{% if kind != 'event' %} hidden{% endif %}>
+    {% call row('goal' ~ n ~ '_event_name', 'Event name', 'Up to 60 characters.') %}
+    <input id="goal{{ n }}_event_name" name="goal{{ n }}_event_name" type="text" maxlength="60" value="{{ g.event_name or '' }}">
+    {% endcall %}
+    {% call row('goal' ~ n ~ '_event_type', 'Type of event') %}
+    <select id="goal{{ n }}_event_type" name="goal{{ n }}_event_type" data-event-type>
+      {% for k, lbl in event_types %}<option value="{{ k }}"{% if (g.event_type or 'gran_fondo') == k %} selected{% endif %}>{{ lbl }}</option>{% endfor %}
+    </select>
+    {% endcall %}
+    <div data-event-days{% if g.event_type != 'multi_day' %} hidden{% endif %}>
+      {% call row('goal' ~ n ~ '_days', 'Number of days', 'Required for Multi-day (2–30).') %}
+      <input id="goal{{ n }}_days" name="goal{{ n }}_days" type="text" class="field-short" inputmode="numeric" value="{{ g.days if g.days is not none else '' }}">
+      {% endcall %}
+    </div>
+    {% call row('goal' ~ n ~ '_distance_km', 'Distance', 'Optional (1–10,000 km).', 'km') %}
+    <input id="goal{{ n }}_distance_km" name="goal{{ n }}_distance_km" type="text" class="field-short" inputmode="numeric" value="{{ g.distance_km if g.distance_km is not none else '' }}">
+    {% endcall %}
+    {% call row('goal' ~ n ~ '_climbing_m', 'Climbing', 'Optional (0–20,000 m).', 'm') %}
+    <input id="goal{{ n }}_climbing_m" name="goal{{ n }}_climbing_m" type="text" class="field-short" inputmode="numeric" value="{{ g.climbing_m if g.climbing_m is not none else '' }}">
+    {% endcall %}
+  </div>
+  {% call row('goal' ~ n ~ '_by', 'By (date)', 'Must be after today.') %}
+  <input id="goal{{ n }}_by" name="goal{{ n }}_by" type="date" class="field-date" value="{{ g.by or '' }}">
+  {% endcall %}
+  <div class="form-row">
+    <label for="goal{{ n }}_main">Main goal</label>
+    <div class="form-field">
+      <label class="choice"><input id="goal{{ n }}_main" type="radio" name="goal_main" value="{{ n }}"{% if g.main %} checked{% endif %}> Plan towards this goal</label>
+    </div>
+  </div>
+</fieldset>
+{% endmacro %}
+<div data-goals-wrap>
+  <div class="form-row">
+    <label for="maintenance">Maintenance</label>
+    <div class="form-field">
+      <label class="choice"><input id="maintenance" type="checkbox" name="maintenance" value="1" data-maintenance-toggle{% if gsec.maintenance %} checked{% endif %}> Hold current fitness with steady riding (no dated goals, peak or taper)</label>
+    </div>
+  </div>
+  <div data-list="goal" data-max="3" data-goals-list{% if gsec.maintenance %} hidden{% endif %}>
+    <div data-rows>
+      {% for g in goals %}{{ goal_row(loop.index0, g) }}{% endfor %}
+    </div>
+    <p class="empty-hint" data-empty{% if goals %} hidden{% endif %}>Add at least one goal, or tick Maintenance above.</p>
+    <div class="item-add-row">
+      <button type="button" class="secondary" data-add-row>+ Add a goal</button>
+      <span class="field-help" data-cap-hint>Up to 3 goals. Exactly one is Main.</span>
+    </div>
+    <template data-row-tpl>{{ goal_row('__IDX__', {'kind': 'metric', 'measure': '', 'target_value': None, 'event_name': '', 'event_type': 'gran_fondo', 'days': None, 'distance_km': None, 'climbing_m': None, 'by': '', 'main': False}) }}</template>
+  </div>
+</div>

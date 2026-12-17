@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{# Dedicated Start again confirmation page (onboarding.md §4): not a pop-up. #}
+{% from "_form.html" import csrf with context %}
+{% block title %}Start again? · CycloTron Coach{% endblock %}
+{% block content %}
+<section class="panel error" aria-labelledby="h-start">
+  <h1 id="h-start" style="margin-top:0;">Start again?</h1>
+  <p>This deletes what the coach knows about you, every coach note and chat, and every coach plan card. Coach sessions planned from tomorrow on are removed from your Calendar.</p>
+  <p>Your rides, health data, FTP, max heart rate and weight stay as they are.</p>
+  <p>This can't be undone in the app. Last night's backup still has the old data.</p>
+  {% if error %}<div class="panel error">{{ error }}</div>{% endif %}
+  <form method="post" action="/settings/start-again" data-start-again>{{ csrf() }}
+    <div class="form-row">
+      <label for="confirm">Type START to confirm</label>
+      <div class="form-field">
+        <input id="confirm" name="confirm" type="text" class="field-date" autocomplete="off" spellcheck="false" data-start-input>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="danger" data-start-btn disabled>Start again</button>
+      <a class="button-link" href="/settings/profile">Cancel</a>
+    </div>
+  </form>
+</section>
+<script src="{{ static('onboarding.js') }}"></script>
+{% endblock %}
