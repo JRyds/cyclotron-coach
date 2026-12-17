@@ -154,7 +154,7 @@ class Problem:
 
 
 def athlete_problems(workout: Workout, erg_on: bool) -> list[Problem]:
-    """Rules that depend on the athlete: the 3-minute minimum for every timed step without ERG."""
+    """Rules that depend on the athlete: the 3-minute minimum without ERG (no short timed, distance or calorie steps)."""
     if erg_on:
         return []
     out = []
@@ -168,6 +168,15 @@ def athlete_problems(workout: Workout, erg_on: bool) -> list[Problem]:
                         j,
                         "Without ERG every step must last at least 3 minutes. "
                         "Use longer efforts and recoveries, not steps without a target.",
+                    )
+                )
+            elif step.duration_kind in ("distance", "calories"):
+                out.append(
+                    Problem(
+                        i,
+                        j,
+                        "Without ERG every step must last at least 3 minutes. "
+                        "Use time steps of 3 minutes or more, not distance or calories.",
                     )
                 )
     return out

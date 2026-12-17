@@ -149,6 +149,61 @@ def test_non_erg_three_minute_rule():
         )
         == []
     )
+    assert (
+        calendar.check_workout(
+            _workout(
+                items=[
+                    {"item": "step", "type": "recover", "duration_kind": "hr_below", "duration_pct": 65},
+                    {"item": "step", "type": "active", "duration_kind": "power_above", "duration_pct": 110},
+                ]
+            ),
+            erg_on=False,
+        )
+        == []
+    )
+
+
+def test_non_erg_refuses_distance_and_calorie_steps():
+    expected = (
+        "Without ERG every step must last at least 3 minutes. "
+        "Use time steps of 3 minutes or more, not distance or calories."
+    )
+    dist_open = _workout(items=[{"item": "step", "type": "active", "duration_kind": "distance", "duration_m": 5000}])
+    dist_target = _workout(
+        items=[
+            {
+                "item": "step",
+                "type": "active",
+                "duration_kind": "distance",
+                "duration_m": 5000,
+                "target": {"kind": "power_pct_ftp", "low_pct": 70, "high_pct": 80},
+            }
+        ]
+    )
+    cal_open = _workout(items=[{"item": "step", "type": "active", "duration_kind": "calories", "duration_kcal": 200}])
+    in_repeat = _workout(
+        items=[
+            {
+                "item": "repeat",
+                "count": 2,
+                "steps": [
+                    {"item": "step", "type": "active", "duration_kind": "distance", "duration_m": 2000},
+                    {"item": "step", "type": "recover", "duration_kind": "calories", "duration_kcal": 50},
+                ],
+            }
+        ]
+    )
+
+    for w in (dist_open, dist_target, cal_open):
+        probs = calendar.check_workout(w, erg_on=False)
+        assert len(probs) == 1 and probs[0].message == expected
+        assert calendar.check_workout(w, erg_on=True) == []
+
+    probs_rep = calendar.check_workout(in_repeat, erg_on=False)
+    assert len(probs_rep) == 2
+    assert [(p.item, p.step) for p in probs_rep] == [(0, 0), (0, 1)]
+    assert all(p.message == expected for p in probs_rep)
+    assert calendar.check_workout(in_repeat, erg_on=True) == []
 
 
 def test_planned_seconds_figures_and_chart():

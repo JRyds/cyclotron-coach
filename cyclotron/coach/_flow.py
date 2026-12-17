@@ -71,6 +71,21 @@ def ask(
         # the retry says what was wrong, so the coach fixes that rather than guessing again
         sent = [*content, {"type": "text", "text": "The app refused your last reply: " + "; ".join(found)
                            + ". Send the whole reply again with that fixed."}]  # fmt: skip
+    if tried:
+        rows = _store.calls_by_ids(athlete_id, [cid for cid, _ in tried])
+        inp = sum(r.get("input_tokens") or 0 for r in rows)
+        crd = sum(r.get("cache_read_tokens") or 0 for r in rows)
+        cwr = sum(r.get("cache_write_tokens") or 0 for r in rows)
+        out = sum(r.get("output_tokens") or 0 for r in rows)
+        total = inp + crd + cwr + out
+        platform.log(
+            athlete_id,
+            "coach",
+            "warning",
+            f"Coach {kind} call failed after {len(rows)} tries: {total:,} tokens "
+            f"({inp:,} in, {crd:,} cache read, {cwr:,} cache write, {out:,} out)",
+            "coach",
+        )
     raise CoachError("The coach's reply failed the app's checks twice, so nothing was saved. Press the button again. "
                      f"What was wrong: {'; '.join(found)[:300]}")  # fmt: skip
 
@@ -214,7 +229,7 @@ def reply(athlete_id: int, activity_id: int, text: str) -> None:
         package,
         msgs,
         Reply,
-        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day),
+        lambda r, pkg, known: _checks.reply(r, pkg, known, "reply", athlete_id, day, call_kind="reply"),
         allow_plan=_allow_plan(athlete_id),
     )
     _store.add_message(athlete_id, thread_id, "athlete", "reply", text)  # kept only once the coach has answered

@@ -93,3 +93,19 @@ def test_refused_call_linked_to_package_with_totals_and_event_log_names_kind(fak
         conn.execute("UPDATE coach_calls SET model = 'claude-sonnet-5-5'")
     saw_other = api.what_the_coach_saw(1, coach_msg["package_id"])
     assert saw_other["totals"]["cost_text"] is None
+
+
+def test_double_refusal_logs_kind_and_token_total(fake, ride, monkeypatch):  # noqa: F811
+    import pytest
+
+    monkeypatch.setattr(_package, "today", lambda athlete_id: DAY)
+    bad = _schema.Reply(text="You decide what to ride.", figures=[])
+    fake.replies = [bad, bad]
+    with pytest.raises(api.CoachError):
+        api.chat(1, "plan next week", kind="plan")
+    events = platform.recent(1)
+    token_lines = [e["text"] for e in events if "call failed after 2 tries:" in e["text"]]
+    assert len(token_lines) == 1
+    assert token_lines[0] == (
+        "Coach plan call failed after 2 tries: 230 tokens (20 in, 0 cache read, 200 cache write, 10 out)"
+    )

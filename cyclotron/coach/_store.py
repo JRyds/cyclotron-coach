@@ -106,6 +106,19 @@ def calls_for_package(athlete_id: int, package_id: int) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def calls_by_ids(athlete_id: int, call_ids: list[int]) -> list[dict]:
+    """Recorded coach_calls rows for specific call ids, oldest first."""
+    if not call_ids:
+        return []
+    marks = ", ".join("?" * len(call_ids))
+    with platform.connect() as conn:
+        rows = conn.execute(
+            f"SELECT * FROM coach_calls WHERE athlete_id = ? AND id IN ({marks}) ORDER BY started_utc, id",
+            (athlete_id, *call_ids),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def add_message(athlete_id: int, thread_id: int, role: str, kind: str, text: str, body: dict | None = None,
                 package_id: int | None = None, call_id: int | None = None, sources: dict | None = None) -> int:  # fmt: skip
     with platform.connect() as conn:

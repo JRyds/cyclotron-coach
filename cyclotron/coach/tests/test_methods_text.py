@@ -14,10 +14,10 @@ HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
 # - M3 slice 3 added the plan content shape and basis rule to house.md (+118 words -> 748, under its +150 cap).
 # - plan-workout-wording added the <workout> format and worked JSON example to house.md (+236 words -> 984, cap +260).
 # - plan-fixes updates voice/planning rules in methods.md (+51 words -> 3668) and house.md (+121 words -> 1105).
-SLICE2_METHODS_WORDS = 3617
-MAX_PLAN_FIXES_METHODS_WORDS = 80
-WORKOUT_WORDING_HOUSE_WORDS = 984
-MAX_PLAN_FIXES_HOUSE_WORDS = 150
+# - plan-ask-first adds ask-first, paragraph, and non-ERG distance/calorie wording (combined cap +150 words).
+PLAN_FIXES_METHODS_WORDS = 3668
+PLAN_FIXES_HOUSE_WORDS = 1105
+MAX_PLAN_ASK_FIRST_TOTAL_WORDS = 150
 
 UNIQUE_PHRASES = (
     "when the week already holds two",
@@ -39,6 +39,9 @@ UNIQUE_PHRASES = (
     "Easy rides of 30 minutes or less are one step with one target.",
     "A plan reply says in a few sentences what the plan does and why, about 150 words.",
     "When `plan.ftp_check.on` is true",
+    "ask which days they lift and how the legs feel before you plan, as above",
+    "Ask before you plan. When the athlete asks for a plan, your first reply has no plan card",
+    "Write a chat or plan reply as three or four short paragraphs, each separated by a blank line.",
 )
 
 REMOVED_METHODS_PHRASES = (
@@ -53,6 +56,7 @@ REMOVED_METHODS_PHRASES = (
     "No published rule gives block lengths",
     "This is our way of working, not a published rule",
     "let the athlete choose",
+    "Strength: ask the athlete which days they lift",
 )
 
 HOUSE_REQUIRED_PHRASES = (
@@ -66,6 +70,8 @@ HOUSE_REQUIRED_PHRASES = (
     "`plan.ftp_check`",
     "`day.usual_load` and `load` count every sport, walks included.",
     '"workouts": {"w1": <workout>, ...}',
+    "With a `plan` part, send `questions` and no `action`, or send the `action` and no `questions`; never both.",
+    "distance and calorie steps are refused without ERG",
 )
 
 FORBIDDEN_SOURCES = (
@@ -136,8 +142,8 @@ def test_new_pieces_avoid_age_and_unapproved_hard():
 def test_methods_and_house_word_counts_within_token_budget():
     methods_words = len(_methods_text().split())
     house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
-    assert methods_words <= SLICE2_METHODS_WORDS + MAX_PLAN_FIXES_METHODS_WORDS
-    assert house_words <= WORKOUT_WORDING_HOUSE_WORDS + MAX_PLAN_FIXES_HOUSE_WORDS
+    added = (methods_words - PLAN_FIXES_METHODS_WORDS) + (house_words - PLAN_FIXES_HOUSE_WORDS)
+    assert added <= MAX_PLAN_ASK_FIRST_TOTAL_WORDS
 
 
 def test_removed_methods_phrases_gone_and_house_updates_present():
