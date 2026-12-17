@@ -1,8 +1,8 @@
-/* Shared state, constants, and shell helpers for the onboarding mock-up. No server required. */
+/* Shared state, constants, per-option descriptions, and shell helpers. No server required. */
 window.ONB = (() => {
-  const DRAFT_KEY = 'cyclotron_onb_draft_v1';
-  const SAVED_KEY = 'cyclotron_onb_saved_v1';
-  const TAGS_KEY = 'cyclotron_onb_show_tags_v1';
+  const DRAFT_KEY = 'cyclotron_onb_draft_v2';
+  const SAVED_KEY = 'cyclotron_onb_saved_v2';
+  const TAGS_KEY = 'cyclotron_onb_show_tags_v2';
 
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const TIME_ZONES = ['Europe/Berlin', 'Europe/Madrid', 'Europe/London', 'Europe/Paris', 'Europe/Stockholm', 'UTC'];
@@ -18,19 +18,81 @@ window.ONB = (() => {
   const GOAL_MEASURES = [
     'FTP', 'Best 5-minute power', 'Best 20-minute power', 'Watts at the middle of Power Z2', 'Weight'
   ];
-  const EVENT_TYPES = ['Sportive or gran fondo', 'Race', 'Multi-day tour', 'Time trial', 'Other'];
+  const EVENT_TYPES = ['Sportive or gran fondo', 'Brevet', 'Race', 'Multi-day tour', 'Time trial', 'Other'];
   const INJURY_AREAS = ['Knee', 'Hip', 'Lower back', 'Neck or shoulder', 'Hand or wrist', 'Foot or ankle', 'Other'];
   const FTP_METHODS = [
     'A 20-minute test', 'A ramp test', 'Another test', 'From a hard ride or race', 'My own guess'
   ];
   const HR_METHODS = ['A max test', 'Highest seen on a hard ride or race', 'My own guess'];
 
-  const HELP = {
-    input_level: 'Reviews only: reviews your rides and answers you, never suggests what to ride. Questions: also asks questions that help you decide. Suggestions: also proposes changes, and you accept or decline each one.',
-    detail: 'How much a full note covers: brief, one section; standard, two; full, three.',
-    encouragement: 'Praise only, not tone. Measured: records and clear improvements, always with what they rest on. Moderate: also steady, consistent work. Plenty: good sessions often.',
-    intensity_mix: 'Pyramidal: mostly easy, some tempo and threshold, a little above. Polarised: mostly easy, the rest hard, little in between. Threshold: a lot of tempo and threshold. Home tracks your rides against it.',
-    erg: 'ERG mode means your trainer holds the target power for you. It decides how workout rides are scored.'
+  const OPT_DESC = {
+    ftp_method: {
+      'A 20-minute test': '95% of your best steady 20-minute effort — treated as a reliable test.',
+      'A ramp test': 'Step test to exhaustion — treated as a test, though it can read slightly high for some riders.',
+      'Another test': 'Any structured field or lab test (e.g. 8-minute or critical power test).',
+      'From a hard ride or race': 'Estimated from a maximal effort during a ride or race rather than a dedicated test.',
+      'My own guess': 'A rough starting point — the coach will flag when your rides suggest a different figure.'
+    },
+    max_hr_method: {
+      'A max test': 'Measured in a dedicated maximal effort or lab test.',
+      'Highest seen on a hard ride or race': 'Peak heart rate recorded on a maximal climb, sprint, or race finish.',
+      'My own guess': 'A rough estimate — update it in Settings once you see a higher reading on a hard ride.'
+    },
+    trainer: {
+      'Smart trainer': 'Direct-drive or wheel-on trainer that can control resistance automatically.',
+      'Rollers': 'Free rollers with manual gearing and cadence control.',
+      'Basic trainer': 'Fluid or magnetic trainer where you control effort with your gears.',
+      'No indoor riding': 'All planned sessions will be built for riding outdoors.',
+      'Other': 'Tell us which indoor setup you use.'
+    },
+    erg: {
+      'Yes': 'Your trainer holds the target watts automatically, so workouts can include short intervals.',
+      'No': 'You hold power by gearing, so every timed workout step is kept to at least 3 minutes.'
+    },
+    legs: {
+      'Yes': 'Leaves your legs fatigued — the coach avoids scheduling hard intervals the next day.',
+      'A little': 'Mild leg fatigue — the coach keeps it in mind when placing back-to-back hard rides.',
+      'No': 'Upper body or low impact — does not restrict hard riding the following day.'
+    },
+    away_kind: {
+      'Holiday or travel': 'Completely off the bike — the coach leaves these days blank.',
+      'Busy with work or family': 'No structured training planned while your schedule is full.',
+      'Other': 'Any other planned spell where you cannot ride.'
+    },
+    goal_kind: {
+      'A figure': 'Track a specific power or weight target with a target line on your Progress charts.',
+      'An event': 'Plan training back from the event date and taper in the final two weeks.',
+      'Something else': 'A specific riding goal in your own words with a target date.'
+    },
+    event_type: {
+      'Sportive or gran fondo': 'Long mass-start ride focused on steady endurance and sustained climbs.',
+      'Brevet': 'Long-distance randonneuring event (200 km+) built around all-day endurance and pacing.',
+      'Race': 'Competitive event with surges, threshold efforts, and repeated hard attacks.',
+      'Multi-day tour': 'Back-to-back long days requiring durability and day-to-day recovery.',
+      'Time trial': 'Sustained solo effort near threshold power.',
+      'Other': 'Any other dated cycling event.'
+    },
+    input_level: {
+      'Reviews only': 'Reviews your rides and answers questions, without proposing plan or profile changes.',
+      'Questions': 'Reviews your rides and asks focused questions to help you decide what to do next.',
+      'Suggestions': 'Reviews your rides and proposes concrete plan or setting changes you can accept or decline.'
+    },
+    detail: {
+      'Brief': 'Short, punchy ride notes — one concise section.',
+      'Standard': 'Balanced ride notes covering the key takeaway and supporting numbers (two sections).',
+      'Full': 'In-depth ride breakdown across three sections.'
+    },
+    encouragement: {
+      'Measured': 'Highlights genuine records and clear fitness gains backed by your numbers.',
+      'Moderate': 'Also acknowledges steady, consistent training weeks.',
+      'Plenty': 'Frequent positive reinforcement for showing up and completing good sessions.'
+    },
+    intensity_mix: {
+      'Pyramidal': 'Mostly easy Zone 2, a moderate amount of tempo/threshold, and a little high intensity.',
+      'Polarised': 'Mostly easy Zone 2, the rest hard above threshold, and very little in the middle.',
+      'Threshold': 'A higher share of tempo and sweet-spot/threshold work.',
+      'Not sure': 'Let the coach pick a sensible default (usually pyramidal) based on your riding.'
+    }
   };
 
   function emptyState() {
@@ -66,8 +128,8 @@ window.ONB = (() => {
       },
       step3: {
         rows: [
-          { activity: 'Strength or bodyweight', name: '', times: '2', days: ['Tuesday', 'Thursday'], minutes: '45', legs: 'Yes', note: 'Lower-body squats and lunges' },
-          { activity: 'Walking', name: '', times: '3', days: ['Monday', 'Wednesday', 'Friday'], minutes: '30', legs: '', note: '' }
+          { activity: 'Strength or bodyweight', name: '', times: '2', days: ['Tuesday', 'Thursday'], minutes: '45', legs: 'Yes' },
+          { activity: 'Walking', name: '', times: '3', days: ['Monday', 'Wednesday', 'Friday'], minutes: '30', legs: '' }
         ]
       },
       step4: {
@@ -78,12 +140,12 @@ window.ONB = (() => {
         main_index: 1,
         goals: [
           { kind: 'A figure', measure: 'FTP', target: '255', event_name: '', event_type: 'Sportive or gran fondo', distance: '', climbing: '', text: '', by: '2027-06-01' },
-          { kind: 'An event', measure: '', target: '', event_name: 'Spring Valley Gran Fondo', event_type: 'Sportive or gran fondo', distance: '125', climbing: '1850', text: '', by: '2027-06-20' }
+          { kind: 'An event', measure: '', target: '', event_name: 'Spring 200 km Brevet', event_type: 'Brevet', distance: '205', climbing: '2400', text: '', by: '2027-06-20' }
         ]
       },
       step6: {
         has_injury: 'Yes',
-        rows: [{ area: 'Knee', area_other: '', status: 'In the past', note: 'Right knee ache on low-cadence steep climbs; keep cadence above 75 rpm' }]
+        rows: [{ area: 'Knee', area_other: '', note: 'Right knee aches on low-cadence steep climbs; keep cadence above 75 rpm' }]
       },
       step7: {
         input_level: 'Suggestions', detail: 'Standard', encouragement: 'Measured',
@@ -96,46 +158,42 @@ window.ONB = (() => {
     try {
       const raw = localStorage.getItem(key);
       if (!raw) return fallback();
-      const parsed = JSON.parse(raw);
-      return Object.assign(emptyState(), parsed);
+      return Object.assign(emptyState(), JSON.parse(raw));
     } catch { return fallback(); }
   }
 
-  function loadDraft() { return load(DRAFT_KEY, emptyState); }
-  function saveDraft(state) { localStorage.setItem(DRAFT_KEY, JSON.stringify(state)); }
-  function loadSaved() { return load(SAVED_KEY, sampleState); }
-  function saveSaved(state) { localStorage.setItem(SAVED_KEY, JSON.stringify(state)); }
+  const loadDraft = () => load(DRAFT_KEY, emptyState);
+  const saveDraft = s => localStorage.setItem(DRAFT_KEY, JSON.stringify(s));
+  const loadSaved = () => load(SAVED_KEY, sampleState);
+  const saveSaved = s => localStorage.setItem(SAVED_KEY, JSON.stringify(s));
+
   function clearForRestart() {
-    const cur = loadDraft();
-    const fresh = emptyState();
-    fresh.step1 = cur.step1;
-    saveDraft(fresh);
-    const saved = loadSaved();
-    const freshSaved = emptyState();
-    freshSaved.step1 = saved.step1;
-    saveSaved(freshSaved);
+    const keep1 = loadDraft().step1, fresh = emptyState();
+    fresh.step1 = keep1; saveDraft(fresh);
+    const keepS = loadSaved().step1, freshS = emptyState();
+    freshS.step1 = keepS; saveSaved(freshS);
   }
 
   function todayISO() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function daysBetween(a, b) {
-    return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
-  }
-
-  function esc(str) {
-    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const descFor = (group, val) => (OPT_DESC[group] && val && OPT_DESC[group][val]) ? OPT_DESC[group][val] : '';
 
   function ctag(kind, text) {
     const cls = kind === 'New' ? 'new' : kind === 'Changed' ? 'changed' : kind === 'Merged' ? 'merged' : 'same';
-    const label = text ? `${kind}: ${text}` : kind;
-    return `<span class="ctag ${cls}">${esc(label)}</span>`;
+    return `<span class="ctag ${cls}">${esc(text ? `${kind}: ${text}` : kind)}</span>`;
+  }
+
+  function bindDatePickers(root) {
+    (root || document).querySelectorAll('input[type="date"]').forEach(el => {
+      if (el.dataset.pickerBound) return;
+      el.dataset.pickerBound = '1';
+      el.addEventListener('click', () => { try { if (el.showPicker) el.showPicker(); } catch {} });
+    });
   }
 
   function showErrors(boxId, errors) {
@@ -151,14 +209,13 @@ window.ONB = (() => {
     const mb = document.getElementById('menu-btn'), dr = document.getElementById('drawer');
     if (mb && dr) {
       mb.addEventListener('click', () => {
-        const open = dr.hidden; dr.hidden = !open;
-        mb.setAttribute('aria-expanded', String(open));
+        const open = dr.hidden; dr.hidden = !open; mb.setAttribute('aria-expanded', String(open));
       });
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !dr.hidden) { dr.hidden = true; mb.setAttribute('aria-expanded', 'false'); mb.focus(); }
       });
     }
-    const showTags = localStorage.getItem(TAGS_KEY) !== '0';
+    const showTags = localStorage.getItem(TAGS_KEY) === '1';
     document.body.classList.toggle('hide-tags', !showTags);
     const toggle = document.getElementById('toggle-tags');
     if (toggle) {
@@ -172,16 +229,15 @@ window.ONB = (() => {
     if (fillBtn) fillBtn.addEventListener('click', () => { saveDraft(sampleState()); location.reload(); });
     const clearBtn = document.getElementById('btn-clear-draft');
     if (clearBtn) clearBtn.addEventListener('click', () => { saveDraft(emptyState()); location.reload(); });
+    bindDatePickers(document);
   }
 
-  function isFromReview() {
-    return new URLSearchParams(location.search).get('from') === 'review';
-  }
+  const isFromReview = () => new URLSearchParams(location.search).get('from') === 'review';
 
   return {
     DAYS, TIME_ZONES, DAY_TIMES, TRAINERS, OTHER_KINDS, LEG_KINDS, SESSION_MINS,
-    AWAY_KINDS, GOAL_KINDS, GOAL_MEASURES, EVENT_TYPES, INJURY_AREAS, FTP_METHODS, HR_METHODS, HELP,
-    emptyState, sampleState, loadDraft, saveDraft, loadSaved, saveSaved, clearForRestart,
-    todayISO, daysBetween, esc, ctag, showErrors, initShell, isFromReview
+    AWAY_KINDS, GOAL_KINDS, GOAL_MEASURES, EVENT_TYPES, INJURY_AREAS, FTP_METHODS, HR_METHODS,
+    OPT_DESC, descFor, emptyState, sampleState, loadDraft, saveDraft, loadSaved, saveSaved,
+    clearForRestart, todayISO, daysBetween, esc, ctag, bindDatePickers, showErrors, initShell, isFromReview
   };
 })();

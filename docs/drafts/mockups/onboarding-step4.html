@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191919">
-  <title>Step 4 of 8: Days away · CycloTron Coach</title>
+  <title>Step 4 of 8: Holidays &amp; time off · CycloTron Coach</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body>
+<body class="hide-tags">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
@@ -21,7 +21,7 @@
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
     <a href="/onboarding.html">Mock-up index</a>
     <a href="/onboarding-step4.html" class="here" aria-current="page">Onboarding (Step 4)</a>
-    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
     <a href="/onboarding-old-chat.html">Old chat</a>
     <a href="/onboarding-removed.html">What was removed</a>
   </nav>
@@ -30,7 +30,7 @@
     <div class="mock-bar">
       <div class="mock-bar-links"><a href="/onboarding.html">← All mock-up pages</a></div>
       <div class="mock-bar-links">
-        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
       </div>
     </div>
 
@@ -39,8 +39,8 @@
       <span class="done"></span><span class="done"></span><span class="done"></span><span class="now"></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <h1>Days away <span class="ctag new">New</span></h1>
-    <p class="page-help">Up to 5 date ranges when you can't ride (holiday, work, other). The coach plans nothing on those days. Rows whose end date has passed are hidden from this screen but kept.</p>
+    <h1>Holidays &amp; time off <span class="ctag new">New</span></h1>
+    <p class="page-help">Tell the coach when you'll be on holiday, travelling, or too busy to ride so it leaves those days blank when planning. Past dates drop off this list automatically.</p>
     <div id="errors" hidden></div>
 
     <section class="settings-section">
@@ -62,7 +62,7 @@
     const ctl = ONB_FORMS.mountStep4(document.getElementById('form-mount'), draft.step4, val => {
       draft.step4 = val; ONB.saveDraft(draft);
     }, 'errors');
-    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to check)';
+    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to review)';
     document.getElementById('btn-back').addEventListener('click', () => { draft.step4 = ctl.get(); ONB.saveDraft(draft); });
     document.getElementById('step-form').addEventListener('submit', e => {
       e.preventDefault();

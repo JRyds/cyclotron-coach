@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191919">
-  <title>What the coach knows · Settings · CycloTron Coach</title>
+  <title>Athlete profile · Settings · CycloTron Coach</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body>
+<body class="hide-tags">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
@@ -33,7 +33,7 @@
         <a href="/onboarding-removed.html">What was removed</a>
       </div>
       <div class="mock-bar-links">
-        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
         <button type="button" class="secondary" id="btn-reset-sample">Reset sample data</button>
       </div>
     </div>
@@ -45,8 +45,7 @@
         <nav class="settings-nav" aria-label="Settings sections">
           <ul>
             <li><a href="#numbers-note" data-mock="Your numbers (existing v2 page)">Your numbers</a></li>
-            <li><a href="#coach-note" data-mock="Coach settings (merged into How the coach works with you)">Coach settings</a></li>
-            <li><a href="/onboarding-settings.html" aria-current="page">What the coach knows</a></li>
+            <li><a href="/onboarding-settings.html" aria-current="page">Athlete profile</a></li>
             <li><a href="#garmin-note" data-mock="Garmin key (existing v2 page)">Garmin key</a></li>
             <li><a href="#log-note" data-mock="Event log (existing v2 page)">Event log</a></li>
           </ul>
@@ -58,56 +57,61 @@
 
         <section class="settings-section" aria-labelledby="section-heading">
           <a class="back-link settings-back" href="/onboarding.html">← Settings</a>
-          <h2 id="section-heading" class="settings-heading">What the coach knows <span class="ctag changed">Changed: 6 sections with own Save + Start again</span></h2>
-          <p class="settings-help">The coach reads this with every ride and plan. Saving a change starts a new profile cutoff so earlier coach notes aren't sent any more. <a href="/onboarding-old-chat.html">See how old chats look</a>.</p>
+          <h2 id="section-heading" class="settings-heading">Athlete profile <span class="ctag changed">Changed: 6 sections with own Save + Start again</span></h2>
+          <p class="settings-help">The coach reads this with every ride and plan. Saving a change starts a fresh cutoff so earlier coach notes are no longer sent. <a href="/onboarding-old-chat.html">See how old chats look</a>.</p>
           <div class="flash" id="flash-box" hidden></div>
 
-          <section class="panel" id="sec-2">
-            <h3 class="settings-sub" style="margin-top:0;">Your week</h3>
+          <section class="panel profile-card" id="sec-2">
+            <h3>Weekly riding schedule</h3>
+            <p class="settings-help">Days you can usually ride, time available each day, and your indoor trainer setup.</p>
             <div id="err-2" hidden></div>
             <div id="mount-2"></div>
-            <div class="form-actions form-actions-plain"><button type="button" data-save="2">Save your week</button></div>
+            <div class="form-actions form-actions-plain"><button type="button" data-save="2">Save schedule</button></div>
           </section>
 
-          <section class="panel" id="sec-3">
-            <h3 class="settings-sub" style="margin-top:0;">Other regular sessions</h3>
+          <section class="panel profile-card" id="sec-3">
+            <h3>Other regular training</h3>
+            <p class="settings-help">Non-cycling activities you do each week so the coach plans rides around leg fatigue.</p>
             <div id="err-3" hidden></div>
             <div id="mount-3"></div>
-            <div class="form-actions form-actions-plain"><button type="button" data-save="3">Save other sessions</button></div>
+            <div class="form-actions form-actions-plain"><button type="button" data-save="3">Save other training</button></div>
           </section>
 
-          <section class="panel" id="sec-4">
-            <h3 class="settings-sub" style="margin-top:0;">Days away <span class="ctag new">New</span></h3>
-            <p class="settings-help">Rows whose end date has passed are hidden from this screen but kept.</p>
+          <section class="panel profile-card" id="sec-4">
+            <h3>Holidays &amp; time off <span class="ctag new">New</span></h3>
+            <p class="settings-help">Tell the coach when you'll be on holiday, travelling, or too busy to ride so it leaves those days blank. Past dates drop off automatically.</p>
             <div id="err-4" hidden></div>
             <div id="mount-4"></div>
-            <div class="form-actions form-actions-plain"><button type="button" data-save="4">Save days away</button></div>
+            <div class="form-actions form-actions-plain"><button type="button" data-save="4">Save time off</button></div>
           </section>
 
-          <section class="panel" id="sec-5">
-            <h3 class="settings-sub" style="margin-top:0;">Goals</h3>
+          <section class="panel profile-card" id="sec-5">
+            <h3>Training goals</h3>
+            <p class="settings-help">Up to 3 dated goals, with one Main goal the coach plans towards.</p>
             <div id="err-5" hidden></div>
             <div id="mount-5"></div>
             <div class="form-actions form-actions-plain"><button type="button" data-save="5">Save goals</button></div>
           </section>
 
-          <section class="panel" id="sec-6">
-            <h3 class="settings-sub" style="margin-top:0;">Injuries</h3>
+          <section class="panel profile-card" id="sec-6">
+            <h3>Current injuries</h3>
+            <p class="settings-help">Current pain or injuries that affect riding now. Remove an entry once it heals.</p>
             <div id="err-6" hidden></div>
             <div id="mount-6"></div>
             <div class="form-actions form-actions-plain"><button type="button" data-save="6">Save injuries</button></div>
           </section>
 
-          <section class="panel" id="sec-7">
-            <h3 class="settings-sub" style="margin-top:0;">How the coach works with you</h3>
+          <section class="panel profile-card" id="sec-7">
+            <h3>Coaching preferences</h3>
+            <p class="settings-help">How the coach writes ride notes, how proactive it is, and your target intensity balance.</p>
             <div id="err-7" hidden></div>
             <div id="mount-7"></div>
-            <div class="form-actions form-actions-plain"><button type="button" data-save="7">Save coach settings</button></div>
+            <div class="form-actions form-actions-plain"><button type="button" data-save="7">Save preferences</button></div>
           </section>
 
           <section class="danger-zone" aria-labelledby="h-start-again">
             <h3 id="h-start-again" class="settings-sub" style="margin-top:0;">Start again <span class="ctag new">New</span></h3>
-            <p class="settings-help">Delete your coach profile, every coach note, chat and plan card, and future coach-planned sessions, then go through steps 2 to 8 again. Your rides, health data, FTP, max HR and weight stay untouched.</p>
+            <p class="settings-help">Delete your athlete profile, every coach note, chat and plan card, and future coach-planned sessions, then go through steps 2 to 8 again. Your rides, health data, FTP, max HR and weight stay untouched.</p>
             <a class="button-link danger" href="/onboarding-start-again.html">Start again</a>
           </section>
         </section>
@@ -120,9 +124,8 @@
   <script src="/onboarding-forms-b.js"></script>
   <script>
     ONB.initShell();
-    const state = ONB.loadSaved();
-    const snap = {};
-    const names = { 2: 'Your week', 3: 'Other regular sessions', 4: 'Days away', 5: 'Goals', 6: 'Injuries', 7: 'How the coach works with you' };
+    const state = ONB.loadSaved(), snap = {};
+    const names = { 2: 'Weekly riding schedule', 3: 'Other regular training', 4: 'Holidays & time off', 5: 'Training goals', 6: 'Current injuries', 7: 'Coaching preferences' };
     const ctls = {
       2: ONB_FORMS.mountStep2(document.getElementById('mount-2'), state.step2, () => {}),
       3: ONB_FORMS.mountStep3(document.getElementById('mount-3'), state.step3, () => {}, 'err-3'),
@@ -137,16 +140,12 @@
     function showFlash(msg) { flash.textContent = msg; flash.hidden = false; flash.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 
     document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => {
-      const k = btn.dataset.save;
-      const errs = ctls[k].validate();
+      const k = btn.dataset.save, errs = ctls[k].validate();
       ONB.showErrors('err-' + k, errs);
       if (errs.length) return;
-      const val = ctls[k].get();
-      const next = JSON.stringify(val);
+      const val = ctls[k].get(), next = JSON.stringify(val);
       if (next === snap[k]) { showFlash(`No changes in ${names[k]}. Profile cutoff unchanged.`); return; }
-      snap[k] = next;
-      state['step' + k] = val;
-      ONB.saveSaved(state);
+      snap[k] = next; state['step' + k] = val; ONB.saveSaved(state);
       showFlash(`Saved ${names[k]}. Earlier coach notes won't be sent any more.`);
     }));
 

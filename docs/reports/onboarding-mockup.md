@@ -37,9 +37,17 @@ All files live under `docs/drafts/mockups/` and every file is at or under 234 li
 - Draft silent on radio vs dropdown for Step 6's required Yes/No: I chose two `.choice` radio buttons side by side so neither is pre-selected and both are one tap.
 - Draft silent on how to prevent browser `maxlength` from hiding the 501-character error on Step 7: I omitted HTML `maxlength` on Notes so typing 501 characters shows `501 / 500 characters` in red and refuses Next with a plain message.
 
-## Clashes or doubts found in the draft
+## Clashes, doubts, and JP's review edits (17 Dec)
 - Minor wording detail in Step 5 (`event_type`): the choices list `"Sportive or gran fondo"` while the Default column says `"Sportive"`. Mapped the default to `"Sportive or gran fondo"`.
-- No other clashes found between the draft and v2's existing code or within the draft itself.
+- **JP's 7 mock-up review edits (applied in second pass on `gemini/onboarding-mockup`, for Claude to fold into `docs/drafts/onboarding.md`):**
+  1. **Other regular training (Step 3 & Settings):** dropped the free-text `Note` box so Step 3 stays purely structured.
+  2. **Holidays & time off (Step 4 & Settings):** renamed from "Days away", added a clear plain-English explanation of when to use it, and wired date fields to open the calendar picker on click (`showPicker()`).
+  3. **Training goals (Step 5 & Settings):** added **Brevet** to Event type; renamed `By (date)` → **Date**; cleaned up all step titles and labels across Steps 1–8.
+  4. **Current injuries (Step 6 & Settings):** dropped "In the past" so only current injuries/pain that affect riding now are stored (prevents AI over-focus on healed past issues).
+  5. **All dropdowns:** replaced multi-option wall-of-text help paragraphs with a single short live description underneath each `<select>` that updates for whichever option is currently selected.
+  6. **Overall polish:** set "Show change tags" **off by default** (opt-in toggle) and tightened card/section hierarchy.
+  7. **Settings title:** renamed "What the coach knows" → **Athlete profile**.
+- **Question for Claude (from JP):** Does knowing the event type (e.g. Brevet vs Race vs Time trial) actually change how `methods.md` builds training? Right now `methods.md` tapers two weeks before an event date but has no event-type-specific training rules — either add event-type guidance to `methods.md` or drop `Event type` if unused.
 
 ## Checks run and results
 - `ruff format .`: `341 files left unchanged` (exit 0)

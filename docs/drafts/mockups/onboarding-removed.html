@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body>
+<body class="hide-tags">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
@@ -20,8 +20,8 @@
   </header>
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
     <a href="/onboarding.html">Mock-up index</a>
-    <a href="/onboarding-step2.html">Step 2: Your week</a>
-    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-step2.html">Step 2: Weekly riding schedule</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
     <a href="/onboarding-old-chat.html">Old chat</a>
     <a href="/onboarding-removed.html" class="here" aria-current="page">What was removed</a>
   </nav>
@@ -33,12 +33,12 @@
         <a href="/onboarding.html">Mock-up index</a>
       </div>
       <div class="mock-bar-links">
-        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
       </div>
     </div>
 
     <h1>What was removed from today's profile form</h1>
-    <p class="page-help">Every section dropped in the new onboarding (from <code>docs/drafts/onboarding.md</code> section 3), with why it was dropped and what happens to old saved text.</p>
+    <p class="page-help">Every section dropped in the new onboarding (from <code>docs/drafts/onboarding.md</code> section 3, plus JP's review edits), with why it was dropped and what happens to old saved text.</p>
 
     <section class="panel">
       <h2 style="margin-top:0;">Dropped sections</h2>
@@ -53,6 +53,8 @@
           <tr><td><strong>Power indoors comes from</strong></td><td>The rides already show whether there is power.</td><td>Kept in the old profile version.</td></tr>
           <tr><td><strong>Bikes</strong> (no cap, with notes and fit numbers, 5,000 chars)</td><td>No rule uses them; power meter is on step 1.</td><td>Kept in the old profile version.</td></tr>
           <tr><td><strong>Bike fit or biomechanics notes</strong> (5,000 chars)</td><td>No rule uses it.</td><td>Kept in the old profile version.</td></tr>
+          <tr><td><strong>Other regular training note</strong> (JP review)</td><td>Structured fields already cover activity, frequency, length, and leg fatigue.</td><td>Kept in the old profile version.</td></tr>
+          <tr><td><strong>Past injuries</strong> (JP review)</td><td>No rule uses healed injuries; keeping them causes AI over-focus.</td><td>Kept in the old profile version.</td></tr>
         </tbody>
       </table>
     </section>
@@ -64,9 +66,9 @@
           <tr><th scope="col">Today's field</th><th scope="col">What replaced it</th><th scope="col">Old saved data</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Your typical week now</strong> (600 chars)</td><td>Replaced by Step 2's time per day.</td><td>Merged into Step 7 notes as its own paragraph.</td></tr>
+          <tr><td><strong>Your typical week now</strong> (600 chars)</td><td>Replaced by Step 2's time available per day.</td><td>Merged into Step 7 notes as its own paragraph.</td></tr>
           <tr><td><strong>Long ride day</strong></td><td>Replaced by the longest day in Step 2.</td><td>Days moved; time per day "not set" until saved.</td></tr>
-          <tr><td><strong>Anything else about how you like to train</strong> (600 chars)</td><td>Merged into Step 7 notes (500-char box).</td><td>Merged into Step 7 notes as its own paragraph.</td></tr>
+          <tr><td><strong>Anything else about how you like to train</strong> (600 chars)</td><td>Merged into Step 7 extra notes (500-char box).</td><td>Merged into Step 7 notes as its own paragraph.</td></tr>
           <tr><td><strong>Goal "Other" figure &amp; free "target" text</strong></td><td>Replaced by "Something else" (120 chars) in Step 5.</td><td>Moved where it fits; missing date or number shown as "not set" until saved.</td></tr>
         </tbody>
       </table>

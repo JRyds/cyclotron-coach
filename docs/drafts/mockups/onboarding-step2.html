@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191919">
-  <title>Step 2 of 8: Your week · CycloTron Coach</title>
+  <title>Step 2 of 8: Weekly riding schedule · CycloTron Coach</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body>
+<body class="hide-tags">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
@@ -21,7 +21,7 @@
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
     <a href="/onboarding.html">Mock-up index</a>
     <a href="/onboarding-step2.html" class="here" aria-current="page">Onboarding (Step 2)</a>
-    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
     <a href="/onboarding-old-chat.html">Old chat</a>
     <a href="/onboarding-removed.html">What was removed</a>
   </nav>
@@ -30,10 +30,10 @@
     <div class="mock-bar">
       <div class="mock-bar-links">
         <a href="/onboarding.html">← All mock-up pages</a>
-        <a href="/onboarding-removed.html">What was removed from today's form</a>
+        <a href="/onboarding-removed.html">What was removed</a>
       </div>
       <div class="mock-bar-links">
-        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
       </div>
     </div>
 
@@ -44,8 +44,8 @@
       <span class="done"></span><span class="now"></span><span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <h1>Your week</h1>
-    <p class="page-help">The coach plans rides only on these days and never longer than the time you have that day. ERG decides whether short steps are allowed.</p>
+    <h1>Weekly riding schedule</h1>
+    <p class="page-help">Pick the days you can usually ride and how long you have on each. Planned rides will only go on these days and fit within your time.</p>
     <div id="errors" hidden></div>
 
     <section class="settings-section">
@@ -70,7 +70,7 @@
     const ctl = ONB_FORMS.mountStep2(document.getElementById('form-mount'), draft.step2, val => {
       draft.step2 = val; ONB.saveDraft(draft);
     });
-    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to check)';
+    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to review)';
     document.getElementById('btn-back').addEventListener('click', () => { draft.step2 = ctl.get(); ONB.saveDraft(draft); });
     document.getElementById('step-form').addEventListener('submit', e => {
       e.preventDefault();

@@ -22,10 +22,10 @@
 .step-progress span {
   height: var(--bar-width); border-radius: var(--radius-bar); background: var(--raised);
 }
-.step-progress span.done { background: var(--accent); opacity: 0.55; }
+.step-progress span.done { background: var(--accent); opacity: 0.5; }
 .step-progress span.now { background: var(--accent); }
 
-/* Change tags (mock-up only, hidden when body.hide-tags is set) */
+/* Change tags (mock-up only, off by default; toggled via body.hide-tags) */
 .ctag {
   display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2);
   border: var(--line-width) solid var(--control-line); border-radius: var(--radius-control);
@@ -36,10 +36,20 @@
 .ctag.changed { border-color: var(--warn); color: var(--warn); }
 .ctag.merged { border-color: var(--z7); color: var(--text); }
 .ctag.same { border-color: var(--control-line); color: var(--muted-small); }
-body.hide-tags .ctag { display: none; }
 .form-row > label .ctag { display: inline-block; margin: var(--space-1) 0 0; }
+body.hide-tags .ctag { display: none !important; }
 @media (min-width: 48em) {
   .form-row > label { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; }
+}
+
+/* Clickable date picker inputs */
+input[type="date"] { cursor: pointer; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.9; }
+
+/* Live option description under dropdowns */
+.opt-desc {
+  margin: var(--space-1) 0 0; font-size: var(--fs-label); color: var(--muted);
+  max-width: var(--text-measure); line-height: var(--lh-body);
 }
 
 /* Day + time rows on Step 2 */
@@ -47,7 +57,7 @@ body.hide-tags .ctag { display: none; }
 .day-time-row {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3);
-  background: var(--panel); border-radius: var(--radius-control);
+  background: var(--raised); border-radius: var(--radius-control);
 }
 .day-time-row label { margin: 0; font-weight: var(--fw-semibold); }
 .day-time-row select { min-width: var(--select-min); }
@@ -56,14 +66,18 @@ body.hide-tags .ctag { display: none; }
 }
 
 /* Repeated item groups */
+.item-group {
+  border-top: var(--line-width) solid var(--line); padding: var(--space-4) 0 0; margin: 0 0 var(--space-4);
+}
 .item-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-2); margin: 0 0 var(--space-3);
 }
 .item-head legend { float: none; width: auto; margin: 0; }
 .item-head button.secondary { margin: 0; }
-.item-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); }
+.item-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); }
 .item-add-row button { margin: 0; }
+.empty-hint { margin: 0 0 var(--space-3); color: var(--muted); font-size: var(--fs-label); }
 
 /* Choice grids: 7 weekdays or Yes/No */
 .choice-grid.days-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -75,7 +89,8 @@ body.hide-tags .ctag { display: none; }
 /* Review list on Step 8 */
 .review-head {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: var(--space-2); margin: 0 0 var(--space-2);
+  gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-2);
+  border-bottom: var(--line-width) solid var(--line);
 }
 .review-head h2 { margin: 0; font-size: var(--fs-section); }
 .review-dl {
@@ -97,6 +112,12 @@ body.hide-tags .ctag { display: none; }
   border-top: var(--line-width) solid var(--line);
 }
 .step-actions button, .step-actions a.button-link { margin: 0; }
+
+/* Settings section panels */
+.profile-card { padding: var(--space-4) var(--space-5); }
+.profile-card > h3 { margin: 0 0 var(--space-1); font-size: var(--fs-section); }
+.profile-card > .settings-help { margin-bottom: var(--space-4); }
+@media (max-width: 40em) { .profile-card { padding: var(--space-4); } }
 
 /* Danger button (Start again) */
 button.danger, a.button-link.danger {

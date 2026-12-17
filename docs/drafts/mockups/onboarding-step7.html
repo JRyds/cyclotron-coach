@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191919">
-  <title>Step 7 of 8: How the coach works with you · CycloTron Coach</title>
+  <title>Step 7 of 8: Coaching preferences · CycloTron Coach</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/onboarding.css">
 </head>
-<body>
+<body class="hide-tags">
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <button class="icon-button" type="button" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">
@@ -21,7 +21,7 @@
   <nav class="drawer" id="drawer" aria-label="Main" hidden>
     <a href="/onboarding.html">Mock-up index</a>
     <a href="/onboarding-step7.html" class="here" aria-current="page">Onboarding (Step 7)</a>
-    <a href="/onboarding-settings.html">Settings: What the coach knows</a>
+    <a href="/onboarding-settings.html">Settings: Athlete profile</a>
     <a href="/onboarding-old-chat.html">Old chat</a>
     <a href="/onboarding-removed.html">What was removed</a>
   </nav>
@@ -30,7 +30,7 @@
     <div class="mock-bar">
       <div class="mock-bar-links"><a href="/onboarding.html">← All mock-up pages</a></div>
       <div class="mock-bar-links">
-        <label class="check"><input type="checkbox" id="toggle-tags" checked> Show change tags</label>
+        <label class="check"><input type="checkbox" id="toggle-tags"> Show change tags</label>
       </div>
     </div>
 
@@ -39,8 +39,8 @@
       <span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="now"></span><span></span>
     </div>
 
-    <h1>How the coach works with you</h1>
-    <p class="page-help">Sets note length, praise, whether the coach suggests changes, and which intensity mix Home checks your weeks against.</p>
+    <h1>Coaching preferences</h1>
+    <p class="page-help">Choose how the coach writes ride notes, how proactive it should be, and which intensity balance Home tracks your weeks against.</p>
     <div id="errors" hidden></div>
 
     <section class="settings-section">
@@ -62,7 +62,7 @@
     const ctl = ONB_FORMS.mountStep7(document.getElementById('form-mount'), draft.step7, val => {
       draft.step7 = val; ONB.saveDraft(draft);
     });
-    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to check)';
+    if (ONB.isFromReview()) document.getElementById('btn-next').textContent = 'Next (back to review)';
     document.getElementById('btn-back').addEventListener('click', () => { draft.step7 = ctl.get(); ONB.saveDraft(draft); });
     document.getElementById('step-form').addEventListener('submit', e => {
       e.preventDefault();
