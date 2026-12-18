@@ -1,6 +1,6 @@
 # Handoff: CycloTron Coach (Gemini)
 
-Updated 18 Dec 2026 (live at v2.5.1).
+Updated 18 Dec 2026 (live at v2.5.2).
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (18 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.5.1** (PR #50 live: Modular coaching knowledge loader Slice 2).
-- **In PR:** `gemini/session-library` (v2.5.2, Slice 3: 15 curated parametric cycling session archetypes).
+- **Live:** `claude/project-thread-rtr81y`, version **2.5.2** (PR #51 live: Curated Session Library Slice 3).
+- **In PR:** `gemini/roadmap-and-gran-fondo` (v2.6.0, Slice 4: Training Block Roadmap + `planning_core` + `gran_fondo`).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 18 Dec, Gemini: Curated Session & Progression Library — Slice 3 (`gemini/session-library`, v2.5.2) — 15 parametric cycling session archetypes (L1–L4, ERG/non-ERG ≥ 3 min) wired into `plan.archetypes` and `_plan_checks.py`.
+- 18 Dec, Gemini: Training Block Roadmap + `planning_core` + `gran_fondo` — Slice 4 (`gemini/roadmap-and-gran-fondo`, v2.6.0) — `coach_roadmaps`, `roadmap` card, `plan.roadmap`, `gran_fondo.md`, and upgraded `planning_core.md`.
+- 18 Dec, Gemini: Curated Session & Progression Library — Slice 3 (`gemini/session-library`, v2.5.2) merged into `claude/project-thread-rtr81y` (PR #51).
 - 18 Dec, Gemini: Modular coaching knowledge loader — Slice 2 (`gemini/coaching-loader`, v2.5.1) merged into `claude/project-thread-rtr81y` (PR #50, `d10d246`).
 - 18 Dec, Gemini: Training Block Roadmap & Curated Session Library design (`gemini/blocks-and-library-design`, docs only) merged into `claude/project-thread-rtr81y` (PR #49, `c781413`).
 - 17 Dec, Gemini: Onboarding screens — Slice 1b (`gemini/onboarding-screens`, v2.5.0) merged into `claude/project-thread-rtr81y` (PR #48, `697a5ab`).
-- 17 Dec, Gemini: Onboarding backend — Slice 1a (`gemini/onboarding-backend`, v2.4.2) merged into `claude/project-thread-rtr81y` (PR #47, `69cd5d8`).

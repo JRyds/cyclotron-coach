@@ -27,7 +27,7 @@ UNIQUE_PHRASES = (
     "which days they lift",
     "never give an event power target",
     "Plan at most two sessions a week with Above threshold work.",
-    "Build each week from the athlete's training days and their riding in the last 6 weeks",
+    "Build each week from the athlete's training days",
     "With no dated goal, alternate base and build",
     "Suggest a test only when the signs say so",
     "A missed session with Above threshold work is dropped",
@@ -139,8 +139,12 @@ def test_new_pieces_avoid_age_and_unapproved_hard():
 
 
 def test_methods_and_house_word_counts_within_token_budget():
-    total_words = len(_methods_text().split())
-    assert total_words <= PLAN_FIXES_METHODS_WORDS + PLAN_FIXES_HOUSE_WORDS + MAX_PLAN_ASK_FIRST_TOTAL_WORDS
+    # Per-call prompt budget: each individual call stays well below the old ~4,900-word monolith
+    note_words = sum(len(b["text"].split()) for b in _package.system("note"))
+    plan_words = sum(len(b["text"].split()) for b in _package.system("plan"))
+    assert note_words < 3200
+    assert plan_words < 2800
+    assert len(_knowledge.read_module("gran_fondo").split()) <= 350
 
 
 def test_removed_methods_phrases_gone_and_house_updates_present():

@@ -8,6 +8,7 @@ from datetime import date
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
+from cyclotron.coach import _roadmap
 from cyclotron.coach._schema import ACTION_KINDS, GROUPS, MAX_QUESTIONS, TABLES, Action, Check, Note, Reply
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
@@ -151,6 +152,11 @@ def action(
         elif kind == "break":
             if c.get("kind") not in trends.BREAK_KINDS or date.fromisoformat(c["end"]) < date.fromisoformat(c["start"]):
                 return voice_out + ["a break needs a known kind and start on or before end"]
+        elif kind == "roadmap":
+            norm, probs = _roadmap.check(c or {})
+            if probs:
+                return voice_out + probs
+            a.content = norm
         elif kind == "plan":
             if not PLAN_ON:
                 return voice_out + ["plan cards are not switched on yet"]

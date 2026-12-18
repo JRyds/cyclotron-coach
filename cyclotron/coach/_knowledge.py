@@ -2,8 +2,8 @@
 
 Layer 1 (always): core.
 Layer 2 (at most one, by call kind): ride_note | planning_core | flag_wording.
-Layer 3 (triggered by profile, live data, or conversation): recovery_and_breaks,
-tests_and_thresholds, strength_and_other_sports.
+Layer 3 (triggered by profile, live data, or conversation): active discipline module (gran_fondo),
+plus recovery_and_breaks, tests_and_thresholds, strength_and_other_sports.
 
 Loaded modules stay monotonic within a multi-turn thread so Anthropic prompt caching holds.
 """
@@ -21,10 +21,12 @@ ALL_MODULES = (
     "ride_note",
     "planning_core",
     "flag_wording",
+    "gran_fondo",
     "recovery_and_breaks",
     "tests_and_thresholds",
     "strength_and_other_sports",
 )
+DISCIPLINE_MODULES = frozenset(("gran_fondo",))
 VALID_MODULES = frozenset(ALL_MODULES)
 
 _RECOVERY_RE = re.compile(
@@ -93,6 +95,17 @@ def _has_other_sports(profile: dict | None) -> bool:
     return False
 
 
+def _main_discipline(profile: dict | None) -> str | None:
+    gsec = (profile or {}).get("goals_v2") or {}
+    if gsec.get("maintenance"):
+        return None
+    for g in gsec.get("goals") or []:
+        if g.get("main") and g.get("kind") == "event":
+            et = g.get("event_type")
+            return et if et in DISCIPLINE_MODULES else None
+    return None
+
+
 def select(
     kind: str,
     *,
@@ -115,6 +128,12 @@ def select(
     elif kind == "flag":
         chosen.add("flag_wording")
 
+    # Layer 3: active discipline module (at most one, only when Main Goal is a matching event)
+    if kind != "flag":
+        disc = _main_discipline(profile)
+        if disc:
+            chosen.add(disc)
+
     # Layer 3: context add-ons
     blob = _text_blob(package, msgs)
     has_away = bool(((profile or {}).get("away") or {}).get("ranges"))
@@ -130,10 +149,10 @@ def select(
     if _has_other_sports(profile) or (sport and sport != "cycling") or _STRENGTH_RE.search(blob):
         chosen.add("strength_and_other_sports")
 
-    # Monotonic across turns in a thread
+    # Monotonic across turns in a thread (discipline always tracks current Main Goal)
     if prior:
         for name in prior:
-            if name in VALID_MODULES:
+            if name in VALID_MODULES and name not in DISCIPLINE_MODULES:
                 chosen.add(name)
 
     return [m for m in ALL_MODULES if m in chosen]

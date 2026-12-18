@@ -6,6 +6,7 @@ from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
+from cyclotron.coach import _roadmap
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
 
@@ -151,6 +152,7 @@ def plan_part(athlete_id: int, day: date) -> dict:
         "rides": [entry for entry, _ in rides_with_bundles],
         "library_workouts": library,
         "archetypes": calendar.archetype_menu(erg_on),
+        "roadmap": _roadmap.for_plan(athlete_id, day),
         "base_change_id": calendar.latest_change_id(athlete_id),
         "ride_minutes_by_week": minutes_by_week,
         "max_week_ride_minutes": max_week_minutes,
