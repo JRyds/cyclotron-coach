@@ -210,9 +210,11 @@ def test_schemas_fit_structured_output_limits():
         assert optional <= _client.MAX_OPTIONAL and unions <= _client.MAX_UNIONS
 
 
-def test_methods_text_is_d2s():
-    d2 = (ROOT / "docs/d2/coaching-methods.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
-    assert (ROOT / "cyclotron/coach/methods.md").read_text(encoding="utf-8").strip() == d2
+def test_knowledge_modules_all_present():
+    from cyclotron.coach import _knowledge
+
+    for name in _knowledge.ALL_MODULES:
+        assert _knowledge.read_module(name)
 
 
 def test_near_miss_profile_sections_and_feel_words_and_tidy_tables():

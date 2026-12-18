@@ -12,7 +12,7 @@ from pathlib import Path
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
-from cyclotron.coach import _history, _parts, _store
+from cyclotron.coach import _history, _knowledge, _parts, _store
 from cyclotron.coach._plan_part import plan_part as plan_part  # noqa: F401 - re-exported for slice 5
 from cyclotron.trends import api as trends
 
@@ -23,14 +23,65 @@ MAX_SECTIONS = {"brief": 1, "standard": 2, "full": 3}  # D2: detail sets the mos
 CACHED = {"type": "ephemeral"}
 
 
-def system(kind: str) -> list[dict]:
-    """House rules, then the coaching methods (D2), then for the first-login chat its own instructions."""
-    names = ("house.md", "methods.md") + (("onboarding.md",) if kind == "onboarding" else ())
-    text = "\n".join((HERE / name).read_text(encoding="utf-8") for name in names)
-    text += "\n\nThe coach profile's section names, the only keys a coach_profile action may use: " + ", ".join(
-        athletes.SECTIONS
-    )  # from athletes, so there is one list
-    return [{"type": "text", "text": text, "cache_control": CACHED}]
+def prior_modules(athlete_id: int, msgs: list[dict] | None) -> list[str]:
+    """Collect modules previously loaded in this thread so Layer 3 stays monotonic for prompt caching."""
+    seen: list[str] = []
+    for m in msgs or ():
+        pid = m.get("package_id")
+        if not pid:
+            continue
+        pkg = _store.package(athlete_id, pid)
+        for name in ((pkg or {}).get("sections") or {}).get("modules") or ():
+            if name not in seen:
+                seen.append(name)
+    return seen
+
+
+def modules_for(
+    kind: str,
+    *,
+    athlete_id: int | None = None,
+    package: dict | None = None,
+    msgs: list[dict] | None = None,
+    allow_plan: bool = False,
+    day: date | None = None,
+) -> list[str]:
+    """Select the exact coaching knowledge modules for one call."""
+    prof_row = athletes.coach_profile(athlete_id) if athlete_id is not None else None
+    profile = (prof_row or {}).get("sections")
+    breaks = trends.breaks(athlete_id) if athlete_id is not None else None
+    prior = prior_modules(athlete_id, msgs) if athlete_id is not None else None
+    return _knowledge.select(
+        kind,
+        profile=profile,
+        package=package,
+        msgs=msgs,
+        allow_plan=allow_plan,
+        prior=prior,
+        day=day,
+        breaks=breaks,
+    )
+
+
+def system(
+    kind: str,
+    *,
+    athlete_id: int | None = None,
+    package: dict | None = None,
+    msgs: list[dict] | None = None,
+    allow_plan: bool = False,
+    day: date | None = None,
+    modules: list[str] | None = None,
+) -> list[dict]:
+    """Assemble the 3-layer cached system prompt for one coach call."""
+    chosen = (
+        modules
+        if modules is not None
+        else modules_for(kind, athlete_id=athlete_id, package=package, msgs=msgs, allow_plan=allow_plan, day=day)
+    )
+    prof_row = athletes.coach_profile(athlete_id) if athlete_id is not None else None
+    is_v2 = bool(prof_row and prof_row.get("schema_version", 1) >= 2)
+    return _knowledge.render(chosen, is_v2_profile=is_v2)
 
 
 def form(item: dict) -> str:
@@ -160,6 +211,8 @@ def activity_package(athlete_id: int, item: dict) -> dict:
 def general_package(athlete_id: int, day: date) -> dict:
     """Coach chat and the first-login chat: the athlete's state on a day, no activity part (D3 7.1 step 6)."""
     notes, _ = _notes(athlete_id, None)
+    prof_row = athletes.coach_profile(athlete_id)
+    is_v2 = bool(prof_row and prof_row.get("schema_version", 1) >= 2)
     return {
         "date": day.isoformat(),
         "break_kinds": list(trends.BREAK_KINDS),
@@ -169,7 +222,7 @@ def general_package(athlete_id: int, day: date) -> dict:
         "latest": _parts.latest(athlete_id, day),
         "profile": _parts.profile(athlete_id, day),
         "recent_notes": notes,
-        "sections": athletes.SECTIONS,
+        "sections": list(athletes.V2_SECTIONS) if is_v2 else athletes.SECTIONS,
     }
 
 

@@ -11,7 +11,7 @@ from cyclotron.coach import _checks, _package, _plan_checks, _plan_part, _schema
 from cyclotron.coach.tests.test_coach import DAY, fake, ride  # noqa: F401 - pytest fixtures
 from cyclotron.coach.tests.test_plan_slice3 import MONDAY, _good_plan_dict
 
-HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
+HOUSE_PATH = Path(__file__).resolve().parents[1] / "knowledge" / "planning_core.md"
 EXPECTED_ITEM_HINT = (
     'workouts.w1.items.0: every workout item needs "item": "step" or "item": "repeat". '
     "A step also needs type, duration_kind, a duration and a target; a repeat needs count and steps."
