@@ -4,7 +4,7 @@ from datetime import date
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
-from cyclotron.coach import _checks, _package, _store
+from cyclotron.coach import _checks, _package, _roadmap, _store
 from cyclotron.coach._flow import MAX_LENGTH, CoachError, ask, save_action
 from cyclotron.coach._schema import Reply
 from cyclotron.platform import api as platform
@@ -128,6 +128,8 @@ def _apply(athlete_id: int, kind: str, content: dict, action_id: int) -> None:
         athletes.save_coach_profile(athlete_id, content, source, confirmed=True)
     elif kind == "intensity_mix":
         athletes.save_profile(athlete_id, intensity_mix=content["mix"])
+    elif kind == "roadmap":
+        _roadmap.save(athlete_id, content, action_id=action_id)
     elif kind == "break":
         trends.mark_break(athlete_id, date.fromisoformat(content["start"]), date.fromisoformat(content["end"]),
                           content["kind"], content.get("notes"))  # fmt: skip

@@ -16,6 +16,7 @@ from cyclotron.coach._client import (
 )
 from cyclotron.coach._flow import CoachError, answer, reply, start, why_not, write_again
 from cyclotron.coach._restart import start_again, supersede_old_cards
+from cyclotron.coach._roadmap import active as active_roadmap, for_plan as roadmap_summary
 from cyclotron.coach._store import noted_activities
 from cyclotron.coach._view import chats, needs_you, open_plan, seen, thread, thread_id, what_the_coach_saw
 
@@ -24,6 +25,7 @@ __all__ = [
     "EFFORTS",
     "CoachError",
     "CoachPaused",
+    "active_roadmap",
     "answer",
     "chat",
     "chats",
@@ -35,6 +37,7 @@ __all__ = [
     "open_plan",
     "paused_reason",
     "reply",
+    "roadmap_summary",
     "seen",
     "start",
     "start_again",
