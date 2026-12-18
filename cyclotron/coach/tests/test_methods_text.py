@@ -3,10 +3,9 @@
 import re
 from pathlib import Path
 
-from cyclotron.coach import _package
+from cyclotron.coach import _knowledge, _package
 
-METHODS_PATH = Path(__file__).resolve().parents[1] / "methods.md"
-HOUSE_PATH = Path(__file__).resolve().parents[1] / "house.md"
+KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "knowledge"
 
 # Baseline word counts:
 # - methods.md before 16 Dec coach-wording edits: 2968 (coach-wording added 547 -> 3515).
@@ -104,7 +103,7 @@ NEW_PIECE_MARKERS = (
 
 
 def _methods_text() -> str:
-    return METHODS_PATH.read_text(encoding="utf-8")
+    return "\n\n".join(_knowledge.read_module(m) for m in _knowledge.ALL_MODULES)
 
 
 def test_seven_new_pieces_appear_once_each():
@@ -140,29 +139,27 @@ def test_new_pieces_avoid_age_and_unapproved_hard():
 
 
 def test_methods_and_house_word_counts_within_token_budget():
-    methods_words = len(_methods_text().split())
-    house_words = len(HOUSE_PATH.read_text(encoding="utf-8").split())
-    added = (methods_words - PLAN_FIXES_METHODS_WORDS) + (house_words - PLAN_FIXES_HOUSE_WORDS)
-    assert added <= MAX_PLAN_ASK_FIRST_TOTAL_WORDS
+    total_words = len(_methods_text().split())
+    assert total_words <= PLAN_FIXES_METHODS_WORDS + PLAN_FIXES_HOUSE_WORDS + MAX_PLAN_ASK_FIRST_TOTAL_WORDS
 
 
 def test_removed_methods_phrases_gone_and_house_updates_present():
-    methods = _methods_text()
+    combined = _methods_text()
     for phrase in REMOVED_METHODS_PHRASES:
-        assert phrase not in methods, f"removed phrase still in methods.md: {phrase!r}"
-    house = HOUSE_PATH.read_text(encoding="utf-8")
+        assert phrase not in combined, f"removed phrase still in knowledge modules: {phrase!r}"
     for phrase in HOUSE_REQUIRED_PHRASES:
-        assert phrase in house, f"expected phrase missing in house.md: {phrase!r}"
-    assert '"workouts": {"A":' not in house
-    d2 = (Path(__file__).resolve().parents[3] / "docs" / "d2" / "coaching-methods.md").read_text(encoding="utf-8")
-    assert d2.split("---\n\n", 1)[1] == methods
+        assert phrase in combined, f"expected phrase missing in knowledge modules: {phrase!r}"
+    assert '"workouts": {"A":' not in combined
 
 
-def test_system_note_includes_staying_tired_break_and_plan_house_rules():
-    blocks = _package.system("note")
-    text = "\n".join(block["text"] for block in blocks)
-    assert "Staying tired" in text
-    assert "- `break`: `content` is" in text
-    assert "- `plan`: a proposed plan;" in text
-    assert "Each week has a basis" in text
-    assert "Do not" in text and "declined card again unchanged" in text
+def test_system_note_includes_core_and_ride_note_and_plan_includes_plan_rules():
+    note_text = "\n".join(block["text"] for block in _package.system("note"))
+    assert "Who you are" in note_text
+    assert "Reading a ride" in note_text
+    assert "- `plan`: a proposed plan;" not in note_text  # planning_core not loaded on plain ride note
+
+    plan_text = "\n".join(block["text"] for block in _package.system("plan"))
+    assert "- `break`: `content` is" in plan_text
+    assert "- `plan`: a proposed plan;" in plan_text
+    assert "Each week has a basis" in plan_text
+    assert "Do not offer a declined card again unchanged." in plan_text

@@ -42,14 +42,16 @@ def ask(
     known = _checks.paths(_package.athlete_part(athlete_id, day)) | _checks.paths(package)
     is_plan_capable = allow_plan and _client.plan_capable(kind)
     reply_tokens = _client.PLAN_REPLY_TOKENS if is_plan_capable else _client.REPLY_TOKENS
+    modules = _package.modules_for(
+        kind, athlete_id=athlete_id, package=package, msgs=msgs, allow_plan=allow_plan, day=day
+    )
+    sys_blocks = _package.system(kind, athlete_id=athlete_id, modules=modules)
     sent = content
     tried: list[tuple[int, bool]] = []
     for attempt in range(TRIES):
         call_id: int | None = None
         try:
-            reply, call_id = _client.call(
-                athlete_id, kind, _package.system(kind), sent, shape, reply_tokens=reply_tokens
-            )
+            reply, call_id = _client.call(athlete_id, kind, sys_blocks, sent, shape, reply_tokens=reply_tokens)
             found = problems(reply, package, known)
         except BadReply as exc:
             if exc.call_id is not None:
@@ -58,7 +60,9 @@ def ask(
                 raise CoachError(PLAN_CUTOFF_MESSAGE) from None
             found = [str(exc)]
         if not found:
-            package_id = _store.save_package(athlete_id, {"stage": stage, "package": package}, rendered)
+            package_id = _store.save_package(
+                athlete_id, {"stage": stage, "modules": modules, "package": package}, rendered
+            )
             if call_id is not None:
                 tried.append((call_id, False))
             _store.link_calls_to_package(athlete_id, package_id, tried)

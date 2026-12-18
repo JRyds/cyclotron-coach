@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (18 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.5.0** (PR #48 live: Onboarding screens Slice 1b).
-- **In PR:** `gemini/blocks-and-library-design` (docs only: Training Block Roadmap & Curated Session Library design in `docs/d2/training-blocks-and-library.md`).
+- **Live:** `claude/project-thread-rtr81y`, version **2.5.0** (PR #48 live; PR #49 merged Training Block Roadmap & Session Library design).
+- **In PR:** `gemini/coaching-loader` (v2.5.1, Slice 2: 3-layer modular coaching knowledge loader + clean split).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 18 Dec, Gemini: Training Block Roadmap & Curated Session Library design (`gemini/blocks-and-library-design`, docs only) — two-tier multi-week Roadmap + 15 parametric cycling archetypes (L1–L4) + 8 training principles + Home/Progress phase display hook.
+- 18 Dec, Gemini: Modular coaching knowledge loader — Slice 2 (`gemini/coaching-loader`, v2.5.1) — 3-layer loader (`_knowledge.py`) + clean split into `cyclotron/coach/knowledge/` with monotonic thread caching and CI tests.
+- 18 Dec, Gemini: Training Block Roadmap & Curated Session Library design (`gemini/blocks-and-library-design`, docs only) merged into `claude/project-thread-rtr81y` (PR #49, `c781413`).
 - 17 Dec, Gemini: Onboarding screens — Slice 1b (`gemini/onboarding-screens`, v2.5.0) merged into `claude/project-thread-rtr81y` (PR #48, `697a5ab`).
 - 17 Dec, Gemini: Onboarding backend — Slice 1a (`gemini/onboarding-backend`, v2.4.2) merged into `claude/project-thread-rtr81y` (PR #47, `69cd5d8`).
 - 17 Dec, Gemini: Onboarding mock-up (locked Step 5) and modular coaching architecture blueprint merged (PR #46, `e5dae4c`).
-- 17 Dec, Gemini: Handover cleanup (`gemini/handover-cleanup`, docs only) merged (PR #45, `5dca7c5`).

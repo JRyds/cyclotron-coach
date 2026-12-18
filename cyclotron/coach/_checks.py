@@ -85,8 +85,9 @@ def _figures(where: str, cited: list[str], known: set[str]) -> list[str]:
 def _section(name: str) -> str:
     """A profile section named nearly right (any case, spaces or hyphens, or its heading) as its key."""
     key = re.sub(r"[\s-]+", "_", str(name).strip().lower())
+    allowed = set(athletes.SECTIONS) | set(athletes.V2_SECTIONS)
     by_heading = {heading.lower(): k for k, heading in athletes.SECTIONS.items()}
-    return key if key in athletes.SECTIONS else by_heading.get(str(name).strip().lower(), name)
+    return key if key in allowed else by_heading.get(str(name).strip().lower(), name)
 
 
 def _test_plan(raw_date: str | date, raw_workout: dict, today: date) -> dict:
@@ -120,10 +121,11 @@ def action(
     try:
         if kind == "coach_profile":
             c = a.content = {_section(k): v for k, v in (c or {}).items()}
-            wrong = [k for k in c if k not in athletes.SECTIONS]
+            allowed = set(athletes.SECTIONS) | set(athletes.V2_SECTIONS)
+            wrong = [k for k in c if k not in allowed]
             if not c or wrong:
                 return voice_out + [
-                    f"profile sections {', '.join(wrong) or '(none)'} aren't among {', '.join(athletes.SECTIONS)}"
+                    f"profile sections {', '.join(wrong) or '(none)'} aren't among {', '.join(sorted(allowed))}"
                 ]
             for section, value in c.items():
                 athletes.check_section(section, value)
