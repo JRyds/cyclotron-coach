@@ -2,7 +2,7 @@
 
 Layer 1 (always): core.
 Layer 2 (at most one, by call kind): ride_note | planning_core | flag_wording.
-Layer 3 (triggered by profile, live data, or conversation): active discipline module (gran_fondo),
+Layer 3 (triggered by profile, live data, or conversation): active discipline module (gran_fondo | race | brevet | multi_day),
 plus recovery_and_breaks, tests_and_thresholds, strength_and_other_sports.
 
 Loaded modules stay monotonic within a multi-turn thread so Anthropic prompt caching holds.
@@ -22,11 +22,14 @@ ALL_MODULES = (
     "planning_core",
     "flag_wording",
     "gran_fondo",
+    "race",
+    "brevet",
+    "multi_day",
     "recovery_and_breaks",
     "tests_and_thresholds",
     "strength_and_other_sports",
 )
-DISCIPLINE_MODULES = frozenset(("gran_fondo",))
+DISCIPLINE_MODULES = frozenset(("gran_fondo", "race", "brevet", "multi_day"))
 VALID_MODULES = frozenset(ALL_MODULES)
 
 _RECOVERY_RE = re.compile(

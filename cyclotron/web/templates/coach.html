@@ -17,8 +17,35 @@
   {% if thread.before_profile_start %}
   <div class="choices"><a class="button-link" href="/coach">Start a new conversation</a></div>
   {% else %}
-  <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <form method="post" action="/coach" class="answer-form" data-busy{% if thread.open_plan_questions %} data-question-reply{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="thread" value="{{ thread.id }}">
+    {% if thread.open_plan_questions %}
+    <ol class="q-reply-list">
+      {% for q in thread.open_plan_questions %}
+      <li class="q-reply-item" data-q-index="{{ q.index }}">
+        <p class="q-reply-prompt"><span class="q-reply-num">{{ q.index }}.</span>{{ q.prompt }}</p>
+        {% if q.choices %}
+        <div class="q-choices" role="group" aria-label="Choices for question {{ q.index }}">
+          {% for opt in q.choices %}
+          <button type="button" class="q-choice" aria-pressed="false" data-q-choice="{{ opt }}">{{ opt }}</button>
+          {% endfor %}
+          <button type="button" class="q-choice" aria-pressed="false" data-q-other>Other…</button>
+        </div>
+        <div class="q-other-wrap" hidden><input type="text" class="q-other-input" placeholder="Write your answer…" aria-label="Answer for question {{ q.index }}"></div>
+        {% else %}
+        <div class="q-other-wrap"><input type="text" class="q-other-input" placeholder="Write your answer…" aria-label="Answer for question {{ q.index }}" data-q-open></div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <details class="extra-details">
+      <summary>Anything else to add? (optional)</summary>
+      <label for="text" class="visually-hidden">Additional note</label>
+      <textarea id="text" name="text" rows="2" placeholder="Optional extra context for the coach…"></textarea>
+    </details>
+    <div class="choices"><button type="submit">Send answers</button><p class="q-status text-label" role="status" aria-live="polite" hidden></p></div>
+    <p class="working muted" hidden>The coach is answering…</p>
+    {% else %}
     {% if thread.kind == 'plan' and not thread.messages %}
     <div class="button-row">
       {% if has_roadmap %}
@@ -33,6 +60,7 @@
     <label for="text">{{ 'Message' if thread.kind == 'plan' and not thread.messages else 'Reply' }}</label><textarea id="text" name="text" rows="3"></textarea>
     {% if thread.kind == 'plan' %}<p class="figure-sub">Ask the coach to plan up to the end of next week. Nothing is sent until you press Send.</p>{% endif %}
     <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
+    {% endif %}
   </form>
   {% endif %}
 </section>

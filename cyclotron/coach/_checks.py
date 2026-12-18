@@ -9,7 +9,17 @@ from datetime import date
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import _roadmap
-from cyclotron.coach._schema import ACTION_KINDS, GROUPS, MAX_QUESTIONS, TABLES, Action, Check, Note, Reply
+from cyclotron.coach._schema import (
+    ACTION_KINDS,
+    GROUPS,
+    MAX_QUESTION_CHOICES,
+    MAX_QUESTIONS,
+    TABLES,
+    Action,
+    Check,
+    Note,
+    Reply,
+)
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
 
@@ -248,6 +258,19 @@ def reply(
             out.append("Ask your questions first, or send the plan, not both.")
         for idx, q in enumerate(r.questions, 1):
             out += voice_problems(f"question {idx}", q, known)
+    if r.question_choices:
+        if not r.questions:
+            out.append("question_choices requires questions.")
+        elif len(r.question_choices) > len(r.questions):
+            out.append("question_choices cannot have more entries than questions.")
+        for idx, opts in enumerate(r.question_choices, 1):
+            if len(opts) > MAX_QUESTION_CHOICES:
+                out.append(f"question {idx} has too many choices (max {MAX_QUESTION_CHOICES}).")
+            for opt in opts:
+                if not opt.strip():
+                    out.append(f"question {idx} choice cannot be blank.")
+                else:
+                    out += voice_problems(f"question {idx} choice", opt, known)
     if r.action is not None and _choice(r.action.kind, ACTION_KINDS) == "plan":
         words = len((r.text or "").split())
         if words > MAX_PLAN_REPLY_WORDS:

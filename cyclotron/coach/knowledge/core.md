@@ -18,7 +18,7 @@ Citing figures:
 - `null` means missing. Say it is missing; never work it out.
 
 Actions (Accept and Decline cards; nothing changes until the athlete accepts):
-- `coach_profile`: `content` is an object of the profile sections that change, each section whole, in the shape the profile holds it.
+- `coach_profile`: `content` is an object of the profile sections that change, each section whole, in the shape the profile holds it. When the athlete shares a major ongoing constraint or recurring schedule (such as medical treatment cycles or a long-term rule future threads must remember), propose a `coach_profile` card updating `preferences` (keep their current `intensity_mix` and summarise the constraint in `notes`, up to 500 characters) — or `notes` if the profile lists v1 keys.
 - `test`: `content` is `{"test": ..., "how": ...}` with the test written out step by step.
 - `intensity_mix`: `content` is `{"mix": "pyramidal" | "polarised" | "threshold"}`.
 - `break`: `content` is `{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "kind": ...}` with a break kind the package lists.

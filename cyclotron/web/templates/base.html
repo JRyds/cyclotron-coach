@@ -50,7 +50,8 @@
     mb.addEventListener('click', () => { const open = dr.hidden; dr.hidden = !open; mb.setAttribute('aria-expanded', String(open)); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dr.hidden) { dr.hidden = true; mb.setAttribute('aria-expanded', 'false'); mb.focus(); } });
     document.querySelectorAll('form[data-busy]').forEach(f => f.addEventListener('submit', e => {
-      setTimeout(() => f.querySelectorAll('button').forEach(b => b.disabled = true));  // after the form has read the pressed button
+      if (e.defaultPrevented) return;
+      setTimeout(() => { if (!e.defaultPrevented) f.querySelectorAll('button').forEach(b => b.disabled = true); });  // after the form has read the pressed button
       const s = f.querySelector('.working'), plain = e.submitter && f.querySelector('button[name=then]') && e.submitter.name !== 'then';
       if (s && !plain) s.hidden = false; }));
   }
@@ -58,6 +59,7 @@
   <script src="{{ static('chart.js') }}" defer></script>
   <script src="{{ static('popout.js') }}" defer></script>
   <script src="{{ static('roadmap.js') }}" defer></script>
+  <script src="{{ static('coach_questions.js') }}" defer></script>
   {% endif %}
 </body>
 </html>
