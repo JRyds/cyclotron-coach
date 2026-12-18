@@ -1,4 +1,4 @@
-# Tracker: drafts, reports and branches (17 Dec 2026)
+# Tracker: drafts, reports and branches (18 Dec 2026)
 
 One place to check project state. States: **agreed** (JP said yes, not built), **built** (merged into `claude/project-thread-rtr81y`), **waiting** (drafted, not started), **unapproved** (rejected/untrusted draft), **dropped**. Updated by Gemini with every PR.
 
@@ -9,9 +9,10 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | 1 | Handover cleanup (`gemini/handover-cleanup`) | built (PR #45) | Updated `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini workflow (`gh` for PR/CI and merging on JP's go-ahead), live `v2.4.1` state, and Option B sequence |
 | 2 | Modular coaching architecture (design only) | agreed (PR #43) | Approved 3-layer modular design in `docs/d2/coaching-architecture.md` (4 disciplines: `Gran fondo`, `Race`, `Brevet`, `Multi-day`; `Gran fondo` first; `Maintenance` mode; `Weight`/`Something else`/`Time trial`/`Other` dropped) |
 | 3 | Onboarding redo — Slice 1a (backend, v2.4.2) | built (PR #47) | Structured v2 profile schema, safe v1→v2 migration, compact coach package (≤ 1,200 tokens), `profile_start` old-notes cutoff, and `coach.start_again` backend |
-| 3b | Onboarding redo — Slice 1b (screens, v2.5.0) | in progress (PR) | 8-step Onboarding UI, Settings > What the coach knows, Start again screen, old-chat banner, and built-in browser click-through (`gemini/onboarding-screens`) |
-| 4 | Coaching modules build (vertical slices) | waiting on item 3 | Slice 2: 3-layer loader + clean split; Slice 3: `planning_core` + `gran_fondo` (verified cycling sources + real Plan ahead call, ~$0.30); Slice 4+: `race`, `brevet`, `multi_day` |
-| 5 | Later items | waiting | 4 x 8 min VO2 session; strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
+| 3b | Onboarding redo — Slice 1b (screens, v2.5.0) | built (PR #48) | 8-step Onboarding UI, Settings > What the coach knows, Start again screen, old-chat banner, and built-in browser click-through |
+| 3c | Training Block Roadmap & Session Library (design only) | in progress (PR) | Two-tier multi-week Roadmap + 15 parametric cycling archetypes (L1–L4) + 8 training principles + Home/Progress phase display (`docs/d2/training-blocks-and-library.md`, `gemini/blocks-and-library-design`) |
+| 4 | Coaching modules build (vertical slices) | waiting on item 3c | Slice 2: 3-layer loader + clean split; Slice 3: Curated Session Library; Slice 4: Training Block Roadmap + `planning_core` + `gran_fondo` (real Plan ahead call, ~$0.30); Slice 4b: Home/Progress phase display; Slice 5+: `race`, `brevet`, `multi_day` |
+| 5 | Later items | waiting | Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
 
 ## Drafts (`docs/drafts/` and `docs/handover/`)
 
@@ -23,7 +24,8 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `docs/drafts/m2-planned-sessions.md` | built | Planned sessions and Workout Builder; merged in PR #12, version bumped to v2.1.0 in PR #14, fixes in PR #16 (v2.1.1) |
 | `docs/drafts/m3-coach-month.md` | built | 6 slices merged in PR #27, #28, #29, #31, #33, #34 (v2.2.2–v2.3.1), plus plan fixes in PR #36 (v2.3.2), PR #38 (v2.4.0), PR #41 (v2.4.1); real Plan ahead verification still required after plan changes |
 | `docs/drafts/onboarding.md` | agreed (PR #43) | 8-step onboarding, Start again, 500-char notes, up to 3 goals, locked Step 5 (`Gran fondo`, `Race`, `Brevet`, `Multi-day`; power figures only; `Maintenance`; 1–10,000 km; Multi-day days). Aligned with `docs/d2/coaching-architecture.md` |
-| `docs/d2/coaching-architecture.md` | agreed (PR #43) | Approved 3-layer modular coaching blueprint (Core, Call-kind, Discipline + Context add-ons), Onboarding input contract, goal-switching behaviour, and vertical-slice plan |
+| `docs/d2/coaching-architecture.md` | agreed (PR #46) | Approved 3-layer modular coaching blueprint (Core, Call-kind, Discipline + Context add-ons), Onboarding input contract, goal-switching behaviour, and vertical-slice plan |
+| `docs/d2/training-blocks-and-library.md` | in PR (`gemini/blocks-and-library-design`) | Two-tier planning design (multi-week Training Block Roadmap + 2-week Calendar), 15 parametric cycling archetypes (L1–L4, ERG/non-ERG), 8 training principles mapping, Home/Progress phase display hook |
 | `docs/handover/switch-plan.md` | agreed with changes | Switch from Claude to Gemini; agreed 17 Dec with fresh-context Gemini review, `gh` installed for PR/CI reporting and merging on JP's go-ahead in chat, Option B order, and no separate task files for small fixes |
 | `docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md` | unapproved | Four superseded/unapproved Claude drafts (`coaching-modules-spec.md`, `events.md`, `planning-rules.md`, `coach-knowledge-split-17-dec.md`). Do not build from these; audit in `docs/handover/reviews/modules-spec-audit-17-dec.md` |
 
@@ -42,14 +44,14 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `plan-fixes.md` | 30 fixes from the first real Plan ahead call (v2.4.0) | PR #38 |
 | `plan-ask-first.md` | Ask-first planning questions vs plan card, non-ERG distance/calorie refusal (v2.4.1) | PR #41 |
 | `onboarding-backend.md` | Slice 1a: v2 structured profile schema, migration, compact package, old-notes cutoff, Start again (v2.4.2) | PR #47 |
-| `onboarding-screens.md` | Slice 1b: 8-step Onboarding wizard, Settings > What the coach knows, Start again screen, old-chat banner (v2.5.0) | in PR (`gemini/onboarding-screens`) |
+| `onboarding-screens.md` | Slice 1b: 8-step Onboarding wizard, Settings > What the coach knows, Start again screen, old-chat banner (v2.5.0) | PR #48 |
 | `real-ride-check.md`, `figure-guides-check.md`, `m2-m3-drafts.md`, `progress-and-activity-mockups.md`, `drafts-review-15-dec.md` | Audits, mock-ups and design references (climb flat-end trimming in `real-ride-check.md` remains waiting, unchecked against Garmin) | Reference |
 
 ## Active branches
 
 | Branch | State |
 |---|---|
-| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.4.2, latest merge PR #47) |
-| `gemini/onboarding-screens` | Slice 1b: Onboarding screens (v2.5.0), PR into `claude/project-thread-rtr81y` |
+| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.5.0, latest merge PR #48) |
+| `gemini/blocks-and-library-design` | Design doc: Training Block Roadmap & Curated Session Library (docs only), PR into `claude/project-thread-rtr81y` |
 
 Older `claude/*` and `gemini/*` branches from PRs #2–#46 are merged or superseded (including PR #40 and PR #43, closed).
