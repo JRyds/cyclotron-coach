@@ -167,9 +167,11 @@ def action(
             from cyclotron.coach import _plan_checks
 
             plan_today = date.fromisoformat(package["plan"]["window"]["from"])
-            _, probs = _plan_checks.check_plan(athlete_id, c, package, known, plan_today)
+            parsed, probs = _plan_checks.check_plan(athlete_id, c, package, known, plan_today)
             if probs:
                 return voice_out + probs
+            if parsed is not None:
+                a.content = parsed.model_dump(mode="json", by_alias=True)
     except (ValueError, KeyError, TypeError) as exc:
         return voice_out + [f"{kind} action doesn't fit: {exc}"]
     return voice_out
