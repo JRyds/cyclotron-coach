@@ -18,7 +18,7 @@ Coaching knowledge lives as small, single-purpose files under `cyclotron/coach/k
 
 ### Layer 3 — Loaded by athlete profile and live data triggers
 - **Discipline module (at most one loaded, only when Main Goal is an event):**
-  - `gran_fondo` (**first discipline built**, Slice 3): long climbs, steady pacing, late-ride durability, long-ride fuelling, 2-week taper.
+  - `gran_fondo` (**first discipline built**, Slice 4): long climbs, steady pacing, late-ride durability, long-ride fuelling, 2-week taper.
   - `race`: repeated surges above threshold, VO2 max / anaerobic repeatability, recovery between hard efforts, 2-week taper.
   - `brevet`: long-distance endurance pacing well below threshold, multi-hour durability and fuelling; high-intensity bursts are low priority.
   - `multi_day`: back-to-back riding days, managing consecutive-day fatigue, conservative daily pacing, 2-week taper.
@@ -60,7 +60,10 @@ Every Onboarding field maps directly to a code rule or module trigger:
 - **Step 7 (Coaching preferences):** `input_level` (`Reviews only` / `Questions` / `Suggestions`), `detail`, `encouragement`, `intensity_mix`, `notes` (500 chars) → controls coach activity level, note length, praise, and intensity-mix checks (independent of Step 5 goals).
 
 ## 6. Vertical-slice build sequence
-1. **Slice 1 — Onboarding redo:** Build the 8-step Onboarding, Settings > What the coach knows, real Start again, and old-notes cutoff against this locked contract.
-2. **Slice 2 — Modular knowledge loader + clean split:** Replace `_package.system()` with the 3-layer loader (`cyclotron/coach/knowledge/`), split existing `house.md`/`methods.md` cleanly with CI tests proving only triggered modules load and no rule is silently dropped.
-3. **Slice 3 — `planning_core` + `gran_fondo`:** Write `planning_core` and the first discipline module (`gran_fondo`) from verified primary cycling sources, with CI tests and a real "Plan ahead" verification on JP's data (ask JP first, ~$0.30).
-4. **Slice 4+ — Remaining discipline modules:** Add `race`, `brevet`, and `multi_day` one discrete slice at a time.
+*(Updated 18 Dec 2026 alongside `docs/d2/training-blocks-and-library.md`.)*
+1. **Slice 1 — Onboarding redo (`v2.4.2`–`v2.5.0`, merged):** Built the 8-step Onboarding, Settings > What the coach knows, real Start again, and old-notes cutoff against this locked contract.
+2. **Slice 2 — Modular knowledge loader + clean split (`v2.5.1`):** Replace `_package.system()` with the 3-layer loader (`cyclotron/coach/knowledge/`), split existing `house.md`/`methods.md` cleanly with CI tests proving only triggered modules load and no rule is silently dropped.
+3. **Slice 3 — Curated Session & Progression Library:** Build the ~15 parametric cycling archetypes (Levels 1–4, ERG and non-ERG ≥ 3 min variants, auto-scaled to day time caps) so `plan` cards pick proven sessions instead of writing raw `<workout>` JSON from scratch.
+4. **Slice 4 — Training Block Roadmap + `planning_core` + `gran_fondo`:** Add stored multi-week Training Block Roadmaps (`Base → Build → Specificity → Taper`) feeding the 2-week Calendar window, write `planning_core` and `gran_fondo` from verified primary cycling sources, and verify with a real "Plan ahead" call on JP's data (ask JP first, ~$0.30).
+5. **Slice 4b — Home & Progress phase display:** Show current phase / week-in-block / countdown on Home and Progress (zero tokens).
+6. **Slice 5+ — Remaining discipline modules:** Add `race`, `brevet`, and `multi_day` one discrete slice at a time.
