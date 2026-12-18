@@ -11,8 +11,9 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | 3 | Onboarding redo — Slice 1a (backend, v2.4.2) | built (PR #47) | Structured v2 profile schema, safe v1→v2 migration, compact coach package (≤ 1,200 tokens), `profile_start` old-notes cutoff, and `coach.start_again` backend |
 | 3b | Onboarding redo — Slice 1b (screens, v2.5.0) | built (PR #48) | 8-step Onboarding UI, Settings > What the coach knows, Start again screen, old-chat banner, and built-in browser click-through |
 | 3c | Training Block Roadmap & Session Library (design only) | built (PR #49) | Two-tier multi-week Roadmap + 15 parametric cycling archetypes (L1–L4) + 8 training principles + Home/Progress phase display (`docs/d2/training-blocks-and-library.md`) |
-| 4 | Coaching modules — Slice 2 (loader + clean split, v2.5.1) | in progress (PR) | 3-layer loader (`cyclotron/coach/_knowledge.py`) + clean split into `cyclotron/coach/knowledge/` with monotonic thread caching and CI tests (`gemini/coaching-loader`) |
-| 4b | Coaching modules — Slices 3–5+ | next | Slice 3: Curated Session Library; Slice 4: Training Block Roadmap + `planning_core` + `gran_fondo` (real Plan ahead call, ~$0.30); Slice 4b: Home/Progress phase display; Slice 5+: `race`, `brevet`, `multi_day` |
+| 4 | Coaching modules — Slice 2 (loader + clean split, v2.5.1) | built (PR #50) | 3-layer loader (`cyclotron/coach/_knowledge.py`) + clean split into `cyclotron/coach/knowledge/` with monotonic thread caching and CI tests |
+| 4b | Coaching modules — Slice 3 (Session Library, v2.5.2) | in progress (PR) | 15 parametric cycling session archetypes (L1–L4, ERG/non-ERG ≥ 3 min) wired into `plan.archetypes` and `_plan_checks.py` (`gemini/session-library`) |
+| 4c | Coaching modules — Slices 4–5+ | next | Slice 4: Training Block Roadmap + `planning_core` + `gran_fondo` (real Plan ahead call, ~$0.30, whole-piece review); Slice 4b: Home/Progress phase display; Slice 5+: `race`, `brevet`, `multi_day` |
 | 5 | Later items | waiting | Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
 
 ## Drafts (`docs/drafts/` and `docs/handover/`)
@@ -46,14 +47,15 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `plan-ask-first.md` | Ask-first planning questions vs plan card, non-ERG distance/calorie refusal (v2.4.1) | PR #41 |
 | `onboarding-backend.md` | Slice 1a: v2 structured profile schema, migration, compact package, old-notes cutoff, Start again (v2.4.2) | PR #47 |
 | `onboarding-screens.md` | Slice 1b: 8-step Onboarding wizard, Settings > What the coach knows, Start again screen, old-chat banner (v2.5.0) | PR #48 |
-| `coaching-loader.md` | Slice 2: 3-layer modular coaching knowledge loader + clean split (v2.5.1) | in PR (`gemini/coaching-loader`) |
+| `coaching-loader.md` | Slice 2: 3-layer modular coaching knowledge loader + clean split (v2.5.1) | PR #50 |
+| `session-library.md` | Slice 3: 15 curated parametric cycling session archetypes (L1–L4, ERG/non-ERG) (v2.5.2) | in PR (`gemini/session-library`) |
 | `real-ride-check.md`, `figure-guides-check.md`, `m2-m3-drafts.md`, `progress-and-activity-mockups.md`, `drafts-review-15-dec.md` | Audits, mock-ups and design references (climb flat-end trimming in `real-ride-check.md` remains waiting, unchecked against Garmin) | Reference |
 
 ## Active branches
 
 | Branch | State |
 |---|---|
-| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.5.0, latest merge PR #49) |
-| `gemini/coaching-loader` | Slice 2: Modular coaching knowledge loader + clean split (v2.5.1), PR into `claude/project-thread-rtr81y` |
+| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.5.1, latest merge PR #50) |
+| `gemini/session-library` | Slice 3: Curated Session & Progression Library (v2.5.2), PR into `claude/project-thread-rtr81y` |
 
 Older `claude/*` and `gemini/*` branches from PRs #2–#46 are merged or superseded (including PR #40 and PR #43, closed).
