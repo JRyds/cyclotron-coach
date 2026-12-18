@@ -151,9 +151,11 @@ def for_plan(athlete_id: int, today: date) -> dict | None:
         return None
     this_mon = today - timedelta(days=today.weekday())
     next_mon = this_mon + timedelta(days=7)
+    third_mon = this_mon + timedelta(days=14)
     weeks = rm["weeks"]
     current = next((w for w in weeks if w["week_start"] == this_mon.isoformat()), None)
     following = next((w for w in weeks if w["week_start"] == next_mon.isoformat()), None)
+    third = next((w for w in weeks if w["week_start"] == third_mon.isoformat()), None) if today.weekday() >= 4 else None
     upcoming: list[dict] = []
     for w in weeks:
         if w["week_start"] >= this_mon.isoformat():
@@ -167,6 +169,8 @@ def for_plan(athlete_id: int, today: date) -> dict | None:
         "next_week": following,
         "upcoming_blocks": upcoming[:6],
     }
+    if third is not None:
+        out["week_after_next"] = third
     if rm["goal_date"]:
         days_left = (date.fromisoformat(rm["goal_date"]) - today).days
         if days_left >= 0:

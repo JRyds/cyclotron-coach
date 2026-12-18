@@ -133,14 +133,35 @@ def test_accepting_plan_card_from_coach_redirects_to_calendar(signed_in):
     assert resp.headers["location"] == "/calendar"
 
 
-def test_roadmap_card_renders_block_breakdown_and_accept_and_plan_button(signed_in):
+def test_roadmap_card_renders_month_grid_popout_and_accept_button(signed_in):
     tid, aid = _seed_roadmap_card(1)
     html = signed_in.get(f"/coach?thread={tid}").text
     assert "160 W in Power Z2 · by 30 Apr 2027 · 3 weeks" in html
-    assert "Base 1" in html and "2 weeks" in html and "14 Dec – 27 Dec" in html
-    assert "Build 1" in html and "1 week" in html and "28 Dec – 3 Jan" in html
+    assert '<div class="rm-month">Dec</div>' in html
+    assert '<span class="rm-date">14 Dec</span>' in html
+    assert '<span class="rm-date">28 Dec</span>' in html
+    assert 'data-rm-title="Week of 14 Dec · Base 1 · Wk 1/2"' in html
+    assert 'data-rm-sessions="Steady Endurance L1"' in html or "Endurance L1" in html
+    assert 'class="rm-popout"' in html
     assert "Accept &amp; plan next 2 weeks" in html
     assert f"/cards/{aid}" in html
+
+    # Accepting the roadmap also renders the grid on Progress
+    assert coach.decide(1, aid, True) is True
+    prog = signed_in.get("/progress").text
+    assert "Current training phase" in prog
+    assert "data-roadmap" in prog
+
+
+def test_roadmap_header_deduplicates_goal_date_when_already_in_label():
+    from cyclotron.web import _roadmap_view
+
+    content = _sample_roadmap_content()
+    content["goal_label"] = "160 W at Power Z2 by 30 April 2027"
+    grid = _roadmap_view.build_grid(content)
+    assert grid is not None
+    assert grid["header"] == "160 W at Power Z2 by 30 April 2027 · 3 weeks"
+    assert "by 30 Apr 2027" not in grid["header"]
 
 
 def test_roadmap_accept_and_plan_triggers_followup_chat(signed_in, monkeypatch):
@@ -262,3 +283,14 @@ def test_followup_plan_ignored_on_non_roadmap_card(signed_in, monkeypatch):
     assert resp.status_code == 303
     assert resp.headers["location"] == f"/coach?thread={tid}"
     assert called == []
+
+
+def test_fri_sun_roadmap_summary_includes_week_after_next(signed_in):
+    from datetime import date
+
+    _, aid = _seed_roadmap_card(1)
+    assert coach.decide(1, aid, True) is True
+    wed_summary = coach.roadmap_summary(1, date(2026, 12, 16))
+    assert wed_summary is not None and "week_after_next" not in wed_summary
+    fri_summary = coach.roadmap_summary(1, date(2026, 12, 18))
+    assert fri_summary is not None and fri_summary["week_after_next"]["week_start"] == "2026-12-28"

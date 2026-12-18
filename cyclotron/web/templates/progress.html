@@ -11,7 +11,9 @@
   <h2 id="h-phase" class="gcard-title">{{ card_icon('coach') }}Current training phase</h2>
   <p class="figure">{{ phase.line }}</p>
   {% if phase.focus %}<p class="text-body">{{ phase.focus }}</p>{% endif %}
-  {% if phase.trail %}<p class="figure-sub">{{ phase.trail }}</p>{% endif %}
+  {% if roadmap_grid %}
+  {% set rm = roadmap_grid %}{% set rm_show_header = false %}{% include "_roadmap_grid.html" %}
+  {% elif phase.trail %}<p class="figure-sub">{{ phase.trail }}</p>{% endif %}
 </section>
 {% endif %}
 

@@ -5,11 +5,7 @@
 <div class="panel card-note">
   <p><strong>{{ a.proposal.summary }}</strong>{% if a.status != 'open' %} <span class="text-label">· {{ a.status | capitalize }}</span>{% endif %}<br><span class="muted">{{ a.proposal.reason }}</span></p>
   {% if a.kind == 'roadmap' and a.roadmap_view is defined %}
-  {% set rv = a.roadmap_view %}
-  {% if rv.header %}<p class="text-label">{{ rv.header }}</p>{% endif %}
-  <ul class="plan-weeks">
-    {% for b in rv.blocks %}<li><strong>{{ b.label }}</strong> · {{ b.weeks }}{% if b.range %} ({{ b.range }}){% endif %}{% if b.focus %} — {{ b.focus }}{% endif %}</li>{% endfor %}
-  </ul>
+  {% set rm = a.roadmap_view %}{% set rm_show_header = true %}{% include "_roadmap_grid.html" %}
   {% elif a.kind == 'test' %}<ol class="text-body">{% for step in a.proposal.content.how | steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
   {% if a.status == 'open' %}
   {% if a.kind == 'roadmap' %}

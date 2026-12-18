@@ -115,3 +115,34 @@ def test_save_action_expands_unexpanded_archetype_plan_directly(ride, monkeypatc
     card = api.open_plan(1)
     assert card is not None and card["id"] == action_id
     assert card["proposal"]["content"]["plan"]["workouts"]["w1"]["name"] == "Sweet Spot Intervals (3x10 min)"
+
+
+def test_fri_sun_check_plan_allows_three_iso_weeks_while_monday_refuses(ride):  # noqa: F811
+    from datetime import date
+
+    friday = date(2026, 1, 9)
+    package = {"plan": _plan_part.plan_part(1, friday)}
+    known = _checks.paths(package)
+    plan_dict = _good_plan_dict(ride)
+    plan_dict["window"] = {"from": "2026-01-09", "to": "2026-01-25"}
+    plan_dict["weeks"].append(
+        {
+            "start": "2026-01-19",
+            "reason": "Continue steady volume in the second full week.",
+            "basis": {"ride": ride},
+            "figures": ["plan.rides.0.load.tss"],
+        }
+    )
+    plan_dict["workouts"] = {"w1": {"archetype": "recovery_spin", "level": 1, "minutes": 20}}
+    plan_dict["changes"] = [
+        {"kind": "add", "date": "2026-01-10", "workout": "w1"},
+        {"kind": "add", "date": "2026-01-14", "workout": "w1"},
+        {"kind": "add", "date": "2026-01-21", "workout": "w1"},
+    ]
+    parsed, probs = _plan_checks.check_plan(1, plan_dict, package, known, friday)
+    assert probs == [] and parsed is not None
+
+    # On a Monday, 3 weeks is still refused
+    mon_pkg = {"plan": _plan_part.plan_part(1, MONDAY)}
+    _, mon_probs = _plan_checks.check_plan(1, plan_dict, mon_pkg, _checks.paths(mon_pkg), MONDAY)
+    assert any("at most 2 weeks" in p for p in mon_probs)

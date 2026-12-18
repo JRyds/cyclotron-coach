@@ -13,8 +13,9 @@ WORKOUT_KEY_RE = re.compile(r"^[A-Za-z0-9]{1,8}$")
 
 
 def window(today: date) -> tuple[date, date]:
-    """From today to the Sunday of next week (ISO weeks, Monday first; 14 days on a Monday)."""
-    return today, today + timedelta(days=13 - today.weekday())
+    """From today to next Sunday (Mon-Thu: 11-14 days), or the Sunday two weeks out on Fri-Sun (15-17 days)."""
+    extra = 7 if today.weekday() >= 4 else 0
+    return today, today + timedelta(days=13 - today.weekday() + extra)
 
 
 class AddChange(BaseModel):

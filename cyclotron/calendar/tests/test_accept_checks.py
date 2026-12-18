@@ -135,8 +135,10 @@ def test_window_helper_and_window_bounds_refusals():
     assert (mon_to - mon_from).days + 1 == 14
     # Wednesday -> Sun of next week
     assert calendar.window(date(2026, 12, 16)) == (date(2026, 12, 16), date(2026, 12, 27))
-    # Sunday -> Sun of next week (8 days inclusive)
-    assert calendar.window(date(2026, 12, 20)) == (date(2026, 12, 20), date(2026, 12, 27))
+    # Friday -> Sun two weeks out (two full upcoming weeks)
+    assert calendar.window(date(2026, 12, 18)) == (date(2026, 12, 18), date(2027, 1, 3))
+    # Sunday -> Sun two weeks out (15 days inclusive)
+    assert calendar.window(date(2026, 12, 20)) == (date(2026, 12, 20), date(2027, 1, 3))
 
     today = date(2026, 12, 16)
     athletes.save_profile(1, time_zone="Europe/Madrid")
