@@ -6,6 +6,15 @@
 <a class="back-link" href="/">{{ ui('prev', 'icon') }}Home</a>
 <div class="act-title"><span class="act-icon">{{ card_icon('load') }}</span><h1>Progress</h1></div>
 
+{% if phase %}
+<section class="panel" aria-labelledby="h-phase">
+  <h2 id="h-phase" class="gcard-title">{{ card_icon('coach') }}Current training phase</h2>
+  <p class="figure">{{ phase.line }}</p>
+  {% if phase.focus %}<p class="text-body">{{ phase.focus }}</p>{% endif %}
+  {% if phase.trail %}<p class="figure-sub">{{ phase.trail }}</p>{% endif %}
+</section>
+{% endif %}
+
 {% include "_progress_goals.html" %}
 {% include "_progress_wins.html" %}
 {% include "_progress_rider.html" %}

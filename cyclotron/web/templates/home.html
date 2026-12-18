@@ -10,6 +10,7 @@
 {% block content %}
 <h1 class="visually-hidden">Home</h1>
 <p class="sync-line">{% if sync.syncing %}<span class="warning">Sync running. Refresh in a minute.</span>{% elif synced_ago %}Synced with Garmin {{ synced_ago }}{% else %}Not synced yet{% endif %}</p>
+{% if phase %}<p class="figure-sub"><a href="/progress">{{ phase.line }}</a></p>{% endif %}
 
 {% if warn.garmin %}<div class="panel"><span class="{{ 'error' if warn.garmin.level in ('error', 'missing') else 'warning' }}">{{ warn.garmin.text }}</span><br><a href="/settings/garmin">Go to Settings</a></div>{% endif %}
 {% if warn.errors %}<div class="panel error-panel">{{ warn.errors }} sync error{{ 's' if warn.errors != 1 }} in the last day. See the <a href="/settings/log">event log</a>.</div>{% endif %}

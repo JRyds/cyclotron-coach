@@ -2,7 +2,7 @@
 comes from athletes, trends, dataprofile, health or coach as those modules worked it out."""
 
 import threading
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Form, Query, Request
 
@@ -105,6 +105,32 @@ def mix(day: dict | None, chosen: str | None, window: str) -> list[dict]:
              "target": ranges[key] if ranges else None} for key, name, zone in science.BANDS]  # fmt: skip
 
 
+def phase_view(athlete_id: int, today: date) -> dict | None:
+    """Compact active training phase summary for Home and Progress (zero AI tokens)."""
+    rm = coach.roadmap_summary(athlete_id, today)
+    if not rm:
+        return None
+    cur = rm.get("this_week")
+    blocks = [b["block"] for b in rm.get("upcoming_blocks") or []]
+    if not cur and not blocks:
+        return None
+    parts: list[str] = []
+    if cur:
+        parts.append(cur["block_label"])
+        parts.append(f"Week {cur['week_in_block']} of {cur['block_weeks']}")
+    if rm.get("weeks_to_goal") is not None:
+        wks = round(rm["weeks_to_goal"])
+        parts.append(f"{rm['goal']} this week" if wks == 0 else f"{wks} week{'s' if wks != 1 else ''} to {rm['goal']}")
+    elif rm.get("goal") and not cur:
+        parts.append(rm["goal"])
+    return {
+        "line": " · ".join(parts) if parts else rm["goal"],
+        "focus": cur["focus"] if cur else None,
+        "goal": rm["goal"],
+        "trail": " → ".join(blocks) if len(blocks) > 1 else None,
+    }
+
+
 @router.get("/")
 def home(request: Request, mix_window: str = Query("28", alias="mix")):
     me = need_user(request)
@@ -132,7 +158,7 @@ def home(request: Request, mix_window: str = Query("28", alias="mix")):
         morning=morning_rows, morning_stale=morning_stale, mix=mix(day, athlete.get("intensity_mix"), window),
         mix_window=window, mix_windows=MIX_WINDOWS, chosen_mix=athlete.get("intensity_mix"),
         latest=[_rows.row(a) for a in with_state(athlete_id, activities.list(athlete_id)[:LATEST])], sync=status, synced_ago=ago(status["last_open_sync_utc"]),
-        warn=warnings(athlete_id, values, status["garmin"]),
+        warn=warnings(athlete_id, values, status["garmin"]), phase=phase_view(athlete_id, today),
     )  # fmt: skip
 
 
