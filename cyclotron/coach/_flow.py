@@ -11,7 +11,7 @@ from datetime import date
 from cyclotron.activities import api as activities
 from cyclotron.analysis import api as analysis
 from cyclotron.athletes import api as athletes
-from cyclotron.coach import _checks, _client, _package, _plan, _plan_checks, _store
+from cyclotron.coach import _checks, _client, _package, _plan_checks, _store
 from cyclotron.coach._client import BadReply
 from cyclotron.coach._schema import Action, Check, Note, Reply
 from cyclotron.platform import api as platform
@@ -119,7 +119,9 @@ def _allow_plan(athlete_id: int) -> bool:
 def save_action(athlete_id: int, message_id: int, action: Action) -> int:
     """Store an action card; plan cards go through store_plan_card (with base_change_id and superseding)."""
     if action.kind == "plan":
-        coach_plan = _plan.CoachPlan.model_validate(action.content)
+        coach_plan, errs = _plan_checks.parse_plan(athlete_id, action.content, _package.today(athlete_id))
+        if errs or coach_plan is None:
+            raise ValueError("; ".join(errs) or "Invalid plan.")
         return _plan_checks.store_plan_card(athlete_id, message_id, action.summary, action.reason, coach_plan)
     return _store.add_action(athlete_id, message_id, action.kind, action.model_dump())
 

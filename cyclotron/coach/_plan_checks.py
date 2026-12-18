@@ -152,9 +152,12 @@ def _expand_archetypes(athlete_id: int, raw_content: dict, today: date) -> tuple
     """Compile any {archetype, level, minutes} workout specs into standard <workout> dicts."""
     if not isinstance(raw_content, dict) or not isinstance(raw_content.get("workouts"), dict):
         return raw_content, []
+    workouts = raw_content["workouts"]
+    if not any(isinstance(spec, dict) and "archetype" in spec for spec in workouts.values()):
+        return raw_content, []
     erg_on = bool(athletes.settings_on(athlete_id, today).get("erg"))
     out_workouts, errs = {}, []
-    for k, spec in raw_content["workouts"].items():
+    for k, spec in workouts.items():
         if isinstance(spec, dict) and "archetype" in spec:
             extra = set(spec) - _ARCHETYPE_KEYS
             if extra:
@@ -176,6 +179,17 @@ def _expand_archetypes(athlete_id: int, raw_content: dict, today: date) -> tuple
     return {**raw_content, "workouts": out_workouts}, errs
 
 
+def parse_plan(athlete_id: int, raw_content: dict, today: date) -> tuple[CoachPlan | None, list[str]]:
+    """Expand any curated archetype workout specs and parse raw_content into a CoachPlan."""
+    expanded, arch_errs = _expand_archetypes(athlete_id, raw_content, today)
+    if arch_errs:
+        return None, arch_errs
+    try:
+        return CoachPlan.model_validate(expanded), []
+    except ValidationError as exc:
+        return None, _validation_messages(exc)
+
+
 def check_plan(
     athlete_id: int,
     raw_content: dict,
@@ -187,13 +201,9 @@ def check_plan(
 
     Returns (parsed CoachPlan or None, list of plain-sentence problems).
     """
-    expanded, arch_errs = _expand_archetypes(athlete_id, raw_content, today)
-    if arch_errs:
-        return None, arch_errs
-    try:
-        coach_plan = CoachPlan.model_validate(expanded)
-    except ValidationError as exc:
-        return None, _validation_messages(exc)
+    coach_plan, parse_errs = parse_plan(athlete_id, raw_content, today)
+    if parse_errs or coach_plan is None:
+        return None, parse_errs
 
     problems: list[str] = []
     win_start, win_end = calendar.window(today)
