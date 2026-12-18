@@ -205,22 +205,47 @@ def reply(request: Request, activity_id: int, text: str = Form("")):
 
 
 @router.post("/cards/{action_id}")
-def decide(request: Request, action_id: int, accept: int = Form(...), back: str = Form("/")):
+def decide(
+    request: Request,
+    action_id: int,
+    accept: int | None = Form(None),
+    back: str = Form("/"),
+    then: str = Form(""),
+    follow_up: str = Form(""),
+    thread: int | None = Form(None),
+):
     me = need_user(request, setup_done=False)
     safe_back = back if back.startswith("/") and not back.startswith("//") else "/"
-    open_plan = coach.open_plan(me["id"]) if accept else None
+    do_plan = then == "plan" or follow_up == "plan"
+    do_accept = True if then == "plan" else bool(accept)
+    open_plan = coach.open_plan(me["id"]) if do_accept else None
     try:
-        changed = coach.decide(me["id"], action_id, bool(accept))
+        changed = coach.decide(me["id"], action_id, do_accept)
     except coach.CoachError as exc:
         flash(request, str(exc))
         return go(safe_back)
     if changed:
-        if accept and open_plan and open_plan["id"] == action_id:
+        if do_accept and open_plan and open_plan["id"] == action_id:
             plan_changes = ((open_plan.get("proposal") or {}).get("content") or {}).get("plan", {}).get("changes", [])
             added = sum(1 for c in plan_changes if c.get("kind") == "add")
             flash(request, f"Plan accepted: {added} session{'s' if added != 1 else ''} added.")
-        else:
-            flash(request, "Accepted." if accept else "Declined.")
+            return go("/calendar")
+        if do_accept and do_plan:
+            rm = coach.active_roadmap(me["id"])
+            if rm and rm.get("action_id") == action_id:
+                try:
+                    tid = coach.chat(
+                        me["id"],
+                        "Add the next two weeks of workouts from my accepted roadmap to my schedule.",
+                        thread,
+                        kind="plan",
+                    )
+                except (coach.CoachError, coach.CoachPaused) as exc:
+                    flash(request, f"Roadmap accepted, but couldn't plan the next two weeks: {exc}")
+                    return go(safe_back)
+                flash(request, "Roadmap accepted. Your next two weeks are ready to review.")
+                return go(f"/coach?thread={tid}#end")
+        flash(request, "Accepted." if do_accept else "Declined.")
     return go(safe_back)
 
 

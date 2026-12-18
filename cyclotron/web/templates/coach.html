@@ -19,6 +19,17 @@
   {% else %}
   <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="thread" value="{{ thread.id }}">
+    {% if thread.kind == 'plan' and not thread.messages %}
+    <div class="button-row">
+      {% if has_roadmap %}
+      <button type="submit" name="starter" value="Add the next two weeks of workouts from my accepted roadmap to my schedule." class="secondary compact">Plan my next two weeks</button>
+      <button type="submit" name="starter" value="Review my current training roadmap against my recent riding." class="secondary compact">Review my roadmap</button>
+      {% else %}
+      <button type="submit" name="starter" value="Build my training roadmap based on my profile and goals." class="secondary compact">Build my training roadmap</button>
+      <button type="submit" name="starter" value="Plan my next two weeks of rides based on my profile and recent riding." class="secondary compact">Plan my next two weeks</button>
+      {% endif %}
+    </div>
+    {% endif %}
     <label for="text">{{ 'Message' if thread.kind == 'plan' and not thread.messages else 'Reply' }}</label><textarea id="text" name="text" rows="3"></textarea>
     {% if thread.kind == 'plan' %}<p class="figure-sub">Ask the coach to plan up to the end of next week. Nothing is sent until you press Send.</p>{% endif %}
     <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
@@ -35,6 +46,15 @@
 <section class="panel" aria-labelledby="new-h">
   <h2 id="new-h" class="gcard-title">{{ card_icon('note') }}Start a new conversation</h2>
   <form method="post" action="/coach" class="answer-form" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="button-row">
+      {% if has_roadmap %}
+      <button type="submit" name="starter" value="Add the next two weeks of workouts from my accepted roadmap to my schedule." class="secondary compact">Plan my next two weeks</button>
+      <button type="submit" name="starter" value="Review my current training roadmap against my recent riding." class="secondary compact">Review my roadmap</button>
+      {% else %}
+      <button type="submit" name="starter" value="Build my training roadmap based on my profile and goals." class="secondary compact">Build my training roadmap</button>
+      <button type="submit" name="starter" value="Plan my next two weeks of rides based on my profile and recent riding." class="secondary compact">Plan my next two weeks</button>
+      {% endif %}
+    </div>
     <label for="text" class="visually-hidden">Message to the coach</label><textarea id="text" name="text" rows="3"></textarea>
     <div class="choices"><button type="submit">Send</button></div><p class="working muted" hidden>The coach is answering…</p>
   </form>

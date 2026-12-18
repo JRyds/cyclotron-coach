@@ -15,8 +15,9 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | 4b | Coaching modules — Slice 3 (Session Library, v2.5.2) | built (PR #51) | 15 parametric cycling session archetypes (L1–L4, ERG/non-ERG ≥ 3 min) wired into `plan.archetypes` and `_plan_checks.py` |
 | 4c | Coaching modules — Slice 4 (Roadmap + `gran_fondo`, v2.6.0) | built (PR #52) | `coach_roadmaps` table + `roadmap` card + `plan.roadmap` + `gran_fondo.md` discipline module + upgraded `planning_core.md` |
 | 4d | Coaching modules — Slice 4b (Home & Progress phase display, v2.6.1) | built (PR #53) | Active training phase line on Home + Current training phase card on Progress, zero AI tokens |
-| 4e | Plan archetype pipeline fix (v2.6.2) | in progress (PR) | Unified `parse_plan()` expansion/validation across `_plan_checks.py`, `_checks.py`, and `_flow.py` + end-to-end `api.chat` -> `open_plan` -> `decide` tests (`gemini/plan-archetype-pipeline`) |
-| 4f | Coaching modules — Slices 5+ | next | Finish whole-piece check on JP's data; UX polish backlog; Slice 5a–5c: `race`, `brevet`, `multi_day` |
+| 4e | Plan archetype pipeline fix (v2.6.2) | built (PR #54) | Unified `parse_plan()` expansion/validation across `_plan_checks.py`, `_checks.py`, and `_flow.py` + end-to-end tests |
+| 4f | Plan & Roadmap UX polish (v2.6.3) | in progress (PR) | Accept plan redirects to Calendar, roadmap block breakdown + Accept & plan next 2 weeks, starter buttons, Power Z2 wording (`gemini/plan-ux-polish`) |
+| 4g | Coaching modules — Slices 5+ | next | Slice 5a–5c: `race`, `brevet`, `multi_day`; optional button replies for coach questions |
 | 5 | Later items | waiting | Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
 
 ## Drafts (`docs/drafts/` and `docs/handover/`)
@@ -54,14 +55,15 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `session-library.md` | Slice 3: 15 curated parametric cycling session archetypes (L1–L4, ERG/non-ERG) (v2.5.2) | PR #51 |
 | `roadmap-and-gran-fondo.md` | Slice 4: Training Block Roadmap (`coach_roadmaps`), `gran_fondo` discipline module, upgraded `planning_core` (v2.6.0) | PR #52 |
 | `phase-display.md` | Slice 4b: Active training phase status line on Home and phase card on Progress (v2.6.1) | PR #53 |
-| `plan-archetype-pipeline.md` | Unified `parse_plan()` expansion/validation path for curated archetype plan cards (v2.6.2) | in PR (`gemini/plan-archetype-pipeline`) |
+| `plan-archetype-pipeline.md` | Unified `parse_plan()` expansion/validation path for curated archetype plan cards (v2.6.2) | PR #54 |
+| `plan-ux-polish.md` | Plan & Roadmap UX polish: Calendar redirect, roadmap breakdown, Accept & plan next 2 weeks, starter buttons, Power Z2 wording (v2.6.3) | in PR (`gemini/plan-ux-polish`) |
 | `real-ride-check.md`, `figure-guides-check.md`, `m2-m3-drafts.md`, `progress-and-activity-mockups.md`, `drafts-review-15-dec.md` | Audits, mock-ups and design references (climb flat-end trimming in `real-ride-check.md` remains waiting, unchecked against Garmin) | Reference |
 
 ## Active branches
 
 | Branch | State |
 |---|---|
-| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.6.1, latest merge PR #53) |
-| `gemini/plan-archetype-pipeline` | Plan archetype pipeline fix (v2.6.2), PR into `claude/project-thread-rtr81y` |
+| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.6.2, latest merge PR #54) |
+| `gemini/plan-ux-polish` | Plan & Roadmap UX polish (v2.6.3), PR into `claude/project-thread-rtr81y` |
 
 Older `claude/*` and `gemini/*` branches from PRs #2–#46 are merged or superseded (including PR #40 and PR #43, closed).
