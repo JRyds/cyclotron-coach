@@ -1,6 +1,6 @@
 # Handoff: CycloTron Coach (Gemini)
 
-Updated 18 Dec 2026 (live at v2.6.3).
+Updated 18 Dec 2026 (live at v2.6.4).
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (18 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.6.3** (PR #55 live: Plan & Roadmap UX polish).
-- **In PR:** `gemini/roadmap-grid-and-window` (v2.6.4: CT-styled month-by-week roadmap grid with floating pop-out tooltip on Coach & Progress + Fri–Sun two-week planning window).
+- **Live:** `claude/project-thread-rtr81y`, version **2.6.4** (PR #56 live: visual month-by-week roadmap grid + Fri–Sun two-week planning window).
+- **In PR:** `gemini/slice5-and-chat-ux` (v2.7.0: Slice 5 discipline modules `race`/`brevet`/`multi_day`, ongoing-constraint `coach_profile` updates, and button-choice planning question replies).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 18 Dec, Gemini: Visual roadmap grid + Fri–Sun planning window (`gemini/roadmap-grid-and-window`, v2.6.4) — month-by-week CT-styled grid with floating pop-out tooltip on Coach & Progress, duplicate header date fix, and Fri–Sun two-full-upcoming-weeks window.
+- 18 Dec, Gemini: Slice 5 + ongoing-constraint `coach_profile` + button-choice question replies (`gemini/slice5-and-chat-ux`, v2.7.0) — remaining discipline modules (`race`, `brevet`, `multi_day`), preserving `intensity_mix` when saving `preferences.notes` via coach cards, and interactive quick-reply buttons on planning questions.
+- 18 Dec, Gemini: Visual roadmap grid + Fri–Sun planning window (`gemini/roadmap-grid-and-window`, v2.6.4) merged into `claude/project-thread-rtr81y` (PR #56, `d0410cb`).
 - 18 Dec, Gemini: Plan & Roadmap UX polish (`gemini/plan-ux-polish`, v2.6.3) merged into `claude/project-thread-rtr81y` (PR #55, `d9615a3`).
 - 18 Dec, Gemini: Plan archetype pipeline fix (`gemini/plan-archetype-pipeline`, v2.6.2) merged into `claude/project-thread-rtr81y` (PR #54, `d6760cf`).
 - 18 Dec, Gemini: Home & Progress phase display — Slice 4b (`gemini/phase-display`, v2.6.1) merged into `claude/project-thread-rtr81y` (PR #53, `72ba5fb`).
-- 18 Dec, Gemini: Training Block Roadmap + `planning_core` + `gran_fondo` — Slice 4 (`gemini/roadmap-and-gran-fondo`, v2.6.0) merged into `claude/project-thread-rtr81y` (PR #52, `a68639e`).

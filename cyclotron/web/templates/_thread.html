@@ -28,7 +28,7 @@
     {% include "_cards.html" %}
   </article>
   {% else %}
-  <div class="bubble {{ m.role }}"><div class="bubble-text">{{ m.text }}</div>{% if m.role == 'coach' and m.body and m.body.questions %}<ol class="bubble-questions">{% for q in m.body.questions %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}{% if m.role == 'coach' and (m.actions or m.package_id) %}<div class="bubble-cards">{% include "_cards.html" %}</div>{% endif %}</div>
+  <div class="bubble {{ m.role }}"><div class="bubble-text">{{ m.text }}</div>{% if m.role == 'coach' and m.body and m.body.questions and not m.hide_inline_questions %}<ol class="bubble-questions">{% for q in m.body.questions %}<li>{{ q }}</li>{% endfor %}</ol>{% endif %}{% if m.role == 'coach' and (m.actions or m.package_id) %}<div class="bubble-cards">{% include "_cards.html" %}</div>{% endif %}</div>
   {% endif %}
 {% endfor %}
 <span id="end"></span>

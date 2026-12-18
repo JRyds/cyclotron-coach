@@ -189,10 +189,30 @@ def enrich_card(athlete_id: int, action: dict, today: date) -> dict:
 
 
 def enrich_thread(athlete_id: int, thread: dict | None, today: date) -> dict | None:
-    """Attach plan_view and roadmap_view to action cards inside a thread's messages."""
+    """Attach plan_view and roadmap_view to action cards, and open planning questions for reply buttons."""
     if not thread:
         return thread
-    for msg in thread.get("messages") or []:
+    msgs = thread.get("messages") or []
+    for msg in msgs:
         if msg.get("actions"):
             msg["actions"] = [enrich_card(athlete_id, a, today) for a in msg["actions"]]
+    open_questions: list[dict] = []
+    if msgs and not thread.get("before_profile_start"):
+        last = msgs[-1]
+        body = last.get("body") or {}
+        qs = body.get("questions") or []
+        if last.get("role") == "coach" and qs:
+            q_choices = body.get("question_choices") or []
+            open_questions = [
+                {
+                    "index": idx,
+                    "prompt": q,
+                    "choices": list(q_choices[idx - 1])
+                    if idx - 1 < len(q_choices) and isinstance(q_choices[idx - 1], list)
+                    else [],
+                }
+                for idx, q in enumerate(qs, 1)
+            ]
+            last["hide_inline_questions"] = True
+    thread["open_plan_questions"] = open_questions
     return thread

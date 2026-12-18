@@ -17,8 +17,8 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | 4d | Coaching modules — Slice 4b (Home & Progress phase display, v2.6.1) | built (PR #53) | Active training phase line on Home + Current training phase card on Progress, zero AI tokens |
 | 4e | Plan archetype pipeline fix (v2.6.2) | built (PR #54) | Unified `parse_plan()` expansion/validation across `_plan_checks.py`, `_checks.py`, and `_flow.py` + end-to-end tests |
 | 4f | Plan & Roadmap UX polish (v2.6.3) | built (PR #55) | Accept plan redirects to Calendar, roadmap breakdown + Accept & plan next 2 weeks, starter buttons, Power Z2 wording |
-| 4g | Visual roadmap grid + Fri–Sun planning window (v2.6.4) | in progress (PR) | CT-styled month-by-week roadmap grid with floating pop-out tooltip on Coach & Progress + Fri–Sun two-full-upcoming-weeks window (`gemini/roadmap-grid-and-window`) |
-| 4h | Coaching modules — Slices 5+ | next | Slice 5a–5c: `race`, `brevet`, `multi_day`; optional button replies for coach questions |
+| 4g | Visual roadmap grid + Fri–Sun planning window (v2.6.4) | built (PR #56) | CT-styled month-by-week roadmap grid with floating pop-out tooltip on Coach & Progress + Fri–Sun two-full-upcoming-weeks window |
+| 4h | Coaching modules Slice 5 + ongoing constraints + question reply buttons (v2.7.0) | in progress (PR) | Added `race`, `brevet`, `multi_day` discipline modules; `coach_profile` ongoing-constraint preservation; button-choice planning question replies (`gemini/slice5-and-chat-ux`) |
 | 5 | Later items | waiting | Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; M4 (Intervals.icu push); M5 (Flags, FTP/test suggestions, weekly summary) |
 
 ## Drafts (`docs/drafts/` and `docs/handover/`)
@@ -58,14 +58,15 @@ One place to check project state. States: **agreed** (JP said yes, not built), *
 | `phase-display.md` | Slice 4b: Active training phase status line on Home and phase card on Progress (v2.6.1) | PR #53 |
 | `plan-archetype-pipeline.md` | Unified `parse_plan()` expansion/validation path for curated archetype plan cards (v2.6.2) | PR #54 |
 | `plan-ux-polish.md` | Plan & Roadmap UX polish: Calendar redirect, roadmap breakdown, Accept & plan next 2 weeks, starter buttons, Power Z2 wording (v2.6.3) | PR #55 |
-| `roadmap-grid-and-window.md` | CT-styled month-by-week roadmap grid with floating pop-out tooltip on Coach & Progress + Fri–Sun two-week planning window (v2.6.4) | in PR (`gemini/roadmap-grid-and-window`) |
+| `roadmap-grid-and-window.md` | CT-styled month-by-week roadmap grid with floating pop-out tooltip on Coach & Progress + Fri–Sun two-week planning window (v2.6.4) | PR #56 |
+| `slice5-and-chat-ux.md` | Slice 5 discipline modules (`race`, `brevet`, `multi_day`), ongoing-constraint `coach_profile` updates, and button-choice question replies (v2.7.0) | in PR (`gemini/slice5-and-chat-ux`) |
 | `real-ride-check.md`, `figure-guides-check.md`, `m2-m3-drafts.md`, `progress-and-activity-mockups.md`, `drafts-review-15-dec.md` | Audits, mock-ups and design references (climb flat-end trimming in `real-ride-check.md` remains waiting, unchecked against Garmin) | Reference |
 
 ## Active branches
 
 | Branch | State |
 |---|---|
-| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.6.3, latest merge PR #55) |
-| `gemini/roadmap-grid-and-window` | Visual roadmap grid + Fri–Sun planning window (v2.6.4), PR into `claude/project-thread-rtr81y` |
+| `claude/project-thread-rtr81y` | **Live branch** (`:preview` image, v2.6.4, latest merge PR #56) |
+| `gemini/slice5-and-chat-ux` | Slice 5 discipline modules + ongoing-constraint `coach_profile` + button-choice question replies (v2.7.0), PR into `claude/project-thread-rtr81y` |
 
 Older `claude/*` and `gemini/*` branches from PRs #2–#46 are merged or superseded (including PR #40 and PR #43, closed).

@@ -13,6 +13,7 @@ GROUPS = ("load", "aerobic", "pacing", "efforts", "technique", "pattern")
 TABLES = ("efforts", "laps", "workout_steps")
 ACTION_KINDS = ("coach_profile", "test", "intensity_mix", "break", "plan", "roadmap")
 MAX_QUESTIONS = 8  # a ceiling for a broken reply, never a target (v1 coach_notes.MAX_QUESTIONS)
+MAX_QUESTION_CHOICES = 5
 
 
 class Action(BaseModel):
@@ -76,5 +77,13 @@ class Reply(BaseModel):
         description=(
             "Only in a chat with a `plan` part: every question whose answer would change the plan, "
             "one short question each. No `action` in the same reply."
+        ),
+    )
+    question_choices: list[list[Annotated[str, Field(min_length=1, max_length=80)]]] = Field(
+        default_factory=list,
+        max_length=MAX_QUESTIONS,
+        description=(
+            "Optional quick-reply button labels aligned by index with `questions` "
+            "(2-4 short options per question, or [] for open-ended questions)."
         ),
     )

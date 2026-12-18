@@ -46,6 +46,8 @@ def _talk(
     _store.add_message(athlete_id, thread_id, "athlete", "chat", text)  # kept only once the coach has answered
     platform.log(athlete_id, "coach", "ok", f"Coach answered in the {call_kind} chat", "coach")
     body = {"figures": reply.figures, "choices": reply.choices, "questions": reply.questions}
+    if reply.question_choices:
+        body["question_choices"] = reply.question_choices
     message_id = _store.add_message(athlete_id, thread_id, "coach", "chat", reply.text, body, package_id, call_id)
     if reply.action:
         save_action(athlete_id, message_id, reply.action)
@@ -124,7 +126,16 @@ def _apply_plan(athlete_id: int, action_id: int, proposal: dict) -> None:
 
 def _apply(athlete_id: int, kind: str, content: dict, action_id: int) -> None:
     if kind == "coach_profile":
-        source = "onboarding" if athletes.coach_profile(athlete_id) is None else "coach"
+        content = dict(content)
+        existing = athletes.coach_profile(athlete_id)
+        if existing and existing.get("schema_version", 1) < 2 and any(k in athletes.V2_SECTIONS for k in content):
+            athletes.migrate_coach_profile(athlete_id)
+            existing = athletes.coach_profile(athlete_id)
+        if isinstance(content.get("preferences"), dict) and not content["preferences"].get("intensity_mix"):
+            prefs = (existing or {}).get("sections", {}).get("preferences") or {}
+            if prefs.get("intensity_mix"):
+                content["preferences"] = {**content["preferences"], "intensity_mix": prefs["intensity_mix"]}
+        source = "onboarding" if existing is None else "coach"
         athletes.save_coach_profile(athlete_id, content, source, confirmed=True)
     elif kind == "intensity_mix":
         athletes.save_profile(athlete_id, intensity_mix=content["mix"])
