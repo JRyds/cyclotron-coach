@@ -134,3 +134,60 @@ def test_progress_with_plan_ytd_since_21_durations_and_aerobic_rows(signed_in, m
     assert 'href="/history/drift"' not in html
     assert 'href="/history/z2_block_ef"' not in html
     assert "(easier week)" not in html and "(20-min test)" not in html
+
+
+def test_home_and_progress_show_active_training_phase(signed_in, monkeypatch):
+    from cyclotron.coach import api as coach
+
+    # Hidden when no roadmap is active
+    assert "Current training phase" not in signed_in.get("/progress").text
+
+    sample = {
+        "goal": "Mallorca 312",
+        "goal_date": "2026-04-25",
+        "discipline": "gran_fondo",
+        "this_week": {
+            "week_start": "2026-02-09",
+            "phase": "build",
+            "block_label": "Build 1",
+            "week_in_block": 2,
+            "block_weeks": 4,
+            "focus": "Aerobic durability and Sweet Spot progression",
+            "load_direction": "build",
+            "key_archetypes": ["sweet_spot:L2"],
+        },
+        "next_week": None,
+        "upcoming_blocks": [
+            {"block": "Build 1", "phase": "build", "starts": "2026-02-09"},
+            {"block": "Specificity", "phase": "specificity", "starts": "2026-03-09"},
+            {"block": "Taper", "phase": "taper", "starts": "2026-04-13"},
+        ],
+        "weeks_to_goal": 10.2,
+    }
+    monkeypatch.setattr(coach, "roadmap_summary", lambda aid, day: sample)
+
+    home_html = signed_in.get("/").text
+    assert "Build 1 · Week 2 of 4 · 10 weeks to Mallorca 312" in home_html
+
+    prog_html = signed_in.get("/progress").text
+    assert "Current training phase" in prog_html
+    assert "Build 1 · Week 2 of 4 · 10 weeks to Mallorca 312" in prog_html
+    assert "Aerobic durability and Sweet Spot progression" in prog_html
+    assert "Build 1 → Specificity → Taper" in prog_html
+
+    # Race week (weeks_to_goal rounds to 0) says "<goal> this week", and expired roadmap hides the card
+    monkeypatch.setattr(coach, "roadmap_summary", lambda aid, day: {**sample, "weeks_to_goal": 0.2})
+    assert "Mallorca 312 this week" in signed_in.get("/").text
+    monkeypatch.setattr(
+        coach,
+        "roadmap_summary",
+        lambda aid, day: {
+            "goal": "Old",
+            "goal_date": None,
+            "discipline": None,
+            "this_week": None,
+            "next_week": None,
+            "upcoming_blocks": [],
+        },
+    )
+    assert "Current training phase" not in signed_in.get("/progress").text
