@@ -11,10 +11,11 @@ from fastapi import APIRouter, Depends, Request
 from cyclotron.activities import api as activities
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
+from cyclotron.coach import api as coach
 from cyclotron.dataprofile import api as dataprofile
 from cyclotron.science import api as science
 from cyclotron.trends import api as trends
-from cyclotron.web import _home
+from cyclotron.web import _home, _roadmap_view
 from cyclotron.web._common import need_user, render, verify_csrf
 from cyclotron.web._rider import duration
 
@@ -237,4 +238,5 @@ def progress_page(request: Request):
         wins_older=wins[WINS_VISIBLE:],
         curve=_power_curve_svg(dp),
         phase=_home.phase_view(aid, today),
+        roadmap_grid=_roadmap_view.build_grid(coach.active_roadmap(aid), today),
     )

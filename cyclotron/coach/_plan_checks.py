@@ -212,8 +212,9 @@ def check_plan(
     if coach_plan.window.to > win_end:
         problems.append(f"Plan window cannot end after {win_end.isoformat()}.")
 
-    if len(coach_plan.weeks) > MAX_WEEKS:
-        problems.append(f"A plan can cover at most {MAX_WEEKS} weeks.")
+    max_weeks = MAX_WEEKS + 1 if today.weekday() >= 4 else MAX_WEEKS
+    if len(coach_plan.weeks) > max_weeks:
+        problems.append(f"A plan can cover at most {max_weeks} weeks.")
 
     ride_ids = _package_ride_ids(package)
     for week in coach_plan.weeks:

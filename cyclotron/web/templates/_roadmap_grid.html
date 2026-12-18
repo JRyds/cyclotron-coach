@@ -1,0 +1,37 @@
+{# Month-by-week visual roadmap grid with floating pop-out tooltip (Coach roadmap cards & Progress).
+   Needs: rm (dict from _roadmap_view.build_grid). Optional: rm_show_header (bool, default true). #}
+<div class="rm-wrap" data-roadmap>
+  {% if rm_show_header is not defined or rm_show_header %}
+  <p class="text-label rm-header">{{ rm.header }}</p>
+  {% endif %}
+  <div class="rm-months" role="region" aria-label="Training roadmap by month">
+    {% for m in rm.months %}
+    <div class="rm-row">
+      <div class="rm-month">{{ m.label }}</div>
+      <div class="rm-weeks">
+        {% for w in m.weeks %}
+        <button type="button" class="rm-cell p-{{ w.phase }}{% if w.is_current %} is-now{% endif %}"
+          data-rm-title="Week of {{ w.date }} · {{ w.block }}"
+          data-rm-meta="{{ w.phase_label }} ({{ w.dir_label }})"
+          data-rm-focus="{{ w.focus }}"
+          data-rm-sessions="{{ w.sessions | join('|') }}"
+          aria-label="Week of {{ w.date }}, {{ w.phase_label }}, {{ w.block }}">
+          <span class="rm-top"><span class="rm-date">{{ w.date }}</span><span class="rm-dir" aria-hidden="true">{{ w.dir }}</span></span>
+          <span class="rm-phase">{{ w.phase_label }}</span>
+        </button>
+        {% endfor %}
+        {% for _ in range(m.pad) %}<div class="rm-empty" aria-hidden="true"></div>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="rm-legend">
+    {% for item in rm.legend %}<span><i class="rm-sw p-{{ item.phase }}"></i>{{ item.label }}</span>{% endfor %}
+    <span class="rm-legend-dir">↗ load up · → hold · ↘ ease</span>
+  </div>
+  <div class="rm-popout" role="tooltip" hidden>
+    <div class="rm-pop-head"><strong class="rm-pop-title"></strong><span class="rm-pop-meta"></span></div>
+    <p class="rm-pop-focus"></p>
+    <div class="rm-pop-chips"></div>
+  </div>
+</div>
