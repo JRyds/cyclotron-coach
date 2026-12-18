@@ -1,6 +1,6 @@
 """Read-only view model for coach plan cards (M3 slice 4): week basis lines, preview lists, step charts."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from cyclotron.activities import api as activities
 from cyclotron.calendar import api as calendar
@@ -176,15 +176,101 @@ def build_view(athlete_id: int, action: dict, today: date) -> dict:
     }
 
 
+_PHASE_LABELS = {
+    "base": "Base",
+    "build": "Build",
+    "specificity": "Specificity",
+    "taper": "Taper",
+    "deload": "Deload",
+    "maintenance": "Maintenance",
+    "retest": "Retest",
+}
+
+
+def _short_date(d: date) -> str:
+    return f"{d.day} {d:%b}"
+
+
+def roadmap_view(action: dict) -> dict | None:
+    """Compact block breakdown for a roadmap action card (shown before and after Accept)."""
+    content = (action.get("proposal") or {}).get("content") or {}
+    weeks = content.get("weeks") or []
+    if not isinstance(weeks, list) or not weeks:
+        return None
+    blocks: list[dict] = []
+    for w in weeks:
+        if not isinstance(w, dict):
+            continue
+        label = str(w.get("block_label") or _PHASE_LABELS.get(w.get("phase"), "") or "Block").strip()
+        phase = _PHASE_LABELS.get(w.get("phase"), str(w.get("phase") or "").capitalize())
+        focus = str(w.get("focus") or "").strip().rstrip(".")
+        try:
+            ws = date.fromisoformat(w["week_start"])
+        except (KeyError, ValueError, TypeError):
+            ws = None
+        if blocks and blocks[-1]["label"] == label and blocks[-1]["phase"] == phase:
+            blocks[-1]["count"] += 1
+            if ws is not None:
+                blocks[-1]["end"] = ws + timedelta(days=6)
+        else:
+            blocks.append(
+                {
+                    "label": label,
+                    "phase": phase,
+                    "count": 1,
+                    "start": ws,
+                    "end": ws + timedelta(days=6) if ws is not None else None,
+                    "focus": focus,
+                }
+            )
+    formatted = [
+        {
+            "label": b["label"],
+            "phase": b["phase"],
+            "weeks": "1 week" if b["count"] == 1 else f"{b['count']} weeks",
+            "range": f"{_short_date(b['start'])} – {_short_date(b['end'])}" if b["start"] and b["end"] else "",
+            "focus": b["focus"],
+        }
+        for b in blocks
+    ]
+    goal_date = None
+    if content.get("goal_date"):
+        try:
+            gd = date.fromisoformat(str(content["goal_date"]))
+            goal_date = f"{gd.day} {gd:%b} {gd.year}"
+        except ValueError:
+            goal_date = str(content["goal_date"])
+    parts = [
+        p
+        for p in (
+            str(content.get("goal_label") or "").strip(),
+            f"by {goal_date}" if goal_date else "",
+            f"{len(weeks)} week{'s' if len(weeks) != 1 else ''}",
+        )
+        if p
+    ]
+    return {
+        "header": " · ".join(parts),
+        "goal_label": str(content.get("goal_label") or "").strip(),
+        "goal_date": goal_date,
+        "total_weeks": len(weeks),
+        "blocks": formatted,
+    }
+
+
 def enrich_card(athlete_id: int, action: dict, today: date) -> dict:
-    """Return a copy of a plan action card with its read-only plan_view attached."""
-    if action.get("kind") != "plan":
-        return action
-    return {**action, "plan_view": build_view(athlete_id, action, today)}
+    """Return a copy of a plan or roadmap action card with its read-only view attached."""
+    kind = action.get("kind")
+    if kind == "plan":
+        return {**action, "plan_view": build_view(athlete_id, action, today)}
+    if kind == "roadmap":
+        rv = roadmap_view(action)
+        return {**action, "roadmap_view": rv} if rv else action
+    return action
 
 
 def enrich_thread(athlete_id: int, thread: dict | None, today: date) -> dict | None:
-    """Attach plan_view to every plan action card inside a thread's messages."""
+    """Attach plan_view and roadmap_view to action cards inside a thread's messages."""
     if not thread:
         return thread
     for msg in thread.get("messages") or []:

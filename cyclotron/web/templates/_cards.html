@@ -4,8 +4,26 @@
 {% else %}
 <div class="panel card-note">
   <p><strong>{{ a.proposal.summary }}</strong>{% if a.status != 'open' %} <span class="text-label">· {{ a.status | capitalize }}</span>{% endif %}<br><span class="muted">{{ a.proposal.reason }}</span></p>
-  {% if a.kind == 'test' %}<ol class="text-body">{% for step in a.proposal.content.how | steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+  {% if a.kind == 'roadmap' and a.roadmap_view is defined %}
+  {% set rv = a.roadmap_view %}
+  {% if rv.header %}<p class="text-label">{{ rv.header }}</p>{% endif %}
+  <ul class="plan-weeks">
+    {% for b in rv.blocks %}<li><strong>{{ b.label }}</strong> · {{ b.weeks }}{% if b.range %} ({{ b.range }}){% endif %}{% if b.focus %} — {{ b.focus }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% elif a.kind == 'test' %}<ol class="text-body">{% for step in a.proposal.content.how | steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
   {% if a.status == 'open' %}
+  {% if a.kind == 'roadmap' %}
+  <form method="post" action="/cards/{{ a.id }}" data-busy><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="back" value="{{ back }}">
+    {% if thread is defined and thread %}<input type="hidden" name="thread" value="{{ thread.id }}">{% endif %}
+    <div class="button-row">
+      <button type="submit" name="then" value="plan" class="compact">Accept &amp; plan next 2 weeks</button>
+      <button type="submit" name="accept" value="1" class="secondary compact">Accept</button>
+      <button type="submit" name="accept" value="0" class="secondary compact">Decline</button>
+    </div>
+    <p class="working muted" hidden>Accepting roadmap and planning your next two weeks…</p>
+  </form>
+  {% else %}
   <div class="button-row">
     {% for accept, label in ((1, 'Accept'), (0, 'Decline')) %}
     <form method="post" action="/cards/{{ a.id }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -13,6 +31,7 @@
       <button type="submit" class="{{ '' if accept else 'secondary' }} compact">{{ label }}</button></form>
     {% endfor %}
   </div>
+  {% endif %}
   {% endif %}
 </div>
 {% endif %}

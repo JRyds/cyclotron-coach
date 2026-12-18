@@ -20,14 +20,29 @@ def coach_page(request: Request, thread: int | None = None):
         coach.seen(me["id"], found["id"])
         today = datetime.now(athletes.zone(me["id"])).date()
         found = _plan_card.enrich_thread(me["id"], found, today)
-    return render(request, "coach.html", me=me, chats=coach.chats(me["id"]), thread=found)
+    return render(
+        request,
+        "coach.html",
+        me=me,
+        chats=coach.chats(me["id"]),
+        thread=found,
+        has_roadmap=coach.active_roadmap(me["id"]) is not None,
+    )
 
 
 @router.post("/coach")
-def coach_post(request: Request, text: str = Form(""), thread: int | None = Form(None)):
+def coach_post(
+    request: Request,
+    text: str = Form(""),
+    starter: str = Form(""),
+    thread: int | None = Form(None),
+    kind: str = Form("general"),
+):
     me = need_user(request)
+    msg = starter.strip() or text
+    chat_kind = "plan" if (kind == "plan" or starter.strip()) else "general"
     try:
-        thread = coach.chat(me["id"], text, thread)
+        thread = coach.chat(me["id"], msg, thread, kind=chat_kind)
     except (coach.CoachError, coach.CoachPaused) as exc:
         flash(request, str(exc))
     return go(f"/coach?thread={thread}#end" if thread else "/coach")

@@ -135,6 +135,7 @@ def active(athlete_id: int) -> dict | None:
         return None
     return {
         "id": row["id"],
+        "action_id": row["action_id"],
         "goal_label": row["goal_label"],
         "goal_date": row["goal_date"],
         "discipline": row["discipline"],

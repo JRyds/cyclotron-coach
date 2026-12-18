@@ -1,6 +1,6 @@
 # Handoff: CycloTron Coach (Gemini)
 
-Updated 18 Dec 2026 (live at v2.6.1).
+Updated 18 Dec 2026 (live at v2.6.2).
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (18 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.6.1** (PR #53 live: Home & Progress phase display).
-- **In PR:** `gemini/plan-archetype-pipeline` (v2.6.2: single `parse_plan()` expansion/validation path for curated archetype plan cards + end-to-end tests).
+- **Live:** `claude/project-thread-rtr81y`, version **2.6.2** (PR #54 live: unified `parse_plan()` expansion/validation path for curated archetype plan cards).
+- **In PR:** `gemini/plan-ux-polish` (v2.6.3: Plan & Roadmap UX polish — Accept plan redirects to Calendar, roadmap block breakdown + Accept & plan next 2 weeks, starter prompt buttons, Power Z2 wording).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 18 Dec, Gemini: Plan archetype pipeline fix (`gemini/plan-archetype-pipeline`, v2.6.2) — unified `parse_plan()` expansion/validation path across `_plan_checks.py`, `_checks.py`, and `_flow.py` + end-to-end `api.chat` -> `open_plan` -> `decide` test.
+- 18 Dec, Gemini: Plan & Roadmap UX polish (`gemini/plan-ux-polish`, v2.6.3) — Accept plan redirects to Calendar, roadmap card block breakdown + Accept & plan next 2 weeks, Plan ahead starter buttons, Power Z2 wording rule.
+- 18 Dec, Gemini: Plan archetype pipeline fix (`gemini/plan-archetype-pipeline`, v2.6.2) merged into `claude/project-thread-rtr81y` (PR #54, `d6760cf`).
 - 18 Dec, Gemini: Home & Progress phase display — Slice 4b (`gemini/phase-display`, v2.6.1) merged into `claude/project-thread-rtr81y` (PR #53, `72ba5fb`).
 - 18 Dec, Gemini: Training Block Roadmap + `planning_core` + `gran_fondo` — Slice 4 (`gemini/roadmap-and-gran-fondo`, v2.6.0) merged into `claude/project-thread-rtr81y` (PR #52, `a68639e`).
 - 18 Dec, Gemini: Curated Session & Progression Library — Slice 3 (`gemini/session-library`, v2.5.2) merged into `claude/project-thread-rtr81y` (PR #51, `c930b73`).
-- 18 Dec, Gemini: Modular coaching knowledge loader — Slice 2 (`gemini/coaching-loader`, v2.5.1) merged into `claude/project-thread-rtr81y` (PR #50, `d10d246`).
