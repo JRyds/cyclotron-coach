@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from pydantic import ValidationError
 
 from cyclotron.activities import api as activities
+from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
 from cyclotron.coach import _checks, _plan, _store
 from cyclotron.coach._plan import AddChange, CoachPlan, MoveChange, RemoveChange, RideBasis
@@ -144,6 +145,37 @@ def _week_minutes_and_hard(
     return out
 
 
+_ARCHETYPE_KEYS = frozenset(("archetype", "level", "minutes", "name", "notes"))
+
+
+def _expand_archetypes(athlete_id: int, raw_content: dict, today: date) -> tuple[dict, list[str]]:
+    """Compile any {archetype, level, minutes} workout specs into standard <workout> dicts."""
+    if not isinstance(raw_content, dict) or not isinstance(raw_content.get("workouts"), dict):
+        return raw_content, []
+    erg_on = bool(athletes.settings_on(athlete_id, today).get("erg"))
+    out_workouts, errs = {}, []
+    for k, spec in raw_content["workouts"].items():
+        if isinstance(spec, dict) and "archetype" in spec:
+            extra = set(spec) - _ARCHETYPE_KEYS
+            if extra:
+                errs.append(f"workouts.{k}: unexpected fields for archetype workout: {', '.join(sorted(extra))}.")
+                continue
+            try:
+                out_workouts[k] = calendar.build_archetype(
+                    str(spec["archetype"]),
+                    spec.get("level", 1),
+                    minutes=spec.get("minutes"),
+                    erg_on=erg_on,
+                    name=spec.get("name"),
+                    notes=spec.get("notes"),
+                )
+            except (ValueError, TypeError) as exc:
+                errs.append(f"workouts.{k}: {exc}")
+        else:
+            out_workouts[k] = spec
+    return {**raw_content, "workouts": out_workouts}, errs
+
+
 def check_plan(
     athlete_id: int,
     raw_content: dict,
@@ -155,8 +187,11 @@ def check_plan(
 
     Returns (parsed CoachPlan or None, list of plain-sentence problems).
     """
+    expanded, arch_errs = _expand_archetypes(athlete_id, raw_content, today)
+    if arch_errs:
+        return None, arch_errs
     try:
-        coach_plan = CoachPlan.model_validate(raw_content)
+        coach_plan = CoachPlan.model_validate(expanded)
     except ValidationError as exc:
         return None, _validation_messages(exc)
 

@@ -142,6 +142,7 @@ def plan_part(athlete_id: int, day: date) -> dict:
         wk += timedelta(weeks=1)
 
     library = [{"id": w.id, "name": w.workout.name, "intent": w.workout.intent} for w in calendar.workouts(athlete_id)]
+    erg_on = bool(athletes.settings_on(athlete_id, day).get("erg"))
 
     return {
         "window": {"from": win_start.isoformat(), "to": win_end.isoformat()},
@@ -149,6 +150,7 @@ def plan_part(athlete_id: int, day: date) -> dict:
         "notes": notes,
         "rides": [entry for entry, _ in rides_with_bundles],
         "library_workouts": library,
+        "archetypes": calendar.archetype_menu(erg_on),
         "base_change_id": calendar.latest_change_id(athlete_id),
         "ride_minutes_by_week": minutes_by_week,
         "max_week_ride_minutes": max_week_minutes,
