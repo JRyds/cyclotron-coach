@@ -46,9 +46,10 @@ def test_a_power_reading_at_a_boundary_goes_in_the_higher_zone():
 @pytest.mark.parametrize(
     ("max_hr", "floors"),
     [
-        (186, [93, 112, 130, 149, 167, 186]),  # no edge is a half: unchanged from before
-        (190, [95, 114, 133, 152, 171, 190]),
-        (195, [98, 117, 137, 156, 176, 195]),  # 97.5 → 98, 136.5 → 137, 175.5 → 176
+        (186, [102, 134, 153, 162, 171, 186]),
+        (190, [105, 137, 156, 165, 175, 190]),  # 55% of 190 = 104.5 → 105 (half-up)
+        (195, [107, 140, 160, 170, 179, 195]),
+        (201, [111, 145, 165, 175, 185, 201]),  # conversational Z2 145-164 bpm
     ],
 )
 def test_hr_floors(max_hr, floors):
@@ -56,14 +57,14 @@ def test_hr_floors(max_hr, floors):
 
 
 def test_hr_zone_of_a_reading_and_shown_ranges():
-    assert [zones.hr_zone(b, 186) for b in (92, 93, 111, 112, 129, 130, 148, 149, 166, 167, 186, 187)] == [
+    assert [zones.hr_zone(b, 186) for b in (101, 102, 133, 134, 152, 153, 161, 162, 170, 171, 186, 187)] == [
         0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6,
     ]  # fmt: skip
     assert [zones.hr_range(z, 186) for z in range(7)] == [
-        (None, 92), (93, 111), (112, 129), (130, 148), (149, 166), (167, 186), (187, None),
+        (None, 101), (102, 133), (134, 152), (153, 161), (162, 170), (171, 186), (187, None),
     ]  # fmt: skip
-    assert zones.hr_range(2, 195) == (117, 136)
-    assert zones.hr_zone_seconds([92, 93, None, 187], 186) == [1, 1, 0, 0, 0, 0, 1]
+    assert zones.hr_range(2, 195) == (140, 159)
+    assert zones.hr_zone_seconds([101, 102, None, 187], 186) == [1, 1, 0, 0, 0, 0, 1]
     assert zones.hr_zone_seconds([None], 186) is None and zones.hr_zone_seconds([120], None) is None
 
 
@@ -72,7 +73,7 @@ def test_execution_counts_a_zone_target_by_zone_so_averages_between_whole_watts_
 
     assert execution._inside(83.5, "power", 2, 62, 83, 112, None)  # 3-second power between 83 and 84 W is Z2
     assert not execution._inside(84.0, "power", 2, 62, 83, 112, None)
-    assert execution._inside(129, "hr", 2, 112, 129, None, 186) and not execution._inside(
-        130, "hr", 2, 112, 129, None, 186
+    assert execution._inside(152, "hr", 2, 134, 152, None, 186) and not execution._inside(
+        153, "hr", 2, 134, 152, None, 186
     )
     assert execution._inside(105.0, "power", None, 99, 105, 112, None)  # custom range: both ends included

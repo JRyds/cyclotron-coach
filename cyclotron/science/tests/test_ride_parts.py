@@ -11,7 +11,7 @@ def _ride(*parts):
 
 
 def test_steady_z2_ride_with_a_five_minute_effort():
-    # FTP 112, max HR 186 (Z2 112-129)
+    # FTP 112, max HR 186 (Z2 134-152)
     power, hr = _ride((900, 80, 120), (300, 130, 165), (600, 80, 122), (300, 0, 100))
     found = ride_parts.efforts(power, hr, 112)
     assert [e["kind"] for e in found] == ["vo2max"]
@@ -51,7 +51,8 @@ def test_easy_ride_and_no_ftp():
     assert ride_parts.suggested_tag("Easy", []) == "easy"
     assert ride_parts.efforts(power, hr, None) == []
     # Without FTP the base comes from heart rate
-    assert ride_parts.base(power, [120] * 1800, None, 186, []) == "Steady Z2"
+    assert ride_parts.base(power, [140] * 1800, None, 186, []) == "Steady Z2"
+    assert ride_parts.base(power, [120] * 1800, None, 186, []) == "Easy"
 
 
 def test_energy_split_and_w_prime():

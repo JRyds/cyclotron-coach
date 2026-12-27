@@ -46,8 +46,8 @@ def test_bar_heights_by_zone_and_hatched_no_target():
     # No target -> lowest level + no_target=True
     assert bars[2].height_pct == round(1 / 7 * 100, 1)
     assert bars[2].no_target is True
-    # HR 70-80% (mid 75 -> HR Z3 = 3/5 = 60.0%)
-    assert bars[3].height_pct == 60.0
+    # HR 70-80% (mid 75 -> HR Z2 = 2/5 = 40.0%)
+    assert bars[3].height_pct == 40.0
 
     view = wchart.chart_view(w, {"ftp": 250, "max_hr": 185})
     assert view["bars"][2]["no_target"] is True

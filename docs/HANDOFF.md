@@ -1,6 +1,6 @@
 # Handoff: CycloTron Coach (Gemini)
 
-Updated 18 Dec 2026 (live at v2.6.4).
+Updated 27 Dec 2026 (live at v2.7.0).
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
@@ -16,7 +16,7 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 1. **Calendar as a diary.** Built (live from v2.0.5).
 2. **Planned sessions.** Built (live from v2.1.0 / v2.1.1).
 3. **The coach writes and edits the plan** through Accept/Decline cards. Built in 6 slices + fixes (`v2.2.2`–`v2.4.1`); real "Plan ahead" verification on JP's data still required after plan changes.
-4. **Push to the Edge through Intervals.icu.** Waiting. JP first checks targets himself in Intervals.icu.
+4. **Push to the Edge directly via `python-garminconnect` (not Intervals.icu).** Waiting.
 5. **Flags, FTP and test suggestions, weekly summary.** Waiting.
 
 ## 3. Branches, commits and releases
@@ -31,15 +31,15 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 8. Read-only browser inspection of the live server (`http://192.168.1.30:8743/` or via a local read-only forwarder) is allowed when JP asks or to inspect live pages/event logs. Never write live data or trigger paid AI calls on the live server without JP's explicit go-ahead; run local test copies against an empty temp `CYCLOTRON_DATA_DIR`.
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
-## 4. Current state and agreed order of work (18 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.6.4** (PR #56 live: visual month-by-week roadmap grid + Fri–Sun two-week planning window).
-- **In PR:** `gemini/slice5-and-chat-ux` (v2.7.0: Slice 5 discipline modules `race`/`brevet`/`multi_day`, ongoing-constraint `coach_profile` updates, and button-choice planning question replies).
+## 4. Current state and agreed order of work (27 Dec 2026)
+- **Live:** `claude/project-thread-rtr81y`, version **2.7.0** (PR #57 merged, `936a5f4`: Slice 5 discipline modules `race`/`brevet`/`multi_day`, ongoing-constraint `coach_profile` updates, and button-choice planning question replies).
+- **In PR:** `gemini/hr-zones-seiler` (v2.7.1: replace Garmin 50–90% HR zone defaults with Olympiatoppen / Seiler 2010 5-zone % max HR cutoffs `55/72/82/87/92%` and cycling names, bump `PROCESSING_VERSION` to 8).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
   3. **Onboarding redo build:** Align PR #43 fields with the coaching module input contract, then build the 8-step onboarding and real Start again.
   4. **Coaching modules build:** Build in discrete vertical slices (starting with core + planning principles + one discipline), verified with a real "Plan ahead" check.
-  5. **Later:** Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; Milestone 4 (Intervals.icu push); Milestone 5 (Flags, FTP/test suggestions, weekly summary).
+  5. **Later:** Strength sessions as Calendar notes; VO2 rep watts vs FTP; empty "Plan ahead" threads in Conversations; Milestone 4 (direct Garmin Connect workout push via `python-garminconnect`, not Intervals.icu); Milestone 5 (Flags, FTP/test suggestions, weekly summary).
 
 ## 5. Architecture guardrails
 - Strict downward layers and `api.py`-only imports enforced by `.importlinter` (reserved layers: `dispatch`, `flags`, `suggestions`).
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 18 Dec, Gemini: Slice 5 + ongoing-constraint `coach_profile` + button-choice question replies (`gemini/slice5-and-chat-ux`, v2.7.0) — remaining discipline modules (`race`, `brevet`, `multi_day`), preserving `intensity_mix` when saving `preferences.notes` via coach cards, and interactive quick-reply buttons on planning questions.
+- 27 Dec, Gemini: Sports-science % Max HR zones (`gemini/hr-zones-seiler`, v2.7.1) — replaced Garmin 50–90% HR defaults with Olympiatoppen / Seiler (2010) `55/72/82/87/92%` cutoffs and `Recovery`/`Endurance`/`Tempo`/`Threshold`/`VO2 Max` names, bumped `PROCESSING_VERSION` to 8, updated D2 §3 and tests, noted M4 uses `python-garminconnect`.
+- 18 Dec, Gemini: Slice 5 + ongoing-constraint `coach_profile` + button-choice question replies (`gemini/slice5-and-chat-ux`, v2.7.0) merged into `claude/project-thread-rtr81y` (PR #57, `936a5f4`).
 - 18 Dec, Gemini: Visual roadmap grid + Fri–Sun planning window (`gemini/roadmap-grid-and-window`, v2.6.4) merged into `claude/project-thread-rtr81y` (PR #56, `d0410cb`).
 - 18 Dec, Gemini: Plan & Roadmap UX polish (`gemini/plan-ux-polish`, v2.6.3) merged into `claude/project-thread-rtr81y` (PR #55, `d9615a3`).
 - 18 Dec, Gemini: Plan archetype pipeline fix (`gemini/plan-archetype-pipeline`, v2.6.2) merged into `claude/project-thread-rtr81y` (PR #54, `d6760cf`).
-- 18 Dec, Gemini: Home & Progress phase display — Slice 4b (`gemini/phase-display`, v2.6.1) merged into `claude/project-thread-rtr81y` (PR #53, `72ba5fb`).

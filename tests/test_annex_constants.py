@@ -114,6 +114,12 @@ DIFFERENT = {
     ): "JP 11 Dec: the nine workout tags are replaced by the intent list and the six D2 tests (activities INTENTS and TESTS)",
     ("workouts.py", "POWER_ZONES"): "same value (7); v1 zones.py moved to science (science.POWER_ZONES)",
     ("workouts.py", "HR_ZONES"): "same value (5); v1 zones.py moved to science (science.HR_ZONES)",
+    ("zones.py", "HR_PERCENTS"): (
+        "JP 27 Dec 2026: Olympiatoppen / Seiler (2010) 5-zone % max HR (55/72/82/87/92) replaces Garmin's 50-90% defaults"
+    ),
+    ("zones.py", "HR_NAMES"): (
+        "JP 27 Dec 2026: cycling/endurance names (Recovery, Endurance, Tempo, Threshold, VO2 Max) replace Garmin's defaults"
+    ),
     ("workouts.py", "NEWEST"): "same query; v2 table names carry the calendar_ module prefix (D3 section 2)",
     (
         "plan.py",

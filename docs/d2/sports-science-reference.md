@@ -45,18 +45,18 @@ Every activity is worked out with the athlete's values **in force on that day**:
 
 **How the app works them out:** time in each zone from 1-second records.
 
-| Power zone (Coggan) | % of FTP | HR zone (Garmin) | % of max HR |
+| Power zone (Coggan) | % of FTP | HR zone (Seiler / Olympiatoppen) | % of max HR |
 | --- | --- | --- | --- |
-| 1 Active recovery | under 55 | 1 | 50-60 |
-| 2 Endurance | 55-75 | 2 | 60-70 |
-| 3 Tempo | 75-90 | 3 | 70-80 |
-| 4 Threshold | 90-105 | 4 | 80-90 |
-| 5 VO2 max | 105-120 | 5 | 90-100 |
-| 6 Anaerobic | 120 to under 150 | Below Z1 | under 50 |
+| 1 Active recovery | under 55 | 1 Recovery | 55-72 |
+| 2 Endurance | 55-75 | 2 Endurance | 72-82 |
+| 3 Tempo | 75-90 | 3 Tempo | 82-87 |
+| 4 Threshold | 90-105 | 4 Threshold | 87-92 |
+| 5 VO2 max | 105-120 | 5 VO2 max | 92-100 |
+| 6 Anaerobic | 120 to under 150 | Below Z1 | under 55 |
 | 7 Neuromuscular | 150 and over | Above max | over max HR |
 | Coasting | 0 W or less | | |
 
-Power zones are Garmin Connect's seven-zone model on % of FTP (starts at 55, 75, 90, 105, 120 and 150%), with Coggan's level names, exactly as v1 had them; v1 recorded these edges from Garmin Connect's own activity page. Coggan gives level 7 no % range; Garmin's 150% is used, as v1 did. Edges are worked out as Garmin's files show them: FTP or max HR × % rounded half-up to whole watts or bpm, and a reading exactly on an edge goes in the higher zone. Zones are typed into Garmin from these tables, so watch and app agree.
+Power zones are Garmin Connect's seven-zone model on % of FTP (starts at 55, 75, 90, 105, 120 and 150%), with Coggan's level names, exactly as v1 had them; v1 recorded these edges from Garmin Connect's own activity page. Coggan gives level 7 no % range; Garmin's 150% is used, as v1 did. HR zones use the Olympiatoppen 5-zone % max HR intensity scale (55, 72, 82, 87 and 92% of max HR), replacing Garmin's default 10%-step model (50, 60, 70, 80 and 90%). Seiler 2010 (IJSPP, Table 1) publishes the same four upper cutoffs (72, 82, 87 and 92%) with a 60% Z1 floor for elite athletes; Olympiatoppen's 55% floor is used so easy spins and walks stay inside Z1 rather than below it. Cycling/endurance names (Recovery, Endurance, Tempo, Threshold, VO2 Max) are used in place of Garmin's defaults. Edges are worked out rounded half-up to whole watts or bpm, and a reading exactly on an edge goes in the higher zone. Athletes can enter these power and custom HR % cutoffs into Garmin Connect so watch and app agree.
 
 **What the coach gets and does:** minutes in each power zone and each HR zone. It always names the system: Power Z2 or HR Z2, never just Z2 or Garmin Z2. It treats HR zones as approximate, because the same % of max HR means different things for different riders (Meixner 2025), and knows that the research "zone 2" sits between the two lactate thresholds and is not HR Z2.
 
@@ -324,7 +324,7 @@ Limits, also v1's: at most one new flag a week (recovery and suggestions exempt)
 - **Watts at a set heart rate:** the set HR is the middle of HR Z2 from max HR (the athlete can override it). Watts = the median power of endurance-ride minutes within 4 bpm of it over the last 4 weeks, from HR minutes (section 8). It needs 5 such minutes; with fewer, a straight-line fit through 10 or more minutes, as v1.
 - **Fitness line:** the % change of EF and of watts at set HR from the athlete's baseline, averaged. Current EF is the median of the last 6 endurance rides. The baseline is the 6 weeks starting with the first endurance ride after the athlete's last training break (or their first endurance ride ever); it counts only once the 6 weeks are complete and needs 5 rides. The watts part restarts when set HR changes; if one part is missing the line uses the other. It shows green or red only when the line has moved more than 3% from a week before and the last two endurance rides agree; otherwise grey.
 - **Load against usual:** 7-day TRIMP against the average week of the 6 weeks before; blank until 49 days of history.
-- **Intensity mix:** time in three bands (Power Z1-2, Z3-4, Z5 and up, or HR zones without power) over 7 days, 4 and 6 weeks. These are checked against the mix the athlete chose: pyramidal (low 65-85%, middle 12-28%, high 3-10%), polarised (72-85, 0-10, 10-20) or threshold (40-60, 35-55, 0-12). A week counts as shifted when a band moved 1.5 points from its 4-week share.
+- **Intensity mix:** time in three bands (Power Z1-2, Z3-4, Z5 and up; or HR zones without power: Below Z1 + Z1-2 under 82% max HR as Low aerobic, Z3-4 82-92% as High aerobic, Z5 + Above max at 92% and up as Above threshold, aligned with the Power split and Stöggl and Sperlich 2015's >90% max HR definition of high intensity) over 7 days, 4 and 6 weeks. These are checked against the mix the athlete chose: pyramidal (low 65-85%, middle 12-28%, high 3-10%), polarised (72-85, 0-10, 10-20) or threshold (40-60, 35-55, 0-12). A week counts as shifted when a band moved 1.5 points from its 4-week share.
 - **Training breaks:** 14 days or more with no activity, or a run of days with 7-day load under half the usual. The coach asks the athlete what the break was: easy week, training break or other. Breaks that overlap or touch join.
 - **Heart-rate check** (needs an FTP for the day; changed by JP, 11 Dec): a ride whose data shows it was easy or steady, with 20 minutes or more of both HR and power, is flagged when the share of time HR spent in Z3 and up is 35 points or more over power's (v1's numbers): heart rate ran high for the power. The app asks "anything going on?" (poor sleep, getting ill, heat, stress); the answer, blank allowed, goes to the coach as a note, so it can tell illness from lost fitness. An open check holds back coaching on that ride until answered. There is no off day: every ride counts in every trend, because a run of bad days is itself a trend.
 - **Test results** (2.1, with suggestions; JP 11 Dec kept this in 2.1): choosing "20-minute test" sets FTP to 95% of its best 20 minutes from that day (after the athlete confirms), even if lower; a "5-minute test" sets the 5-minute baseline. A test label is refused on a ride without 20 (or 5) minutes of power. Removing it deletes the test and brings back any typed FTP for that day. The manual lap within ±10% of the test length with the highest power is shown alongside.
@@ -454,7 +454,7 @@ Every file in v1 (JRyds/cyclotron at v1.1.1, commit 1237691) checked against thi
 
 **NP, IF, TSS, VI, pauses:** [Coggan, NP, IF and TSS](https://www.trainingpeaks.com/learn/articles/normalized-power-intensity-factor-training-stress/); [TrainingPeaks Help, TSS](https://help.trainingpeaks.com/hc/en-us/articles/204071944); [VI](https://help.trainingpeaks.com/hc/en-us/articles/204071734-Variability-Index-VI); [Garmin Connect vs TrainingPeaks](https://help.trainingpeaks.com/hc/en-us/articles/204070234-Why-is-there-a-difference-in-my-data-between-Garmin-Connect-and-TrainingPeaks); [intervals.icu, normalised watts](https://forum.intervals.icu/t/normalised-watts-weighted-average-power/7464).
 
-**Zones:** [Coggan, power levels](https://www.trainingpeaks.com/learn/articles/power-training-levels/); [Garmin Edge 1030, HR zones](https://www8.garmin.com/manuals/webhelp/edge1030/EN-US/GUID-A8716C0B-B267-4C42-B45F-B9C7928BCA19.html); [Meixner 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11986187/); [Stöggl and Sperlich 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4621419/).
+**Zones:** [Coggan, power levels](https://www.trainingpeaks.com/learn/articles/power-training-levels/); [Seiler 2010, IJSPP, training intensity distribution](https://pubmed.ncbi.nlm.nih.gov/20861519/) (Table 1; 5-zone intensity scale adapted from Olympiatoppen, Norwegian Olympic Federation, 55/72/82/87/92% max HR); [Meixner 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC11986187/); [Stöggl and Sperlich 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4621419/).
 
 **Load:** [Cejuela Anta and Esteve-Lanao 2011, TRIMP](https://www.redalyc.org/pdf/3010/301023466003.pdf); [Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188); [TrainingPeaks, Fitness CTL](https://help.trainingpeaks.com/hc/en-us/articles/204071884-Fitness-CTL); [Performance Management Chart](https://www.trainingpeaks.com/learn/articles/what-is-the-performance-management-chart/); [TSS vs hrTSS](https://www.trainingpeaks.com/learn/articles/training-with-tss-vs-hrtss-whats-the-difference/); [Haddad 2017, session RPE](https://pmc.ncbi.nlm.nih.gov/articles/PMC5673663/); [Impellizzeri 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7534938).
 

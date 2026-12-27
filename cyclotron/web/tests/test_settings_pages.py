@@ -15,7 +15,8 @@ def test_your_numbers_show_zones_and_save_from_today(signed_in, monkeypatch):
     page = signed_in.get("/settings/numbers").text
     assert "250 W" in page and "185 bpm" in page and "Copy your FTP and max HR into Garmin Connect" in page
     assert "138-187 W" in page and "375 W and up" in page  # Z2 from 55% of 250 W (137.5 up), Z7 from 150%
-    assert "167-185 bpm" in page  # HR Z5 from 90% of 185
+    assert "170-185 bpm" in page  # HR Z5 from 92% of 185
+    assert "55-72%" in page and "Recovery" in page and "Endurance" in page and "VO2 Max" in page
     page = post(signed_in, "/settings/numbers", {"ftp": "260", "ftp_method": "20-minute test"}, "/settings/numbers")
     assert "FTP saved from today" in page.text and "260 W" in page.text and "20-minute test" in page.text
     assert len(changed) == 1  # the rides from today and the trends are worked out again
