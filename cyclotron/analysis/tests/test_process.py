@@ -130,3 +130,8 @@ def test_catch_up_redoes_only_older_versions(add, athlete):
         conn.execute("UPDATE analysis_bundles SET processing_version = 1 WHERE activity_id = ?", (aid,))
     assert api.catch_up(1) is not None
     assert api.bundle(1, aid)[0]["processing_version"] == api.PROCESSING_VERSION
+    events = [e for e in platform.recent(1) if e["kind"] == "processing"]
+    assert len(events) == 1
+    assert f"processing version {api.PROCESSING_VERSION}" in events[0]["text"]
+    assert api.catch_up(1) is None
+    assert len([e for e in platform.recent(1) if e["kind"] == "processing"]) == 1

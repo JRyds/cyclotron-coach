@@ -1,6 +1,6 @@
 # Handoff: CycloTron Coach (Gemini)
 
-Updated 27 Dec 2026 (live at v2.7.0).
+Updated 27 Dec 2026 (live at v2.7.1).
 Every build or doc thread reads this file and `docs/TRACKER.md` before starting, and keeps both current with every PR.
 
 ## 1. Roles and workflow
@@ -32,8 +32,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 9. Ask JP before any real "Plan ahead" AI call (costs roughly $0.30).
 
 ## 4. Current state and agreed order of work (27 Dec 2026)
-- **Live:** `claude/project-thread-rtr81y`, version **2.7.0** (PR #57 merged, `936a5f4`: Slice 5 discipline modules `race`/`brevet`/`multi_day`, ongoing-constraint `coach_profile` updates, and button-choice planning question replies).
-- **In PR:** `gemini/hr-zones-seiler` (v2.7.1: replace Garmin 50–90% HR zone defaults with Olympiatoppen / Seiler 2010 5-zone % max HR cutoffs `55/72/82/87/92%` and cycling names, bump `PROCESSING_VERSION` to 8).
+- **Live:** `claude/project-thread-rtr81y`, version **2.7.1** (PR #58 merged, `ef3e690`: Olympiatoppen / Seiler 2010 `55/72/82/87/92%` HR zones and cycling names, `PROCESSING_VERSION = 8`).
+- **In PR:** `gemini/auto-catch-up-processing` (v2.7.2: run `analysis.catch_up()` automatically on startup `tick()` and 0-new-ride Refresh with Event Log entry; preserves historical per-day FTP/max HR).
 - **Agreed sequence (Option B):**
   1. **Handover cleanup** (`gemini/handover-cleanup`, docs only) — update `docs/HANDOFF.md` and `docs/TRACKER.md` for Gemini ownership and current live state.
   2. **Modular coaching architecture (design first, no code):** Design discrete, trigger-loaded coaching modules from first principles so only relevant coaching knowledge loads per discipline, goal, and call type. Treat all four unapproved drafts (`docs/handover/coach-knowledge/*` and `docs/handover/coach-knowledge-split-17-dec.md`) as untrusted reference notes, not a base; verify every cycling rule against real cycling sources and never invent numbers.
@@ -49,8 +49,8 @@ Every build or doc thread reads this file and `docs/TRACKER.md` before starting,
 - Never commit API keys, passwords, or JP's personal data.
 
 ## 6. Recent handoffs (last 5)
-- 27 Dec, Gemini: Sports-science % Max HR zones (`gemini/hr-zones-seiler`, v2.7.1) — replaced Garmin 50–90% HR defaults with Olympiatoppen / Seiler (2010) `55/72/82/87/92%` cutoffs and `Recovery`/`Endurance`/`Tempo`/`Threshold`/`VO2 Max` names, bumped `PROCESSING_VERSION` to 8, updated D2 §3 and tests, noted M4 uses `python-garminconnect`.
+- 27 Dec, Gemini: Auto catch-up on `PROCESSING_VERSION` upgrades (`gemini/auto-catch-up-processing`, v2.7.2) — run `analysis.catch_up()` on startup `tick()` (even without a Garmin key) and on 0-new-ride Refresh, refreshing trends/profile and logging to the Event Log while keeping each ride's historical FTP/max HR.
+- 27 Dec, Gemini: Sports-science % Max HR zones (`gemini/hr-zones-seiler`, v2.7.1) merged into `claude/project-thread-rtr81y` (PR #58, `ef3e690`).
 - 18 Dec, Gemini: Slice 5 + ongoing-constraint `coach_profile` + button-choice question replies (`gemini/slice5-and-chat-ux`, v2.7.0) merged into `claude/project-thread-rtr81y` (PR #57, `936a5f4`).
 - 18 Dec, Gemini: Visual roadmap grid + Fri–Sun planning window (`gemini/roadmap-grid-and-window`, v2.6.4) merged into `claude/project-thread-rtr81y` (PR #56, `d0410cb`).
 - 18 Dec, Gemini: Plan & Roadmap UX polish (`gemini/plan-ux-polish`, v2.6.3) merged into `claude/project-thread-rtr81y` (PR #55, `d9615a3`).
-- 18 Dec, Gemini: Plan archetype pipeline fix (`gemini/plan-archetype-pipeline`, v2.6.2) merged into `claude/project-thread-rtr81y` (PR #54, `d6760cf`).

@@ -31,6 +31,16 @@ def refresh_after(athlete_id: int, since: date | None) -> None:
     dataprofile.refresh(athlete_id)
 
 
+def catch_up_if_needed(athlete_id: int) -> bool:
+    """Reprocess stored activities on an older PROCESSING_VERSION and refresh trends/profile when any changed."""
+    redone = analysis.catch_up(athlete_id)
+    if not redone:
+        return False
+    trends.refresh_from(athlete_id, redone)
+    dataprofile.refresh(athlete_id)
+    return True
+
+
 def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
     """Find, download, store and process new activities. Returns how many were stored, None if it failed."""
     today = today_for(athlete_id)
@@ -51,6 +61,8 @@ def activities_pass(athlete_id: int, days: int | None = None) -> int | None:
     if stored_ids:
         calendar.match(athlete_id, only=frozenset(stored_ids))
         refresh_after(athlete_id, earliest)
+    else:
+        catch_up_if_needed(athlete_id)
     return len(stored_ids) if note["ok"] else None
 
 
