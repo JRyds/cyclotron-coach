@@ -87,15 +87,15 @@ def test_chat_plan_card_accept_appears_on_calendar_end_to_end(monkeypatch):
         settings.set("anthropic_key", "sk-test")
 
         today = _today(1)
-        monday = today - timedelta(days=today.weekday())
         _, win_end = calendar.window(today)
         target_day = min(today + timedelta(days=1), win_end)
+        week_start = target_day - timedelta(days=target_day.weekday())
 
         plan_dict = {
             "window": {"from": today.isoformat(), "to": win_end.isoformat()},
             "weeks": [
                 {
-                    "start": monday.isoformat(),
+                    "start": week_start.isoformat(),
                     "reason": "Build from your typical week while no recent rides are logged.",
                     "basis": {"typical_week": True},
                     "figures": [],

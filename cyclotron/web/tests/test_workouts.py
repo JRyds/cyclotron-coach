@@ -1,7 +1,7 @@
 """End-to-end tests for /workouts library, builder, detail, duplicate, delete, and Add to Calendar."""
 
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from cyclotron.athletes import api as athletes
 from cyclotron.calendar import api as calendar
@@ -87,14 +87,16 @@ def test_library_builder_save_view_edit_duplicate_schedule_and_delete(signed_in)
     assert "/download" not in detail.text
 
     # Schedule from workout page
+    future = max(date(2026, 12, 20), date.today() + timedelta(days=4))
+    future_str = future.isoformat()
     sched = signed_in.post(
         "/calendar/sessions",
-        data={"csrf_token": _csrf(detail.text), "workout": str(wid), "date": "2026-12-20"},
+        data={"csrf_token": _csrf(detail.text), "workout": str(wid), "date": future_str},
         follow_redirects=False,
     )
     assert sched.status_code == 303
-    assert sched.headers["location"] == "/calendar?view=month&date=2026-12-20"  # JP 16 Dec: back to the Calendar
-    assert len(calendar.sessions(1, date(2026, 12, 20), date(2026, 12, 20), date(2026, 12, 16))) == 1
+    assert sched.headers["location"] == f"/calendar?view=month&date={future_str}"  # JP 16 Dec: back to the Calendar
+    assert len(calendar.sessions(1, future, future, date.today())) == 1
 
     # Edit creates v2
     edit_page = signed_in.get(f"/workouts/{wid}/edit")
@@ -119,13 +121,13 @@ def test_library_builder_save_view_edit_duplicate_schedule_and_delete(signed_in)
     # Delete confirmation lists upcoming date, POST deletes workout and future session
     del_page = signed_in.get(f"/workouts/{wid}/delete")
     assert del_page.status_code == 200
-    assert "2026-12-20" in del_page.text
+    assert future_str in del_page.text
     deleted = signed_in.post(
         f"/workouts/{wid}/delete", data={"csrf_token": _csrf(del_page.text)}, follow_redirects=False
     )
     assert deleted.status_code == 303
     assert calendar.workout(1, wid) is None
-    assert calendar.sessions(1, date(2026, 12, 20), date(2026, 12, 20), date(2026, 12, 16)) == []
+    assert calendar.sessions(1, future, future, date.today()) == []
 
 
 def test_create_workout_from_a_calendar_day_schedules_it_and_returns_to_the_calendar(signed_in):

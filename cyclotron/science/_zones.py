@@ -6,9 +6,9 @@ the athlete profile) uses these functions instead of its own edges.
 The rule comes from Garmin's own files: the Edge writes each ride's zone boundaries in `time_in_zone` (FIT message
 216), and Garmin's time in zone matches only when a reading equal to a boundary goes in the higher zone.
 
-- Heart rate: Z1 to Z5 start at 50, 60, 70, 80 and 90% of CycloTron's max HR, rounded half-up (Sofia's files at
-  max 195 show 136.5 as 137). A reading at a floor is in that zone; a reading above max HR is above max. Shown
-  ranges end one below the next floor; Z5 ends at max HR.
+- Heart rate: Z1 to Z5 start at 55, 72, 82, 87 and 92% of CycloTron's max HR (Olympiatoppen / Seiler 2010
+  5-zone % max HR scale), rounded half-up (190 × 55% = 104.5 → 105). A reading at a floor is in that zone; a reading
+  above max HR is above max. Shown ranges end one below the next floor; Z5 ends at max HR.
 - Power: Z2 to Z7 start at 55, 75, 90, 105, 120 and 150% of CycloTron's FTP, rounded half-up; Z1 starts at 1 W
   (0 W is coasting). Each zone ends one watt below the next start; Z7 has no top.
 
@@ -16,10 +16,10 @@ Readings may be whole (a second's heart rate) or averages (30-second power): a r
 or above zone n's start and below zone n+1's start, so averages between two whole numbers still have one zone.
 """
 
-HR_PERCENTS = (50, 60, 70, 80, 90)  # % of max HR: Z1 to Z5 floors (Garmin's default model)
+HR_PERCENTS = (55, 72, 82, 87, 92)  # % of max HR: Z1 to Z5 floors (Olympiatoppen / Seiler 2010 5-zone model)
 POWER_PERCENTS = (55, 75, 90, 105, 120, 150)  # % of FTP: Z2 to Z7 starts (Garmin's default model)
 HR_ZONES = 5
-HR_NAMES = ("Warm Up", "Easy", "Aerobic", "Threshold", "Maximum")  # Garmin's heart rate zone names, Z1 to Z5
+HR_NAMES = ("Recovery", "Endurance", "Tempo", "Threshold", "VO2 Max")  # heart rate zone names, Z1 to Z5
 POWER_NAMES = ("Active Recovery", "Endurance", "Tempo", "Threshold", "VO2 Max", "Anaerobic", "Neuromuscular")
 POWER_ZONES = 7
 BELOW_Z1, ABOVE_MAX = 0, 6  # heart rate positions outside Z1 to Z5

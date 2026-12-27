@@ -176,7 +176,7 @@ def test_zone_limits_and_the_zones_buttons_reach_the_page(signed_in):
     assert "data-chart-switch" not in page.split('id="chart-controls"')[1].split("</details>", 1)[1]
     data = json.loads(re.search(r'id="ride-data">(.*?)</script>', page, re.S).group(1))
     assert data["power_starts"] == [138, 188, 225, 263, 300, 375]  # 55, 75, 90, 105, 120, 150 % of the FTP of 250
-    assert data["hr_floors"] == [93, 111, 130, 148, 167, 185]  # 50-90 % of the max HR of 185, then the max
+    assert data["hr_floors"] == [102, 133, 152, 161, 170, 185]  # 55/72/82/87/92 % of the max HR of 185, then the max
     assert 'id="map-legend"' in page
 
 
