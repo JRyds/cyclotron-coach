@@ -47,9 +47,16 @@ def catch_up(athlete_id: int) -> date | None:
     """Work out again only the activities stored on an older PROCESSING_VERSION. Returns the earliest day redone."""
     ids = _store.activity_ids_from(athlete_id, None, PROCESSING_VERSION)
     items = sorted((a for i in ids if (a := activities.get(athlete_id, i))), key=lambda a: a["start_utc"])
-    for a in items:
-        process(athlete_id, a["id"])
-    return date.fromisoformat(items[0]["local_date"]) if items else None
+    if not items:
+        return None
+    done = sum(process(athlete_id, a["id"]) for a in items)
+    msg = (
+        f"Reprocessed {done} activities to processing version {PROCESSING_VERSION}"
+        if done == len(items)
+        else f"Reprocessed {done} of {len(items)} activities to processing version {PROCESSING_VERSION}"
+    )
+    platform.log(athlete_id, "processing", "ok", msg, "analysis")
+    return date.fromisoformat(items[0]["local_date"])
 
 
 def hr_check(athlete_id: int, activity_id: int):

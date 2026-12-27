@@ -118,8 +118,9 @@ def status(athlete_id: int) -> dict:
 
 
 def tick() -> None:
-    """One pass of the background loop: missing history, the morning health window, the nightly backup."""
+    """One pass of the background loop: version catch-up, missing history, morning health, nightly backup."""
     for athlete_id in athletes.athlete_ids():
+        _guarded(athlete_id, lambda a=athlete_id: _work.catch_up_if_needed(a))
         if not garmin.has_key(athlete_id):
             continue
         if not _runs.state(athlete_id)["history_done"]:

@@ -147,3 +147,33 @@ def test_sync_storing_nothing_does_not_call_match(fake, monkeypatch):
     monkeypatch.setattr(calendar, "match", lambda *args, **kwargs: called.append((args, kwargs)) or 0)
     assert _work.activities_pass(1) == 0
     assert called == []
+
+
+def test_tick_catches_up_older_processing_version_without_garmin_key(fake, monkeypatch):
+    refreshed = []
+    monkeypatch.setattr(analysis, "catch_up", lambda a: TODAY if a == 1 else None)
+    monkeypatch.setattr(trends, "refresh_from", lambda a, d: refreshed.append(("trends", a, d)))
+    monkeypatch.setattr(_work.dataprofile, "refresh", lambda a: refreshed.append(("profile", a)))
+    monkeypatch.setattr(garmin, "has_key", lambda a: False)
+    monkeypatch.setattr(platform, "backup_if_due", lambda: None)
+    api.tick()
+    assert refreshed == [("trends", 1, TODAY), ("profile", 1)]
+
+
+def test_activities_pass_with_no_new_rides_still_catches_up_older_version(fake, monkeypatch):
+    monkeypatch.setattr(garmin, "download_pending", lambda a: [])
+    refreshed = []
+    monkeypatch.setattr(analysis, "catch_up", lambda a: TODAY if a == 1 else None)
+    monkeypatch.setattr(trends, "refresh_from", lambda a, d: refreshed.append(("trends", a, d)))
+    monkeypatch.setattr(_work.dataprofile, "refresh", lambda a: refreshed.append(("profile", a)))
+    assert _work.activities_pass(1) == 0
+    assert refreshed == [("trends", 1, TODAY), ("profile", 1)]
+
+
+def test_catch_up_if_needed_is_noop_when_nothing_is_outdated(fake, monkeypatch):
+    refreshed = []
+    monkeypatch.setattr(analysis, "catch_up", lambda a: None)
+    monkeypatch.setattr(trends, "refresh_from", lambda a, d: refreshed.append(("trends", a, d)))
+    monkeypatch.setattr(_work.dataprofile, "refresh", lambda a: refreshed.append(("profile", a)))
+    assert _work.catch_up_if_needed(1) is False
+    assert refreshed == []
