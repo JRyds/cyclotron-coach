@@ -69,14 +69,14 @@ def _stub_external(monkeypatch, fake: Fake) -> None:
 
 
 def _plan_reply(today: date) -> _schema.Reply:
-    monday = today - timedelta(days=today.weekday())
     _, win_end = calendar.window(today)
     target_day = min(today + timedelta(days=1), win_end)
+    week_start = target_day - timedelta(days=target_day.weekday())
     plan_dict = {
         "window": {"from": today.isoformat(), "to": win_end.isoformat()},
         "weeks": [
             {
-                "start": monday.isoformat(),
+                "start": week_start.isoformat(),
                 "reason": "Build from your typical week while no recent rides are logged.",
                 "basis": {"typical_week": True},
                 "figures": [],
